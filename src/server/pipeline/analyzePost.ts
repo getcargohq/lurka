@@ -1,138 +1,133 @@
-import { isBuyer, isBuyerCandidate } from '../../lib/buyerRule';
+import { checkIsBuyer, checkIsPromoterCandidate } from '../../lib/buyerRule';
+import { extractCompany, getTitle } from '../../lib/company';
 import { createLimiter, mapWithConcurrency } from '../../lib/concurrency';
-import { buildJudgeQuestions, buildJudgeState, describePost, readJudgement } from '../../lib/jev';
-import { notSetAside, promoterConfig } from '../../lib/promoterConfig';
-import { buildSummary } from '../../lib/summary';
-import { readWork } from '../../lib/work';
-import type { Engager, JudgedPerson, Judgement, PostAnalysis, ReadProgress } from '../../types';
-import { enrichBuyers } from './enrich';
+import { describePost } from '../../lib/jev';
+import { notChecked } from '../../lib/promoter';
+import { addFeedItem, describeFeedItem } from '../../lib/reading';
+import { judgeConfig, promoterConfig } from '../../lib/realreachConfig';
+import { buildPostCard, buildSummary, rankBuyers } from '../../lib/summary';
+import type {
+  Engager,
+  JudgedPerson,
+  Judgement,
+  PostAnalysis,
+  PromoterCheck,
+  ReadProgress
+} from '../../types';
+import { checkPromoter } from './checkPromoter';
+import { fetchEngagement } from './fetchEngagement';
 import { inferSellsTo } from './inferSellsTo';
+import { judgePerson } from './judge';
+import { paraphraseBuyers } from './paraphrase';
 import type { AnalyzeOptions, PipelineDependencies } from './pipeline.types';
-import { isPromoter } from './promoter';
-import { readEngagement } from './readEngagement';
-
-/** About ten Jev calls at once. */
-export const jevConcurrency = 10;
-
-const unjudged: Judgement = {
-  role: 'unrelated',
-  roleConfidence: 0,
-  buyerScore: 0,
-  genuineInterest: 0
-};
-
-async function judge(
-  dependencies: PipelineDependencies,
-  engager: Engager,
-  sellsTo: string,
-  postDescription: string
-): Promise<Judgement> {
-  try {
-    return readJudgement(
-      await dependencies.runner.runConnector('typesafe', 'evaluate', {
-        state: buildJudgeState(engager, postDescription),
-        questions: buildJudgeQuestions(sellsTo)
-      })
-    );
-  } catch (error) {
-    // One failed judgement leaves that person out of the buyers, not the whole post.
-    console.error(error instanceof Error ? error.message : String(error));
-    return unjudged;
-  }
-}
-
-async function checkPromoter(
-  dependencies: PipelineDependencies,
-  engager: Engager,
-  judgement: Judgement,
-  limitPromoterChecks: ReturnType<typeof createLimiter>
-) {
-  if (promoterConfig.checksOnlyCandidates === true && isBuyerCandidate(judgement) === false) {
-    return notSetAside;
-  }
-  try {
-    return await limitPromoterChecks(() =>
-      isPromoter(
-        {
-          handle: engager.user.handle,
-          bio: engager.user.bio,
-          followersCount: engager.user.followersCount
-        },
-        dependencies
-      )
-    );
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
-    return notSetAside;
-  }
-}
-
-function toJudgedPerson(engager: Engager, judgement: Judgement, promoter = notSetAside) {
-  const { user } = engager;
-  const work = readWork(user.bio, user.website);
-  return {
-    handle: user.handle,
-    name: user.name,
-    bio: user.bio,
-    title: work.title,
-    company: work.company,
-    website: user.website,
-    profileImageURL: user.profileImageURL,
-    followersCount: user.followersCount,
-    engagements: engager.engagements,
-    texts: engager.texts,
-    judgement,
-    promoter,
-    isBuyer: isBuyer(judgement, promoter),
-    email: null
-  } satisfies JudgedPerson;
-}
 
 /**
- * The whole pipeline for one post: read who engaged, judge each person with Jev, set aside
- * launch promoters among the candidates, and, signed in, find buyers' work emails.
+ * The whole read of one post: who engaged, Jev's judgement of each of them (ten at once), the
+ * paid promoter check on likely buyers alongside (six at once, so sorting never waits on it),
+ * and for a public answer the paraphrases of what the top buyers said.
  */
 export async function analyzePost(
   dependencies: PipelineDependencies,
   postID: string,
   options: AnalyzeOptions
 ): Promise<PostAnalysis> {
-  const report = (progress: ReadProgress) => {
-    if (options.onProgress !== undefined) options.onProgress(progress);
+  const progress: ReadProgress = {
+    stage: 'collecting',
+    peopleCount: 0,
+    sortedCount: 0,
+    candidateCount: 0,
+    checkedCount: 0,
+    buyerCount: 0,
+    setAsideCount: 0,
+    feed: []
   };
-  report({ stage: 'post', peopleCount: 0, judgedCount: 0 });
-  const engagement = await readEngagement(dependencies, postID);
-  const peopleCount = engagement.people.length;
-  report({ stage: 'people', peopleCount, judgedCount: 0 });
+  const report = () => {
+    if (options.onProgress !== undefined) options.onProgress({ ...progress });
+  };
+  report();
+  const engagement = await fetchEngagement(dependencies, postID);
+  const { post } = engagement;
+  if (options.onPost !== undefined) options.onPost(buildPostCard(post));
+  progress.stage = 'sorting';
+  progress.peopleCount = engagement.people.length;
+  report();
   const sellsTo =
     options.sellsTo !== null && options.sellsTo.trim() !== ''
       ? options.sellsTo.trim()
-      : await inferSellsTo(dependencies.runner, engagement.post);
-  const postDescription = describePost(engagement.post.author.handle, engagement.post.text);
-  const limitPromoterChecks = createLimiter(promoterConfig.parallelChecks);
-  let judgedCount = 0;
-  const people = await mapWithConcurrency(
+      : await inferSellsTo(dependencies.runner, post);
+  const postDescription = describePost(post.author.handle, post.author.bio, post.text);
+  const limitPromoterChecks = createLimiter(promoterConfig.concurrency);
+
+  const settle = (engager: Engager, judgement: Judgement, promoter: PromoterCheck) => {
+    const person = toJudgedPerson(engager, judgement, promoter);
+    if (person.isBuyer === true) progress.buyerCount += 1;
+    if (promoter.isSetAside === true || judgement.role === 'bot') progress.setAsideCount += 1;
+    progress.feed = addFeedItem(progress.feed, describeFeedItem(person));
+    report();
+    return person;
+  };
+
+  const pending = await mapWithConcurrency(
     engagement.people,
-    jevConcurrency,
-    async (engager): Promise<JudgedPerson> => {
-      const judgement = await judge(dependencies, engager, sellsTo, postDescription);
-      const promoter = await checkPromoter(dependencies, engager, judgement, limitPromoterChecks);
-      judgedCount += 1;
-      report({ stage: 'judging', peopleCount, judgedCount });
-      return toJudgedPerson(engager, judgement, promoter);
+    judgeConfig.concurrency,
+    async (engager): Promise<Promise<JudgedPerson>> => {
+      const judgement = await judgePerson(dependencies, engager, sellsTo, postDescription);
+      progress.sortedCount += 1;
+      if (checkIsPromoterCandidate(judgement) === false) {
+        return Promise.resolve(settle(engager, judgement, notChecked));
+      }
+      progress.candidateCount += 1;
+      report();
+      return limitPromoterChecks(() =>
+        checkPromoter(dependencies, engager.user, post.createdAt)
+      ).then((promoter) => {
+        progress.checkedCount += 1;
+        return settle(engager, judgement, promoter);
+      });
     }
   );
-  if (options.shouldEnrich === true) report({ stage: 'emails', peopleCount, judgedCount });
-  const enriched =
-    options.shouldEnrich === true ? await enrichBuyers(dependencies.runner, people) : people;
+  progress.stage = 'checking';
+  report();
+  const people = await Promise.all(pending);
+  progress.stage = 'answer';
+  report();
+  const paraphrases =
+    options.shouldParaphrase === true
+      ? await paraphraseBuyers(dependencies.runner, rankBuyers(people))
+      : [];
   const summary = buildSummary({
-    post: engagement.post,
-    repostCount: engagement.reposters.length,
-    replyCount: engagement.replies.length,
-    quoteCount: engagement.quotes.length,
-    people: enriched,
+    post,
+    repostCount: engagement.repostCount,
+    replyCount: engagement.replyCount,
+    quoteCount: engagement.quoteCount,
+    people,
+    paraphrases,
     sellsTo,
-    judgedAt: options.getNow()
+    judgedAt: dependencies.getNow()
   });
-  return { ...summary, people: enriched };
+  return { ...summary, people, creditsUsed: dependencies.runner.getCreditsUsed() };
+}
+
+function toJudgedPerson(
+  engager: Engager,
+  judgement: Judgement,
+  promoter: PromoterCheck
+): JudgedPerson {
+  const { user } = engager;
+  return {
+    handle: user.handle,
+    name: user.name,
+    bio: user.bio,
+    title: getTitle(user.bio),
+    company: extractCompany(user.bio, user.website),
+    website: user.website,
+    profileImageURL: user.profileImageURL,
+    followersCount: user.followersCount,
+    engagements: engager.engagements,
+    judgement,
+    promoter,
+    isBuyer: checkIsBuyer(judgement, promoter),
+    email: '',
+    emailStatus: 'notLooked'
+  };
 }

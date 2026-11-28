@@ -1,47 +1,67 @@
 import 'server-only';
-import type { Api } from '@cargo-ai/api';
+import type { Api, Orchestration } from '@cargo-ai/api';
+import { z } from 'zod';
 import type { ActionRunner } from './pipeline.types';
 
 export const missingXConnectorMessage =
-  'This workspace has no X connector yet. Connect X in Cargo, then read the post again.';
+  'This workspace has no X connector yet. Connect X in Cargo, then check the post again.';
 
 /** Integrations that cannot run without a connector of the workspace's own. */
-const integrationsNeedingConnector = new Set(['x']);
+const integrationsNeedingConnector = ['x'];
 
-type ExecuteResult = {
-  run: { status: string; errorMessage?: string | null };
-  runContext?: Record<string, unknown>;
-};
-
-function describeFailure(actionName: string, result: ExecuteResult): string {
-  const reason =
-    result.run.errorMessage !== undefined && result.run.errorMessage !== null
-      ? result.run.errorMessage
-      : result.run.status;
-  return `${actionName} did not finish: ${reason}`;
-}
+const zodExecuted = z.object({
+  run: z.object({
+    status: z.string(),
+    errorMessage: z.string().nullable().catch(null),
+    executions: z
+      .array(z.object({ creditsUsedCount: z.number().nullable().catch(0) }).loose())
+      .catch([])
+  }),
+  runContext: z.record(z.string(), z.unknown()).catch({})
+});
 
 /**
- * Runs connector actions and preset tools through the Cargo API, the same call
- * `cargo-ai orchestration action execute --wait-until-finished` makes. The connector is
- * looked up by integration slug once per runner, never hardcoded.
+ * Runs connector actions and preset tools through the Cargo API, the call
+ * `cargo-ai orchestration action execute --wait-until-finished` makes, and adds up the
+ * credits Cargo reports. Connectors are looked up by integration slug once per runner.
  */
 export function createCargoActionRunner(api: Api): ActionRunner {
-  let connectors: Promise<Map<string, string>> | undefined;
+  const state: { connectors: Promise<{ uuid: string; slug: string }[]> | null; credits: number } = {
+    connectors: null,
+    credits: 0
+  };
 
   const findConnectorUuid = async (integrationSlug: string): Promise<string | undefined> => {
-    if (connectors === undefined) {
-      connectors = api.connection.connector.list({}).then((result) => {
-        const bySlug = new Map<string, string>();
-        for (const connector of result.connectors) {
-          if (bySlug.has(connector.integrationSlug) === false) {
-            bySlug.set(connector.integrationSlug, connector.uuid);
-          }
-        }
-        return bySlug;
-      });
+    if (state.connectors === null) {
+      state.connectors = api.connection.connector.list({}).then((result) =>
+        result.connectors.map((connector) => ({
+          uuid: connector.uuid,
+          slug: connector.integrationSlug
+        }))
+      );
     }
-    return (await connectors).get(integrationSlug);
+    const found = (await state.connectors).find((connector) => connector.slug === integrationSlug);
+    return found !== undefined ? found.uuid : undefined;
+  };
+
+  const execute = async (
+    action: Orchestration.Action,
+    data: Record<string, unknown>,
+    name: string
+  ) => {
+    const result = zodExecuted.parse(
+      await api.orchestration.action.execute({ action, data, waitUntilFinished: true })
+    );
+    state.credits += result.run.executions.reduce(
+      (sum, execution) =>
+        sum + (execution.creditsUsedCount !== null ? execution.creditsUsedCount : 0),
+      0
+    );
+    if (result.run.status !== 'success') {
+      const reason = result.run.errorMessage !== null ? result.run.errorMessage : result.run.status;
+      throw new Error(`${name} did not finish: ${reason}`);
+    }
+    return result.runContext;
   };
 
   return {
@@ -49,33 +69,20 @@ export function createCargoActionRunner(api: Api): ActionRunner {
       const connectorUuid = await findConnectorUuid(integrationSlug);
       if (
         connectorUuid === undefined &&
-        integrationsNeedingConnector.has(integrationSlug) === true
+        integrationsNeedingConnector.includes(integrationSlug) === true
       ) {
         throw new Error(missingXConnectorMessage);
       }
-      const result = (await api.orchestration.action.execute({
-        action:
-          connectorUuid !== undefined
-            ? { kind: 'connector', integrationSlug, connectorUuid, actionSlug }
-            : { kind: 'connector', integrationSlug, actionSlug },
+      const runContext = await execute(
+        connectorUuid !== undefined
+          ? { kind: 'connector', integrationSlug, connectorUuid, actionSlug }
+          : { kind: 'connector', integrationSlug, actionSlug },
         data,
-        waitUntilFinished: true
-      })) as ExecuteResult;
-      if (result.run.status !== 'success') {
-        throw new Error(describeFailure(`${integrationSlug}.${actionSlug}`, result));
-      }
-      return result.runContext !== undefined ? result.runContext.action : undefined;
+        `${integrationSlug}.${actionSlug}`
+      );
+      return runContext.action;
     },
-    runTool: async (templateSlug, data) => {
-      const result = (await api.orchestration.action.execute({
-        action: { kind: 'tool', templateSlug },
-        data,
-        waitUntilFinished: true
-      })) as ExecuteResult;
-      if (result.run.status !== 'success') {
-        throw new Error(describeFailure(templateSlug, result));
-      }
-      return result.runContext;
-    }
+    runTool: (templateSlug, data) => execute({ kind: 'tool', templateSlug }, data, templateSlug),
+    getCreditsUsed: () => Math.round(state.credits * 1000) / 1000
   };
 }

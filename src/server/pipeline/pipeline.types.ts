@@ -1,8 +1,9 @@
-import type { ReadProgress } from '../../types';
+import type { PostCard, ReadProgress } from '../../types';
 
 /**
  * The Cargo calls the pipeline makes, behind one port so tests fake it at the Cargo boundary.
- * Each resolves to the run's `runContext.action`: an array for list actions, an object for Jev.
+ * A connector call resolves to the run's `runContext.action`: an array for list actions, an
+ * object for Jev. A tool resolves to the whole run context.
  */
 export type ActionRunner = {
   runConnector: (
@@ -10,8 +11,10 @@ export type ActionRunner = {
     actionSlug: string,
     data: Record<string, unknown>
   ) => Promise<unknown>;
-  /** A Cargo preset tool by template slug, such as `email_waterfall`. Resolves to the run context. */
+  /** A Cargo preset tool by template slug, such as `email_waterfall`. */
   runTool: (templateSlug: string, data: Record<string, unknown>) => Promise<unknown>;
+  /** Credits the runs so far used, as Cargo reported them. */
+  getCreditsUsed: () => number;
 };
 
 export type PipelineDependencies = {
@@ -20,14 +23,24 @@ export type PipelineDependencies = {
   waitForX: () => Promise<void>;
   /** How retries wait. Tests pass one that does not. */
   sleep?: (milliseconds: number) => Promise<void>;
+  getNow: () => Date;
 };
 
 export type AnalyzeOptions = {
-  /** Who to judge buyers for. Null infers it from the post author's profile. */
+  /** Who to sort buyers for. Null infers it from the post author's profile. */
   sellsTo: string | null;
-  /** Signed in only, on the person's own credits. */
-  shouldEnrich: boolean;
-  getNow: () => Date;
-  /** Told as the read moves on, for the live progress line. */
+  /** Public reads write paraphrases for the blurred rows; signed-in reads show the words. */
+  shouldParaphrase: boolean;
+  /** Told as the read moves on, for the reading screen. */
   onProgress?: (progress: ReadProgress) => void;
+  /** Told once the post itself is read, before anyone is sorted. */
+  onPost?: (post: PostCard) => void;
 };
+
+/** X would not give the post: deleted, private, protected, or a link to something else. */
+export class PostNotReadableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'PostNotReadableError';
+  }
+}

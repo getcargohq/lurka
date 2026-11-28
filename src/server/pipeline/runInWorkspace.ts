@@ -1,30 +1,35 @@
 import 'server-only';
 import type { Api } from '@cargo-ai/api';
 import { createPacer } from '../../lib/concurrency';
-import type { JudgedPerson, PostAnalysis, ReadProgress } from '../../types';
+import { peopleConfig } from '../../lib/realreachConfig';
+import type { JudgedPerson, PostAnalysis } from '../../types';
 import { analyzePost } from './analyzePost';
 import { createCargoActionRunner } from './cargoActionRunner';
-import { enrichBuyers } from './enrich';
+import { findEmails } from './findEmails';
+import type { AnalyzeOptions } from './pipeline.types';
 
-/** The `x` connector allows 10 calls a second. */
-const xCallsPerSecond = 10;
-
-type RunOptions = {
-  sellsTo: string | null;
-  shouldEnrich: boolean;
-  onProgress?: (progress: ReadProgress) => void;
-};
-
-/** The whole pipeline for a post, as the Cargo user behind `api`. */
-export function runPipeline(api: Api, postID: string, options: RunOptions): Promise<PostAnalysis> {
+/** The whole read of a post, as the Cargo user behind `api`. */
+export function runPipeline(
+  api: Api,
+  postID: string,
+  options: AnalyzeOptions
+): Promise<PostAnalysis> {
   return analyzePost(
-    { runner: createCargoActionRunner(api), waitForX: createPacer(xCallsPerSecond).wait },
+    {
+      runner: createCargoActionRunner(api),
+      waitForX: createPacer(peopleConfig.xCallsPerSecond).wait,
+      getNow: () => new Date()
+    },
     postID,
-    { ...options, getNow: () => new Date() }
+    options
   );
 }
 
-/** Only the work emails, for people already judged: what signing in adds to a public read. */
-export function runEnrichment(api: Api, people: JudgedPerson[]): Promise<JudgedPerson[]> {
-  return enrichBuyers(createCargoActionRunner(api), people);
+/** The buyers' work emails, in the workspace behind `api`, each answer told as it lands. */
+export function runEmailLookups(
+  api: Api,
+  people: JudgedPerson[],
+  onAnswer: (handle: string, email: string) => Promise<void>
+): Promise<void> {
+  return findEmails(createCargoActionRunner(api), people, onAnswer);
 }

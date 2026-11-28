@@ -1,0 +1,75 @@
+import { collectEngagers, getListLimit, keepQuotes, keepReplies } from '../../lib/engagement';
+import {
+  findPostInComments,
+  parseRecords,
+  parseWrittenPost,
+  parseXPost,
+  parseXUser
+} from '../../lib/xParsing';
+import type { PostEngagement, XPost } from '../../types';
+import { type PipelineDependencies, PostNotReadableError } from './pipeline.types';
+
+export const postNotReadableMessage =
+  'X did not return that post. Deleted, private and protected posts cannot be read.';
+
+/**
+ * The post and everyone who reposted, replied or quoted it, the three lists read at once.
+ * Likes are private on X, so `getPostLikers` is never called. Replies older than the post and
+ * quotes of other posts are dropped before anyone is sorted.
+ */
+export async function fetchEngagement(
+  dependencies: PipelineDependencies,
+  postID: string
+): Promise<PostEngagement> {
+  const post = await fetchPost(dependencies, postID);
+  const [rawReposters, rawReplies, rawQuotes] = await Promise.all([
+    fetchList(dependencies, 'getRetweeters', postID, post.repostCount),
+    fetchList(dependencies, 'getPostComments', postID, post.replyCount),
+    fetchList(dependencies, 'getQuoteTweets', postID, post.quoteCount)
+  ]);
+  const reposters = rawReposters.map(parseXUser).filter((user) => user.handle !== '');
+  const replies = keepReplies(rawReplies.map(parseWrittenPost), post);
+  const quotes = keepQuotes(rawQuotes.map(parseWrittenPost), post.postID);
+  return {
+    post,
+    repostCount: reposters.length,
+    replyCount: replies.length,
+    quoteCount: quotes.length,
+    people: collectEngagers({ post, reposters, replies, quotes })
+  };
+}
+
+/**
+ * `getPostDetails`, and when it fails or answers without the post (it answered "No post" for
+ * every post on 2026-11-28), the post as the first item of `getPostComments`.
+ */
+async function fetchPost(dependencies: PipelineDependencies, postID: string): Promise<XPost> {
+  const { runner, waitForX } = dependencies;
+  await waitForX();
+  const details = await runner
+    .runConnector('x', 'getPostDetails', { tweetId: postID })
+    .then(parseXPost)
+    .catch(() => null);
+  if (details !== null && details.postID === postID) return details;
+  await waitForX();
+  const comments = await runner
+    .runConnector('x', 'getPostComments', { tweetId: postID, limit: 5 })
+    .then(parseRecords)
+    .catch(() => []);
+  const fromComments = findPostInComments(comments, postID);
+  if (fromComments === null) throw new PostNotReadableError(postNotReadableMessage);
+  return fromComments;
+}
+
+async function fetchList(
+  { runner, waitForX }: PipelineDependencies,
+  actionSlug: string,
+  postID: string,
+  count: number
+): Promise<unknown[]> {
+  if (count <= 0) return [];
+  await waitForX();
+  return parseRecords(
+    await runner.runConnector('x', actionSlug, { tweetId: postID, limit: getListLimit(count) })
+  );
+}
