@@ -14,7 +14,7 @@ import { BlurredBuyerRow } from '@/product/BlurredBuyerRow';
 import { SortedByTypeSafe, TypeSafeName } from '@/product/Brand';
 import { Crowd } from '@/product/Crowd';
 import { PersonAvatar } from '@/product/PersonAvatar';
-import type { PostSummary } from '@/types';
+import type { Leaderboard, PostSummary } from '@/types';
 import { PasteBox } from './PasteBox';
 
 type LandingProps = {
@@ -24,11 +24,13 @@ type LandingProps = {
   others: PostSummary[];
   /** Posts checked publicly in the last seven days. */
   weeklyCheckCount: number;
+  /** This week's board: its top three show on the page. */
+  board: Leaderboard;
   now: number;
 };
 
 /** The public home page: the paste box, a real answer as proof, recent answers, and the FAQ. */
-export const Landing = ({ featured, others, weeklyCheckCount, now }: LandingProps) => (
+export const Landing = ({ featured, others, weeklyCheckCount, board, now }: LandingProps) => (
   <>
     <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-4 pb-14 md:grid-cols-2 md:gap-14 md:px-8 md:pt-12 md:pb-20">
       <div className="flex flex-col gap-5 md:gap-6">
@@ -40,6 +42,15 @@ export const Landing = ({ featured, others, weeklyCheckCount, now }: LandingProp
           how many could buy from you. About a minute, free, no sign-up.
         </p>
         <PasteBox />
+        {featured !== null ? (
+          <Link
+            href={buildResultPath(featured.post.postID)}
+            className="inline-flex w-fit items-center gap-1.5 rounded-sm text-sm font-medium underline-offset-4 hover:underline"
+          >
+            No post handy? See a real answer
+            <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+          </Link>
+        ) : null}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
           <SortedByTypeSafe />
           <span>Counts only, never names</span>
@@ -58,10 +69,129 @@ export const Landing = ({ featured, others, weeklyCheckCount, now }: LandingProp
     </section>
     {others.length > 0 ? <RecentReads summaries={others} now={now} /> : null}
     <HowItWorks />
+    {featured !== null ? <ShareCardSection summary={featured} /> : null}
+    <BoardTeaser board={board} />
     <PrivacyPanel />
     <Questions />
   </>
 );
+
+/**
+ * What people post: the answer's own card for X, so the reward is visible before anyone pastes
+ * a link. It is the real card of the post shown as proof above.
+ */
+const ShareCardSection = ({ summary }: { summary: PostSummary }) => (
+  <section aria-labelledby="share-heading" className="mx-auto max-w-6xl px-4 pb-16 md:px-8">
+    <div className="grid items-center gap-8 rounded-3xl border bg-card p-6 md:grid-cols-5 md:gap-12 md:p-10">
+      <div className="flex min-w-0 flex-col gap-4 md:col-span-2">
+        <h2 id="share-heading" className="text-3xl font-semibold tracking-tight text-balance">
+          Post your number
+        </h2>
+        <p className="max-w-md text-pretty text-secondary-foreground">
+          Every answer comes with a card made for X: how many could buy, out of everyone who
+          engaged. People see it in their feed and check their own post.
+        </p>
+        <Link
+          href={buildResultPath(summary.post.postID)}
+          className="inline-flex w-fit items-center gap-1.5 rounded-sm text-sm font-medium underline-offset-4 hover:underline"
+        >
+          See this answer
+          <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+      {/* biome-ignore lint/performance/noImgElement: a generated share card, already sized for X */}
+      <img
+        src={`${buildResultPath(summary.post.postID)}/opengraph-image`}
+        alt={`The share card: ${formatCount(summary.breakdown.couldBuy)} could buy, of ${formatCount(summary.counts.engaged)} who engaged with @${summary.post.authorHandle}'s post.`}
+        width={1200}
+        height={630}
+        loading="lazy"
+        className="h-auto w-full min-w-0 rounded-2xl border md:col-span-3"
+      />
+    </div>
+  </section>
+);
+
+/** This week's top three, and a way to the full board: a reason to check before Monday. */
+const BoardTeaser = ({ board }: { board: Leaderboard }) => {
+  const shown = board.posts.slice(0, 3);
+  const openSpots = Math.max(0, 3 - shown.length);
+  return (
+    <section aria-labelledby="board-heading" className="mx-auto max-w-6xl px-4 pb-16 md:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h2 id="board-heading" className="text-3xl font-semibold tracking-tight text-balance">
+          This week's board
+        </h2>
+        <Link
+          href={leaderboardPath}
+          className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium underline-offset-4 hover:underline"
+        >
+          See the full board
+          <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+      <p className="mt-2 max-w-xl text-pretty text-secondary-foreground">
+        The posts that reached the most people who could buy. It starts over every Monday.
+      </p>
+      <ol className="mt-5 overflow-hidden rounded-2xl border bg-card">
+        {shown.map((entry) => (
+          <li
+            key={entry.post.postID}
+            className="relative flex items-center gap-3 border-b px-4 py-3.5 last:border-b-0 md:px-5"
+          >
+            <span
+              className={
+                entry.rank === 1
+                  ? 'w-5 text-sm font-semibold text-buyer-text tabular-nums'
+                  : 'w-5 text-sm font-semibold text-muted-foreground tabular-nums'
+              }
+            >
+              {entry.rank}
+            </span>
+            <PersonAvatar
+              name={entry.post.authorName !== '' ? entry.post.authorName : entry.post.authorHandle}
+              seed={entry.post.authorHandle}
+              picture={entry.post.authorImageURL}
+              size="md"
+              isInk
+            />
+            <span className="flex min-w-0 flex-1 flex-col leading-snug">
+              <Link
+                href={buildResultPath(entry.post.postID)}
+                className="truncate rounded-sm text-sm font-semibold after:absolute after:inset-0 hover:underline"
+              >
+                @{entry.post.authorHandle}
+              </Link>
+              <span className="truncate text-xs text-muted-foreground">
+                {summarizePostText(entry.post.text, 80)}
+              </span>
+            </span>
+            <span className="flex items-baseline gap-1.5">
+              <b className="text-lg font-semibold text-buyer-text tabular-nums">
+                {formatCount(entry.couldBuy)}
+              </b>
+              <span className="text-xs text-muted-foreground">could buy</span>
+            </span>
+          </li>
+        ))}
+        {Array.from({ length: openSpots }, (_, index) => (
+          <li
+            // biome-ignore lint/suspicious/noArrayIndexKey: open spots have nothing else to key on
+            key={`open-${index}`}
+            className="flex items-center gap-3 border-b px-4 py-3.5 text-sm text-muted-foreground last:border-b-0 md:px-5"
+          >
+            <span className="w-5 font-semibold tabular-nums">{shown.length + index + 1}</span>
+            <span
+              className="size-8 shrink-0 rounded-full border border-dashed"
+              aria-hidden="true"
+            />
+            Open spot. Paste your post above.
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+};
 
 /** A real public answer: the views, the number who could buy, the crowd, and blurred rows. */
 const ProofCard = ({ summary, now }: { summary: PostSummary; now: number }) => {

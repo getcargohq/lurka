@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { appPostsPath, homePath, leaderboardPath } from '@/lib/routes';
 import { LurkaMark } from '@/product/Brand';
+import { ThemeToggle } from '@/product/ThemeToggle';
 import type { FrameAccount } from '@/types';
 
 type PublicFrameProps = {
@@ -45,6 +46,7 @@ export const PublicFrame = ({ account, children, footer = 'full' }: PublicFrameP
         ))}
       </nav>
       <div className="ml-auto flex items-center gap-1.5">
+        <ThemeToggle />
         {account.isSignedIn === true ? (
           <Button asChild variant="outline" size="sm">
             <Link href={appPostsPath}>Open Lurka</Link>

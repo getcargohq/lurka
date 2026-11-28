@@ -1,13 +1,19 @@
 import { Landing } from '@/product/Landing';
 import { PublicFrame } from '@/product/PublicFrame';
-import { getRecentPublicReads, getWeeklyCheckCount } from '@/server/data/publicResults';
+import {
+  getRecentPublicReads,
+  getWeeklyCheckCount,
+  getWeeklyLeaderboard
+} from '@/server/data/publicResults';
 import { getFrameAccount } from '@/server/frameAccount';
 
 export default async function HomeRoute() {
-  const [account, weeklyCheckCount, recent] = await Promise.all([
+  const now = Date.now();
+  const [account, weeklyCheckCount, recent, board] = await Promise.all([
     getFrameAccount('/app/posts'),
     getWeeklyCheckCount(),
-    getRecentPublicReads()
+    getRecentPublicReads(),
+    getWeeklyLeaderboard(now)
   ]);
   return (
     <PublicFrame account={account}>
@@ -15,7 +21,8 @@ export default async function HomeRoute() {
         featured={recent.featured}
         others={recent.others}
         weeklyCheckCount={weeklyCheckCount}
-        now={Date.now()}
+        board={board}
+        now={now}
       />
     </PublicFrame>
   );

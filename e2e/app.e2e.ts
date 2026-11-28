@@ -66,11 +66,11 @@ test.describe('signed in on test fixtures', () => {
   test('Posts: the composer checks a post and the table opens it', async ({ page }) => {
     await signIn(page, '/app/posts');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Posts 7');
-    await page.getByLabel('A link to any post on X').fill('https://x.com/someone/status/12345');
+    await page.getByLabel('A link to a post on X').fill('https://x.com/someone/status/12345');
     await page.getByRole('button', { name: 'Check', exact: true }).click();
     await expect(page.getByText('Test fixtures have seven posts')).toBeVisible();
     await page
-      .getByLabel('A link to any post on X')
+      .getByLabel('A link to a post on X')
       .fill(`https://x.com/aureeaubert/status/${launchID}`);
     await page.getByRole('button', { name: 'Check', exact: true }).click();
     await expect(page).toHaveURL(`/app/posts/${launchID}`);

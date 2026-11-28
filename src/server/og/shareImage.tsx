@@ -7,6 +7,7 @@ import { buildCrowd } from '../../lib/crowd';
 import { formatCompact, formatCount, formatShortDate } from '../../lib/format';
 import type { PostSummary } from '../../types';
 import { getPublicResult } from '../data/publicResults';
+import { getAuthorPhoto } from './authorPhoto';
 
 export const shareImageSize = { width: 1200, height: 630 };
 
@@ -124,7 +125,7 @@ const Footer = () => (
 );
 
 /** The share card: the number who could buy as the hero, the crowd beside it, never a name. */
-const ShareCard = ({ summary }: { summary: PostSummary }) => {
+const ShareCard = ({ summary, photo }: { summary: PostSummary; photo: string }) => {
   const { post, breakdown, counts } = summary;
   const context =
     post.viewCount > 0
@@ -153,21 +154,32 @@ const ShareCard = ({ summary }: { summary: PostSummary }) => {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 24 }}>
-          <div
-            style={{
-              display: 'flex',
-              width: 48,
-              height: 48,
-              borderRadius: 999,
-              background: colors.ink,
-              color: colors.light,
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 600
-            }}
-          >
-            {post.authorHandle.charAt(0).toUpperCase()}
-          </div>
+          {photo !== '' ? (
+            // biome-ignore lint/performance/noImgElement: the card renderer only draws plain img
+            <img
+              src={photo}
+              alt=""
+              width={48}
+              height={48}
+              style={{ borderRadius: 999, objectFit: 'cover' }}
+            />
+          ) : (
+            <div
+              style={{
+                display: 'flex',
+                width: 48,
+                height: 48,
+                borderRadius: 999,
+                background: colors.ink,
+                color: colors.light,
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: 600
+              }}
+            >
+              {post.authorHandle.charAt(0).toUpperCase()}
+            </div>
+          )}
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <span style={{ fontWeight: 600 }}>@{post.authorHandle}</span>
             <span style={{ color: colors.secondary, fontSize: 20 }}>
@@ -271,10 +283,13 @@ const BrandCard = () => (
 /** The 1200 by 630 card a shared answer shows on X. */
 export async function renderShareImage(postID: string): Promise<ImageResponse> {
   const [result, fonts] = await Promise.all([getPublicResult(postID), loadFonts()]);
-  return new ImageResponse(
-    result.outcome === 'done' ? <ShareCard summary={result.summary} /> : <BrandCard />,
-    { ...shareImageSize, fonts }
-  );
+  if (result.outcome !== 'done')
+    return new ImageResponse(<BrandCard />, { ...shareImageSize, fonts });
+  const photo = await getAuthorPhoto(result.summary.post.authorImageURL);
+  return new ImageResponse(<ShareCard summary={result.summary} photo={photo} />, {
+    ...shareImageSize,
+    fonts
+  });
 }
 
 /** The 1200 by 630 card the home page shows when shared. */

@@ -19,4 +19,16 @@ test.describe('theme', () => {
     await page.getByRole('menuitem', { name: 'Light mode' }).click();
     await expect(page.locator('html')).not.toHaveClass(/dark/);
   });
+
+  test('the public header switches the theme in one click, and it sticks', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
+    await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.reload();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.getByRole('button', { name: 'Switch to light mode' }).click();
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
+  });
 });
