@@ -3,20 +3,25 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { getCargoAuth } from '@/server/cargo/auth';
 import { workspaceCookie } from '@/server/cargo/workspaceCookie';
 import { isDemo } from '@/server/mode';
+import { requestPathHeader } from '@/server/requestPath';
 
 /**
  * Mounts Sign in with Cargo (/auth/client.json, /auth/login, /auth/callback,
  * /auth/logout) and keeps the session rolling. Signing out also forgets the
  * workspace picked. Who may see a page is the page's call: /app sends anyone
- * signed out to Cargo sign-in.
+ * signed out to Cargo sign-in, back to the path this proxy passes on.
  *
  * An expiring access token is refreshed here, where the new cookie can be
  * written: Server Components cannot set cookies. The new cookie also goes on
  * this request, so the pages it renders read the fresh token.
  */
 export async function proxy(request: NextRequest) {
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set(requestPathHeader, `${request.nextUrl.pathname}${request.nextUrl.search}`);
   const auth = getCargoAuth();
-  if (isDemo() === true || auth === undefined) return NextResponse.next();
+  if (isDemo() === true || auth === undefined) {
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
 
   const authResponse = await auth.handleRequest(request);
   if (authResponse !== undefined) {
@@ -29,10 +34,10 @@ export async function proxy(request: NextRequest) {
   }
 
   const { sessionCookie } = await auth.refreshSession(request.headers.get('cookie'));
-  if (sessionCookie === undefined) return NextResponse.next();
+  if (sessionCookie === undefined)
+    return NextResponse.next({ request: { headers: requestHeaders } });
 
   request.cookies.set(SESSION_COOKIE, sessionCookie.value);
-  const requestHeaders = new Headers(request.headers);
   requestHeaders.set('cookie', request.cookies.toString());
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.append('set-cookie', sessionCookie.setCookie);

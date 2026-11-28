@@ -1,15 +1,15 @@
 import 'server-only';
 import { type Api, buildApi } from '@cargo-ai/api';
-import { readCargoApiURL, readHostedToken, readHostedWorkspaceUuid } from './settings';
+import { getCargoApiURL, getHostedToken, getHostedWorkspaceUuid } from './settings';
 
 /** The hosted workspace public pages read posts in, or undefined when no token is set. */
 export function buildHostedApi(): Api | undefined {
-  const accessToken = readHostedToken();
+  const accessToken = getHostedToken();
   if (accessToken === undefined) return undefined;
   return buildApi({
-    baseUrl: readCargoApiURL(),
+    baseUrl: getCargoApiURL(),
     accessToken,
-    workspaceUuid: readHostedWorkspaceUuid(),
+    workspaceUuid: getHostedWorkspaceUuid(),
     origin: { name: 'realreach', version: '0.1.0' }
   });
 }

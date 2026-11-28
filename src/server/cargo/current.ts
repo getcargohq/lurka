@@ -9,7 +9,7 @@ import { isDemo } from '../mode';
 import { getCargoAccessToken } from './auth';
 import { buildCargoApi } from './client';
 import { getSelectedWorkspaceUuid } from './selection';
-import { readAppURL, readCargoApiURL } from './settings';
+import { getAppURL, getCargoApiURL } from './settings';
 
 type Current =
   | { outcome: 'demo' }
@@ -21,10 +21,10 @@ type Current =
 export function buildStateSession(accessToken: string, workspaceUuid: string): StateSession {
   return {
     api: buildCargoApi(accessToken, workspaceUuid),
-    apiURL: readCargoApiURL(),
+    apiURL: getCargoApiURL(),
     accessToken,
     workspaceUuid,
-    appURL: readAppURL()
+    appURL: getAppURL()
   };
 }
 

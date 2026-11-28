@@ -3,7 +3,7 @@ import type { Api } from '@cargo-ai/api';
 import type { DeployOutcome } from '../../../../lib/stateDeploy';
 import { engagerModelSlug } from '../engagerColumns';
 import { runDeploy } from './runDeploy';
-import { ensureState, readStateRecord, writeStateRecord } from './stateRecord';
+import { ensureState, getStateRecord, writeStateRecord } from './stateRecord';
 
 export type StateSession = {
   api: Api;
@@ -19,13 +19,13 @@ const stateVersion =
 
 /** Whether the workspace has the model this version of the app declares. */
 export async function isStateCurrent(session: StateSession): Promise<boolean> {
-  const record = await readStateRecord(session.api);
+  const record = await getStateRecord(session.api);
   return record !== null && record.version === stateVersion;
 }
 
 /** Whether Realreach was ever deployed in the workspace. A record without a version has not finished. */
 export async function isStateDeployed(api: Api): Promise<boolean> {
-  const record = await readStateRecord(api);
+  const record = await getStateRecord(api);
   return record !== null && record.version !== '';
 }
 

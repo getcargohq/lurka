@@ -1,5 +1,6 @@
 import 'server-only';
 import type { Api } from '@cargo-ai/api';
+import { z } from 'zod';
 import type { StateRecord } from '../../../../types';
 
 const stateRecordKey = 'project';
@@ -14,24 +15,20 @@ type StoredState = {
   updatedAt: string | Date;
 };
 
-export async function readStateRecord(api: Api): Promise<StateRecord | null> {
-  const value = await api.oauth.meta.get(stateRecordKey);
-  if (typeof value !== 'object' || value === null) return null;
-  const record = value as Record<string, unknown>;
-  if (typeof record.stateUuid !== 'string' || record.stateUuid === '') return null;
-  return {
-    stateUuid: record.stateUuid,
-    version: typeof record.version === 'string' ? record.version : ''
-  };
+const zodStateRecord = z.object({ stateUuid: z.string().min(1), version: z.string().catch('') });
+
+export async function getStateRecord(api: Api): Promise<StateRecord | null> {
+  const parsed = zodStateRecord.safeParse(await api.oauth.meta.get(stateRecordKey));
+  return parsed.success === true ? parsed.data : null;
 }
 
 export function writeStateRecord(api: Api, record: StateRecord): Promise<void> {
   return api.oauth.meta.set({ key: stateRecordKey, value: record });
 }
 
-function hasStateMarker(contents: Record<string, unknown>): boolean {
-  const resources = contents.resources;
-  return typeof resources === 'object' && resources !== null && stateMarker in resources;
+function checkHasStateMarker(contents: Record<string, unknown>): boolean {
+  const parsed = z.object({ resources: z.record(z.string(), z.unknown()) }).safeParse(contents);
+  return parsed.success === true && stateMarker in parsed.data.resources;
 }
 
 /**
@@ -40,7 +37,7 @@ function hasStateMarker(contents: Record<string, unknown>): boolean {
  */
 export function findExistingState(states: StoredState[], workspaceUuid: string): string | null {
   const matching = states
-    .filter((state) => state.workspaceUuid === workspaceUuid && hasStateMarker(state.contents))
+    .filter((state) => state.workspaceUuid === workspaceUuid && checkHasStateMarker(state.contents))
     .sort(
       (left, right) => new Date(right.updatedAt).getTime() - new Date(left.updatedAt).getTime()
     );
@@ -49,7 +46,7 @@ export function findExistingState(states: StoredState[], workspaceUuid: string):
 
 /** The state this workspace deploys into: the one in the meta, an existing one, or a new one. */
 export async function ensureState(api: Api, workspaceUuid: string): Promise<StateRecord> {
-  const stored = await readStateRecord(api);
+  const stored = await getStateRecord(api);
   if (stored !== null) return stored;
   const { states } = await api.workspaceManagement.state.all();
   const existing = findExistingState(states, workspaceUuid);

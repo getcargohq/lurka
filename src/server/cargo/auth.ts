@@ -3,7 +3,7 @@ import { type Auth, buildAuth, type Session } from '@cargo-ai/auth';
 import { headers } from 'next/headers';
 import { cache } from 'react';
 import type { CargoUser } from '../../types';
-import { readAppURL, readCargoApiURL, readCargoAuthIssuer, readSessionSecret } from './settings';
+import { getAppURL, getCargoApiURL, getCargoAuthIssuer, getSessionSecret } from './settings';
 
 /**
  * Sign in with Cargo: the app is known to Cargo by the metadata document it
@@ -25,22 +25,22 @@ const scope = [
   'billing:read'
 ];
 
-let cargoAuth: Auth | undefined;
+const shared: { auth: Auth | undefined } = { auth: undefined };
 
 export function getCargoAuth(): Auth | undefined {
-  if (cargoAuth !== undefined) return cargoAuth;
-  const sessionSecret = readSessionSecret();
-  const appUrl = readAppURL();
+  if (shared.auth !== undefined) return shared.auth;
+  const sessionSecret = getSessionSecret();
+  const appUrl = getAppURL();
   if (sessionSecret === undefined || appUrl === undefined) return undefined;
-  cargoAuth = buildAuth({
+  shared.auth = buildAuth({
     appUrl,
     appName: 'Realreach',
     scope,
     sessionSecret,
-    issuer: readCargoAuthIssuer(),
-    apiUrl: readCargoApiURL()
+    issuer: getCargoAuthIssuer(),
+    apiUrl: getCargoApiURL()
   });
-  return cargoAuth;
+  return shared.auth;
 }
 
 /**

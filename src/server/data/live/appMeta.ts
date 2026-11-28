@@ -1,44 +1,53 @@
 import 'server-only';
 import type { Api } from '@cargo-ai/api';
+import { z } from 'zod';
 import type { ReadPost } from '../../../types';
 
-/** The signed-in history, kept in the Cargo app meta, as Tiltly keeps its settings. */
-const metaKeys = { posts: 'posts' } as const;
+/** The signed-in list of posts, kept in the Cargo app meta, as Tiltly keeps its settings. */
+const postsKey = 'posts';
 
 /** The posts list keeps the latest ones only. */
-export const readPostsLimit = 50;
+export const postsLimit = 50;
 
-function asRecord(value: unknown): Record<string, unknown> {
-  return typeof value === 'object' && value !== null && Array.isArray(value) === false
-    ? (value as Record<string, unknown>)
-    : {};
-}
+const zodReadPost = z.object({
+  post: z.object({
+    postID: z.string(),
+    text: z.string(),
+    createdAt: z.string(),
+    viewCount: z.number(),
+    replyCount: z.number().catch(0),
+    repostCount: z.number().catch(0),
+    quoteCount: z.number().catch(0),
+    authorHandle: z.string(),
+    authorName: z.string(),
+    authorImageURL: z.string().catch('')
+  }),
+  buyerCount: z.number(),
+  peopleCount: z.number(),
+  sellsTo: z.string(),
+  judgedAt: z.string()
+});
 
-function isReadPost(value: unknown): value is ReadPost {
-  const record = asRecord(value);
-  return (
-    typeof asRecord(record.post).postID === 'string' &&
-    typeof record.buyerCount === 'number' &&
-    typeof record.peopleCount === 'number' &&
-    typeof record.sellsTo === 'string' &&
-    typeof record.judgedAt === 'string'
-  );
-}
-
-export async function readReadPosts(api: Api): Promise<ReadPost[]> {
-  const stored = asRecord(await api.oauth.meta.get(metaKeys.posts)).posts;
-  return Array.isArray(stored) === true ? (stored as unknown[]).filter(isReadPost) : [];
+export async function getReadPosts(api: Api): Promise<ReadPost[]> {
+  const stored = z
+    .object({ posts: z.array(z.unknown()) })
+    .catch({ posts: [] })
+    .parse(await api.oauth.meta.get(postsKey));
+  return stored.posts.flatMap((value) => {
+    const parsed = zodReadPost.safeParse(value);
+    return parsed.success === true ? [parsed.data] : [];
+  });
 }
 
 /** Puts a post first in the list, replacing an earlier read of the same post. */
 export function addReadPost(posts: ReadPost[], added: ReadPost): ReadPost[] {
   return [added, ...posts.filter((entry) => entry.post.postID !== added.post.postID)].slice(
     0,
-    readPostsLimit
+    postsLimit
   );
 }
 
 export async function rememberReadPost(api: Api, added: ReadPost): Promise<void> {
-  const posts = addReadPost(await readReadPosts(api), added);
-  await api.oauth.meta.set({ key: metaKeys.posts, value: { posts } });
+  const posts = addReadPost(await getReadPosts(api), added);
+  await api.oauth.meta.set({ key: postsKey, value: { posts } });
 }

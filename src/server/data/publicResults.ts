@@ -1,109 +1,143 @@
 import 'server-only';
 import { after } from 'next/server';
+import { planRead, toPublicResult } from '../../lib/reading';
 import { toSummary } from '../../lib/summary';
 import { throttleLatest } from '../../lib/throttle';
-import type { PostAnalysis, PublicResult, ReadProgress, StoredPublicRun } from '../../types';
+import type {
+  PostAnalysis,
+  PostCard,
+  PublicResult,
+  ReadProgress,
+  StoredPublicRun
+} from '../../types';
 import { buildHostedApi } from '../cargo/hosted';
-import { readPublicDailyCap } from '../cargo/settings';
+import { getPublicDailyCap, getVisitorDailyCap } from '../cargo/settings';
 import { isDemo } from '../mode';
+import { PostNotReadableError } from '../pipeline/pipeline.types';
 import { runPipeline } from '../pipeline/runInWorkspace';
 import { getResultStore } from '../store/fileResultStore';
-import { examplePostID, exampleSummary } from './demo/fixture';
-import { canStartRun, describeRunError } from './runState';
+import { getVisitorKey } from '../visitor';
+import { checkIsDemoPost, demoOnlyMessage, getDemoPublicResult } from './demo';
+import { describeRunError } from './runState';
 
 export type PublicStart =
   | { outcome: 'started' }
-  | { outcome: 'readAlready' }
+  | { outcome: 'answered' }
   | { outcome: 'refused'; message: string };
 
 export const hostedReaderOffMessage =
-  'Public reads are off on this server. Sign in with Cargo to read the post in your own workspace.';
+  'Public checks are off on this server. Sign in with Cargo to check the post in your own workspace.';
 
 export const dailyCapMessage =
-  'Today’s free public reads are used up. Sign in with Cargo to read it in your own workspace, or come back tomorrow.';
+  'Today’s free checks are used up. Sign in with Cargo to check it in your own workspace, or come back tomorrow.';
 
-export const demoOnlyExampleMessage =
-  'The demo has one post: Cargo’s own launch. Run the app with Cargo to read any post.';
-
-function publicKey(postID: string): string {
-  return `public:${postID}`;
-}
-
-/** The people behind a public summary: kept on the server, never sent to a signed-out browser. */
-function publicPeopleKey(postID: string): string {
-  return `public-people:${postID}`;
-}
+export const visitorCapMessage =
+  'You have used today’s free checks. Sign in with Cargo to check more posts in your own workspace.';
 
 /** How often a running read writes its progress. */
 const progressGapMilliseconds = 1000;
 
-/** The judged people of a public read, for signing in to unlock without reading again. */
-export function readPublicAnalysis(postID: string): Promise<PostAnalysis | null> {
+const publicKey = (postID: string) => `public:${postID}`;
+
+/** The sorted people behind a public answer: kept on the server, never sent to a browser. */
+const publicPeopleKey = (postID: string) => `public-people:${postID}`;
+
+const dailyBucket = (day: string) => `public:${day}`;
+
+/** The sorted people of a public read, so signing in unlocks them without reading again. */
+export function getPublicAnalysis(postID: string): Promise<PostAnalysis | null> {
+  if (isDemo() === true) return Promise.resolve(null);
   return getResultStore().read<PostAnalysis>(publicPeopleKey(postID));
 }
 
-function toPublicResult(run: StoredPublicRun | null): PublicResult {
-  if (run === null) return { outcome: 'notRead' };
-  if (run.status === 'running') {
-    return { outcome: 'running', startedAt: run.startedAt, progress: run.progress };
-  }
-  if (run.status === 'failed') return { outcome: 'failed', message: run.message };
-  return { outcome: 'done', summary: run.result };
-}
-
-export async function getPublicResult(postID: string): Promise<PublicResult> {
-  if (isDemo() === true) {
-    return postID === examplePostID
-      ? { outcome: 'done', summary: exampleSummary }
-      : { outcome: 'failed', message: demoOnlyExampleMessage };
-  }
+/**
+ * The public answer for a post. On demo data `demoStartedAt` replays the reading screen from
+ * when the visitor pasted the link.
+ */
+export async function getPublicResult(
+  postID: string,
+  demoStartedAt: number | null
+): Promise<PublicResult> {
+  if (isDemo() === true) return getDemoPublicResult(postID, demoStartedAt, Date.now());
   return toPublicResult(await getResultStore().read<StoredPublicRun>(publicKey(postID)));
 }
 
+/** Posts checked publicly in the last seven days, or null on demo data where nobody checks. */
+export async function getWeeklyCheckCount(): Promise<number | null> {
+  if (isDemo() === true) return null;
+  const store = getResultStore();
+  const days = Array.from({ length: 7 }, (_, index) =>
+    new Date(Date.now() - index * 86_400_000).toISOString().slice(0, 10)
+  );
+  const counts = await Promise.all(days.map((day) => store.count(dailyBucket(day))));
+  return counts.reduce((sum, count) => sum + count, 0);
+}
+
 /**
- * Starts reading a post in the hosted workspace, after the response so the page can show
- * progress. Each post is read once and cached; new posts count against the daily cap.
+ * Starts reading a post in the hosted workspace, after the response, so the page can show the
+ * read as it goes. Each post is read once and cached; a new post counts against the daily cap
+ * and the visitor's own cap.
  */
 export async function startPublicRead(postID: string): Promise<PublicStart> {
   if (isDemo() === true) {
-    return postID === examplePostID
-      ? { outcome: 'readAlready' }
-      : { outcome: 'refused', message: demoOnlyExampleMessage };
+    return checkIsDemoPost(postID) === true
+      ? { outcome: 'started' }
+      : { outcome: 'refused', message: demoOnlyMessage };
   }
   const store = getResultStore();
   const key = publicKey(postID);
-  const existing = await store.read<StoredPublicRun>(key);
-  if (existing !== null && existing.status === 'done') return { outcome: 'readAlready' };
-  if (canStartRun(existing, Date.now()) === false) return { outcome: 'started' };
+  const plan = planRead(await store.read<StoredPublicRun>(key), Date.now());
+  if (plan === 'answered') return { outcome: 'answered' };
+  if (plan === 'running') return { outcome: 'started' };
   const api = buildHostedApi();
   if (api === undefined) return { outcome: 'refused', message: hostedReaderOffMessage };
-  const today = new Date().toISOString().slice(0, 10);
-  if ((await store.claim(`public:${today}`, readPublicDailyCap())) === false) {
+  const day = new Date().toISOString().slice(0, 10);
+  if ((await store.claim(`visitor:${await getVisitorKey(day)}`, getVisitorDailyCap())) === false) {
+    return { outcome: 'refused', message: visitorCapMessage };
+  }
+  if ((await store.claim(dailyBucket(day), getPublicDailyCap())) === false) {
     return { outcome: 'refused', message: dailyCapMessage };
   }
   const startedAt = new Date().toISOString();
-  await store.write<StoredPublicRun>(key, { status: 'running', startedAt, progress: null });
-  let isFinished = false;
-  // A progress write still waiting must never land on top of the finished result.
+  const running: { post: PostCard | null; isFinished: boolean } = { post: null, isFinished: false };
+  await store.write<StoredPublicRun>(key, {
+    status: 'running',
+    startedAt,
+    post: null,
+    progress: null
+  });
+  // A progress write still waiting must never land on top of the finished answer.
   const writeProgress = throttleLatest((progress: ReadProgress) => {
-    if (isFinished === true) return;
-    void store.write<StoredPublicRun>(key, { status: 'running', startedAt, progress });
+    if (running.isFinished === true) return;
+    void store.write<StoredPublicRun>(key, {
+      status: 'running',
+      startedAt,
+      post: running.post,
+      progress
+    });
   }, progressGapMilliseconds);
   after(async () => {
     try {
       const analysis = await runPipeline(api, postID, {
         sellsTo: null,
-        shouldEnrich: false,
-        onProgress: writeProgress
+        shouldParaphrase: true,
+        onProgress: writeProgress,
+        onPost: (post) => {
+          running.post = post;
+        }
       });
-      isFinished = true;
+      running.isFinished = true;
+      console.info(
+        `Read ${postID} publicly: ${analysis.counts.people} people, ${analysis.breakdown.couldBuy} could buy, ${analysis.creditsUsed} credits.`
+      );
       await store.write<PostAnalysis>(publicPeopleKey(postID), analysis);
-      // The public record is the counts only: a public page never names anyone.
+      // The public record is counts and paraphrases only: a public page never names anyone.
       await store.write<StoredPublicRun>(key, { status: 'done', result: toSummary(analysis) });
     } catch (error) {
-      isFinished = true;
+      running.isFinished = true;
       await store.write<StoredPublicRun>(key, {
         status: 'failed',
+        reason: error instanceof PostNotReadableError ? 'notReadable' : 'failed',
         message: describeRunError(error),
         failedAt: new Date().toISOString()
       });

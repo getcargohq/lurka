@@ -2,14 +2,15 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { z } from 'zod';
 import type { ResultStore } from './resultStore.types';
 
-function chooseCacheFolder(): string {
+function getCacheFolder(): string {
   const folder = process.env.REALREACH_CACHE_DIR;
   return folder !== undefined && folder !== '' ? folder : join(process.cwd(), '.cache');
 }
 
-function nameFile(folder: string, key: string): string {
+function getFileName(folder: string, key: string): string {
   const safe = key.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
   const hash = createHash('sha256').update(key).digest('hex').slice(0, 12);
   return join(folder, `${safe}-${hash}.json`);
@@ -19,13 +20,13 @@ function nameFile(folder: string, key: string): string {
  * Memory first, then a JSON file per key. A file that cannot be written (a read-only
  * deployment) leaves the value in memory only, which is enough for one instance.
  */
-export function createFileResultStore(folder: string = chooseCacheFolder()): ResultStore {
+export function createFileResultStore(folder: string = getCacheFolder()): ResultStore {
   const memory = new Map<string, unknown>();
 
-  const readValue = async (key: string): Promise<unknown> => {
+  const getValue = async (key: string): Promise<unknown> => {
     if (memory.has(key) === true) return memory.get(key);
     try {
-      const value = JSON.parse(await readFile(nameFile(folder, key), 'utf8')) as unknown;
+      const value = JSON.parse(await readFile(getFileName(folder, key), 'utf8')) as unknown;
       memory.set(key, value);
       return value;
     } catch {
@@ -34,44 +35,48 @@ export function createFileResultStore(folder: string = chooseCacheFolder()): Res
   };
 
   // Files are written one after another, so the last value set is the last one on disk.
-  let fileWrites = Promise.resolve();
+  const queues = { fileWrites: Promise.resolve(), claims: Promise.resolve(true) };
 
   const writeValue = (key: string, value: unknown): Promise<void> => {
     memory.set(key, value);
     const serialized = JSON.stringify(value);
-    fileWrites = fileWrites.then(async () => {
+    queues.fileWrites = queues.fileWrites.then(async () => {
       try {
         await mkdir(folder, { recursive: true });
-        await writeFile(nameFile(folder, key), serialized);
+        await writeFile(getFileName(folder, key), serialized);
       } catch (error) {
         console.error(`Kept ${key} in memory only: ${String(error)}`);
       }
     });
-    return fileWrites;
+    return queues.fileWrites;
   };
 
-  let claims = Promise.resolve(true);
+  const countUses = async (bucket: string): Promise<number> =>
+    z
+      .number()
+      .catch(0)
+      .parse(await getValue(`claims:${bucket}`));
 
   return {
-    read: async <Value>(key: string) => (await readValue(key)) as Value | null,
+    read: async <Value>(key: string) => (await getValue(key)) as Value | null,
     write: (key, value) => writeValue(key, value),
     claim: (bucket, cap) => {
       // One claim at a time, so two requests never both take the last slot.
-      claims = claims.then(async () => {
-        const stored = await readValue(`claims:${bucket}`);
-        const used = typeof stored === 'number' ? stored : 0;
+      queues.claims = queues.claims.then(async () => {
+        const used = await countUses(bucket);
         if (used >= cap) return false;
         await writeValue(`claims:${bucket}`, used + 1);
         return true;
       });
-      return claims;
-    }
+      return queues.claims;
+    },
+    count: countUses
   };
 }
 
-let sharedStore: ResultStore | undefined;
+const shared: { store: ResultStore | null } = { store: null };
 
 export function getResultStore(): ResultStore {
-  if (sharedStore === undefined) sharedStore = createFileResultStore();
-  return sharedStore;
+  if (shared.store === null) shared.store = createFileResultStore();
+  return shared.store;
 }

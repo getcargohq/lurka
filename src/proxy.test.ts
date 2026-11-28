@@ -16,13 +16,13 @@ describe('proxy', () => {
       new Response(null, {
         status: 302,
         headers: {
-          location: 'https://signals.test/',
+          location: 'https://realreach.test/',
           'set-cookie': 'auth_session=; Path=/; Max-Age=0'
         }
       })
     );
 
-    const response = await proxy(new NextRequest('https://signals.test/auth/logout'));
+    const response = await proxy(new NextRequest('https://realreach.test/auth/logout'));
 
     expect(response.headers.getSetCookie()).toEqual([
       'auth_session=; Path=/; Max-Age=0',
@@ -34,7 +34,7 @@ describe('proxy', () => {
     auth.handleRequest.mockResolvedValue(undefined);
     auth.refreshSession.mockResolvedValue({ session: undefined, sessionCookie: undefined });
 
-    const response = await proxy(new NextRequest('https://signals.test/app/organizations'));
+    const response = await proxy(new NextRequest('https://realreach.test/app/people'));
 
     expect(response.headers.get('location')).toBeNull();
   });
@@ -47,10 +47,21 @@ describe('proxy', () => {
     });
 
     const response = await proxy(
-      new NextRequest('https://signals.test/', { headers: { cookie: 'auth_session=stale' } })
+      new NextRequest('https://realreach.test/', { headers: { cookie: 'auth_session=stale' } })
     );
 
     expect(response.headers.getSetCookie()).toEqual(['auth_session=fresh; Path=/; HttpOnly']);
     expect(response.headers.get('x-middleware-request-cookie')).toContain('auth_session=fresh');
+  });
+
+  it('passes the path asked for on to the page, for sign-in to come back to', async () => {
+    auth.handleRequest.mockResolvedValue(undefined);
+    auth.refreshSession.mockResolvedValue({ session: undefined, sessionCookie: undefined });
+
+    const response = await proxy(new NextRequest('https://realreach.test/app/people?view=company'));
+
+    expect(response.headers.get('x-middleware-request-x-realreach-path')).toBe(
+      '/app/people?view=company'
+    );
   });
 });

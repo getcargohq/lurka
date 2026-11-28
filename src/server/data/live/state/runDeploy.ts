@@ -6,7 +6,7 @@ import { basename, join } from 'node:path';
 import {
   type DeployOutcome,
   deployVariables,
-  readDeployOutcome
+  parseDeployOutcome
 } from '../../../../lib/stateDeploy';
 
 type DeployRequest = {
@@ -62,22 +62,21 @@ function runScript(folder: string, request: DeployRequest): Promise<DeployOutcom
       stdio: ['ignore', 'pipe', 'pipe'],
       timeout: timeoutMilliseconds
     });
-    let output = '';
-    let errorOutput = '';
+    const outputs = { standard: '', error: '' };
     child.stdout.on('data', (chunk: Buffer) => {
-      output += chunk.toString();
+      outputs.standard += chunk.toString();
     });
     child.stderr.on('data', (chunk: Buffer) => {
-      errorOutput += chunk.toString();
+      outputs.error += chunk.toString();
     });
     child.on('error', (error) => resolveOutcome({ isDeployed: false, error: error.message }));
     child.on('close', () => {
-      const outcome = readDeployOutcome(output);
+      const outcome = parseDeployOutcome(outputs.standard);
       if (outcome !== null) {
         resolveOutcome(outcome);
         return;
       }
-      const errorLines = errorOutput.trim().split('\n');
+      const errorLines = outputs.error.trim().split('\n');
       const lastError = errorLines[errorLines.length - 1];
       resolveOutcome({
         isDeployed: false,

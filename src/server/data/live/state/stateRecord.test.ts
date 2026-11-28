@@ -1,6 +1,6 @@
 import type { Api } from '@cargo-ai/api';
 import { describe, expect, it } from 'vitest';
-import { ensureState, findExistingState, readStateRecord } from './stateRecord';
+import { ensureState, findExistingState, getStateRecord } from './stateRecord';
 
 const workspaceUuid = 'workspace-1';
 
@@ -99,7 +99,7 @@ describe('the state this workspace deploys into', () => {
   });
 
   it('reads nothing usable from an empty or broken record', async () => {
-    expect(await readStateRecord(buildFakeApi({}, []).api)).toBeNull();
-    expect(await readStateRecord(buildFakeApi({ project: { version: 'v1' } }, []).api)).toBeNull();
+    expect(await getStateRecord(buildFakeApi({}, []).api)).toBeNull();
+    expect(await getStateRecord(buildFakeApi({ project: { version: 'v1' } }, []).api)).toBeNull();
   });
 });

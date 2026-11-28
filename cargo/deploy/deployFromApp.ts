@@ -18,7 +18,7 @@ import {
 } from '@cargo-ai/cdk/deploy';
 import { type DeployOutcome, deployVariables } from '../../src/lib/stateDeploy';
 
-function readVariable(name: string): string {
+function getVariable(name: string): string {
   const value = process.env[name];
   if (value === undefined || value === '') throw new Error(`${name} is not set.`);
   return value;
@@ -29,17 +29,17 @@ function describe(error: unknown): string {
 }
 
 async function deployState(): Promise<DeployOutcome> {
-  const workspaceUuid = readVariable(deployVariables.workspaceUuid);
+  const workspaceUuid = getVariable(deployVariables.workspaceUuid);
   const api = buildApi({
-    baseUrl: readVariable(deployVariables.apiURL),
-    accessToken: readVariable(deployVariables.accessToken),
+    baseUrl: getVariable(deployVariables.apiURL),
+    accessToken: getVariable(deployVariables.accessToken),
     workspaceUuid,
     origin: { name: 'realreach', version: '0.1.0' }
   });
   const root = fileURLToPath(new URL('../infra', import.meta.url));
   const backend = cloudStateBackend({
     api,
-    stateUuid: readVariable(deployVariables.stateUuid),
+    stateUuid: getVariable(deployVariables.stateUuid),
     root
   });
   const lease = await backend.acquireLock('deploy');
