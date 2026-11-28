@@ -1,0 +1,73 @@
+import { Button } from '@cargo-ai/ui/primitives/button';
+import { formatCompact, formatCount, formatLongDate } from '@/lib/format';
+import { buildPostURL } from '@/lib/postURL';
+import { SortedByTypeSafe, XLogo } from '@/product/Brand';
+import { Crowd } from '@/product/Crowd';
+import { PersonAvatar } from '@/product/PersonAvatar';
+import type { Breakdown, PostCard } from '@/types';
+
+type PostHeaderCardProps = {
+  post: PostCard;
+  breakdown: Breakdown;
+  peopleCount: number;
+};
+
+/** The post on the left; on the right how many could buy, out of everyone, and the crowd. */
+export const PostHeaderCard = ({ post, breakdown, peopleCount }: PostHeaderCardProps) => {
+  const counts = [
+    { label: 'replies', value: formatCount(post.replyCount) },
+    { label: 'reposts', value: formatCount(post.repostCount) },
+    { label: 'quotes', value: formatCount(post.quoteCount) },
+    { label: 'views', value: formatCompact(post.viewCount) }
+  ];
+  return (
+    <section className="flex flex-col overflow-hidden rounded-2xl border bg-card lg:flex-row">
+      <div className="flex min-w-0 flex-1 flex-col gap-3 px-6 py-5">
+        <div className="flex items-center gap-2.5">
+          <PersonAvatar
+            name={post.authorName}
+            seed={post.authorHandle}
+            picture={post.authorImageURL}
+            size="lg"
+            isInk
+          />
+          <span className="flex min-w-0 flex-col leading-snug">
+            <b className="truncate text-sm font-semibold">
+              {post.authorName !== '' ? post.authorName : `@${post.authorHandle}`}
+            </b>
+            <span className="truncate text-xs text-muted-foreground">
+              @{post.authorHandle} · {formatLongDate(post.createdAt)}
+            </span>
+          </span>
+          <Button asChild variant="outline" size="sm" className="ml-auto">
+            <a href={buildPostURL(post.authorHandle, post.postID)} target="_blank" rel="noreferrer">
+              <XLogo />
+              Open on X
+            </a>
+          </Button>
+        </div>
+        <p className="text-base leading-relaxed">{post.text}</p>
+        <p className="flex flex-wrap gap-x-4.5 gap-y-1 text-sm text-muted-foreground tabular-nums">
+          {counts.map((count) => (
+            <span key={count.label}>
+              <b className="font-semibold text-foreground">{count.value}</b> {count.label}
+            </span>
+          ))}
+        </p>
+      </div>
+      <div className="flex flex-col justify-center gap-3.5 border-t bg-background px-6 py-5 lg:w-85 lg:shrink-0 lg:border-t-0 lg:border-l">
+        <p className="flex items-baseline gap-2">
+          <b className="text-3xl leading-none font-semibold tracking-tight text-buyer-text tabular-nums">
+            {formatCount(breakdown.couldBuy)}
+          </b>
+          <span className="text-sm font-medium">could buy</span>
+          <span className="text-sm text-muted-foreground tabular-nums">
+            of {formatCount(peopleCount)}
+          </span>
+        </p>
+        <Crowd breakdown={breakdown} columns={24} tone="light" gap="tight" />
+        <SortedByTypeSafe className="text-xs" />
+      </div>
+    </section>
+  );
+};

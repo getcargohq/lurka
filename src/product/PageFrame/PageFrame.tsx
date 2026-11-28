@@ -1,0 +1,66 @@
+import { SidebarTrigger } from '@cargo-ai/ui/primitives/sidebar';
+import { ChevronLeftIcon } from 'lucide-react';
+import type { Route } from 'next';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+
+type PageFrameProps = {
+  children: ReactNode;
+  /** The page's name in the phone header. */
+  section: string;
+  title?: string;
+  /** Shown faint after the title: how many there are. */
+  count?: number;
+  description?: ReactNode;
+  actions?: ReactNode;
+  /** The list this page was opened from, linked above the content. */
+  back?: { href: Route; label: string };
+};
+
+/** Every app page: the phone header, then the title, its count and actions, then the page. */
+export const PageFrame = ({
+  children,
+  section,
+  title,
+  count,
+  description,
+  actions,
+  back
+}: PageFrameProps) => (
+  <div className="flex min-h-full flex-col">
+    <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3 md:hidden">
+      <SidebarTrigger />
+      <span className="min-w-0 flex-1 truncate text-sm font-medium">{section}</span>
+    </header>
+    <div className="px-4 pt-7 pb-12 md:px-10">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
+        {back !== undefined ? (
+          <Link
+            href={back.href}
+            className="inline-flex w-fit items-center gap-1 rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ChevronLeftIcon className="size-4" aria-hidden="true" />
+            {back.label}
+          </Link>
+        ) : null}
+        {title !== undefined ? (
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="flex min-w-0 flex-col gap-1">
+              <h1 className="text-2xl font-semibold tracking-tight">
+                {title}{' '}
+                {count !== undefined ? (
+                  <span className="font-medium text-faint tabular-nums">{count}</span>
+                ) : null}
+              </h1>
+              {description !== undefined ? (
+                <p className="text-sm text-muted-foreground">{description}</p>
+              ) : null}
+            </div>
+            {actions !== undefined ? <div className="flex shrink-0 gap-2">{actions}</div> : null}
+          </div>
+        ) : null}
+        {children}
+      </div>
+    </div>
+  </div>
+);

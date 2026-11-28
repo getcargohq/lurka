@@ -1,0 +1,57 @@
+import type { Metadata } from 'next';
+import { getPostPeople } from '@/lib/board';
+import { AutoRefresh } from '@/product/AutoRefresh';
+import { PostPending, PostScreen, UnlockPost } from '@/product/PostScreen';
+import { getBoard, getNow, getWorkspaceResult } from '@/server/data/workspaceData';
+import { requireReadyViewer } from '@/server/guard';
+
+export const metadata: Metadata = { title: 'Post' };
+
+// Unlocking a post reads it and looks up emails after the response: up to a few minutes.
+export const maxDuration = 300;
+
+type PostRouteProps = {
+  params: Promise<{ postId: string }>;
+  searchParams: Promise<{ sellsTo?: string | string[] }>;
+};
+
+export default async function PostRoute({ params, searchParams }: PostRouteProps) {
+  await requireReadyViewer();
+  const [{ postId }, { sellsTo }] = await Promise.all([params, searchParams]);
+  const wanted = sellsTo !== undefined && Array.isArray(sellsTo) === false ? sellsTo : '';
+  const [result, board, now] = await Promise.all([
+    getWorkspaceResult(postId),
+    getBoard(),
+    getNow()
+  ]);
+
+  if (result.outcome === 'done') {
+    const people = getPostPeople(board, postId);
+    const isFindingEmails = people.some((person) => person.emailStatus === 'pending');
+    return (
+      <>
+        {wanted !== '' && wanted !== result.analysis.sellsTo ? (
+          <UnlockPost postID={postId} sellsTo={wanted} />
+        ) : null}
+        {isFindingEmails === true ? <AutoRefresh everyMilliseconds={5000} /> : null}
+        <PostScreen
+          post={result.analysis.post}
+          breakdown={result.analysis.breakdown}
+          peopleCount={result.analysis.counts.people}
+          people={people}
+          now={now}
+        />
+      </>
+    );
+  }
+  return (
+    <>
+      {result.outcome === 'notRead' ? <UnlockPost postID={postId} sellsTo={wanted} /> : null}
+      {result.outcome !== 'failed' ? <AutoRefresh everyMilliseconds={2000} /> : null}
+      <PostPending
+        progress={result.outcome === 'running' ? result.progress : null}
+        failure={result.outcome === 'failed' ? result.message : null}
+      />
+    </>
+  );
+}

@@ -3,7 +3,7 @@
 import { Button } from '@cargo-ai/ui/primitives/button';
 import { LogOut } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { RealreachMark } from '@/product/RealreachMark';
+import { RealreachMark } from '@/product/Brand';
 import { chooseWorkspace, listWorkspaces, setUpWorkspace } from '@/server/actions/onboarding';
 import type { WorkspacePage } from '@/types';
 import { Loading } from './Loading';

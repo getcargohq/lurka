@@ -30,12 +30,12 @@ export const WorkspaceStep = ({ workspaces, selectedUuid, onPick }: WorkspaceSte
       setFound(undefined);
       return;
     }
-    let isLatest = true;
+    const search = { isLatest: true };
     void listWorkspaces(debouncedValue).then((result) => {
-      if (isLatest === true && result.outcome === 'listed') setFound(result);
+      if (search.isLatest === true && result.outcome === 'listed') setFound(result);
     });
     return () => {
-      isLatest = false;
+      search.isLatest = false;
     };
   }, [debouncedValue]);
 
