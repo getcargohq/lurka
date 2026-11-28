@@ -52,3 +52,17 @@ export async function rememberReadPost(api: Api, added: ReadPost): Promise<void>
   const posts = addReadPost(await getReadPosts(api), added);
   await getAppMetaStore(api).set(postsKey, { posts });
 }
+
+/** What the user sells, and to whom: when set, every read is sorted for it. */
+const sellsToKey = 'sellsTo';
+
+export async function getDefaultSellsTo(api: Api): Promise<string> {
+  return z
+    .object({ sellsTo: z.string() })
+    .catch({ sellsTo: '' })
+    .parse(await getAppMetaStore(api).get(sellsToKey)).sellsTo;
+}
+
+export async function saveDefaultSellsTo(api: Api, sellsTo: string): Promise<void> {
+  await getAppMetaStore(api).set(sellsToKey, { sellsTo });
+}

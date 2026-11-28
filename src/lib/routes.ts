@@ -8,6 +8,8 @@ export const appPostsPath = '/app/posts';
 
 export const appPeoplePath = '/app/people';
 
+export const appSettingsPath = '/app/settings';
+
 /** Only paths of this app are returned to: never another site. */
 export function getReturnPath(value: string | null | undefined): string {
   if (value === null || value === undefined) return homePath;

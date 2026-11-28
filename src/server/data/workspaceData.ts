@@ -8,6 +8,7 @@ import { countBreakdown, rankBuyers } from '../../lib/summary';
 import { throttleLatest } from '../../lib/throttle';
 import type {
   Board,
+  Credits,
   JudgedPerson,
   PostAnalysis,
   PostCard,
@@ -26,7 +27,12 @@ import { PostNotReadableError } from '../pipeline/pipeline.types';
 import { findContactInWorkspace, runEmailLookups, runPipeline } from '../pipeline/runInWorkspace';
 import { getResultStore } from '../store/fileResultStore';
 import { demoNow, getDemoAnalysis, getDemoBoard, getDemoReadPosts } from './demo';
-import { getReadPosts as getStoredReadPosts, rememberReadPost } from './live/appMeta';
+import {
+  getDefaultSellsTo,
+  getReadPosts as getStoredReadPosts,
+  rememberReadPost,
+  saveDefaultSellsTo
+} from './live/appMeta';
 import { getCredits } from './live/credits';
 import { getEngagers, writeEngagers } from './live/engagerRecords';
 import { getPublicAnalysis } from './publicResults';
@@ -173,7 +179,9 @@ export async function startWorkspaceRead(
     isFresh === true && existing !== null && existing.status === 'done'
       ? existing.result.sellsTo
       : '';
-  const wanted = sellsTo !== null ? sellsTo.trim() : kept;
+  const saved = kept === '' && sellsTo === null ? await getDefaultSellsTo(api) : '';
+  const unsaid = kept !== '' ? kept : saved;
+  const wanted = sellsTo !== null ? sellsTo.trim() : unsaid;
   const isNewSellsTo =
     existing !== null &&
     existing.status === 'done' &&
@@ -310,4 +318,45 @@ export async function lookUpContact(handle: string, kind: ContactKind): Promise<
       })
   );
   return answer.outcome === 'found' ? answer : { outcome: 'notFound', message: answer.message };
+}
+
+export type Settings = {
+  isDemo: boolean;
+  userName: string;
+  email: string;
+  workspaceName: string;
+  credits: Credits | null;
+  sellsTo: string;
+};
+
+/** Settings: who is signed in, the workspace and its credits, and what the user sells. */
+export async function getSettings(): Promise<Settings> {
+  const workspace = await openWorkspace();
+  const account = await getShellAccount();
+  if (workspace.outcome === 'demo') {
+    return { ...pickAccount(account), email: 'you@example.com', sellsTo: '' };
+  }
+  const [user, sellsTo] = await Promise.all([getCargoUser(), getDefaultSellsTo(workspace.api)]);
+  return {
+    ...pickAccount(account),
+    userName: user !== undefined ? user.name : account.userName,
+    email: user !== undefined ? user.email : '',
+    sellsTo
+  };
+}
+
+function pickAccount(account: ShellAccount) {
+  return {
+    isDemo: account.isDemo,
+    userName: account.userName,
+    workspaceName: account.workspaceName,
+    credits: account.credits
+  };
+}
+
+/** Saves what the user sells; empty goes back to a guess from each post. */
+export async function setDefaultSellsTo(sellsTo: string): Promise<void> {
+  const workspace = await openWorkspace();
+  if (workspace.outcome === 'demo') return;
+  await saveDefaultSellsTo(workspace.api, sellsTo.trim());
 }
