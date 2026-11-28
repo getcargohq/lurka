@@ -8,14 +8,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# Tiltly: agent guide
+# Realreach: agent guide
 
-Tiltly is a Next.js app that shows sales reps which companies to contact today and why. Cargo does the data work underneath: CRM sync, signal feeds, scoring inputs and delivery. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before you change anything. It holds the repository map, the code style, the UI rules, the testing rules and the public text rules, and all of them apply to you. This file adds what an agent needs on top.
+Realreach is a Next.js app that finds who could buy among the people who engaged with a post on X. Cargo does the data work underneath: X reads, Jev judgements and work emails. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before you change anything. It holds the repository map, the code style, the UI rules, the testing rules and the public text rules, and all of them apply to you. This file adds what an agent needs on top.
 
 ## Before you write code
 
 1. Read the files you are about to change and their neighbours. Match the patterns already there instead of adding a competing one.
-2. Search for logic like the one you need (`src/lib`, `src/cargo/live`, `src/actions`). Reuse or extend it.
+2. Search for logic like the one you need (`src/lib`, `src/server`). Reuse or extend it.
 3. Decide where each new piece belongs: logic in the action or module, types in `src/types.ts` or a `*.types.ts` file, schemas in `src/lib/validators.ts`, shared code in `src/lib/common.ts`.
 4. For Next.js APIs, read the guide in `node_modules/next/dist/docs/` first. This Next.js version differs from what you were trained on (see the block at the top of this file).
 
@@ -40,7 +40,7 @@ Use npm. When a check fails, re-run only that check while you fix it, then run `
 - **Tests use `it`, not `test`.**
 - **UI comes from `@cargo-ai/ui` only.** No raw colors, arbitrary Tailwind values, inline styles or hand-built controls. `npm run lint:ui` fails on them.
 - **Copy never names Cargo as the engine.** Sign-in on Cargo's login page is the one place people meet Cargo.
-- **One kind of user.** Everyone signed in can do everything; Cargo's own permissions are the only limit. Do not add roles or app-made tokens.
+- **One kind of user.** Everyone signed in can do everything; Cargo's own permissions are the only limit. The one shared token (`CARGO_API_TOKEN`) is for public result pages only.
 - **Public text.** No people's names, no real emails or company domains, no workspace or connector IDs, no attribution lines, in files, commits or pull requests. Use `.example` data.
 - **Do not hand-edit the Next.js block** at the top of this file. `next dev` writes it.
 
@@ -60,9 +60,7 @@ Use npm. When a check fails, re-run only that check while you fix it, then run `
 
 ## Where things are
 
-- Sign-in: `src/proxy.ts` mounts Sign in with Cargo from `@cargo-ai/auth` (`/auth/client.json`, `/auth/login`, `/auth/callback`, `/auth/logout`), refreshes the session cookie and sends signed-out visitors to `/sign-in`. `src/server/cargo` reads the person's Cargo token, the picked workspace (`/workspace`) and builds Cargo clients with them.
-- Server actions: `src/server/actions`, one file per feature. Each validates with `parseActionInput` and talks to Cargo through `runCargoAction`. There is no JSON API.
-- Data access: `src/server/data/session.ts` opens the live session (`TILTLY_DEMO=false`, signed in) or the demo session. Live queries, mappers and writes are in `src/server/data/live/`, grouped by subject.
-- Screens: `src/product`, one directory per component; routes in `src/app` only render them.
+- Sign-in: `src/proxy.ts` mounts Sign in with Cargo from `@cargo-ai/auth`. `src/server/cargo` reads the person's token and picked workspace, and builds Cargo clients.
+- The pipeline: `src/server/pipeline` (Cargo calls behind the `ActionRunner` port), with its pure parts in `src/lib`.
+- Data: `src/server/data/publicResults.ts` (hosted workspace, counts only), `src/server/data/workspaceData.ts` (signed in), `src/server/data/demo` (fixtures).
 - Cargo resources: `cargo/infra`, tested in `cargo/tests`.
-- Skills: `.claude/skills/test-quality` for designing and reviewing tests.

@@ -1,11 +1,11 @@
 ---
 name: test-quality
-description: Design and review meaningful tests for Tiltly bug fixes, behavior changes, and pull requests that add, change, or remove tests. Use to choose test boundaries, prove regressions, and assess mocks and assertions. Editorial-only changes (copy, styling, docs) do not require new tests.
+description: Design and review meaningful tests for Realreach bug fixes, behavior changes, and pull requests that add, change, or remove tests. Use to choose test boundaries, prove regressions, and assess mocks and assertions. Editorial-only changes (copy, styling, docs) do not require new tests.
 ---
 
-# Tiltly test quality
+# Realreach test quality
 
-Keep tests that protect supported Tiltly behavior. A test earns its place by catching a realistic regression in something a salesperson or a deploy depends on, not by raising a coverage number.
+Keep tests that protect supported Realreach behavior. A test earns its place by catching a realistic regression in something a salesperson or a deploy depends on, not by raising a coverage number.
 
 Follow the repo's code style (the code-hygiene rules: full names, named exports, types in `types.ts`, no comments). This skill adds criteria for deciding what a test should prove.
 
@@ -28,7 +28,7 @@ Use the smallest existing interface that exercises the mechanism: a pure mapper 
 
 ## Mocks and the Cargo boundary
 
-- Mock at the Cargo API boundary (`@cargo-ai/api` calls), never inside Tiltly' own logic. A test that mocks the function it is testing proves nothing.
+- Mock at the Cargo API boundary (`@cargo-ai/api` calls), never inside Realreach' own logic. A test that mocks the function it is testing proves nothing.
 - Build fixtures from real Cargo row shapes (for example a `cargo_signals` row with `contact`, `company` and `data` objects, or an `object.tiltly_organizations` row), not invented shapes that happen to make the mapper pass.
 - Tests never call a live Cargo workspace, deploy, or spend credits. Anything that would needs explicit approval first.
 

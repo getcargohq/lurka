@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for improving Tiltly. It is a Next.js app that shows sales reps which companies to contact today and why, with Cargo doing the data work underneath. Most changes touch one page, one action or one Cargo resource, so most contributions are small.
+Thanks for improving Realreach. It is a Next.js app that finds who could buy among the people who engaged with a post on X, with Cargo doing the data work underneath.
 
 ## What lives where
 
@@ -9,12 +9,12 @@ The layout follows Cargo's Olna app.
 | Path | What it holds |
 | --- | --- |
 | `src/app` | Routes and layouts (Next.js App Router). Route files only render a screen from `src/product`. |
-| `src/product` | Screens and shared components, one directory per component (`HomeScreen/`, `OrganizationScreen/`, `SectionCard/`, …). Each directory has an `index.ts` that exports what other directories use; import a component through it (`@/product/SectionCard`), never a file inside another component's directory. An index never mixes server-only screens with client components that other client components import. |
+| `src/product` | Screens and shared components, one directory per component. Each directory has an `index.ts` that exports what other directories use; import a component through it (`@/product/SectionCard`), never a file inside another component's directory. An index never mixes server-only screens with client components that other client components import. |
 | `src/client` | Browser-side code shared by screens: hooks (`hooks/`, one per file), React contexts, the store, and `requests.ts`, which calls server actions and unwraps their result. |
-| `src/server` | Server-only code. `cargo/` signs the person in with Cargo and builds a Cargo client with their token. `actions/` holds the server actions, one file per feature. `reads.ts` loads data for server-rendered pages. `data/` is the data layer: the `CargoClient` port (`client.types.ts`), `session.ts` which opens the live or demo implementation, `live/` (queries, writes, CRM, delivery, messages, scores, settings), `demo/`, and `recentWrites/`. |
-| `src/lib` | Pure helpers shared by both sides, one subject per file (`format.ts`, `routes.ts`, `dailyList.ts`, `validators.ts`, …). |
+| `src/server` | Server-only code. `cargo/` signs the person in with Cargo and builds Cargo clients. `actions/` holds the server actions. `pipeline/` reads and judges a post through Cargo actions. `data/` is the data layer: public results, the signed-in workspace, demo fixtures. `store/` keeps results between requests. |
+| `src/lib` | Pure helpers shared by both sides, one subject per file (`engagement.ts`, `jev.ts`, `buyerRule.ts`, `promoterConfig.ts`, …). |
 | `src/types` | Shared types, one file per subject, re-exported from `src/types/index.ts`. |
-| `cargo/` | The Cargo project: models, plays, tools and workflows under `cargo/infra`, with tests in `cargo/tests`. Signals are created from Settings, not deployed, and settings live in the Cargo app meta, not in a model. |
+| `cargo/` | The Cargo project: the `realreach_engagers` model under `cargo/infra`, tested in `cargo/tests`. |
 | `e2e/` | Playwright navigation tests, run against a demo build. |
 | `scripts/` | The repo's own checks: `ui-kit`, `public-text` and `code-style`. |
 
@@ -25,8 +25,8 @@ Code under `src/server` and `src/lib` imports with relative paths, because the C
 You need Node 22 or later and npm.
 
 ```bash
-git clone https://github.com/getcargohq/tiltly
-cd tiltly
+git clone https://github.com/getcargohq/realreach
+cd realreach
 npm install
 npm run demo
 ```
@@ -97,7 +97,7 @@ The rest is on you and on review:
 - Return early. Keep nesting shallow.
 - No `any`. Use `unknown` and narrow it.
 - Never swallow an error. Normalize it with `normalizeError` from `src/lib/errors.ts`.
-- Server actions validate their input with `parseActionInput` and talk to Cargo through `runCargoAction`, which opens the session, sets the recent-writes cookies and turns errors into a message.
+- Server actions validate their input with `parseActionInput` and turn errors into a message with `describeActionError`.
 
 ## UI
 
@@ -115,7 +115,7 @@ Every pull request that changes behavior ships with tests that protect it. Copy,
 
 - Put tests beside the code they protect, as `*.test.ts`, using `describe` and `it`.
 - Test real behavior through the smallest existing interface: a mapper, a query builder, a `CargoClient` method, a server action's result.
-- Mock only at the Cargo API boundary, never inside Tiltly' own logic.
+- Mock only at the Cargo API boundary, never inside Realreach' own logic.
 - Build fixtures from real Cargo response shapes. Before you write a fake of Cargo's behavior, observe the live behavior it stands in for.
 - For a bug, first write a test that fails for the reported reason, then fix it.
 - The demo client is sample data and is not tested. UI is checked by clicking through it, plus the navigation tests in `e2e/`.
@@ -124,10 +124,10 @@ The full guide is the test-quality skill in [`.claude/skills/test-quality/SKILL.
 
 ## Working with Cargo
 
-- People sign in with Cargo and every Cargo call acts as them, with their own token, in the workspace they picked. There is no shared workspace token and there are no app-level roles: what someone can do is what Cargo lets them do.
-- `src/server/data` is the only code that reads or writes Cargo data. Screens and actions go through the `CargoClient` interface in `src/server/data/client.types.ts`.
-- `TILTLY_DEMO=false` switches to live data, behind sign-in. Anything else runs on demo data with no sign-in.
-- Cargo reads lag behind writes, usually by 20 to 30 seconds and sometimes up to a minute. The app covers that gap with a short-lived overlay of each person's recent changes (`src/server/data/recentWrites`). A new write path that shows its result right away needs the same overlay.
+- People sign in with Cargo and every signed-in Cargo call acts as them, with their own token, in the workspace they picked. The one shared credential is `CARGO_API_TOKEN`, used only for public result pages.
+- `src/server/data` and `src/server/pipeline` are the only code that reads or writes Cargo data.
+- `REALREACH_DEMO=false` switches to live data, behind sign-in. Anything else runs on demo data with no sign-in.
+- Cargo reads lag behind writes by up to a minute, so a finished read is shown from the result store, not read back from the model.
 - Tests and CI never call a live workspace, deploy or spend credits.
 - Never deploy to a workspace that serves real customers. Use a sandbox workspace for development.
 - Never commit secrets. Credentials come from environment variables, and `.env.local` is ignored.
