@@ -20,8 +20,8 @@ import { ExampleStrip } from './ExampleStrip';
 import { features } from './features';
 import { HowItWorks } from './HowItWorks';
 import { LandingComposer } from './LandingComposer';
-import { ProductShot } from './ProductShot';
 import { footerColumns, navigation, questions } from './landingCopy';
+import { ProductShot } from './ProductShot';
 
 type LandingProps = {
   signInHref: string;

@@ -49,9 +49,9 @@ describe('whether the workspace needs a deploy', () => {
   it('is not deployed before a first deploy finishes, and is at any version after', async () => {
     const { isStateDeployed } = await loadStateModule();
 
-    expect(await isStateDeployed(buildSession({ project: { stateUuid: 's', version: '' } }).api)).toBe(
-      false
-    );
+    expect(
+      await isStateDeployed(buildSession({ project: { stateUuid: 's', version: '' } }).api)
+    ).toBe(false);
     expect(
       await isStateDeployed(buildSession({ project: { stateUuid: 's', version: 'old' } }).api)
     ).toBe(true);

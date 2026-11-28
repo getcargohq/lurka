@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sellsToBody, postURLBody } from '../../lib/validators';
+import { postURLBody, sellsToBody } from '../../lib/validators';
 import { parseActionInput } from './parseActionInput';
 
 describe('parseActionInput', () => {

@@ -67,11 +67,7 @@ export const BuyerList = ({
           onChange={(event) => onQuery(event.target.value)}
         />
       </div>
-      <Tabs
-        className="mt-2"
-        value={scope}
-        onValueChange={(value) => onScope(value as BuyerScope)}
-      >
+      <Tabs className="mt-2" value={scope} onValueChange={(value) => onScope(value as BuyerScope)}>
         <TabsList className="grid w-full grid-cols-3">
           {scopes.map((value) => (
             <TabsTrigger key={value} value={value} className="text-xs">

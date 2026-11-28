@@ -11,7 +11,9 @@ export const PostQuote = ({ post }: PostQuoteProps) => (
   <article className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
     <header className="flex items-center justify-between gap-3 text-sm">
       <span className="min-w-0 truncate">
-        <b className="font-semibold">{post.authorName !== '' ? post.authorName : post.authorHandle}</b>{' '}
+        <b className="font-semibold">
+          {post.authorName !== '' ? post.authorName : post.authorHandle}
+        </b>{' '}
         <span className="text-muted-foreground">@{post.authorHandle}</span>
       </span>
       <a

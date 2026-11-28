@@ -65,7 +65,10 @@ export function buildJudgeQuestions(sellsToText: string): JevQuestion[] {
 const engagementWords = { repost: 'reposted', reply: 'replied', quote: 'quoted' } as const;
 
 /** The state Jev reads: the profile, how they engaged, what they wrote and what the post is. */
-export function buildJudgeState(engager: Engager, postDescription: string): Record<string, unknown> {
+export function buildJudgeState(
+  engager: Engager,
+  postDescription: string
+): Record<string, unknown> {
   const { user } = engager;
   return {
     handle: user.handle,

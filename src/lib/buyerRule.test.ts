@@ -55,7 +55,10 @@ describe('the promoter rule', () => {
 
   it('says why someone was set aside', () => {
     expect(
-      readPromoterVerdict({ answers: { launchPromoter: { noul: 0.9 }, promoCount: { level: '5-9' } } }, 10)
+      readPromoterVerdict(
+        { answers: { launchPromoter: { noul: 0.9 }, promoCount: { level: '5-9' } } },
+        10
+      )
     ).toEqual({
       isSetAside: true,
       reason: 'Promotes other companies’ launches, 5-9 of their last 20 posts'

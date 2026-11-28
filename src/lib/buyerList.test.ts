@@ -27,7 +27,11 @@ const people = [buildPerson('low', 0.2), buildPerson('top', 0.95), buildPerson('
 describe('the buyers list', () => {
   it('shows buyers by fit, everyone, or the set aside', () => {
     expect(pickScope(people, 'buyers').map((person) => person.handle)).toEqual(['top']);
-    expect(pickScope(people, 'all').map((person) => person.handle)).toEqual(['top', 'promo', 'low']);
+    expect(pickScope(people, 'all').map((person) => person.handle)).toEqual([
+      'top',
+      'promo',
+      'low'
+    ]);
     expect(pickScope(people, 'setAside').map((person) => person.handle)).toEqual(['promo']);
   });
 

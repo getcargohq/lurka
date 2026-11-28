@@ -3,12 +3,7 @@ import { join, relative } from 'node:path';
 import { checkCodeStyle } from './checkCodeStyle';
 
 const projectRoot = join(import.meta.dirname, '..', '..');
-const checkedRoots = ['src', 'cargo/infra', 'cargo/outputs'];
-const workflowBodies = [
-  'cargo/infra/alertWorkflow.ts',
-  'cargo/infra/crm.ts',
-  'cargo/infra/signalWorkflow.ts'
-];
+const checkedRoots = ['src', 'cargo/infra'];
 
 function listFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -20,7 +15,6 @@ function listFiles(directory: string): string[] {
 const violations = checkedRoots
   .flatMap((root) => listFiles(join(projectRoot, root)))
   .filter((path) => /\.tsx?$/.test(path) && /\.test\.tsx?$/.test(path) === false)
-  .filter((path) => workflowBodies.includes(relative(projectRoot, path)) === false)
   .flatMap((path) => checkCodeStyle(relative(projectRoot, path), readFileSync(path, 'utf8')));
 
 for (const violation of violations) {

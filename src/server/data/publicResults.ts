@@ -1,7 +1,7 @@
 import 'server-only';
 import { after } from 'next/server';
-import { throttleLatest } from '../../lib/throttle';
 import { toSummary } from '../../lib/summary';
+import { throttleLatest } from '../../lib/throttle';
 import type { PostAnalysis, PublicResult, ReadProgress, StoredPublicRun } from '../../types';
 import { buildHostedApi } from '../cargo/hosted';
 import { readPublicDailyCap } from '../cargo/settings';

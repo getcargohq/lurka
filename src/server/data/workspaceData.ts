@@ -3,23 +3,23 @@ import type { Api } from '@cargo-ai/api';
 import { after } from 'next/server';
 import { cache } from 'react';
 import { buildSummary } from '../../lib/summary';
+import { throttleLatest } from '../../lib/throttle';
 import type {
   JudgedPerson,
   PostAnalysis,
-  ReadProgress,
   ReadPost,
+  ReadProgress,
   StoredWorkspaceRun,
   WorkspaceResult
 } from '../../types';
-import { AccessRefusedError, WorkspaceNotPickedError } from '../cargo/errors';
 import { getCurrent } from '../cargo/current';
-import { throttleLatest } from '../../lib/throttle';
+import { AccessRefusedError, WorkspaceNotPickedError } from '../cargo/errors';
 import { runEnrichment, runPipeline } from '../pipeline/runInWorkspace';
-import { readPublicAnalysis } from './publicResults';
 import { getResultStore } from '../store/fileResultStore';
 import { buildExampleAnalysis, examplePostID, exampleReadPost } from './demo/fixture';
 import { readReadPosts, rememberReadPost } from './live/appMeta';
 import { readEngagers, writeEngagers } from './live/engagerRecords';
+import { readPublicAnalysis } from './publicResults';
 import { canStartRun, describeRunError } from './runState';
 
 type Workspace = { outcome: 'demo' } | { outcome: 'live'; api: Api; workspaceUuid: string };
@@ -118,7 +118,9 @@ async function keepInWorkspace(api: Api, analysis: PostAnalysis): Promise<void> 
     });
     await writeEngagers(api, analysis);
   } catch (error) {
-    console.error(`The read finished but was not written to the workspace: ${describeRunError(error)}`);
+    console.error(
+      `The read finished but was not written to the workspace: ${describeRunError(error)}`
+    );
   }
 }
 
@@ -141,8 +143,7 @@ export async function startWorkspaceRead(postID: string, sellsTo: string | null)
   }
   const publicAnalysis = await readPublicAnalysis(postID);
   const wanted = sellsTo !== null ? sellsTo.trim() : '';
-  const canReuse =
-    publicAnalysis !== null && (wanted === '' || wanted === publicAnalysis.sellsTo);
+  const canReuse = publicAnalysis !== null && (wanted === '' || wanted === publicAnalysis.sellsTo);
   const startedAt = new Date().toISOString();
   await store.write<StoredWorkspaceRun>(key, { status: 'running', startedAt, progress: null });
   let isFinished = false;

@@ -7,7 +7,12 @@ import { RealreachMark } from '@/product/RealreachMark';
 const people = [
   { name: 'Ada Lindqvist', why: 'Head of RevOps at Northwind', how: 'Replied', isActive: true },
   { name: 'Tomas Okafor', why: 'Founder of Brightline', how: 'Quoted', isActive: false },
-  { name: 'Priya Raman', why: 'GTM Engineer at Lumen Data', how: 'Reposted, replied', isActive: false },
+  {
+    name: 'Priya Raman',
+    why: 'GTM Engineer at Lumen Data',
+    how: 'Reposted, replied',
+    isActive: false
+  },
   { name: 'Jonas Weber', why: 'VP Sales at Fernhill', how: 'Replied', isActive: false }
 ];
 
@@ -64,7 +69,9 @@ export const ProductShot = () => (
       </div>
       <div className="hidden min-w-0 flex-1 flex-col sm:flex">
         <div className="flex flex-1 flex-col gap-3 px-6 py-6">
-          <span className="text-xs text-muted-foreground">Replied 16h ago to @getcargohq’s post</span>
+          <span className="text-xs text-muted-foreground">
+            Replied 16h ago to @getcargohq’s post
+          </span>
           <b className="text-xl font-semibold tracking-tight">Ada Lindqvist</b>
           <div className="flex gap-1.5">
             <Badge>Strong fit · 96</Badge>

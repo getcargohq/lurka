@@ -116,12 +116,7 @@ export async function analyzePost(
     jevConcurrency,
     async (engager): Promise<JudgedPerson> => {
       const judgement = await judge(dependencies, engager, sellsTo, postDescription);
-      const promoter = await checkPromoter(
-        dependencies,
-        engager,
-        judgement,
-        limitPromoterChecks
-      );
+      const promoter = await checkPromoter(dependencies, engager, judgement, limitPromoterChecks);
       judgedCount += 1;
       report({ stage: 'judging', peopleCount, judgedCount });
       return toJudgedPerson(engager, judgement, promoter);

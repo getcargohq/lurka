@@ -24,9 +24,7 @@ export const BuyersScreen = ({ analysis }: BuyersScreenProps) => {
   const [scope, setScope] = useState<BuyerScope>('buyers');
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const people = pickScope(analysis.people, scope).filter((person) =>
-    matchesSearch(person, query)
-  );
+  const people = pickScope(analysis.people, scope).filter((person) => matchesSearch(person, query));
   const selected = people[Math.min(selectedIndex, Math.max(0, people.length - 1))];
   const scopeCounts: Record<BuyerScope, number> = {
     buyers: pickScope(analysis.people, 'buyers').length,

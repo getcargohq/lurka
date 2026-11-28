@@ -15,8 +15,8 @@ export function pickScope(people: JudgedPerson[], scope: BuyerScope): JudgedPers
 export function matchesSearch(person: JudgedPerson, query: string): boolean {
   const wanted = query.trim().toLowerCase();
   if (wanted === '') return true;
-  return [person.name, person.handle, person.title, person.company, ...person.texts].some(
-    (field) => field.toLowerCase().includes(wanted)
+  return [person.name, person.handle, person.title, person.company, ...person.texts].some((field) =>
+    field.toLowerCase().includes(wanted)
   );
 }
 

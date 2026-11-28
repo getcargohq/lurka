@@ -1,0 +1,31 @@
+# Realreach
+
+> Find who could buy among the people who engaged with a post on X. Realreach reads everyone
+> who reposted, replied to or quoted a post, judges each person with Jev (TypeSafe's model),
+> sets aside creators, bots and launch promoters, and says how many could buy.
+
+The app is open source (MIT) and runs on Cargo. An agent runs the same pipeline with the
+Cargo CLI.
+
+## Sign in
+
+- Install and sign in: `npm install -g @cargo-ai/cli`, then `cargo-ai login --email you@company.example` and `cargo-ai login --email you@company.example --code <code>`.
+- The workspace needs an X connector (`cargo-ai connection connector list`, integrationSlug `x`).
+
+## The pipeline
+
+Every step is `cargo-ai orchestration action execute --action '<json>' --data '<json>' --wait-until-finished`; the result is in `runContext.action`.
+
+1. `{"kind":"connector","integrationSlug":"x","actionSlug":"getPostDetails"}` with `{"tweetId":"<id>"}`.
+2. `getRetweeters`, `getPostComments`, `getQuoteTweets` with `{"tweetId":"<id>","limit":500}`. Never `getPostLikers`: likes are private.
+3. Filters: replies need `author.handle` and `created_at >=` the post's; quotes need `quoted_tweet.tweet_id ==` the post id; dedupe by lowercased handle, drop the author, cap at 500.
+4. Who the author sells to: one `openAi.instruct` call on the author's bio, website and post, returning `{"sellsTo": "..."}`; fallback "a B2B software product".
+5. One `{"kind":"connector","integrationSlug":"typesafe","actionSlug":"evaluate"}` per person, about 10 at once, with three questions: choice `role` (GTM or RevOps / B2B founder or exec / Engineer / Creator / Agency or consultant / Crypto or unrelated / Bot or spam), noul `potentialBuyer` ("Could this person plausibly buy, or push their company to buy, <sells to>?"), noul `genuineInterest`.
+6. Promoter check for candidates (`potentialBuyer >= 0.7`): `x.getUserPosts` `{"handle","limit":20}` (retry when it answers `fallbackErrorMessage`, 2 or 3 at once), then Jev noul `launchPromoter` and score `promoCount`. Set aside at `launchPromoter >= 0.5`, or `>= 0.4` with 20,000+ followers.
+7. A buyer: `potentialBuyer >= 0.7` and not set aside.
+
+Optional, on your credits: `{"kind":"tool","templateSlug":"email_waterfall"}` with `{"firstName","lastName","companyDomain"}` for each buyer.
+
+## Full instructions
+
+- [skill/SKILL.md](https://github.com/getcargohq/realreach/blob/main/skill/SKILL.md): every call, the exact Jev questions and the filters.

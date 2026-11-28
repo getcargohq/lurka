@@ -7,7 +7,13 @@ vi.mock('server-only', () => ({}));
 const postID = '100';
 
 function user(handle: string, followers = 100) {
-  return { user_id: `id-${handle}`, handle, name: `${handle} Person`, bio: `Founder @${handle}co`, followers_count: followers };
+  return {
+    user_id: `id-${handle}`,
+    handle,
+    name: `${handle} Person`,
+    bio: `Founder @${handle}co`,
+    followers_count: followers
+  };
 }
 
 /** Shaped as the CLI returned them on 2026-11-27: arrays for lists, an object for Jev. */
@@ -31,15 +37,42 @@ function buildRunner(buyerScores: Record<string, number>, promoters: string[]): 
       if (actionSlug === 'getRetweeters') return [user('ada'), user('launcher')];
       if (actionSlug === 'getPostComments') {
         return [
-          { tweet_id: 'r1', text: 'How does it price?', created_at: '2026-11-20T17:00:00.000Z', author: user('ben') },
-          { tweet_id: 'r2', text: 'old', created_at: '2026-10-01T00:00:00.000Z', author: user('old') },
-          { tweet_id: 'r3', text: 'Wow', created_at: '2026-11-20T18:00:00.000Z', author: user('rex', 30_000) }
+          {
+            tweet_id: 'r1',
+            text: 'How does it price?',
+            created_at: '2026-11-20T17:00:00.000Z',
+            author: user('ben')
+          },
+          {
+            tweet_id: 'r2',
+            text: 'old',
+            created_at: '2026-10-01T00:00:00.000Z',
+            author: user('old')
+          },
+          {
+            tweet_id: 'r3',
+            text: 'Wow',
+            created_at: '2026-11-20T18:00:00.000Z',
+            author: user('rex', 30_000)
+          }
         ];
       }
       if (actionSlug === 'getQuoteTweets') {
         return [
-          { tweet_id: 'q1', text: 'Nice', created_at: '2026-11-21T00:00:00.000Z', author: user('cy'), quoted_tweet: { tweet_id: postID } },
-          { tweet_id: 'q2', text: 'Other', created_at: '2026-11-21T00:00:00.000Z', author: user('noise'), quoted_tweet: { tweet_id: '999' } }
+          {
+            tweet_id: 'q1',
+            text: 'Nice',
+            created_at: '2026-11-21T00:00:00.000Z',
+            author: user('cy'),
+            quoted_tweet: { tweet_id: postID }
+          },
+          {
+            tweet_id: 'q2',
+            text: 'Other',
+            created_at: '2026-11-21T00:00:00.000Z',
+            author: user('noise'),
+            quoted_tweet: { tweet_id: '999' }
+          }
         ];
       }
       if (actionSlug === 'getUserPosts') {
@@ -47,17 +80,28 @@ function buildRunner(buyerScores: Record<string, number>, promoters: string[]): 
           rateLimitedOnce = true;
           return { fallbackErrorMessage: 'Rate limited' };
         }
-        return [{ tweet_id: 'p', text: 'Go try this launch', created_at: '2026-11-19T00:00:00.000Z', author: user('x') }];
+        return [
+          {
+            tweet_id: 'p',
+            text: 'Go try this launch',
+            created_at: '2026-11-19T00:00:00.000Z',
+            author: user('x')
+          }
+        ];
       }
       if (integrationSlug === 'typesafe') {
         const state = data.state as { handle: string };
         if ('recent_posts' in state) {
-          return { answers: { launchPromoter: { noul: promoters.includes(state.handle) ? 0.42 : 0.1 } } };
+          return {
+            answers: { launchPromoter: { noul: promoters.includes(state.handle) ? 0.42 : 0.1 } }
+          };
         }
         return {
           answers: {
             role: { choice: 'B2B founder or exec', confidence: 0.9 },
-            potentialBuyer: { noul: buyerScores[state.handle] !== undefined ? buyerScores[state.handle] : 0 },
+            potentialBuyer: {
+              noul: buyerScores[state.handle] !== undefined ? buyerScores[state.handle] : 0
+            },
             genuineInterest: { noul: 0.2 }
           }
         };

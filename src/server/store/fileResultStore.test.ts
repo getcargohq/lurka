@@ -18,7 +18,10 @@ describe('the result store', () => {
     await createFileResultStore(folder).write('public:1', { status: 'running', startedAt: 'x' });
     await createFileResultStore(folder).write('public:1', { status: 'done', result: 1 });
 
-    expect(await createFileResultStore(folder).read('public:1')).toEqual({ status: 'done', result: 1 });
+    expect(await createFileResultStore(folder).read('public:1')).toEqual({
+      status: 'done',
+      result: 1
+    });
     expect(await createFileResultStore(folder).read('public:2')).toBeNull();
   });
 

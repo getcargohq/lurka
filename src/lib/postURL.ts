@@ -1,6 +1,7 @@
 const postIDPattern = /^\d{5,25}$/;
 
-const statusPattern = /^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/(?:[^/]+|i(?:\/web)?)\/status(?:es)?\/(\d{5,25})(?:[/?#].*)?$/i;
+const statusPattern =
+  /^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/(?:[^/]+|i(?:\/web)?)\/status(?:es)?\/(\d{5,25})(?:[/?#].*)?$/i;
 
 /**
  * The post id in what someone pasted: an X or Twitter post link, or the bare id.

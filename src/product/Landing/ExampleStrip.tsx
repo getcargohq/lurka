@@ -1,7 +1,7 @@
 import Link from 'next/link';
+import { examplePostID } from '@/lib/example';
 import { buildResultPath } from '@/lib/routes';
 import { ResultNumbers } from '@/product/ResultNumbers';
-import { examplePostID } from '@/lib/example';
 
 /** A real result under the composer, so the first visit shows what comes back. */
 export const ExampleStrip = () => (

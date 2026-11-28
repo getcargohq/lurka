@@ -35,9 +35,7 @@ export const BuyerDetail = ({ person, authorHandle }: BuyerDetailProps) => {
           </Badge>
           <Badge variant="muted">{readRoleOption(person.judgement.role)}</Badge>
           {person.company !== '' ? <Badge variant="muted">{person.company}</Badge> : null}
-          {person.promoter.isSetAside === true ? (
-            <Badge variant="outline">Set aside</Badge>
-          ) : null}
+          {person.promoter.isSetAside === true ? <Badge variant="outline">Set aside</Badge> : null}
         </div>
       </div>
       <section className="flex flex-col gap-1 rounded-2xl border bg-card p-5">

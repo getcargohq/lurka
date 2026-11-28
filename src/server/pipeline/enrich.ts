@@ -71,7 +71,10 @@ export async function findWorkEmail(
 const enrichConcurrency = 10;
 
 /** Work emails for the buyers only: everyone else is left as is, at no cost. */
-export function enrichBuyers(runner: ActionRunner, people: JudgedPerson[]): Promise<JudgedPerson[]> {
+export function enrichBuyers(
+  runner: ActionRunner,
+  people: JudgedPerson[]
+): Promise<JudgedPerson[]> {
   return mapWithConcurrency(people, enrichConcurrency, async (person) =>
     person.isBuyer === true && person.email === null
       ? { ...person, email: await findWorkEmail(runner, person) }

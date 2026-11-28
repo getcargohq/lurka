@@ -27,5 +27,7 @@ export function buildResultPath(postID: string): string {
 
 /** Where a sign-in link goes: on demo data nobody signs in, so it returns straight there. */
 export function chooseSignInPath(isDemo: boolean, returnTo: string): string {
-  return isDemo === true ? `${readReturnPath(returnTo)}${readReturnPath(returnTo).includes('?') === true ? '&' : '?'}demoSignedIn=1` : buildSignInPath(returnTo);
+  return isDemo === true
+    ? `${readReturnPath(returnTo)}${readReturnPath(returnTo).includes('?') === true ? '&' : '?'}demoSignedIn=1`
+    : buildSignInPath(returnTo);
 }

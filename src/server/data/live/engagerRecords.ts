@@ -53,7 +53,11 @@ export async function writeEngagers(api: Api, analysis: PostAnalysis): Promise<v
 
 function readText(row: Row, column: string): string {
   const value = row[column];
-  return typeof value === 'string' ? value : value === null || value === undefined ? '' : String(value);
+  return typeof value === 'string'
+    ? value
+    : value === null || value === undefined
+      ? ''
+      : String(value);
 }
 
 function readNumber(row: Row, column: string): number {
@@ -112,7 +116,11 @@ function quoteText(text: string): string {
 }
 
 /** The latest read of a post, from the model. Cargo reads lag writes by up to a minute. */
-export async function readEngagers(api: Api, postID: string, judgedAt: string): Promise<JudgedPerson[]> {
+export async function readEngagers(
+  api: Api,
+  postID: string,
+  judgedAt: string
+): Promise<JudgedPerson[]> {
   const { rows } = await api.storage.query.execute({
     query: `SELECT * FROM ${engagerTable} WHERE post_id = ${quoteText(postID)} AND judged_at = TIMESTAMP(${quoteText(judgedAt)}) LIMIT 1000`
   });

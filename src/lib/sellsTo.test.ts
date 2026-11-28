@@ -7,7 +7,12 @@ describe('who the post author sells to', () => {
     const post = readXPost({
       tweet_id: '1',
       text: 'We launched agents for outbound',
-      author: { handle: 'acme', name: 'Acme', bio: 'Outbound for B2B teams', website: 'https://acme.example' }
+      author: {
+        handle: 'acme',
+        name: 'Acme',
+        bio: 'Outbound for B2B teams',
+        website: 'https://acme.example'
+      }
     });
     const request = buildSellsToRequest(post);
 
