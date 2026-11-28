@@ -99,10 +99,3 @@ export function createFileResultStore(folder: string = getCacheFolder()): Result
     }
   };
 }
-
-const shared: { store: ResultStore | null } = { store: null };
-
-export function getResultStore(): ResultStore {
-  if (shared.store === null) shared.store = createFileResultStore();
-  return shared.store;
-}

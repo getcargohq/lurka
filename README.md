@@ -22,7 +22,9 @@ Copy `.env.example` to `.env.local` and fill it in:
 | `CARGO_WORKSPACE_UUID` | Optional: the hosted workspace, when the token reaches more than one. |
 | `PUBLIC_DAILY_POST_CAP` | New posts the hosted workspace reads per UTC day. Default 50. |
 | `PUBLIC_VISITOR_DAILY_CAP` | New posts one visitor can have read per UTC day. Default 5. |
-| `LURKA_CACHE_DIR` | Where results are cached. Default `.cache/`. |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Redis over the Upstash REST API, required in production. Set by Vercel when a KV (Upstash for Redis) store is added to the project. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | The same, under the names the Upstash integration and console give. Set one pair. |
+| `LURKA_CACHE_DIR` | Development without Redis: where results are kept. Default `.cache/`. |
 | `CARGO_API_URL`, `CARGO_AUTH_ISSUER` | Optional, default `https://api.getcargo.io`. |
 | `LURKA_TEST_FIXTURES` | For the end-to-end suite only, which sets it. Leave it unset. |
 
@@ -54,7 +56,7 @@ All calls are Cargo connector actions made from the server (`orchestration.actio
 5. The paid promoter check on likely buyers only (`potentialBuyer >= 0.5`), six at once, alongside the sorting: `x.getUserPosts` (20 posts, retried with backoff when X rate-limits), with reposts counted apart from what they wrote, then two Jev questions. Anyone who boosted three or more launches by other accounts in the week of the post is set aside whatever Jev says.
 6. A buyer: `potentialBuyer >= 0.7` and not set aside. Public answers also get one `openAi.instruct` call that paraphrases what the top buyers said; a paraphrase that lifts four words of the original, or names anyone, is replaced by a plain "Asked a question".
 
-Every threshold is in `src/lib/lurkaConfig.ts`. Public reads are cached per post and counted against the daily and per-visitor caps; the cache sits behind the `ResultStore` interface (`src/server/store`), files for v1.
+Every threshold is in `src/lib/lurkaConfig.ts`. Public reads are cached per post and counted against the daily and per-visitor caps; the cache sits behind the `ResultStore` interface (`src/server/store`), see [Storage](#storage).
 
 ### The landing and the leaderboard
 
@@ -67,9 +69,31 @@ Both show the post and the counts, never anyone who engaged.
 
 Measured on 2026-11-28 against a real post with 39 people engaged: the answer took 131 seconds and 1.47 credits.
 
+## Storage
+
+Results, the public index and the daily caps live behind one interface, `ResultStore` (`src/server/store`), with two implementations. `getResultStore()` picks Redis when a URL and token pair is set, and files otherwise.
+
+- **Development** keeps each key as a JSON file under `.cache/` (or `LURKA_CACHE_DIR`), with a copy in memory. Nothing to set up.
+- **Production** needs Redis over the Upstash REST API (Vercel KV is Upstash). A production server without it fails every store call with an error naming the variables to set, rather than falling back to files: Vercel's filesystem is read-only and each instance has its own, so results would vanish and the caps would count per instance. The one exception is the end-to-end suite, whose production build runs with `LURKA_TEST_FIXTURES=true` on files.
+
+Each value is stored as JSON under the same key in both stores:
+
+| Keys | What it holds | Size | Expires |
+| --- | --- | --- | --- |
+| `public:<postID>` | A public read: running with its progress, failed, or the finished counts and paraphrases (never a name). | About 1 KB | Never |
+| `public-people:<postID>` | The sorted people behind a public answer, so signing in unlocks them without reading again. Kept on the server only. | About 0.75 KB per person sorted, so up to about 400 KB at the 500-person public cap | Never |
+| `workspace:<workspaceUuid>:<postID>` | A signed-in read of a post: progress, failure, or the full analysis. Deleting the post removes it. | About 0.75 KB per person, up to about 1.5 MB at the 2,000-person workspace cap | Never |
+| `public-index` | Every finished public read, newest first, each post once, the latest 400 (`publicConfig.indexCap`). | Under 10 KB | Never |
+| `claims:public:<YYYY-MM-DD>` | How many new posts the hosted workspace read that UTC day, for the daily cap and the weekly count. | A number | 8 days after the day's first claim |
+| `claims:visitor:<hash>` | How many new posts one visitor had read that UTC day. The hash changes daily and names nobody. | A number | 8 days after the first claim |
+
+Sizes per person were measured on the fixture reads; real posts with long replies run larger. Check the Redis plan's request and value size limits against the largest workspace read.
+
+In Redis, `claim` and `prepend` run as Lua scripts (`EVAL`), which Redis runs one at a time, so two requests on different instances never both take the last slot of a cap, and two reads finishing together both land in the index. A Redis call that fails or takes more than 4 seconds throws, and is logged, rather than answering as if the key were empty: a page shows an error instead of a wrong answer, and an unreachable store never passes for a post nobody read, which would read it again.
+
 ## Deploy
 
-A standard Next.js app. On Vercel, set the variables above in Production. Reads run after the response with `after()` and can take a few minutes, so the routes that start them ask for 300 seconds (Fluid compute). The file cache lives only as long as an instance (`LURKA_CACHE_DIR=/tmp/lurka`): swap in a key-value store before real traffic. Keep deployment protection off the production domain, since Cargo fetches `/auth/client.json`.
+A standard Next.js app. On Vercel, set the variables above in Production. Reads run after the response with `after()` and can take a few minutes, so the routes that start them ask for 300 seconds (Fluid compute). Add a KV (Upstash for Redis) store to the project, which sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`; without one, every page that uses the store fails with an error naming them (see [Storage](#storage)). Keep deployment protection off the production domain, since Cargo fetches `/auth/client.json`.
 
 ## Cargo project
 

@@ -26,7 +26,7 @@ import type { ContactKind } from '../pipeline/findContact';
 import { markEmailLookups } from '../pipeline/findEmails';
 import { PostNotReadableError } from '../pipeline/pipeline.types';
 import { findContactInWorkspace, runEmailLookups, runPipeline } from '../pipeline/runInWorkspace';
-import { getResultStore } from '../store/fileResultStore';
+import { getResultStore } from '../store/resultStore';
 import { fixtureNow, getFixtureAnalysis, getFixtureBoard, getFixtureReadPosts } from './fixtures';
 import {
   forgetReadPost,

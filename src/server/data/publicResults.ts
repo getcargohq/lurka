@@ -1,5 +1,5 @@
 import 'server-only';
-import { after } from 'next/server';
+import { after, connection } from 'next/server';
 import { pickRecent, rankPosts } from '../../lib/leaderboard';
 import { peopleConfig, publicConfig } from '../../lib/lurkaConfig';
 import { planRead, toPublicResult } from '../../lib/reading';
@@ -19,7 +19,7 @@ import { getPublicDailyCap, getVisitorDailyCap } from '../cargo/settings';
 import { isTestFixtures } from '../fixturesMode';
 import { PostNotReadableError } from '../pipeline/pipeline.types';
 import { runPipeline } from '../pipeline/runInWorkspace';
-import { getResultStore } from '../store/fileResultStore';
+import { getResultStore } from '../store/resultStore';
 import { getVisitorKey } from '../visitor';
 import { getPublicFixture, runFixtureRead } from './fixtures';
 import { describeRunError } from './runState';
@@ -98,6 +98,8 @@ async function ensureIndexed(postID: string): Promise<void> {
 
 /** The finished public reads in the index, newest first, `limit` at most. Counts only. */
 async function getIndexedSummaries(limit: number): Promise<PostSummary[]> {
+  // Live reads: the page renders per request, never from a snapshot taken at build time.
+  await connection();
   const store = getResultStore();
   const index = await store.read<string[]>(publicIndexKey);
   if (index === null) return [];
@@ -128,6 +130,7 @@ export async function getWeeklyLeaderboard(now: number): Promise<Leaderboard> {
 
 /** Posts checked publicly in the last seven days. */
 export async function getWeeklyCheckCount(): Promise<number> {
+  await connection();
   const store = getResultStore();
   const days = Array.from({ length: 7 }, (_, index) =>
     new Date(Date.now() - index * 86_400_000).toISOString().slice(0, 10)
