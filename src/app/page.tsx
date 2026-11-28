@@ -1,6 +1,13 @@
 import { Landing } from '@/product/Landing';
-import { buildAgentLine, readSignInHref } from '@/server/publicLinks';
+import { getViewer } from '@/server/data/viewer';
+import { listReadPosts } from '@/server/data/workspaceData';
+import { readFrameAccount } from '@/server/frameAccount';
+import { buildAgentLine } from '@/server/publicLinks';
 
-export default function HomeRoute() {
-  return <Landing signInHref={readSignInHref('/')} agentLine={buildAgentLine()} />;
+export default async function HomeRoute() {
+  const [account, viewer] = await Promise.all([readFrameAccount('/'), getViewer()]);
+  const history = viewer.outcome === 'ready' ? await listReadPosts() : null;
+  return (
+    <Landing account={account} agentLine={buildAgentLine()} history={history} now={Date.now()} />
+  );
 }

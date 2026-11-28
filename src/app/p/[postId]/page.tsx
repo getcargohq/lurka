@@ -1,10 +1,14 @@
 import type { Metadata } from 'next';
 import { formatCount } from '@/lib/format';
+import { buildOnboardingPath, buildResultPath, chooseSignInPath } from '@/lib/routes';
+import { type BuyersAccess, PostPage } from '@/product/PostPage';
 import { PublicFrame } from '@/product/PublicFrame';
-import { ReadPrompt, ResultScreen } from '@/product/ResultScreen';
-import { RunningNotice } from '@/product/RunningNotice';
 import { getPublicResult } from '@/server/data/publicResults';
-import { buildShareURL, readSignInHref } from '@/server/publicLinks';
+import { getViewer } from '@/server/data/viewer';
+import { getCRMName, getWorkspaceResult } from '@/server/data/workspaceData';
+import { readFrameAccount } from '@/server/frameAccount';
+import { isDemo } from '@/server/mode';
+import { buildShareURL } from '@/server/publicLinks';
 
 export const maxDuration = 300;
 
@@ -25,41 +29,32 @@ export async function generateMetadata({ params }: ResultRouteProps): Promise<Me
   };
 }
 
+async function readAccess(postID: string): Promise<BuyersAccess> {
+  const returnTo = buildResultPath(postID);
+  const viewer = await getViewer();
+  if (viewer.outcome === 'signedOut') {
+    return { outcome: 'signedOut', signInHref: chooseSignInPath(isDemo(), returnTo) };
+  }
+  if (viewer.outcome === 'needsWorkspace') {
+    return { outcome: 'needsWorkspace', onboardingHref: buildOnboardingPath(returnTo) };
+  }
+  const [result, crmName] = await Promise.all([getWorkspaceResult(postID), getCRMName()]);
+  return { outcome: 'ready', result, crmName };
+}
+
 export default async function ResultRoute({ params }: ResultRouteProps) {
   const { postId } = await params;
-  const result = await getPublicResult(postId);
-  const signInHref = readSignInHref(`/p/${postId}`);
+  const [result, account] = await Promise.all([
+    getPublicResult(postId),
+    readFrameAccount(buildResultPath(postId))
+  ]);
+  const access =
+    result.outcome === 'done'
+      ? await readAccess(postId)
+      : { outcome: 'signedOut' as const, signInHref: '' };
   return (
-    <PublicFrame signInHref={signInHref}>
-      {result.outcome === 'done' ? (
-        <ResultScreen
-          summary={result.summary}
-          signInHref={signInHref}
-          shareURL={buildShareURL(postId)}
-        />
-      ) : null}
-      {result.outcome === 'running' ? (
-        <RunningNotice
-          title="Reading everyone who engaged"
-          description="Reposts, replies and quotes, each person judged on their profile and what they wrote. This takes a minute or two; the page fills in on its own."
-        />
-      ) : null}
-      {result.outcome === 'notRead' ? (
-        <ReadPrompt
-          postID={postId}
-          title="This post has not been read yet"
-          description="Read everyone who reposted, replied or quoted it, and find out how many could buy."
-          actionLabel="Find the buyers"
-        />
-      ) : null}
-      {result.outcome === 'failed' ? (
-        <ReadPrompt
-          postID={postId}
-          title="We could not read this post"
-          description={result.message}
-          actionLabel="Try again"
-        />
-      ) : null}
+    <PublicFrame account={account}>
+      <PostPage postID={postId} result={result} access={access} shareURL={buildShareURL(postId)} />
     </PublicFrame>
   );
 }
