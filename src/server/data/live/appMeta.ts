@@ -25,6 +25,7 @@ const zodReadPost = z.object({
   }),
   buyerCount: z.number(),
   peopleCount: z.number(),
+  engagedCount: z.number().catch(0),
   sellsTo: z.string(),
   judgedAt: z.string()
 });

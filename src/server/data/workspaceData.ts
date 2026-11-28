@@ -3,8 +3,9 @@ import type { Api } from '@cargo-ai/api';
 import { after } from 'next/server';
 import { cache } from 'react';
 import { buildBoard } from '../../lib/board';
+import { peopleConfig } from '../../lib/lurkaConfig';
 import { planRead } from '../../lib/reading';
-import { countBreakdown, rankBuyers } from '../../lib/summary';
+import { countBreakdown, rankBuyers, withEngagedCount } from '../../lib/summary';
 import { throttleLatest } from '../../lib/throttle';
 import type {
   Board,
@@ -91,7 +92,9 @@ export async function getWorkspaceResult(postID: string): Promise<WorkspaceResul
       progress: run.progress
     };
   }
-  if (run !== null && run.status === 'done') return { outcome: 'done', analysis: run.result };
+  if (run !== null && run.status === 'done') {
+    return { outcome: 'done', analysis: withEngagedCount(run.result) };
+  }
   const rebuilt = await rebuildFromModel(workspace.api, postID);
   if (rebuilt !== null) return { outcome: 'done', analysis: rebuilt };
   if (run !== null && run.status === 'failed') return { outcome: 'failed', message: run.message };
@@ -158,6 +161,7 @@ async function rebuildFromModel(api: Api, postID: string): Promise<PostAnalysis 
       reposts: entry.post.repostCount,
       replies: entry.post.replyCount,
       quotes: entry.post.quoteCount,
+      engaged: Math.max(entry.engagedCount, people.length),
       people: people.length
     },
     breakdown: countBreakdown(people),
@@ -233,6 +237,7 @@ export async function startWorkspaceRead(
           : await runPipeline(api, postID, {
               sellsTo: wanted !== '' ? wanted : null,
               shouldParaphrase: false,
+              sortCap: peopleConfig.workspaceSortCap,
               onProgress: writeProgress,
               onPost: (post) => {
                 running.post = post;
@@ -246,6 +251,7 @@ export async function startWorkspaceRead(
         post: marked.post,
         buyerCount: marked.breakdown.couldBuy,
         peopleCount: marked.counts.people,
+        engagedCount: marked.counts.engaged,
         sellsTo: marked.sellsTo,
         judgedAt: marked.judgedAt
       });

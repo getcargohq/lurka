@@ -51,7 +51,7 @@ export const NoBuyersState = ({
       eyebrow="No buyers on this post"
       title={
         <>
-          <span className="tabular-nums">{formatCount(summary.counts.people)}</span> engaged.
+          <span className="tabular-nums">{formatCount(summary.counts.engaged)}</span> engaged.
         </>
       }
       accent="None could buy, yet."

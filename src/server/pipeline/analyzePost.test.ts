@@ -119,7 +119,11 @@ function buildRunner(options: { isDetailsBroken: boolean; buyerScores: Record<st
   return { runner, calls };
 }
 
-async function analyze(isDetailsBroken: boolean, onProgress?: (progress: ReadProgress) => void) {
+async function analyze(
+  isDetailsBroken: boolean,
+  onProgress?: (progress: ReadProgress) => void,
+  sortCap = 500
+) {
   const { runner, calls } = buildRunner({
     isDetailsBroken,
     buyerScores: { ada: 0.92, promo: 0.8, cy: 0.55 }
@@ -132,7 +136,7 @@ async function analyze(isDetailsBroken: boolean, onProgress?: (progress: ReadPro
       getNow: () => new Date('2026-11-21T00:00:00.000Z')
     },
     postID,
-    { sellsTo: null, shouldParaphrase: true, onProgress }
+    { sellsTo: null, shouldParaphrase: true, sortCap, onProgress }
   );
   return { analysis, calls };
 }
@@ -175,6 +179,17 @@ describe('reading a post end to end, against a fake Cargo', () => {
       { role: 'GTM and RevOps', kind: 'reply', said: 'Asked about pricing for small teams' }
     ]);
     expect(JSON.stringify(analysis.previews)).not.toContain('Ada');
+  });
+
+  it('counts everyone who engaged but sorts only up to the cap, people who wrote first', async () => {
+    const { analysis } = await analyze(false, undefined, 2);
+    expect(analysis.counts.engaged).toBe(3);
+    expect(analysis.counts.people).toBe(2);
+    expect(
+      analysis.people.every((person) =>
+        person.engagements.some((engagement) => engagement.text !== '')
+      )
+    ).toBe(true);
   });
 
   it('reports progress through every stage', async () => {

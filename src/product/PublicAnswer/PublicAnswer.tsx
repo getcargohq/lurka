@@ -2,7 +2,7 @@ import { CargoMark } from '@cargo-ai/ui/components/cargo-mark';
 import { Button } from '@cargo-ai/ui/primitives/button';
 import { ChevronRightIcon } from 'lucide-react';
 import { formatCount } from '@/lib/format';
-import { describeSellsTo } from '@/lib/summary';
+import { describeSample, describeSellsTo } from '@/lib/summary';
 import { BlurredBuyerRow } from '@/product/BlurredBuyerRow';
 import { SortedByTypeSafe } from '@/product/Brand';
 import { Crowd } from '@/product/Crowd';
@@ -34,7 +34,7 @@ export const PublicAnswer = ({
   now
 }: PublicAnswerProps) => {
   const { breakdown, counts, post } = summary;
-  const shareText = `${formatCount(counts.people)} people engaged with my post on X. ${formatCount(breakdown.couldBuy)} could buy.`;
+  const shareText = `${formatCount(counts.engaged)} people engaged with my post on X. ${formatCount(breakdown.couldBuy)} could buy.`;
   const hidden = Math.max(0, breakdown.couldBuy - summary.previews.length);
   return (
     <>
@@ -59,7 +59,7 @@ export const PublicAnswer = ({
             </span>
           </span>
           <h1 className="text-4xl leading-none font-semibold tracking-tighter md:text-6xl">
-            <span className="tabular-nums">{formatCount(counts.people)}</span> engaged.
+            <span className="tabular-nums">{formatCount(counts.engaged)}</span> engaged.
             <br />
             <span className="text-buyer-text">
               <span className="tabular-nums">{formatCount(breakdown.couldBuy)}</span> could buy.
@@ -77,6 +77,9 @@ export const PublicAnswer = ({
               <SortedByTypeSafe />
             </span>
           </div>
+          {describeSample(counts) !== null ? (
+            <p className="text-xs text-muted-foreground">{describeSample(counts)}</p>
+          ) : null}
           <ShareActions shareURL={shareURL} shareText={shareText} className="hidden md:flex" />
         </div>
         <div className="flex min-w-0 flex-col gap-4">

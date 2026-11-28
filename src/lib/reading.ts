@@ -8,6 +8,7 @@ import type {
 } from '../types';
 import { publicConfig } from './lurkaConfig';
 import { getPublicRole } from './paraphrase';
+import { withEngagedCount } from './summary';
 
 /** The feed keeps this many lines. */
 export const feedLength = 4;
@@ -111,5 +112,5 @@ export function toPublicResult(run: StoredPublicRun | null): PublicResult {
   if (run.status === 'failed') {
     return { outcome: 'failed', reason: run.reason, message: run.message };
   }
-  return { outcome: 'done', summary: run.result };
+  return { outcome: 'done', summary: withEngagedCount(run.result) };
 }

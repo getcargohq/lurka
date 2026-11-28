@@ -29,7 +29,7 @@ function buildAnalysis(
       authorName: 'User',
       authorImageURL: ''
     },
-    counts: { reposts: 1, replies: 1, quotes: 0, people: 10 },
+    counts: { reposts: 1, replies: 1, quotes: 0, engaged: 10, people: 10 },
     breakdown: {
       couldBuy: people.length,
       creators: 0,
@@ -110,6 +110,7 @@ describe('the board', () => {
         post: buildAnalysis('1', '2026-11-20T10:00:00.000Z', []).post,
         buyerCount: 5,
         peopleCount: 10,
+        engagedCount: 10,
         sellsTo: '',
         judgedAt: ''
       },
@@ -117,6 +118,7 @@ describe('the board', () => {
         post: buildAnalysis('2', '2026-11-24T10:00:00.000Z', []).post,
         buyerCount: 1,
         peopleCount: 10,
+        engagedCount: 10,
         sellsTo: '',
         judgedAt: ''
       }

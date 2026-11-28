@@ -5,7 +5,7 @@ import { normalizeHandle } from './xParsing';
 /** How many items a list asks X for: a little over the count it lags behind, never past the cap. */
 export function getListLimit(count: number): number {
   return Math.min(
-    peopleConfig.cap,
+    peopleConfig.listCap,
     Math.max(1, Math.round(count * peopleConfig.listMargin) + peopleConfig.listExtra)
   );
 }
@@ -39,11 +39,11 @@ type EngagementSources = {
 
 /**
  * One entry per person, by lowercased handle, with every way they engaged. The post's author
- * is not a lead of their own post. Capped with the people who wrote something first, replies
- * then quotes, then reposts: on a viral post reposters alone would fill the cap and push out
- * the quoters, the best signal. A map, since several hundred items each look up the people so far.
+ * is not a lead of their own post. People who wrote something come first, replies then quotes,
+ * then reposts, so a read that sorts only some of them keeps the best signal. A map, since
+ * thousands of items each look up the people so far.
  */
-export function collectEngagers(sources: EngagementSources, cap: number = peopleConfig.cap) {
+export function collectEngagers(sources: EngagementSources, cap: number = peopleConfig.listCap) {
   const authorHandle = normalizeHandle(sources.post.author.handle);
   const byHandle = new Map<string, Engager>();
   const items: { user: XUser; engagement: Engagement }[] = [

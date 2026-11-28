@@ -52,6 +52,7 @@ export function getDemoReadPosts(): ReadPost[] {
     post: analysis.post,
     buyerCount: analysis.breakdown.couldBuy,
     peopleCount: analysis.counts.people,
+    engagedCount: analysis.counts.engaged,
     sellsTo: analysis.sellsTo,
     judgedAt: analysis.judgedAt
   }));

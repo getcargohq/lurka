@@ -1,5 +1,6 @@
 import { Button } from '@cargo-ai/ui/primitives/button';
 import { describeReadAge, formatCompact, formatCount, formatLongDate } from '@/lib/format';
+import { peopleConfig } from '@/lib/lurkaConfig';
 import { buildPostURL } from '@/lib/postURL';
 import { SortedByTypeSafe, XLogo } from '@/product/Brand';
 import { Crowd } from '@/product/Crowd';
@@ -12,6 +13,8 @@ type PostHeaderCardProps = {
   post: PostCard;
   breakdown: Breakdown;
   peopleCount: number;
+  /** Everyone who engaged: more than `peopleCount` when only the most engaged were sorted. */
+  engagedCount: number;
   /** When the post was last read, for "Read 3d ago". */
   judgedAt: string;
   now: number;
@@ -22,6 +25,7 @@ export const PostHeaderCard = ({
   post,
   breakdown,
   peopleCount,
+  engagedCount,
   judgedAt,
   now
 }: PostHeaderCardProps) => {
@@ -81,6 +85,19 @@ export const PostHeaderCard = ({
             of {formatCount(peopleCount)}
           </span>
         </p>
+        {engagedCount > peopleCount ? (
+          <p className="text-xs text-muted-foreground">
+            The {formatCount(peopleCount)} most engaged of {formatCount(engagedCount)}. Read again
+            sorts up to {formatCount(peopleConfig.workspaceSortCap)}, about{' '}
+            {formatCount(
+              Math.ceil(
+                Math.min(engagedCount, peopleConfig.workspaceSortCap) *
+                  peopleConfig.creditsPerSortedPerson
+              )
+            )}{' '}
+            credits.
+          </p>
+        ) : null}
         <Crowd breakdown={breakdown} columns={24} tone="light" gap="tight" />
         <SortedByTypeSafe className="text-xs" />
       </div>

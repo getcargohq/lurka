@@ -29,8 +29,8 @@ export async function generateMetadata({ params }: ResultRouteProps): Promise<Me
   const result = await getPublicResult(postId, null);
   if (result.outcome !== 'done') return { title: 'Who could buy' };
   const { summary } = result;
-  const title = `${formatCount(summary.counts.people)} engaged. ${formatCount(summary.breakdown.couldBuy)} could buy.`;
-  const description = `@${summary.post.authorHandle}'s post on X: ${formatCount(summary.post.viewCount)} views, ${formatCount(summary.counts.people)} people engaged, ${formatCount(summary.breakdown.couldBuy)} could buy. Sorted by TypeSafe.`;
+  const title = `${formatCount(summary.counts.engaged)} engaged. ${formatCount(summary.breakdown.couldBuy)} could buy.`;
+  const description = `@${summary.post.authorHandle}'s post on X: ${formatCount(summary.post.viewCount)} views, ${formatCount(summary.counts.engaged)} people engaged, ${formatCount(summary.breakdown.couldBuy)} could buy. Sorted by TypeSafe.`;
   return {
     title,
     description,

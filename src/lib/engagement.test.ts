@@ -67,10 +67,11 @@ describe('people who engaged', () => {
     expect(texts).toEqual(['one', 'two', 'three']);
   });
 
-  it('asks X for a little more than its count, never past 500', () => {
+  it('asks X for a little more than its count, never past 5,000', () => {
     expect(getListLimit(0)).toBe(20);
     expect(getListLimit(100)).toBe(150);
-    expect(getListLimit(10_000)).toBe(500);
+    expect(getListLimit(1_111)).toBe(1_464);
+    expect(getListLimit(10_000)).toBe(5_000);
   });
 });
 

@@ -20,6 +20,7 @@ type PostScreenProps = {
   post: PostCard;
   breakdown: Breakdown;
   peopleCount: number;
+  engagedCount: number;
   people: BoardPerson[];
   judgedAt: string;
   now: number;
@@ -36,6 +37,7 @@ export const PostScreen = ({
   post,
   breakdown,
   peopleCount,
+  engagedCount,
   people,
   judgedAt,
   now
@@ -66,6 +68,7 @@ export const PostScreen = ({
         post={post}
         breakdown={breakdown}
         peopleCount={peopleCount}
+        engagedCount={engagedCount}
         judgedAt={judgedAt}
         now={now}
       />

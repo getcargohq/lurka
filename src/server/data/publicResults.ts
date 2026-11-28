@@ -1,7 +1,8 @@
 import 'server-only';
 import { after } from 'next/server';
+import { peopleConfig } from '../../lib/lurkaConfig';
 import { planRead, toPublicResult } from '../../lib/reading';
-import { toSummary } from '../../lib/summary';
+import { toSummary, withEngagedCount } from '../../lib/summary';
 import { throttleLatest } from '../../lib/throttle';
 import type {
   PostAnalysis,
@@ -45,9 +46,10 @@ const publicPeopleKey = (postID: string) => `public-people:${postID}`;
 const dailyBucket = (day: string) => `public:${day}`;
 
 /** The sorted people of a public read, so signing in unlocks them without reading again. */
-export function getPublicAnalysis(postID: string): Promise<PostAnalysis | null> {
-  if (isDemo() === true) return Promise.resolve(null);
-  return getResultStore().read<PostAnalysis>(publicPeopleKey(postID));
+export async function getPublicAnalysis(postID: string): Promise<PostAnalysis | null> {
+  if (isDemo() === true) return null;
+  const analysis = await getResultStore().read<PostAnalysis>(publicPeopleKey(postID));
+  return analysis !== null ? withEngagedCount(analysis) : null;
 }
 
 /**
@@ -121,6 +123,7 @@ export async function startPublicRead(postID: string): Promise<PublicStart> {
       const analysis = await runPipeline(api, postID, {
         sellsTo: null,
         shouldParaphrase: true,
+        sortCap: peopleConfig.publicSortCap,
         onProgress: writeProgress,
         onPost: (post) => {
           running.post = post;

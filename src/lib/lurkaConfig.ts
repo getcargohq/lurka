@@ -4,8 +4,20 @@
  */
 
 export const peopleConfig = {
-  /** The most people one post is sorted for: past it, the cost grows and the answer does not. */
-  cap: 500,
+  /**
+   * The most people a list reads. Lists are cheap (0.02 credits per 100 people on Cargo's X
+   * connector, which allows 10,000), so "engaged" counts everyone on any real post.
+   */
+  listCap: 5000,
+  /**
+   * The most people one read sorts with TypeSafe, the cost that grows (about 2 credits per 100):
+   * a public read runs on the hosted workspace's credits, a signed-in one on the user's. People
+   * who wrote something are sorted first, so a sample keeps the best signal.
+   */
+  publicSortCap: 500,
+  workspaceSortCap: 2000,
+  /** What sorting one person costs, measured on a 500-person read on 2026-11-28 (10.74 credits). */
+  creditsPerSortedPerson: 0.022,
   /** X's counts lag what its lists return, so lists ask for a little more than the count. */
   listMargin: 1.3,
   listExtra: 20,

@@ -11,6 +11,7 @@ describe('the demo', () => {
       reposts: 26,
       replies: 109,
       quotes: 61,
+      engaged: 121,
       people: 121
     });
     expect(launch !== undefined ? launch.people.length : 0).toBe(20);

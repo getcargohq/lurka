@@ -1,6 +1,7 @@
 import type {
   Breakdown,
   BuyerPreview,
+  EngagementCounts,
   JudgedPerson,
   PostAnalysis,
   PostCard,
@@ -9,6 +10,7 @@ import type {
   XPost
 } from '../types';
 import { compareInOrder } from './compare';
+import { formatCount } from './format';
 import { publicConfig } from './lurkaConfig';
 import { describeWithoutWords, getPreviewEngagement, getPublicRole } from './paraphrase';
 
@@ -99,6 +101,8 @@ type SummaryInput = {
   replyCount: number;
   quoteCount: number;
   people: JudgedPerson[];
+  /** Everyone who engaged, sorted or not. */
+  engagedCount: number;
   paraphrases: string[];
   sellsTo: string;
   judgedAt: Date;
@@ -111,6 +115,7 @@ export function buildSummary(input: SummaryInput): PostSummary {
       reposts: input.repostCount,
       replies: input.replyCount,
       quotes: input.quoteCount,
+      engaged: Math.max(input.engagedCount, input.people.length),
       people: input.people.length
     },
     breakdown: countBreakdown(input.people),
@@ -136,4 +141,19 @@ export function toSummary(analysis: PostAnalysis): PostSummary {
 export function describeSellsTo(sellsTo: string): string {
   const trimmed = sellsTo.trim().replace(/^(a|an)\s+/i, '');
   return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+}
+
+/**
+ * Says when a read sorted only the most engaged: "Sorted the 500 most engaged of 2,219, people
+ * who wrote something first." Null when everyone was sorted.
+ */
+export function describeSample(counts: EngagementCounts): string | null {
+  if (counts.people >= counts.engaged) return null;
+  return `Sorted the ${formatCount(counts.people)} most engaged of ${formatCount(counts.engaged)}, people who wrote something first.`;
+}
+
+/** A read saved before `engaged` was counted: everyone it sorted is everyone it knew of. */
+export function withEngagedCount<Read extends { counts: EngagementCounts }>(read: Read): Read {
+  if (Number.isFinite(read.counts.engaged) === true) return read;
+  return { ...read, counts: { ...read.counts, engaged: read.counts.people } };
 }

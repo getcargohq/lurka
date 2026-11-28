@@ -85,7 +85,7 @@ describe('the public summary', () => {
         authorName: '',
         authorImageURL: ''
       },
-      counts: { reposts: 0, replies: 1, quotes: 0, people: 6 },
+      counts: { reposts: 0, replies: 1, quotes: 0, engaged: 6, people: 6 },
       breakdown: countBreakdown(people),
       previews: [],
       sellsTo: 'a CRM',

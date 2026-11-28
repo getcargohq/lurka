@@ -54,9 +54,10 @@ export async function analyzePost(
   const { post } = engagement;
   progress.stage = 'sorting';
   const houseHandles = getHouseHandles(post.author);
-  const crowd = engagement.people.filter(
+  const everyone = engagement.people.filter(
     (engager) => isHouseAccount(houseHandles, engager.user.handle) === false
   );
+  const crowd = everyone.slice(0, options.sortCap);
   progress.peopleCount = crowd.length;
   report();
   const sellsTo =
@@ -109,6 +110,7 @@ export async function analyzePost(
     replyCount: engagement.replyCount,
     quoteCount: engagement.quoteCount,
     people,
+    engagedCount: everyone.length,
     paraphrases,
     sellsTo,
     judgedAt: dependencies.getNow()

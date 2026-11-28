@@ -210,7 +210,7 @@ const ShareCard = ({ summary }: { summary: PostSummary }) => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={{ fontSize: 17, color: colors.darkMuted }}>Engaged</span>
           <span style={{ fontSize: 48, fontWeight: 600, lineHeight: 1 }}>
-            {formatCount(summary.counts.people)}
+            {formatCount(summary.counts.engaged)}
           </span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>

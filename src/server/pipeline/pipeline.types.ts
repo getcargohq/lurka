@@ -31,6 +31,8 @@ export type AnalyzeOptions = {
   sellsTo: string | null;
   /** Public reads write paraphrases for the blurred rows; signed-in reads show the words. */
   shouldParaphrase: boolean;
+  /** The most people this read sorts, writers first: `peopleConfig.publicSortCap` or `workspaceSortCap`. */
+  sortCap: number;
   /** Told as the read moves on, for the reading screen. */
   onProgress?: (progress: ReadProgress) => void;
   /** Told once the post itself is read, before anyone is sorted. */

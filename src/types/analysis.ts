@@ -89,6 +89,9 @@ export type EngagementCounts = {
   reposts: number;
   replies: number;
   quotes: number;
+  /** Everyone who engaged, once each. */
+  engaged: number;
+  /** The people sorted: everyone, or the most engaged up to the read's sort cap. */
   people: number;
 };
 
@@ -172,6 +175,8 @@ export type ReadPost = {
   post: PostCard;
   buyerCount: number;
   peopleCount: number;
+  /** Everyone who engaged; more than `peopleCount` when only the most engaged were sorted. */
+  engagedCount: number;
   sellsTo: string;
   judgedAt: string;
 };

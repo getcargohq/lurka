@@ -95,7 +95,7 @@ const HeroVisual = ({ example, now }: { example: PostSummary; now: number }) => 
             <span className="hidden md:inline">Everyone who replied, reposted or quoted</span>
           </span>
           <b className="text-2xl leading-none font-semibold tracking-tight tabular-nums md:text-4xl">
-            {formatCount(example.counts.people)}
+            {formatCount(example.counts.engaged)}
           </b>
         </span>
         <span className="flex flex-col items-end gap-1">

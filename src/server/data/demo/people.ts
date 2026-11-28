@@ -379,6 +379,12 @@ export function buildDemoAnalysis(post: DemoPost): PostAnalysis {
       reposts: post.card.repostCount,
       replies: post.card.replyCount,
       quotes: post.card.quoteCount,
+      engaged:
+        post.breakdown.couldBuy +
+        post.breakdown.creators +
+        post.breakdown.engineers +
+        post.breakdown.botsAndPromoters +
+        post.breakdown.others,
       people:
         post.breakdown.couldBuy +
         post.breakdown.creators +
