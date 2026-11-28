@@ -6,7 +6,9 @@ import { CheckIcon, CopyIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
+import { buildEmailLookup } from '@/lib/email';
 import { normalizeError } from '@/lib/errors';
+import { buildProfileSearch } from '@/lib/phone';
 import { copyFeedbackDuration } from '@/lib/timing';
 import { findContact } from '@/server/actions/contacts';
 import type { BoardPerson } from '@/types';
@@ -21,18 +23,27 @@ const costLabels: Record<ContactKind, string> = {
 
 function getContact(person: BoardPerson, kind: ContactKind) {
   if (kind === 'email') {
+    const domain = person.company !== null ? person.company.domain : '';
     return {
       value: person.email,
       isFound: person.emailStatus === 'found',
       isPending: person.emailStatus === 'pending',
-      wasNotFound: person.emailStatus === 'notFound'
+      wasNotFound: person.emailStatus === 'notFound',
+      missing:
+        buildEmailLookup(person.name, '', domain) === null
+          ? 'Needs a full name and a company website'
+          : null
     };
   }
   return {
     value: person.phone,
     isFound: person.phoneStatus === 'found',
     isPending: false,
-    wasNotFound: person.phoneStatus === 'notFound'
+    wasNotFound: person.phoneStatus === 'notFound',
+    missing:
+      buildProfileSearch(person.name, person.company) === null
+        ? 'Needs a full name and a company'
+        : null
   };
 }
 
@@ -54,6 +65,9 @@ export const ContactField = ({ person, kind }: { person: BoardPerson; kind: Cont
         Looking it up, about a minute
       </span>
     );
+  }
+  if (contact.missing !== null) {
+    return <span className="text-muted-foreground">{contact.missing}</span>;
   }
   const lookUp = () =>
     startTransition(async () => {

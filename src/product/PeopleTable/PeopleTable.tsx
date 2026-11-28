@@ -6,7 +6,7 @@ import { Spinner } from '@cargo-ai/ui/primitives/spinner';
 import { ChevronRightIcon, MailIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { getLatestSaid } from '@/lib/board';
-import { formatAge } from '@/lib/format';
+import { describeAge } from '@/lib/format';
 import { getRoleGroupLabel } from '@/lib/roles';
 import { XLogo } from '@/product/Brand';
 import { PersonAvatar } from '@/product/PersonAvatar';
@@ -180,8 +180,3 @@ export const ReachThem = ({ person }: { person: BoardPerson }) => {
     </span>
   );
 };
-
-function describeAge(at: string, now: number): string {
-  const age = formatAge(at, now);
-  return age === 'now' ? 'Just now' : `${age} ago`;
-}

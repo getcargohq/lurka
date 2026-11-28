@@ -81,6 +81,13 @@ export function formatAge(date: string, now: number): string {
   return formatShortDate(date, now);
 }
 
+/** "Just now", "3d ago", or the date past a month: "Oct 2", never "Oct 2 ago". */
+export function describeAge(date: string, now: number): string {
+  const age = formatAge(date, now);
+  if (age === 'now') return 'Just now';
+  return /^\d+[mhd]$/.test(age) === true ? `${age} ago` : age;
+}
+
 /** "Read 3d ago", "Read just now", or "Read on Oct 2" past a month. */
 export function describeReadAge(judgedAt: string, now: number): string {
   const age = formatAge(judgedAt, now);
