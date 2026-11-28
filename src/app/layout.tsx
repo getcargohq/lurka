@@ -1,6 +1,8 @@
-import { Toaster } from '@cargo-ai/ui/primitives/sonner';
 import { TooltipProvider } from '@cargo-ai/ui/primitives/tooltip';
 import type { Metadata, Viewport } from 'next';
+
+import { themeScript } from '@/lib/theme';
+import { ThemeToaster } from '@/product/ThemeToaster';
 
 import './globals.css';
 
@@ -25,6 +27,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      {/* Browser extensions add attributes here before React loads. */}
+      <head suppressHydrationWarning>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string of ours, set before the page paints */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <a
           href="#main"
@@ -33,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           Skip to content
         </a>
         <TooltipProvider>{children}</TooltipProvider>
-        <Toaster position="bottom-right" theme="light" />
+        <ThemeToaster />
       </body>
     </html>
   );

@@ -87,7 +87,7 @@ const HeroVisual = ({ example, now }: { example: PostSummary; now: number }) => 
     <div className="relative z-10 mx-7 -mb-4 hidden md:block">
       <PostCard post={example.post} now={now} isShort isTilted />
     </div>
-    <div className="dark flex flex-col gap-4 rounded-3xl bg-background px-4 pt-4 pb-4 md:px-5.5 md:pt-9 md:pb-5">
+    <div className="dark flex flex-col gap-4 rounded-3xl bg-background dark:bg-card dark:ring-1 dark:ring-edge px-4 pt-4 pb-4 md:px-5.5 md:pt-9 md:pb-5">
       <div className="flex items-end justify-between">
         <span className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">

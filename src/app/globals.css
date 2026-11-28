@@ -50,5 +50,13 @@
     --brand: #fafafa;
     --brand-foreground: #111113;
     --brand-text: #fafafa;
+    /* Pink stays the buyer colour; the tints sink into the dark card instead of glowing on it. */
+    --buyer-text: #f472b6;
+    --buyer-subtle: #2a1520;
+    --buyer-border: #5c2340;
+    --buyer-track: #2a2428;
+    /* The two darkest greys lift off the card; white initials stay above 9:1. */
+    --avatar-2: #46464e;
+    --avatar-8: #3f3f46;
   }
 }
