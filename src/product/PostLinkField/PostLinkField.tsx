@@ -1,0 +1,103 @@
+'use client';
+
+import { cn } from '@cargo-ai/ui/lib/utils';
+import { Button } from '@cargo-ai/ui/primitives/button';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@cargo-ai/ui/primitives/input-group';
+import { Spinner } from '@cargo-ai/ui/primitives/spinner';
+import type { RefObject } from 'react';
+import { XLogo } from '@/product/Brand';
+
+const sizes = {
+  /** The landing's hero field; on phones the button drops below the field. */
+  lg: { group: 'h-14', button: 'px-6 text-base', text: 'text-base' },
+  /** The app's Posts page and the empty states. */
+  md: { group: 'h-12', button: 'px-5', text: 'text-base' }
+};
+
+type PostLinkFieldProps = {
+  inputID: string;
+  errorID: string;
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+  placeholder: string;
+  isPending: boolean;
+  hasError: boolean;
+  size?: keyof typeof sizes;
+  /** On phones the button sits under the field at full width, where a long label fits. */
+  isStackedOnPhones?: boolean;
+  inputRef?: RefObject<HTMLInputElement | null>;
+  className?: string;
+};
+
+/**
+ * The field every post is pasted into, in the app and on the public site. The button fills the
+ * field's height minus one even padding, so it sits the same distance from the top, the bottom
+ * and the end at any size; the kit pulls a button in an addon outward, which this cancels.
+ */
+export const PostLinkField = ({
+  inputID,
+  errorID,
+  value,
+  onChange,
+  label,
+  placeholder,
+  isPending,
+  hasError,
+  size = 'md',
+  isStackedOnPhones = false,
+  inputRef,
+  className
+}: PostLinkFieldProps) => {
+  const measures = sizes[size];
+  const button = (buttonClassName: string) => (
+    <Button
+      type="submit"
+      disabled={isPending === true}
+      className={cn('h-full rounded-full', measures.button, buttonClassName)}
+    >
+      {isPending === true ? <Spinner /> : null}
+      {label}
+    </Button>
+  );
+  return (
+    <div className={cn('flex w-full flex-col gap-2', className)}>
+      <label htmlFor={inputID} className="sr-only">
+        A link to a post on X
+      </label>
+      <InputGroup
+        className={cn(
+          'rounded-full bg-card py-1 pr-1 pl-2.5 shadow-xs',
+          measures.group,
+          isStackedOnPhones === true ? 'pr-4 md:pr-1' : undefined
+        )}
+      >
+        <InputGroupAddon>
+          <XLogo className="size-4 text-foreground" />
+        </InputGroupAddon>
+        <InputGroupInput
+          ref={inputRef}
+          id={inputID}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder={placeholder}
+          inputMode="url"
+          autoComplete="off"
+          aria-invalid={hasError}
+          aria-describedby={hasError === true ? errorID : undefined}
+          className={measures.text}
+        />
+        <InputGroupAddon
+          align="inline-end"
+          className={cn(
+            'h-full self-stretch py-0 pr-0 has-[>button]:mr-0',
+            isStackedOnPhones === true ? 'hidden md:flex' : undefined
+          )}
+        >
+          {button('shrink-0')}
+        </InputGroupAddon>
+      </InputGroup>
+      {isStackedOnPhones === true ? button('h-12 w-full md:hidden') : null}
+    </div>
+  );
+};

@@ -1,11 +1,8 @@
 'use client';
 
-import { Button } from '@cargo-ai/ui/primitives/button';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@cargo-ai/ui/primitives/input-group';
-import { Spinner } from '@cargo-ai/ui/primitives/spinner';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useId, useRef, useState, useTransition } from 'react';
-import { XLogo } from '@/product/Brand';
+import { PostLinkField } from '@/product/PostLinkField';
 import { checkPostInWorkspace } from '@/server/actions/posts';
 
 /** Check any post, yours or a competitor's, in the user's own workspace. */
@@ -47,32 +44,17 @@ export const PostComposer = () => {
       className="flex scroll-mt-6 flex-col gap-2.5 rounded-2xl border bg-card p-4"
     >
       <form onSubmit={submit}>
-        <label htmlFor={inputID} className="sr-only">
-          A link to any post on X
-        </label>
-        <InputGroup className="h-12 rounded-full bg-background pl-2.5 pr-0.75">
-          <InputGroupAddon>
-            <XLogo className="size-4 text-foreground" />
-          </InputGroupAddon>
-          <InputGroupInput
-            ref={input}
-            id={inputID}
-            value={link}
-            onChange={(event) => setLink(event.target.value)}
-            placeholder="Paste a link to any post on X"
-            inputMode="url"
-            autoComplete="off"
-            aria-invalid={error !== null}
-            aria-describedby={error !== null ? errorID : undefined}
-            className="text-base"
-          />
-          <InputGroupAddon align="inline-end" className="pr-0 has-[>button]:mr-0">
-            <Button type="submit" disabled={isPending === true}>
-              {isPending === true ? <Spinner /> : null}
-              Check
-            </Button>
-          </InputGroupAddon>
-        </InputGroup>
+        <PostLinkField
+          inputID={inputID}
+          errorID={errorID}
+          value={link}
+          onChange={setLink}
+          label="Check"
+          placeholder="Paste a link to any post on X"
+          isPending={isPending}
+          hasError={error !== null}
+          inputRef={input}
+        />
       </form>
       {error !== null ? (
         <p id={errorID} role="alert" className="px-1.5 text-sm text-destructive">

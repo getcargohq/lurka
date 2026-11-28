@@ -1,12 +1,9 @@
 'use client';
 
 import { cn } from '@cargo-ai/ui/lib/utils';
-import { Button } from '@cargo-ai/ui/primitives/button';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@cargo-ai/ui/primitives/input-group';
-import { Spinner } from '@cargo-ai/ui/primitives/spinner';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useId, useState, useTransition } from 'react';
-import { XLogo } from '@/product/Brand';
+import { PostLinkField } from '@/product/PostLinkField';
 import { checkPost } from '@/server/actions/posts';
 
 type PasteBoxProps = {
@@ -42,38 +39,20 @@ export const PasteBox = ({
     });
   };
 
-  const renderButton = (className: string) => (
-    <Button type="submit" size="lg" disabled={isPending === true} className={className}>
-      {isPending === true ? <Spinner /> : null}
-      {label}
-    </Button>
-  );
-
   return (
     <form onSubmit={submit} className={cn('flex w-full max-w-xl flex-col gap-2', className)}>
-      <label htmlFor={inputID} className="sr-only">
-        A link to a post on X
-      </label>
-      <InputGroup className="h-13 rounded-2xl bg-card pl-2 shadow-sm md:h-14 md:rounded-full md:pr-1.5">
-        <InputGroupAddon>
-          <XLogo className="size-4 text-foreground" />
-        </InputGroupAddon>
-        <InputGroupInput
-          id={inputID}
-          value={link}
-          onChange={(event) => setLink(event.target.value)}
-          placeholder={placeholder}
-          inputMode="url"
-          autoComplete="off"
-          aria-invalid={error !== null}
-          aria-describedby={error !== null ? errorID : undefined}
-          className="text-base"
-        />
-        <InputGroupAddon align="inline-end" className="hidden md:flex">
-          {renderButton('shrink-0')}
-        </InputGroupAddon>
-      </InputGroup>
-      {renderButton('w-full md:hidden')}
+      <PostLinkField
+        inputID={inputID}
+        errorID={errorID}
+        value={link}
+        onChange={setLink}
+        label={label}
+        placeholder={placeholder}
+        isPending={isPending}
+        hasError={error !== null}
+        size="lg"
+        isStackedOnPhones
+      />
       {error !== null ? (
         <p id={errorID} role="alert" className="px-2 text-sm text-destructive">
           {error}
