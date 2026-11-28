@@ -14,7 +14,7 @@ export type DeployOutcome =
   | { isDeployed: false; error: string };
 
 /** The outcome is the last line the deploy writes, whatever the CDK printed before it. */
-export function readDeployOutcome(output: string): DeployOutcome | null {
+export function parseDeployOutcome(output: string): DeployOutcome | null {
   const lines = output.trim().split('\n');
   const lastLine = lines[lines.length - 1];
   try {

@@ -4,22 +4,25 @@ export function throttleLatest<Value>(
   gap: number,
   getNow: () => number = () => Date.now()
 ): (value: Value) => void {
-  let lastRun = 0;
-  let pending: ReturnType<typeof setTimeout> | undefined;
-  let latest: Value | undefined;
+  const state: { lastRun: number; isPending: boolean; latest: Value | undefined } = {
+    lastRun: 0,
+    isPending: false,
+    latest: undefined
+  };
   return (value) => {
-    latest = value;
-    const wait = lastRun + gap - getNow();
+    state.latest = value;
+    const wait = state.lastRun + gap - getNow();
     if (wait <= 0) {
-      lastRun = getNow();
+      state.lastRun = getNow();
       run(value);
       return;
     }
-    if (pending !== undefined) return;
-    pending = setTimeout(() => {
-      pending = undefined;
-      lastRun = getNow();
-      if (latest !== undefined) run(latest);
+    if (state.isPending === true) return;
+    state.isPending = true;
+    setTimeout(() => {
+      state.isPending = false;
+      state.lastRun = getNow();
+      if (state.latest !== undefined) run(state.latest);
     }, wait);
   };
 }

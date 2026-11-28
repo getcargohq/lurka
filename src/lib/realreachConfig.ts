@@ -1,0 +1,103 @@
+/**
+ * Every threshold and limit Realreach runs on, in one place. The judging numbers were
+ * calibrated on real posts read on 2026-11-27 and 2026-11-28: change them here, nowhere else.
+ */
+
+export const peopleConfig = {
+  /** The most people one post is sorted for: past it, the cost grows and the answer does not. */
+  cap: 500,
+  /** X's counts lag what its lists return, so lists ask for a little more than the count. */
+  listMargin: 1.3,
+  listExtra: 20,
+  /** How many things one person wrote go to Jev. */
+  textsPerPerson: 3,
+  /** The `x` connector allows 10 calls a second. */
+  xCallsPerSecond: 10
+} as const;
+
+export const judgeConfig = {
+  /** Jev answers in about 1.8 s; ten at once keeps a 200-person post near a minute. */
+  concurrency: 10,
+  /** A buyer: potentialBuyer at or above this, and not set aside as a paid promoter. */
+  buyerThreshold: 0.7,
+  /** Likely buyers get the paid promoter check: it costs one X read and one Jev call each. */
+  candidateThreshold: 0.5,
+  /** What they wrote counts as interest in the product from here. */
+  interestThreshold: 0.5,
+  retries: 2,
+  retryDelayMilliseconds: 1500
+} as const;
+
+export const promoterConfig = {
+  /** Recent posts read with `x.getUserPosts`. */
+  postLimit: 20,
+  /** `getUserPosts` hit rate limits at 8 at once before; 6 with backoff stays under them. */
+  concurrency: 6,
+  retries: 4,
+  retryDelayMilliseconds: 1500,
+  /** Set aside at or above this launchPromoter probability... */
+  threshold: 0.5,
+  /** ...or at or above this one, for an account with this many followers or more... */
+  largeAccountThreshold: 0.4,
+  largeAccountFollowers: 20_000,
+  /** ...or when they boosted this many launches by other accounts in the week before the post. */
+  weeklyLaunchesThreshold: 3,
+  weekMilliseconds: 7 * 24 * 60 * 60 * 1000,
+  /** Words that mark a post as a launch: "introducing", "now live", "we just shipped". */
+  launchPattern:
+    /\b(introducing|launch(ed|ing)?|now live|just shipped|we shipped|product ?hunt|is live|out now|announcing|beta is open|waitlist)\b/i
+} as const;
+
+export const emailConfig = {
+  /** `email_waterfall` takes about 89 s; a few at once keeps the board filling in. */
+  concurrency: 5,
+  /** Domains that say nothing about where someone works. */
+  genericDomains: [
+    'linkedin.com',
+    'x.com',
+    'twitter.com',
+    'github.com',
+    'linktr.ee',
+    't.co',
+    'youtube.com',
+    'substack.com',
+    'medium.com',
+    'calendly.com',
+    'bio.link',
+    'beacons.ai',
+    'instagram.com',
+    'tiktok.com',
+    'intro.co',
+    'gmail.com',
+    'notion.site',
+    'carrd.co'
+  ]
+} as const;
+
+export const warmthConfig = {
+  /** Points per engagement: writing something counts more than a repost. */
+  weights: { reply: 3, quote: 3, repost: 1 },
+  /** Extra share of the points when Jev saw interest in the product itself. */
+  interestBonus: 0.5,
+  /** An engagement counts half as much after this many days. */
+  halfLifeDays: 7,
+  /** How fast points fill the 0 to 100 scale. */
+  scale: 3,
+  /** The fit with what the user sells scales warmth between this floor and 1. */
+  fitFloor: 0.6
+} as const;
+
+export const publicConfig = {
+  /** New posts the hosted workspace reads per UTC day, unless PUBLIC_DAILY_POST_CAP says. */
+  dailyPostCap: 50,
+  /** New posts one visitor can start per UTC day, unless PUBLIC_VISITOR_DAILY_CAP says. */
+  visitorDailyCap: 5,
+  /** Buyer rows a public answer shows, blurred. */
+  previewCount: 6,
+  /** Paraphrases written for a public answer. */
+  paraphraseCount: 20,
+  /** Dots in the crowd, whatever the number of people. */
+  crowdSize: 120,
+  /** A read that said nothing for this long died with its instance and can start again. */
+  staleRunMilliseconds: 15 * 60 * 1000
+} as const;

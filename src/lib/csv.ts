@@ -1,36 +1,45 @@
-import type { JudgedPerson } from '../types';
-import { formatPercent } from './format';
-import { describeEngagements, describeFit } from './summary';
+import type { BoardPerson } from '../types';
+import { getLatestSaid } from './board';
+
+const header = [
+  'name',
+  'x_handle',
+  'x_url',
+  'title',
+  'company',
+  'company_domain',
+  'warmth',
+  'posts_engaged',
+  'last_engaged',
+  'what_they_said',
+  'work_email',
+  'why_they_could_buy'
+];
+
+/** The people as a spreadsheet: one row each, the way the table lists them. */
+export function buildPeopleCSV(people: BoardPerson[], postID: string | null): string {
+  const rows = people.map((person) => {
+    const last = person.engagements[0];
+    return [
+      person.name,
+      person.handle,
+      `https://x.com/${person.handle}`,
+      person.title,
+      person.company !== null ? person.company.name : '',
+      person.company !== null ? person.company.domain : '',
+      String(person.warmth),
+      String(person.postIDs.length),
+      last !== undefined ? last.at.slice(0, 10) : '',
+      getLatestSaid(person, postID),
+      person.emailStatus === 'found' ? person.email : '',
+      person.reasons.join('; ')
+    ];
+  });
+  return [header, ...rows].map((row) => row.map(quoteCell).join(',')).join('\n');
+}
 
 function quoteCell(value: string): string {
   // A leading = + - @ would run as a formula in a spreadsheet.
   const safe = /^[=+\-@]/.test(value) === true ? `'${value}` : value;
   return /[",\n]/.test(safe) === true ? `"${safe.replace(/"/g, '""')}"` : safe;
-}
-
-const header = [
-  'name',
-  'x_handle',
-  'title',
-  'company',
-  'website',
-  'why_they_fit',
-  'how_they_engaged',
-  'fit_score',
-  'work_email'
-];
-
-export function buildBuyersCSV(people: JudgedPerson[]): string {
-  const rows = people.map((person) => [
-    person.name,
-    person.handle,
-    person.title,
-    person.company,
-    person.website,
-    describeFit(person),
-    describeEngagements(person.engagements),
-    formatPercent(person.judgement.buyerScore),
-    person.email !== null ? person.email : ''
-  ]);
-  return [header, ...rows].map((row) => row.map(quoteCell).join(',')).join('\n');
 }

@@ -1,10 +1,10 @@
+import { z } from 'zod';
 import type { XPost } from '../types';
 import { genericICP } from './jev';
+import { sellsToLimit } from './validators';
 
 /** The model the inference runs on, through the `openAi.instruct` connector action. */
 export const sellsToModel = 'gpt-5-mini';
-
-import { sellsToLimit } from './validators';
 
 const systemPrompt = [
   'You read an X post and the profile of the account that posted it, and say in one short line who that company sells to.',
@@ -38,25 +38,25 @@ export function buildSellsToRequest(post: XPost): Record<string, unknown> {
   };
 }
 
-function asRecord(value: unknown): Record<string, unknown> {
-  return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
-}
+const zodSellsTo = z.object({ sellsTo: z.string() });
 
 /**
  * The line out of `runContext.action`, whose `answer` is the JSON object or its text.
- * Anything unusable falls back to the generic line, so judging never waits on it.
+ * Anything unusable falls back to the generic line, so sorting never waits on it.
  */
-export function readSellsTo(action: unknown): string {
-  let answer: unknown = asRecord(action).answer;
-  if (typeof answer === 'string') {
-    try {
-      answer = JSON.parse(answer) as unknown;
-    } catch {
-      return genericICP;
-    }
-  }
-  const sellsTo = asRecord(answer).sellsTo;
-  if (typeof sellsTo !== 'string') return genericICP;
-  const cleaned = sellsTo.replace(/\s+/g, ' ').trim().replace(/\.$/, '');
+export function parseSellsTo(action: unknown): string {
+  const { answer } = z.object({ answer: z.unknown() }).catch({ answer: undefined }).parse(action);
+  const text = z.string().safeParse(answer);
+  const parsed = zodSellsTo.safeParse(text.success === true ? parseJSON(text.data) : answer);
+  if (parsed.success === false) return genericICP;
+  const cleaned = parsed.data.sellsTo.replace(/\s+/g, ' ').trim().replace(/\.$/, '');
   return cleaned !== '' ? cleaned.slice(0, sellsToLimit) : genericICP;
+}
+
+function parseJSON(text: string): unknown {
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return null;
+  }
 }

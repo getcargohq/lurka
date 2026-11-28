@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildSellsToRequest, readSellsTo } from './sellsTo';
-import { readXPost } from './xParsing';
+import { buildSellsToRequest, parseSellsTo } from './sellsTo';
+import { parseXPost } from './xParsing';
 
 describe('who the post author sells to', () => {
   it('asks with the author’s bio, website and post', () => {
-    const post = readXPost({
+    const post = parseXPost({
       tweet_id: '1',
       text: 'We launched agents for outbound',
       author: {
@@ -22,9 +22,9 @@ describe('who the post author sells to', () => {
   });
 
   it('reads the answer as an object or as JSON text, and falls back when unusable', () => {
-    expect(readSellsTo({ answer: { sellsTo: 'a CRM for agencies.' } })).toBe('a CRM for agencies');
-    expect(readSellsTo({ answer: '{"sellsTo":"payroll software"}' })).toBe('payroll software');
-    expect(readSellsTo({ answer: 'not json' })).toBe('a B2B software product');
-    expect(readSellsTo(undefined)).toBe('a B2B software product');
+    expect(parseSellsTo({ answer: { sellsTo: 'a CRM for agencies.' } })).toBe('a CRM for agencies');
+    expect(parseSellsTo({ answer: '{"sellsTo":"payroll software"}' })).toBe('payroll software');
+    expect(parseSellsTo({ answer: 'not json' })).toBe('a B2B software product');
+    expect(parseSellsTo(undefined)).toBe('a B2B software product');
   });
 });

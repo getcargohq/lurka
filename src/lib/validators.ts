@@ -18,19 +18,3 @@ export const workspaceNameBody = z
   .trim()
   .min(1, { error: 'Name the workspace.' })
   .max(80, { error: 'Keep the name under 80 characters.' });
-
-export const leaderboardSchema = z.object({
-  weekOf: z.string(),
-  isSample: z.boolean(),
-  note: z.string(),
-  entries: z.array(
-    z.object({
-      postID: z.string(),
-      launch: z.string(),
-      handle: z.string(),
-      views: z.number().nonnegative(),
-      engaged: z.number().nonnegative(),
-      couldBuy: z.number().nonnegative()
-    })
-  )
-});

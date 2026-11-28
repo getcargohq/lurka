@@ -1,0 +1,111 @@
+import type {
+  FeedItem,
+  JudgedPerson,
+  PublicResult,
+  ReadProgress,
+  StoredPublicRun,
+  StoredRun
+} from '../types';
+import { getPublicRole } from './paraphrase';
+import { publicConfig } from './realreachConfig';
+
+/** The feed keeps this many lines. */
+const feedLength = 4;
+
+/** One line of the live feed: what Jev made of someone, in words that never identify them. */
+export function describeFeedItem(person: JudgedPerson): FeedItem {
+  if (person.promoter.isSetAside === true) {
+    return { description: person.promoter.reason, verdict: 'setAside' };
+  }
+  if (person.judgement.role === 'bot') {
+    return { description: 'Automated or engagement-farming account', verdict: 'setAside' };
+  }
+  const role = getPublicRole(person.title, person.judgement.role);
+  if (person.isBuyer === true) {
+    const company = person.company !== null ? 'bio names a company' : 'works at a matching company';
+    return { description: `${role}, ${company}`, verdict: 'couldBuy' };
+  }
+  if (person.judgement.role === 'creator') {
+    return { description: 'Posts for reach', verdict: 'creator' };
+  }
+  return { description: role, verdict: 'other' };
+}
+
+export function addFeedItem(feed: FeedItem[], item: FeedItem): FeedItem[] {
+  return [...feed, item].slice(-feedLength);
+}
+
+export const feedLabels: Record<FeedItem['verdict'], string> = {
+  couldBuy: 'Could buy',
+  creator: 'Creator',
+  setAside: 'Set aside',
+  other: 'Other'
+};
+
+export type ReadingStep = {
+  label: string;
+  state: 'done' | 'now' | 'next';
+  note: string;
+};
+
+/** The four steps on the reading screen, from where the read is. */
+export function getReadingSteps(progress: ReadProgress | null): ReadingStep[] {
+  const stage = progress !== null ? progress.stage : 'collecting';
+  const order = ['collecting', 'sorting', 'checking', 'answer'];
+  const at = order.indexOf(stage);
+  const stateOf = (index: number): ReadingStep['state'] => {
+    if (index < at) return 'done';
+    return index === at ? 'now' : 'next';
+  };
+  const people = progress !== null ? progress.peopleCount : 0;
+  return [
+    {
+      label: 'Collected replies, reposts and quotes',
+      state: stateOf(0),
+      note: at > 0 ? `${people} people` : ''
+    },
+    {
+      label: 'Sorting each person',
+      state: stateOf(1),
+      note: progress !== null && at >= 1 ? `${progress.sortedCount} / ${people}` : ''
+    },
+    {
+      label: 'Checking possible buyers for paid promotion',
+      state: stateOf(2),
+      note:
+        progress !== null && progress.candidateCount > 0
+          ? `${progress.checkedCount} / ${progress.candidateCount}`
+          : ''
+    },
+    { label: 'Your answer', state: stateOf(3), note: '' }
+  ];
+}
+
+/** How much of the crowd is read, from 0 to 1. */
+export function getReadShare(progress: ReadProgress | null): number {
+  if (progress === null || progress.peopleCount === 0) return 0;
+  return progress.sortedCount / progress.peopleCount;
+}
+
+/** What to do with a request to read a post, given what is stored for it. */
+export function planRead(
+  existing: StoredRun<unknown> | null,
+  now: number
+): 'answered' | 'running' | 'start' {
+  if (existing === null) return 'start';
+  if (existing.status === 'done') return 'answered';
+  if (existing.status === 'failed') return 'start';
+  const isStale = now - new Date(existing.startedAt).getTime() > publicConfig.staleRunMilliseconds;
+  return isStale === true ? 'start' : 'running';
+}
+
+export function toPublicResult(run: StoredPublicRun | null): PublicResult {
+  if (run === null) return { outcome: 'notRead' };
+  if (run.status === 'running') {
+    return { outcome: 'running', startedAt: run.startedAt, post: run.post, progress: run.progress };
+  }
+  if (run.status === 'failed') {
+    return { outcome: 'failed', reason: run.reason, message: run.message };
+  }
+  return { outcome: 'done', summary: run.result };
+}

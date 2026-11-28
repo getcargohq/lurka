@@ -1,0 +1,67 @@
+import type { Company } from '../types';
+import { emailConfig } from './realreachConfig';
+
+/** `https://www.acme.example/about` to `acme.example`. Empty when there is no usable domain. */
+export function getDomain(website: string): string {
+  const trimmed = website.trim();
+  if (trimmed === '') return '';
+  const url = URL.parse(/^https?:\/\//i.test(trimmed) === true ? trimmed : `https://${trimmed}`);
+  if (url === null) return '';
+  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  return host.includes('.') === true ? host : '';
+}
+
+/** A domain that says where someone works: not a social network, a link page or a mailbox. */
+export function getCompanyDomain(website: string): string {
+  const domain = getDomain(website);
+  if (domain === '') return '';
+  const isGeneric = emailConfig.genericDomains.some(
+    (generic) => domain === generic || domain.endsWith(`.${generic}`)
+  );
+  return isGeneric === true ? '' : domain;
+}
+
+const mentionPattern = /(^|[^\w@-])@([A-Za-z0-9_]{2,15})\b/g;
+const pastPattern = /\b(ex|prev|previously|former|formerly|alum|alumni)\W*$/i;
+
+/**
+ * The company someone names: an @mention in the bio ("RevOps lead @northfold"), else the
+ * company their profile website points at. Past roles ("ex-@acme") are not where they work.
+ * Null when neither says, and those people stay out of the By company tab.
+ */
+export function extractCompany(bio: string, website: string): Company | null {
+  const domain = getCompanyDomain(website);
+  const mention = [...bio.matchAll(mentionPattern)].find(
+    (match) => pastPattern.test(bio.slice(0, match.index + match[1].length)) === false
+  );
+  if (mention !== undefined) {
+    const handle = mention[2];
+    const key = handle.toLowerCase().replace(/_/g, '');
+    return {
+      name: `@${handle}`,
+      key,
+      domain: domain !== '' && getDomainKey(domain) === key ? domain : '',
+      source: 'bio'
+    };
+  }
+  if (domain === '') return null;
+  const key = getDomainKey(domain);
+  return { name: key.charAt(0).toUpperCase() + key.slice(1), key, domain, source: 'website' };
+}
+
+const titleSeparators = [' @', ' at ', ' | ', ' · ', ' - ', ', ', '. '];
+
+/** The first line of a bio up to where it names a company: "Head of Growth @Acme". */
+export function getTitle(bio: string): string {
+  const firstLine = bio.split('\n')[0].trim();
+  const cuts = titleSeparators
+    .map((separator) => firstLine.toLowerCase().indexOf(separator))
+    .filter((index) => index > 0);
+  const end = cuts.length > 0 ? Math.min(...cuts) : firstLine.length;
+  const title = firstLine.slice(0, end).trim();
+  return title.length <= 40 ? title : '';
+}
+
+function getDomainKey(domain: string): string {
+  return domain.split('.')[0].replace(/[^a-z0-9]/g, '');
+}

@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import { describeFeedItem, getReadingSteps, planRead } from './reading';
+import { buildPerson } from './testFixtures';
+
+describe('a read in progress', () => {
+  it('starts a read once: answered, running, or stale and started again', () => {
+    const now = Date.parse('2026-11-28T12:00:00.000Z');
+    expect(planRead(null, now)).toBe('start');
+    expect(planRead({ status: 'done', result: 1 }, now)).toBe('answered');
+    const running = { status: 'running' as const, post: null, progress: null };
+    expect(planRead({ ...running, startedAt: '2026-11-28T11:59:00.000Z' }, now)).toBe('running');
+    expect(planRead({ ...running, startedAt: '2026-11-28T11:00:00.000Z' }, now)).toBe('start');
+    expect(planRead({ status: 'failed', reason: 'failed', message: '', failedAt: '' }, now)).toBe(
+      'start'
+    );
+  });
+
+  it('marks the steps done, now and next', () => {
+    const steps = getReadingSteps({
+      stage: 'sorting',
+      peopleCount: 214,
+      sortedCount: 87,
+      candidateCount: 0,
+      checkedCount: 0,
+      buyerCount: 12,
+      setAsideCount: 0,
+      feed: []
+    });
+    expect(steps.map((step) => step.state)).toEqual(['done', 'now', 'next', 'next']);
+    expect(steps[1].note).toBe('87 / 214');
+  });
+
+  it('describes each person in the feed without naming them', () => {
+    const buyer = describeFeedItem(buildPerson('ada', { name: 'Ada Example' }));
+    expect(buyer).toEqual({
+      description: 'RevOps lead, works at a matching company',
+      verdict: 'couldBuy'
+    });
+    const promoter = describeFeedItem(
+      buildPerson('ed', {
+        isBuyer: false,
+        promoter: {
+          wasChecked: true,
+          isSetAside: true,
+          reason: 'Promoted 6 different launches this week',
+          originalPostCount: 0,
+          repostCount: 0,
+          launchesBoostedThisWeek: 6
+        }
+      })
+    );
+    expect(promoter.verdict).toBe('setAside');
+    expect(JSON.stringify([buyer, promoter])).not.toMatch(/ada|ed Sample/i);
+  });
+});

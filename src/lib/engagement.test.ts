@@ -1,99 +1,93 @@
 import { describe, expect, it } from 'vitest';
-import type { XPost, XUser, XWrittenPost } from '../types';
-import { collectEngagers, keepQuotes, keepReplies } from './engagement';
-import { readWrittenPost, readXPost, readXUser } from './xParsing';
+import {
+  collectEngagers,
+  getListLimit,
+  getWrittenTexts,
+  keepQuotes,
+  keepReplies
+} from './engagement';
+import { buildUser, buildWritten, samplePost } from './testFixtures';
+import { findPostInComments, parseRecords, parseXPost } from './xParsing';
 
-function buildUser(handle: string): XUser {
-  return readXUser({ user_id: `id-${handle}`, handle, name: handle, bio: '', followers_count: 10 });
-}
-
-const post: XPost = readXPost({
-  tweet_id: '100',
-  text: 'We launched',
-  created_at: '2026-11-20T16:00:00.000Z',
-  retweet_count: 2,
-  reply_count: 3,
-  quote_count: 2,
-  view_count: 1000,
-  author: { handle: 'Launcher', name: 'Launcher' }
-});
-
-function buildWritten(handle: string, createdAt: string, quotedID = ''): XWrittenPost {
-  return readWrittenPost({
-    tweet_id: `${handle}-${createdAt}`,
-    text: `from ${handle}`,
-    created_at: createdAt,
-    author: handle !== '' ? { handle } : {},
-    quoted_tweet: quotedID !== '' ? { tweet_id: quotedID } : undefined
-  });
-}
-
-describe('the replies filter', () => {
-  it('keeps replies with an author written at or after the post, and drops older posts', () => {
+describe('replies and quotes to keep', () => {
+  it('drops the post itself, replies older than the post and replies with no author', () => {
     const replies = [
-      buildWritten('ada', '2026-11-20T16:05:00.000Z'),
-      buildWritten('old', '2026-11-01T09:00:00.000Z'),
-      buildWritten('', '2026-11-21T09:00:00.000Z'),
-      buildWritten('same', '2026-11-20T16:00:00.000Z'),
-      buildWritten('undated', 'not a date')
+      buildWritten('ben', samplePost.postID, samplePost.createdAt),
+      buildWritten('ada', 'r1', '2026-11-20T17:00:00.000Z'),
+      buildWritten('old', 'r2', '2026-10-01T00:00:00.000Z'),
+      buildWritten('', 'r3', '2026-11-21T00:00:00.000Z')
     ];
-
-    expect(keepReplies(replies, post).map((reply) => reply.author.handle)).toEqual(['ada', 'same']);
+    expect(keepReplies(replies, samplePost).map((reply) => reply.author.handle)).toEqual(['ada']);
   });
-});
 
-describe('the quotes filter', () => {
   it('keeps only quotes of this post', () => {
     const quotes = [
-      buildWritten('ada', '2026-11-21T09:00:00.000Z', '100'),
-      buildWritten('noise', '2026-11-21T09:00:00.000Z', '999'),
-      buildWritten('none', '2026-11-21T09:00:00.000Z')
+      buildWritten('cy', 'q1', '2026-11-21T00:00:00.000Z', { quoted_tweet: { tweet_id: '100' } }),
+      buildWritten('di', 'q2', '2026-11-21T00:00:00.000Z', { quoted_tweet: { tweet_id: '999' } })
     ];
-
-    expect(keepQuotes(quotes, '100').map((quote) => quote.author.handle)).toEqual(['ada']);
+    expect(keepQuotes(quotes, '100').map((quote) => quote.author.handle)).toEqual(['cy']);
   });
 });
 
-describe('collecting the people who engaged', () => {
-  it('dedupes by lowercased handle, merging how they engaged and what they wrote', () => {
+describe('people who engaged', () => {
+  it('dedupes by handle in any case, keeps every engagement and drops the author', () => {
     const people = collectEngagers({
-      post,
-      reposters: [buildUser('Ada')],
-      replies: [buildWritten('ada', '2026-11-20T17:00:00.000Z')],
-      quotes: [buildWritten('ADA', '2026-11-20T18:00:00.000Z', '100')]
+      post: samplePost,
+      reposters: [buildUser('Ada'), buildUser('launcher')],
+      replies: [buildWritten('ada', 'r1', '2026-11-20T17:00:00.000Z')],
+      quotes: [buildWritten('ben', 'q1', '2026-11-20T18:00:00.000Z')]
     });
-
-    expect(people).toHaveLength(1);
-    expect(people[0].engagements).toEqual(['repost', 'reply', 'quote']);
-    expect(people[0].texts).toEqual(['from ada', 'from ADA']);
+    expect(people.map((person) => person.user.handle)).toEqual(['Ada', 'ben']);
+    expect(people[0].engagements.map((engagement) => engagement.kind)).toEqual(['repost', 'reply']);
+    expect(people[0].engagements[1].postID).toBe('r1');
   });
 
-  it('leaves out the post author, however their handle is written', () => {
-    const people = collectEngagers({
-      post,
-      reposters: [buildUser('launcher'), buildUser('ada')],
-      replies: [buildWritten('@LAUNCHER', '2026-11-20T17:00:00.000Z')],
-      quotes: []
-    });
-
-    expect(people.map((person) => person.user.handle)).toEqual(['ada']);
-  });
-
-  it('stops at the cap, keeping the first people read', () => {
-    const reposters = Array.from({ length: 520 }, (_, index) => buildUser(`person${index}`));
-    const people = collectEngagers({ post, reposters, replies: [], quotes: [] });
-
-    expect(people).toHaveLength(500);
-    expect(people[499].user.handle).toBe('person499');
-    expect(collectEngagers({ post, reposters, replies: [], quotes: [] }, 3)).toHaveLength(3);
-  });
-
-  it('keeps at most three texts per person', () => {
-    const replies = ['17', '18', '19', '20'].map((hour) =>
-      buildWritten('ada', `2026-11-20T${hour}:00:00.000Z`)
+  it('stops at the cap, in the order people were read', () => {
+    const people = collectEngagers(
+      {
+        post: samplePost,
+        reposters: [buildUser('a'), buildUser('b'), buildUser('c')],
+        replies: [],
+        quotes: []
+      },
+      2
     );
-    const people = collectEngagers({ post, reposters: [], replies, quotes: [] });
+    expect(people.map((person) => person.user.handle)).toEqual(['a', 'b']);
+  });
 
-    expect(people[0].texts).toHaveLength(3);
+  it('gives Jev at most three things someone wrote', () => {
+    const texts = getWrittenTexts(
+      ['one', '', 'two', 'three', 'four'].map((text) => ({
+        kind: 'reply',
+        postID: '',
+        text,
+        at: ''
+      }))
+    );
+    expect(texts).toEqual(['one', 'two', 'three']);
+  });
+
+  it('asks X for a little more than its count, never past 500', () => {
+    expect(getListLimit(0)).toBe(20);
+    expect(getListLimit(100)).toBe(150);
+    expect(getListLimit(10_000)).toBe(500);
+  });
+});
+
+describe('reading the post when getPostDetails fails', () => {
+  it('finds the post as the first item of getPostComments, never a reply', () => {
+    const comments = parseRecords([
+      { tweet_id: '100', text: 'We launched', reply_count: 3, author: { handle: 'launcher' } },
+      { tweet_id: 'r1', text: 'Nice', author: { handle: 'ada' } }
+    ]);
+    const post = findPostInComments(comments, '100');
+    expect(post !== null ? post.author.handle : '').toBe('launcher');
+    expect(findPostInComments(comments.slice(1), '100')).toBeNull();
+  });
+
+  it('reads odd shapes as empty rather than failing', () => {
+    expect(parseRecords({ fallbackErrorMessage: 'rate limited' })).toEqual([]);
+    expect(parseXPost(null).postID).toBe('');
+    expect(parseXPost({ tweet_id: 7, view_count: '12' }).viewCount).toBe(12);
   });
 });

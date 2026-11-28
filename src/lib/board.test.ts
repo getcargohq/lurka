@@ -1,0 +1,131 @@
+import { describe, expect, it } from 'vitest';
+import type { PostAnalysis } from '../types';
+import {
+  buildBoard,
+  checkMatchesSearch,
+  describeCompanySource,
+  getPostPeople,
+  getPostsStats
+} from './board';
+import { buildPerson } from './testFixtures';
+
+const now = Date.parse('2026-11-27T12:00:00.000Z');
+
+function buildAnalysis(
+  postID: string,
+  judgedAt: string,
+  people: PostAnalysis['people']
+): PostAnalysis {
+  return {
+    post: {
+      postID,
+      text: `Post ${postID}`,
+      createdAt: judgedAt,
+      viewCount: 1000,
+      replyCount: 1,
+      repostCount: 1,
+      quoteCount: 0,
+      authorHandle: 'user',
+      authorName: 'User',
+      authorImageURL: ''
+    },
+    counts: { reposts: 1, replies: 1, quotes: 0, people: 10 },
+    breakdown: {
+      couldBuy: people.length,
+      creators: 0,
+      engineers: 0,
+      botsAndPromoters: 0,
+      others: 0
+    },
+    previews: [],
+    sellsTo: 'a CRM',
+    judgedAt,
+    people,
+    creditsUsed: 0
+  };
+}
+
+const northfold = { name: '@northfold', key: 'northfold', domain: '', source: 'bio' as const };
+
+const board = buildBoard(
+  [
+    buildAnalysis('1', '2026-11-20T10:00:00.000Z', [
+      buildPerson('ada', { company: northfold, emailStatus: 'notFound' }),
+      buildPerson('ben', { emailStatus: 'found', email: 'ben@example.com' }),
+      buildPerson('quiet', { isBuyer: false })
+    ]),
+    buildAnalysis('2', '2026-11-25T10:00:00.000Z', [
+      buildPerson('Ada', {
+        company: null,
+        emailStatus: 'pending',
+        engagements: [
+          { kind: 'quote', postID: 'q', text: 'Trying it', at: '2026-11-26T10:00:00.000Z' }
+        ]
+      })
+    ])
+  ],
+  now
+);
+
+describe('the board', () => {
+  it('is one entry per person across posts, buyers only, warmest first', () => {
+    expect(board.people.map((person) => person.handle)).toEqual(['Ada', 'ben']);
+    const [ada] = board.people;
+    expect(ada.postIDs).toEqual(['2', '1']);
+    expect(ada.engagements.map((engagement) => engagement.kind)).toEqual(['quote', 'reply']);
+    expect(ada.warmth).toBeGreaterThan(board.people[1].warmth);
+  });
+
+  it('keeps the best email news and the company named on any post', () => {
+    const [ada, ben] = board.people;
+    expect(ada.emailStatus).toBe('pending');
+    expect(ben.email).toBe('ben@example.com');
+    expect(ada.company).toEqual(northfold);
+    expect(board.companies.map((group) => group.name)).toEqual(['@northfold']);
+    expect(board.withoutCompanyCount).toBe(1);
+    expect(describeCompanySource(board.companies[0])).toBe('named in a bio');
+  });
+
+  it('counts the figures the People page shows', () => {
+    expect(board.stats).toEqual({ couldBuy: 2, cameBack: 1, companiesNamed: 1, workEmails: 1 });
+    expect(getPostPeople(board, '1').map((person) => person.handle)).toEqual(['Ada', 'ben']);
+  });
+
+  it('says why someone could buy in three lines', () => {
+    expect(board.people[0].reasons).toEqual([
+      'Bio says RevOps lead',
+      'Names @northfold in the bio',
+      'Asked a question and engaged with 2 of your posts'
+    ]);
+  });
+
+  it('searches names, handles, bios and companies', () => {
+    expect(checkMatchesSearch(board.people[0], 'NORTHFOLD')).toBe(true);
+    expect(checkMatchesSearch(board.people[1], 'northfold')).toBe(false);
+  });
+
+  it('works out the posts figures', () => {
+    const stats = getPostsStats([
+      {
+        post: buildAnalysis('1', '2026-11-20T10:00:00.000Z', []).post,
+        buyerCount: 5,
+        peopleCount: 10,
+        sellsTo: '',
+        judgedAt: ''
+      },
+      {
+        post: buildAnalysis('2', '2026-11-24T10:00:00.000Z', []).post,
+        buyerCount: 1,
+        peopleCount: 10,
+        sellsTo: '',
+        judgedAt: ''
+      }
+    ]);
+    expect(stats).toEqual({
+      postsChecked: 2,
+      bestPost: { buyerCount: 5, createdAt: '2026-11-20T10:00:00.000Z' },
+      averageShare: 0.3,
+      views: 2000
+    });
+  });
+});

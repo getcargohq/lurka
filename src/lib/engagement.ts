@@ -1,28 +1,27 @@
-import type { EngagementKind, Engager, XPost, XUser, XWrittenPost } from '../types';
+import type { Engagement, EngagementKind, Engager, XPost, XUser, XWrittenPost } from '../types';
+import { peopleConfig } from './realreachConfig';
 import { normalizeHandle } from './xParsing';
 
-/** The most people one post is judged for: past it, the cost grows and the answer does not. */
-export const peopleCap = 500;
-
-/** How many texts per person go to Jev. */
-export const textsPerPerson = 3;
-
-function readTime(date: string): number {
-  const time = new Date(date).getTime();
-  return Number.isNaN(time) === true ? Number.NaN : time;
+/** How many items a list asks X for: a little over the count it lags behind, never past the cap. */
+export function getListLimit(count: number): number {
+  return Math.min(
+    peopleConfig.cap,
+    Math.max(1, Math.round(count * peopleConfig.listMargin) + peopleConfig.listExtra)
+  );
 }
 
 /**
- * Replies to keep. `getPostComments` also returns some older posts that are not replies to
- * this one, so a reply needs an author and a date no earlier than the post's own.
+ * Replies to keep. `getPostComments` returns the post itself first and some older posts that
+ * are not replies to it, so a reply needs an author, another id, and a date no earlier than
+ * the post's own.
  */
 export function keepReplies(replies: XWrittenPost[], post: XPost): XWrittenPost[] {
-  const postTime = readTime(post.createdAt);
+  const postTime = new Date(post.createdAt).getTime();
+  if (Number.isNaN(postTime) === true) return [];
   return replies.filter((reply) => {
-    if (reply.author.handle === '') return false;
-    const replyTime = readTime(reply.createdAt);
-    if (Number.isNaN(replyTime) === true || Number.isNaN(postTime) === true) return false;
-    return replyTime >= postTime;
+    if (reply.author.handle === '' || reply.postID === post.postID) return false;
+    const replyTime = new Date(reply.createdAt).getTime();
+    return Number.isNaN(replyTime) === false && replyTime >= postTime;
   });
 }
 
@@ -39,29 +38,48 @@ type EngagementSources = {
 };
 
 /**
- * One entry per person, by lowercased handle, with every way they engaged and up to three
- * things they wrote. The post's author is not a lead of their own post. Capped at 500, in
- * the order people were read: reposts, then replies, then quotes.
+ * One entry per person, by lowercased handle, with every way they engaged. The post's author
+ * is not a lead of their own post. Capped, in the order people were read: reposts, then
+ * replies, then quotes. A map, since several hundred items each look up the people so far.
  */
-export function collectEngagers(sources: EngagementSources, cap: number = peopleCap): Engager[] {
+export function collectEngagers(sources: EngagementSources, cap: number = peopleConfig.cap) {
   const authorHandle = normalizeHandle(sources.post.author.handle);
   const byHandle = new Map<string, Engager>();
-
-  const add = (user: XUser, kind: EngagementKind, text: string) => {
+  const items: { user: XUser; engagement: Engagement }[] = [
+    ...sources.reposters.map((user) => ({
+      user,
+      engagement: { kind: 'repost' as const, postID: '', text: '', at: '' }
+    })),
+    ...sources.replies.map((reply) => ({
+      user: reply.author,
+      engagement: buildEngagement('reply', reply)
+    })),
+    ...sources.quotes.map((quote) => ({
+      user: quote.author,
+      engagement: buildEngagement('quote', quote)
+    }))
+  ];
+  for (const { user, engagement } of items) {
     const handle = normalizeHandle(user.handle);
-    if (handle === '' || handle === authorHandle) return;
+    if (handle === '' || handle === authorHandle) continue;
     const existing = byHandle.get(handle);
-    if (existing === undefined) {
-      if (byHandle.size >= cap) return;
-      byHandle.set(handle, { user, engagements: [kind], texts: text !== '' ? [text] : [] });
-      return;
+    if (existing !== undefined) {
+      existing.engagements.push(engagement);
+      continue;
     }
-    if (existing.engagements.includes(kind) === false) existing.engagements.push(kind);
-    if (text !== '' && existing.texts.length < textsPerPerson) existing.texts.push(text);
-  };
-
-  for (const user of sources.reposters) add(user, 'repost', '');
-  for (const reply of sources.replies) add(reply.author, 'reply', reply.text);
-  for (const quote of sources.quotes) add(quote.author, 'quote', quote.text);
+    if (byHandle.size < cap) byHandle.set(handle, { user, engagements: [engagement] });
+  }
   return [...byHandle.values()];
+}
+
+/** What a person wrote on the post, newest first, at most as many as Jev reads. */
+export function getWrittenTexts(engagements: Engagement[]): string[] {
+  return engagements
+    .filter((engagement) => engagement.text !== '')
+    .map((engagement) => engagement.text)
+    .slice(0, peopleConfig.textsPerPerson);
+}
+
+function buildEngagement(kind: EngagementKind, post: XWrittenPost): Engagement {
+  return { kind, postID: post.postID, text: post.text.trim(), at: post.createdAt };
 }

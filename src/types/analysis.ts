@@ -1,6 +1,6 @@
-import type { EngagementKind } from './x';
+import type { Engagement, EngagementKind } from './x';
 
-export type Role = 'gtm' | 'founder' | 'engineer' | 'creator' | 'agency' | 'unrelated' | 'bot';
+export type Role = 'gtm' | 'executive' | 'engineer' | 'creator' | 'agency' | 'unrelated' | 'bot';
 
 /** What Jev answered about one person. Scores are probabilities from 0 to 1. */
 export type Judgement = {
@@ -10,32 +10,51 @@ export type Judgement = {
   genuineInterest: number;
 };
 
+/** The paid promoter check, run on likely buyers only. */
 export type PromoterCheck = {
+  wasChecked: boolean;
   isSetAside: boolean;
   reason: string;
+  /** Of their last posts read: what they wrote themselves, and what they reposted. */
+  originalPostCount: number;
+  repostCount: number;
+  /** Launches by other accounts they reposted or quoted in the week before the post. */
+  launchesBoostedThisWeek: number;
 };
+
+/** Where a company name came from: an @mention in the bio, or the profile website. */
+export type CompanySource = 'bio' | 'website';
+
+export type Company = {
+  /** How it is shown: `@northfold` from a bio, `Ledgerline` from a website. */
+  name: string;
+  /** Lowercased, without @, to group people at the same company. */
+  key: string;
+  domain: string;
+  source: CompanySource;
+};
+
+/**
+ * A work email, looked up after sign-in only. `notEligible` has no full name or company domain
+ * to look with, so Reach them says DM on X.
+ */
+export type EmailStatus = 'notLooked' | 'notEligible' | 'pending' | 'found' | 'notFound';
 
 export type JudgedPerson = {
   handle: string;
   name: string;
   bio: string;
   title: string;
-  company: string;
+  company: Company | null;
   website: string;
   profileImageURL: string;
   followersCount: number;
-  engagements: EngagementKind[];
-  texts: string[];
+  engagements: Engagement[];
   judgement: Judgement;
   promoter: PromoterCheck;
   isBuyer: boolean;
-  /** Null until enriched, and when no work email was found. */
-  email: string | null;
-};
-
-export type RoleCount = {
-  role: Role;
-  count: number;
+  email: string;
+  emailStatus: EmailStatus;
 };
 
 /** The post as a result page shows it. */
@@ -44,9 +63,12 @@ export type PostCard = {
   text: string;
   createdAt: string;
   viewCount: number;
-  likeCount: number;
+  replyCount: number;
+  repostCount: number;
+  quoteCount: number;
   authorHandle: string;
   authorName: string;
+  authorImageURL: string;
 };
 
 export type EngagementCounts = {
@@ -56,34 +78,68 @@ export type EngagementCounts = {
   people: number;
 };
 
-/** Everything a public page shows: counts only, never a person. */
+/** Everyone who engaged, in the groups the public answer names. They add up to `people`. */
+export type Breakdown = {
+  couldBuy: number;
+  creators: number;
+  engineers: number;
+  botsAndPromoters: number;
+  others: number;
+};
+
+/**
+ * One buyer as a public page may show them: a generic role and a paraphrase of what they
+ * said, never a name and never their words.
+ */
+export type BuyerPreview = {
+  role: string;
+  kind: EngagementKind;
+  said: string;
+};
+
+/** Everything a public page shows: counts and previews, never a person. */
 export type PostSummary = {
   post: PostCard;
   counts: EngagementCounts;
-  roles: RoleCount[];
-  buyerCount: number;
-  setAsideCount: number;
-  /** Who the people were judged as buyers for: inferred from the author, or edited. */
+  breakdown: Breakdown;
+  /** Most engaged first, at most `publicConfig.previewCount`. */
+  previews: BuyerPreview[];
+  /** Who the people were sorted as buyers for: inferred from the author, or edited. */
   sellsTo: string;
   judgedAt: string;
 };
 
-/** A summary and the people behind it, kept only in the workspace that read the post. */
+/** A summary and the people behind it, kept only on the server and in the reader's workspace. */
 export type PostAnalysis = PostSummary & {
   people: JudgedPerson[];
+  creditsUsed: number;
 };
 
-/** Where a read is, for the live progress line. Counts are known from the stage they appear in. */
-export type ReadProgress = {
-  stage: 'post' | 'people' | 'judging' | 'emails' | 'saving';
-  peopleCount: number;
-  judgedCount: number;
+/** One line of the live feed while a post is read: what Jev saw, never who. */
+export type FeedItem = {
+  description: string;
+  verdict: 'couldBuy' | 'creator' | 'setAside' | 'other';
 };
+
+/** Where a read is, for the reading screen. */
+export type ReadProgress = {
+  stage: 'collecting' | 'sorting' | 'checking' | 'answer';
+  peopleCount: number;
+  sortedCount: number;
+  candidateCount: number;
+  checkedCount: number;
+  buyerCount: number;
+  setAsideCount: number;
+  /** The latest few, newest last. */
+  feed: FeedItem[];
+};
+
+export type ReadFailure = 'notReadable' | 'refused' | 'failed';
 
 export type PublicResult =
   | { outcome: 'done'; summary: PostSummary }
-  | { outcome: 'running'; startedAt: string; progress: ReadProgress | null }
-  | { outcome: 'failed'; message: string }
+  | { outcome: 'running'; startedAt: string; post: PostCard | null; progress: ReadProgress | null }
+  | { outcome: 'failed'; reason: ReadFailure; message: string }
   | { outcome: 'notRead' };
 
 export type WorkspaceResult =

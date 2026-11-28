@@ -1,9 +1,9 @@
-import type { PostAnalysis, PostSummary, ReadProgress } from './analysis';
+import type { PostAnalysis, PostCard, PostSummary, ReadFailure, ReadProgress } from './analysis';
 
 export type StoredRun<Result> =
-  | { status: 'running'; startedAt: string; progress: ReadProgress | null }
+  | { status: 'running'; startedAt: string; post: PostCard | null; progress: ReadProgress | null }
   | { status: 'done'; result: Result }
-  | { status: 'failed'; message: string; failedAt: string };
+  | { status: 'failed'; reason: ReadFailure; message: string; failedAt: string };
 
 export type StoredPublicRun = StoredRun<PostSummary>;
 

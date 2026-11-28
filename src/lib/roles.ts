@@ -19,10 +19,10 @@ export const roleDefinitions: RoleDefinition[] = [
     groupLabel: 'Creators'
   },
   {
-    role: 'founder',
-    option: 'B2B founder or exec',
-    description: 'Founder, CEO or exec of a software or B2B company.',
-    groupLabel: 'B2B founders'
+    role: 'executive',
+    option: 'B2B owner or exec',
+    description: 'Started, owns or leads a software or B2B company: CEO, owner or exec.',
+    groupLabel: 'B2B execs'
   },
   {
     role: 'gtm',
@@ -63,12 +63,12 @@ export function findRoleByOption(option: string): Role | null {
   return found !== undefined ? found.role : null;
 }
 
-export function readRoleOption(role: Role): string {
+export function getRoleOption(role: Role): string {
   const found = roleDefinitions.find((definition) => definition.role === role);
   return found !== undefined ? found.option : role;
 }
 
-export function readRoleGroupLabel(role: Role): string {
+export function getRoleGroupLabel(role: Role): string {
   const found = roleDefinitions.find((definition) => definition.role === role);
   return found !== undefined ? found.groupLabel : role;
 }
