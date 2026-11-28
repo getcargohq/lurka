@@ -90,7 +90,10 @@ const rawElementNames = new Set([
 export function readKitColorNames(kitStylesheet: string, appStylesheet = ''): Set<string> {
   const names = [kitStylesheet, appStylesheet].flatMap((stylesheet) => {
     const themeBlock = stylesheet.match(/@theme inline \{([\s\S]*?)\n\}/)?.[1] ?? '';
-    return [...themeBlock.matchAll(/--color-([a-z0-9-]+):/g)].map((match) => match[1] ?? '');
+    // A shadow the app declares, such as buyer-glow, is a token like a colour.
+    return [...themeBlock.matchAll(/--(?:color|shadow)-([a-z0-9-]+):/g)].map(
+      (match) => match[1] ?? ''
+    );
   });
   return new Set([...names, 'transparent', 'current', 'inherit']);
 }

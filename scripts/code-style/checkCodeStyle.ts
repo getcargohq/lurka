@@ -24,7 +24,12 @@ const rules = {
   nonNullAssertion: 'Narrow with an explicit check instead of a non-null assertion.',
   negation: 'Compare explicitly (=== false, === undefined, === null) instead of negating with !.',
   implicitCondition:
-    'Compare explicitly (=== true, !== undefined, .length > 0) instead of relying on truthiness.'
+    'Compare explicitly (=== true, !== undefined, .length > 0) instead of relying on truthiness.',
+  letDeclaration:
+    'Use const: a value that changes is computed by a function or held in one object.',
+  typeofGuard: 'Validate unknown data with a zod schema instead of a typeof guard.',
+  derivedType: 'Name the type instead of carving it out of another with Pick or Omit.',
+  readName: 'Name a function that returns a value getXxx or parseXxx, never readXxx.'
 };
 
 export function checkCodeStyle(fileName: string, sourceText: string): CodeStyleViolation[] {
@@ -70,6 +75,25 @@ export function checkCodeStyle(fileName: string, sourceText: string): CodeStyleV
       report(node, 'nullishCoalescing');
     }
     if (ts.isNonNullExpression(node)) report(node, 'nonNullAssertion');
+    if (ts.isVariableDeclarationList(node) && (node.flags & ts.NodeFlags.Let) !== 0) {
+      report(node, 'letDeclaration');
+    }
+    if (ts.isTypeOfExpression(node)) report(node, 'typeofGuard');
+    if (
+      ts.isTypeReferenceNode(node) &&
+      ts.isIdentifier(node.typeName) &&
+      (node.typeName.text === 'Pick' || node.typeName.text === 'Omit')
+    ) {
+      report(node, 'derivedType');
+    }
+    if (
+      (ts.isFunctionDeclaration(node) || ts.isVariableDeclaration(node)) &&
+      node.name !== undefined &&
+      ts.isIdentifier(node.name) &&
+      /^read[A-Z]/.test(node.name.text)
+    ) {
+      report(node, 'readName');
+    }
     if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.ExclamationToken) {
       report(node, 'negation');
     }

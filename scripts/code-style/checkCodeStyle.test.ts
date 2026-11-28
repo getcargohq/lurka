@@ -48,4 +48,21 @@ describe('checkCodeStyle', () => {
       expect.objectContaining({ fileName: 'src/example.ts', line: 2, rule: 'nullishCoalescing' })
     ]);
   });
+
+  it('rejects let, typeof guards, Pick and Omit, and read names', () => {
+    const sourceText = [
+      'let count = 0;',
+      "const isText = typeof value === 'string';",
+      'type Small = Pick<Big, "a">;',
+      'function readUser() { return 1; }',
+      'type Parsed = z.infer<typeof schema>;'
+    ].join('\n');
+
+    expect(checkCodeStyle('a.ts', sourceText).map((violation) => violation.rule)).toEqual([
+      'letDeclaration',
+      'typeofGuard',
+      'derivedType',
+      'readName'
+    ]);
+  });
 });
