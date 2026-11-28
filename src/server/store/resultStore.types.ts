@@ -1,6 +1,6 @@
 /**
- * Where read results are kept between requests. v1 keeps them in memory and in `.cache/`;
- * a key-value store such as Vercel KV can replace it behind the same six methods.
+ * Where read results are kept between requests: Redis in production (`redisResultStore`), files
+ * under `.cache/` in development (`fileResultStore`). `getResultStore` picks one.
  */
 export type ResultStore = {
   read: <Value>(key: string) => Promise<Value | null>;
