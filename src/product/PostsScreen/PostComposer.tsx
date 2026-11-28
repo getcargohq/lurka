@@ -66,7 +66,7 @@ export const PostComposer = () => {
             aria-describedby={error !== null ? errorID : undefined}
             className="text-base"
           />
-          <InputGroupAddon align="inline-end">
+          <InputGroupAddon align="inline-end" className="pr-0">
             <Button type="submit" disabled={isPending === true}>
               {isPending === true ? <Spinner /> : null}
               Check
@@ -79,9 +79,8 @@ export const PostComposer = () => {
           {error}
         </p>
       ) : null}
-      <p className="flex flex-wrap gap-x-4 gap-y-1 px-1.5 text-xs text-muted-foreground">
-        <span>Yours or a competitor's.</span>
-        <span>About 2 credits a post, results in under a minute.</span>
+      <p className="px-1.5 text-xs text-muted-foreground">
+        Yours or a competitor's. About 2 credits a post, results in under a minute.
       </p>
     </section>
   );

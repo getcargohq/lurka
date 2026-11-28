@@ -39,6 +39,7 @@ export default async function PostRoute({ params, searchParams }: PostRouteProps
           breakdown={result.analysis.breakdown}
           peopleCount={result.analysis.counts.people}
           people={people}
+          judgedAt={result.analysis.judgedAt}
           now={now}
         />
       </>

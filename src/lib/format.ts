@@ -81,6 +81,14 @@ export function formatAge(date: string, now: number): string {
   return formatShortDate(date, now);
 }
 
+/** "Read 3d ago", "Read just now", or "Read on Oct 2" past a month. */
+export function describeReadAge(judgedAt: string, now: number): string {
+  const age = formatAge(judgedAt, now);
+  if (age === 'now') return 'Read just now';
+  if (/^\d+[mhd]$/.test(age) === true) return `Read ${age} ago`;
+  return `Read on ${age}`;
+}
+
 /** The first line of a post, short enough for a list row. */
 export function summarizePostText(text: string, limit = 90): string {
   const oneLine = text.replace(/\s+/g, ' ').trim();

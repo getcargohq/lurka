@@ -74,3 +74,16 @@ export async function unlockPost(
     return { isOk: false, message: describeActionError(error) };
   }
 }
+
+/** Reads a post again from X in the signed-in user's workspace, sorted for what it was before. */
+export async function refreshPost(postIDInput: unknown): Promise<ServerActionResult<string>> {
+  const postID = getPostID(postIDInput);
+  if (postID.isOk === false) return postID;
+  if (isDemo() === true) return { isOk: true, data: buildAppPostPath(postID.data) };
+  try {
+    await startWorkspaceRead(postID.data, null, true);
+    return { isOk: true, data: buildAppPostPath(postID.data) };
+  } catch (error) {
+    return { isOk: false, message: describeActionError(error) };
+  }
+}

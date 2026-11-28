@@ -1,6 +1,14 @@
 import type { Engagement, EngagementKind } from './x';
 
-export type Role = 'gtm' | 'executive' | 'engineer' | 'creator' | 'agency' | 'unrelated' | 'bot';
+export type Role =
+  | 'gtm'
+  | 'executive'
+  | 'engineer'
+  | 'creator'
+  | 'agency'
+  | 'company'
+  | 'unrelated'
+  | 'bot';
 
 /** What Jev answered about one person. Scores are probabilities from 0 to 1. */
 export type Judgement = {

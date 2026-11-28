@@ -20,6 +20,9 @@ export function describeFeedItem(person: JudgedPerson): FeedItem {
   if (person.judgement.role === 'bot') {
     return { description: 'Automated or engagement-farming account', verdict: 'setAside' };
   }
+  if (person.judgement.role === 'company') {
+    return { description: "A company's own account", verdict: 'other' };
+  }
   const role = getPublicRole(person.title, person.judgement.role);
   if (person.isBuyer === true) {
     const company = person.company !== null ? 'bio names a company' : 'works at a matching company';

@@ -150,21 +150,31 @@ const progressGapMilliseconds = 1000;
  * otherwise the post is read again. Either way the post shows at once, and the buyers' work
  * emails are looked up after it, filling the board in as each one lands.
  */
-export async function startWorkspaceRead(postID: string, sellsTo: string | null): Promise<void> {
+export async function startWorkspaceRead(
+  postID: string,
+  sellsTo: string | null,
+  isFresh = false
+): Promise<void> {
   const workspace = await openWorkspace();
   if (workspace.outcome === 'demo') return;
   const { api, workspaceUuid } = workspace;
   const store = getResultStore();
   const key = workspaceKey(workspaceUuid, postID);
   const existing = await store.read<StoredWorkspaceRun>(key);
-  const wanted = sellsTo !== null ? sellsTo.trim() : '';
+  const kept =
+    isFresh === true && existing !== null && existing.status === 'done'
+      ? existing.result.sellsTo
+      : '';
+  const wanted = sellsTo !== null ? sellsTo.trim() : kept;
   const isNewSellsTo =
     existing !== null &&
     existing.status === 'done' &&
     wanted !== '' &&
     wanted !== existing.result.sellsTo;
-  if (planRead(existing, Date.now()) !== 'start' && isNewSellsTo === false) return;
-  const publicAnalysis = await getPublicAnalysis(postID);
+  const plan = planRead(existing, Date.now());
+  if (plan === 'running') return;
+  if (plan === 'answered' && isNewSellsTo === false && isFresh === false) return;
+  const publicAnalysis = isFresh === true ? null : await getPublicAnalysis(postID);
   const reused =
     publicAnalysis !== null && (wanted === '' || wanted === publicAnalysis.sellsTo)
       ? publicAnalysis

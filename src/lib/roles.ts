@@ -49,6 +49,12 @@ export const roleDefinitions: RoleDefinition[] = [
     groupLabel: 'Agencies'
   },
   {
+    role: 'company',
+    option: 'Company or brand account',
+    description: 'Posts as a company, product or brand, not as one person.',
+    groupLabel: 'Company accounts'
+  },
+  {
     role: 'unrelated',
     option: 'Crypto or unrelated',
     description: 'Crypto, web3, trading or unrelated.',

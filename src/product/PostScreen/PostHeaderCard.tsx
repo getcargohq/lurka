@@ -1,19 +1,29 @@
 import { Button } from '@cargo-ai/ui/primitives/button';
-import { formatCompact, formatCount, formatLongDate } from '@/lib/format';
+import { describeReadAge, formatCompact, formatCount, formatLongDate } from '@/lib/format';
 import { buildPostURL } from '@/lib/postURL';
 import { SortedByTypeSafe, XLogo } from '@/product/Brand';
 import { Crowd } from '@/product/Crowd';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import type { Breakdown, PostCard } from '@/types';
+import { RefreshPostButton } from './RefreshPostButton';
 
 type PostHeaderCardProps = {
   post: PostCard;
   breakdown: Breakdown;
   peopleCount: number;
+  /** When the post was last read, for "Read 3d ago". */
+  judgedAt: string;
+  now: number;
 };
 
 /** The post on the left; on the right how many could buy, out of everyone, and the crowd. */
-export const PostHeaderCard = ({ post, breakdown, peopleCount }: PostHeaderCardProps) => {
+export const PostHeaderCard = ({
+  post,
+  breakdown,
+  peopleCount,
+  judgedAt,
+  now
+}: PostHeaderCardProps) => {
   const counts = [
     { label: 'replies', value: formatCount(post.replyCount) },
     { label: 'reposts', value: formatCount(post.repostCount) },
@@ -39,7 +49,11 @@ export const PostHeaderCard = ({ post, breakdown, peopleCount }: PostHeaderCardP
               @{post.authorHandle} · {formatLongDate(post.createdAt)}
             </span>
           </span>
-          <Button asChild variant="outline" size="sm" className="ml-auto">
+          <span className="ml-auto hidden text-xs text-muted-foreground sm:inline">
+            {describeReadAge(judgedAt, now)}
+          </span>
+          <RefreshPostButton postID={post.postID} />
+          <Button asChild variant="outline" size="sm">
             <a href={buildPostURL(post.authorHandle, post.postID)} target="_blank" rel="noreferrer">
               <XLogo />
               Open on X
@@ -55,7 +69,7 @@ export const PostHeaderCard = ({ post, breakdown, peopleCount }: PostHeaderCardP
           ))}
         </p>
       </div>
-      <div className="flex flex-col justify-center gap-3.5 border-t bg-background px-6 py-5 lg:w-85 lg:shrink-0 lg:border-t-0 lg:border-l">
+      <div className="flex flex-col justify-center gap-3.5 border-t bg-buyer-subtle px-6 py-5 lg:w-85 lg:shrink-0 lg:border-t-0 lg:border-l">
         <p className="flex items-baseline gap-2">
           <b className="text-3xl leading-none font-semibold tracking-tight text-buyer-text tabular-nums">
             {formatCount(breakdown.couldBuy)}

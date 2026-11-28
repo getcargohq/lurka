@@ -21,6 +21,7 @@ type PostScreenProps = {
   breakdown: Breakdown;
   peopleCount: number;
   people: BoardPerson[];
+  judgedAt: string;
   now: number;
 };
 
@@ -31,7 +32,14 @@ const firstRows = 8;
  * The first screen after sign-in: the post, then everyone on it who could buy, with what they
  * said, warmth, and how to reach them. Emails fill in as they are found.
  */
-export const PostScreen = ({ post, breakdown, peopleCount, people, now }: PostScreenProps) => {
+export const PostScreen = ({
+  post,
+  breakdown,
+  peopleCount,
+  people,
+  judgedAt,
+  now
+}: PostScreenProps) => {
   const [filter, setFilter] = useState<PostFilter>('all');
   const [order, setOrder] = useState<PostOrder>('warmest');
   const [isExpanded, setIsExpanded] = useState(false);
@@ -54,7 +62,13 @@ export const PostScreen = ({ post, breakdown, peopleCount, people, now }: PostSc
 
   return (
     <PageFrame section="Post" back={{ href: appPostsPath, label: 'Posts' }}>
-      <PostHeaderCard post={post} breakdown={breakdown} peopleCount={peopleCount} />
+      <PostHeaderCard
+        post={post}
+        breakdown={breakdown}
+        peopleCount={peopleCount}
+        judgedAt={judgedAt}
+        now={now}
+      />
       <div className="flex flex-wrap items-center gap-3">
         <Tabs
           value={filter}
