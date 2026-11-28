@@ -25,6 +25,13 @@ export function formatShortDate(date: string, now: number): string {
 }
 
 /** `Nov 20, 2026`. */
+/** "Nov 29": a day soon enough that the year goes without saying, as a refill date. */
+export function formatDay(date: string): string {
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime()) === true) return '';
+  return parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+}
+
 export function formatLongDate(date: string): string {
   const parsed = new Date(date);
   if (Number.isNaN(parsed.getTime()) === true) return '';

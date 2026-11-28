@@ -7,9 +7,9 @@ describe('parseThemeMode', () => {
     expect(parseThemeMode('light')).toBe('light');
   });
 
-  it('follows the system when nothing usable is stored', () => {
-    expect(parseThemeMode(null)).toBe('system');
-    expect(parseThemeMode('sepia')).toBe('system');
+  it('is light when nothing usable is stored', () => {
+    expect(parseThemeMode(null)).toBe('light');
+    expect(parseThemeMode('sepia')).toBe('light');
   });
 });
 

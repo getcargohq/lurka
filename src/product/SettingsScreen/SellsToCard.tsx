@@ -8,7 +8,6 @@ import { useId, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { sellsToLimit } from '@/lib/validators';
 import { saveSellsTo } from '@/server/actions/settings';
-import { SettingsCard as Card } from './SettingsCard';
 
 /**
  * What the user sells, and to whom. Set, every post they check is sorted for it, a
@@ -31,10 +30,14 @@ export const SellsToCard = ({ sellsTo, isDemo }: { sellsTo: string; isDemo: bool
       router.refresh();
     });
   return (
-    <Card
-      title="What you sell, and to whom"
-      description="Set it once and every post you check is sorted for it, a competitor's included. Empty, each read guesses from the post."
-    >
+    <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
+      <div className="flex flex-col gap-1">
+        <h2 className="font-medium">What you sell, and to whom</h2>
+        <p className="text-sm text-muted-foreground">
+          Set it once and every post you check is sorted for it, a competitor&apos;s included.
+          Empty, each read guesses from the post.
+        </p>
+      </div>
       <form
         className="flex flex-col gap-2.5"
         onSubmit={(event) => {
@@ -64,6 +67,6 @@ export const SellsToCard = ({ sellsTo, isDemo }: { sellsTo: string; isDemo: bool
           </Button>
         </div>
       </form>
-    </Card>
+    </section>
   );
 };

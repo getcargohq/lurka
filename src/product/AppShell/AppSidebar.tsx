@@ -21,12 +21,21 @@ import {
   SidebarMenuButton,
   SidebarMenuItem
 } from '@cargo-ai/ui/primitives/sidebar';
-import { ArrowLeftRightIcon, ChevronsUpDownIcon, GlobeIcon, LogOutIcon } from 'lucide-react';
+import {
+  ArrowLeftRightIcon,
+  ChevronsUpDownIcon,
+  ExternalLinkIcon,
+  GlobeIcon,
+  LogOutIcon,
+  MoonIcon,
+  SettingsIcon,
+  SunIcon
+} from 'lucide-react';
 import Link from 'next/link';
-import { appPostsPath, homePath } from '@/lib/routes';
+import { setThemeMode, useTheme } from '@/client/useTheme';
+import { appPostsPath, appSettingsPath, homePath } from '@/lib/routes';
 import { RealreachMark, XLogo } from '@/product/Brand';
 import { PersonAvatar } from '@/product/PersonAvatar';
-import { ThemeMenuItems } from '@/product/ThemeMenu';
 import type { ShellAccount } from '@/types';
 import { CreditsMeter } from './CreditsMeter';
 import { SidebarNavigation } from './SidebarNavigation';
@@ -102,11 +111,19 @@ export const AppSidebar = ({ account, signOutHref }: AppSidebarProps) => (
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start" className="w-60">
-          <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-            {account.isDemo === true ? 'Signed in to the demo' : 'Signed in with Cargo'}
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <ThemeMenuItems />
+          <DropdownMenuItem asChild>
+            <Link href={appSettingsPath}>
+              <SettingsIcon />
+              Settings
+            </Link>
+          </DropdownMenuItem>
+          <ThemeToggleItem />
+          <DropdownMenuItem asChild>
+            <a href={cargoAppURL} target="_blank" rel="noreferrer">
+              <ExternalLinkIcon />
+              Open Cargo
+            </a>
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
             <a href={signOutHref}>
@@ -120,3 +137,17 @@ export const AppSidebar = ({ account, signOutHref }: AppSidebarProps) => (
     </SidebarFooter>
   </Sidebar>
 );
+
+const cargoAppURL = 'https://app.getcargo.io';
+
+/** Light or dark in one click, as in Olna: the item names the mode it switches to. */
+const ThemeToggleItem = () => {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+  return (
+    <DropdownMenuItem onClick={() => setThemeMode(isDark === true ? 'light' : 'dark')}>
+      {isDark === true ? <SunIcon /> : <MoonIcon />}
+      {isDark === true ? 'Light mode' : 'Dark mode'}
+    </DropdownMenuItem>
+  );
+};

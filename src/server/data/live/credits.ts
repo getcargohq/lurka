@@ -28,6 +28,13 @@ export async function getCredits(api: Api, workspaceUuid: string): Promise<Credi
     const { subscription } = await api.billing.subscription.get();
     return {
       left: countCreditsLeft(subscription),
+      planRemaining: Math.max(
+        subscription.subscriptionAvailableCreditsCount - subscription.subscriptionCreditsUsedCount,
+        0
+      ),
+      planIncluded: subscription.subscriptionAvailableCreditsCount,
+      additional: subscription.additionalAvailableCreditsCount,
+      resetsAt: String(subscription.resetAt),
       buyURL: `${cargoAppURL}/workspaces/${workspaceUuid}/settings/billing`
     };
   } catch {

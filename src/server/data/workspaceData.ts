@@ -113,7 +113,14 @@ export const getShellAccount = cache(async (): Promise<ShellAccount> => {
       userName: 'Aurelien',
       workspaceName: 'Cargo',
       isDemo: true,
-      credits: { left: 482, buyURL: 'https://app.getcargo.io' },
+      credits: {
+        left: 482,
+        planRemaining: 82,
+        planIncluded: 100,
+        additional: 400,
+        resetsAt: '2026-12-01T00:00:00.000Z',
+        buyURL: 'https://app.getcargo.io'
+      },
       postCount: posts.length,
       peopleCount: board.people.length
     };

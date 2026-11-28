@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { TextToCheck } from './checkPublicText';
 import { checkText } from './checkPublicText';
@@ -14,15 +14,19 @@ function runGit(argumentsList: string[]): string {
 }
 
 function listTrackedFiles(): TextToCheck[] {
-  return runGit(['ls-files'])
-    .split('\n')
-    .filter((path) => checkedFilePattern.test(path))
-    .filter((path) => !skippedFilePatterns.some((pattern) => pattern.test(path)))
-    .map((path) => ({
-      source: path,
-      kind: 'file' as const,
-      text: readFileSync(join(projectRoot, path), 'utf8')
-    }));
+  return (
+    runGit(['ls-files'])
+      .split('\n')
+      .filter((path) => checkedFilePattern.test(path))
+      .filter((path) => !skippedFilePatterns.some((pattern) => pattern.test(path)))
+      // A file deleted in the working tree is still tracked until the deletion is committed.
+      .filter((path) => existsSync(join(projectRoot, path)))
+      .map((path) => ({
+        source: path,
+        kind: 'file' as const,
+        text: readFileSync(join(projectRoot, path), 'utf8')
+      }))
+  );
 }
 
 function listCommits(baseSHA: string | undefined, headSHA: string | undefined): TextToCheck[] {
