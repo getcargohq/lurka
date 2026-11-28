@@ -1,0 +1,55 @@
+{
+  "name": "tiltly",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "type-check": "next typegen && tsc --noEmit",
+    "demo": "TILTLY_DEMO=true next dev",
+    "lint": "biome check src cargo/infra cargo/outputs cargo/deploy cargo/tests scripts e2e playwright.config.ts && npm run lint:ui && npm run lint:style && npm run lint:text",
+    "lint:ui": "node --import tsx scripts/ui-kit/cli.ts",
+    "lint:style": "node --import tsx scripts/code-style/cli.ts",
+    "lint:text": "node --import tsx scripts/public-text/cli.ts",
+    "format": "biome check --write src cargo/infra cargo/outputs cargo/deploy cargo/tests scripts e2e playwright.config.ts",
+    "test": "vitest run --passWithNoTests",
+    "cargo:types": "cd cargo && npx -y @cargo-ai/cli@1.0.154 project types",
+    "cargo:check": "cd cargo && npx -y @cargo-ai/cli@1.0.154 project check && tsc --noEmit -p tsconfig.json",
+    "ci": "npm run lint && npm run type-check && npm test && (test ! -f cargo/cargo.json || npm run cargo:check) && npm run build && npm run test:e2e",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@cargo-ai/api": "^1.0.137",
+    "@cargo-ai/auth": "^1.0.4",
+    "@cargo-ai/cdk": "1.0.150",
+    "@cargo-ai/ui": "^1.0.2",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/source-code-pro": "^5.3.1",
+    "lucide-react": "^1.75.0",
+    "next": "16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "0.0.1",
+    "sonner": "^2.0.8",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.8",
+    "@next/playwright": "16.4.6",
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "tailwindcss": "^4.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.3.3",
+    "vitest": "^5.1.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

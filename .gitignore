@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Next.js and deployment output
+.next/
+next-env.d.ts
+.docs/
+.output/
+.vercel/
+.netlify/
+dist/
+
+# Local environment files
+.env
+.env.local
+.env.*.local
+
+# Local databases
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+
+# Logs and TypeScript cache
+*.log
+*.tsbuildinfo
+.vercel
+
+# Review screenshots and browser test output
+screenshots/
+test-results/
+playwright-report/
+
+# Cargo working files
+cargo/.cargo-ai/
+cargo/cargo.state.lock
+cargo/cargo.state.bak.json
+cargo/cargo.state.cache.json
+cargo/cargo.state.audit.jsonl
+
+# Each deployment keeps its own Cargo state
+cargo/cargo.state.json

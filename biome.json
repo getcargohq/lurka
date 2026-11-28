@@ -1,0 +1,98 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+  "files": {
+    "includes": [
+      "src/**",
+      "cargo/infra/**",
+      "cargo/outputs/**",
+      "cargo/tests/**",
+      "scripts/**",
+      "e2e/**",
+      "playwright.config.ts",
+      "!next-env.d.ts"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "jsxQuoteStyle": "double",
+      "semicolons": "always",
+      "trailingCommas": "none"
+    }
+  },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        "noDefaultExport": "off",
+        "useConsistentTypeDefinitions": { "level": "error", "options": { "style": "type" } },
+        "noNonNullAssertion": "error",
+        "useImportType": "error",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "radix-ui": "Use the matching primitive from @cargo-ai/ui/primitives.",
+              "class-variance-authority": "Use a variant of a @cargo-ai/ui primitive.",
+              "cmdk": "Use @cargo-ai/ui/primitives/command.",
+              "vaul": "Use @cargo-ai/ui/primitives/drawer.",
+              "clsx": "Use cn from @cargo-ai/ui/lib/utils.",
+              "tailwind-merge": "Use cn from @cargo-ai/ui/lib/utils.",
+              "sonner": {
+                "importNames": ["Toaster"],
+                "message": "Use Toaster from @cargo-ai/ui/primitives/sonner."
+              }
+            },
+            "patterns": [
+              {
+                "group": ["@radix-ui/*"],
+                "message": "Use the matching primitive from @cargo-ai/ui/primitives."
+              }
+            ]
+          }
+        }
+      },
+      "suspicious": {
+        "noExplicitAny": "error"
+      },
+      "correctness": {
+        "useExhaustiveDependencies": "off"
+      },
+      "complexity": {
+        "noImportantStyles": "off"
+      }
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["**", "!e2e/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "usePlaywrightValidDescribeCallback": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/product/OrganizationsScreen/Sparkline.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noStaticElementInteractions": "off"
+          }
+        }
+      }
+    }
+  ]
+}

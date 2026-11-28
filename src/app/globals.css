@@ -1,0 +1,22 @@
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/source-code-pro/400.css";
+@import "@fontsource/source-code-pro/500.css";
+@import "@fontsource/source-code-pro/600.css";
+@import "tailwindcss";
+@import "@cargo-ai/ui/styles.css";
+
+@layer base {
+  :root {
+    --brand: #111113;
+    --brand-foreground: #fafafa;
+    --brand-text: #111113;
+  }
+  .dark {
+    --brand: #fafafa;
+    --brand-foreground: #111113;
+    --brand-text: #fafafa;
+  }
+}

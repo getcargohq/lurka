@@ -1,0 +1,105 @@
+import type { Api } from '@cargo-ai/api';
+import { describe, expect, it } from 'vitest';
+import { ensureState, findExistingState, readStateRecord } from './stateRecord';
+
+const workspaceUuid = 'workspace-1';
+
+function buildState(uuid: string, overrides: Record<string, unknown> = {}) {
+  return {
+    uuid,
+    workspaceUuid,
+    contents: { resources: { 'model:tiltly_company_state': {} } },
+    updatedAt: '2026-11-01T00:00:00.000Z',
+    ...overrides
+  };
+}
+
+function buildFakeApi(stored: Record<string, unknown>, states: ReturnType<typeof buildState>[]) {
+  const writes: { key: string; value: unknown }[] = [];
+  const created: unknown[] = [];
+  const api = {
+    oauth: {
+      meta: {
+        get: async (key: string) => stored[key],
+        set: async (payload: { key: string; value: unknown }) => {
+          writes.push(payload);
+        }
+      }
+    },
+    workspaceManagement: {
+      state: {
+        all: async () => ({ states }),
+        create: async (payload: unknown) => {
+          created.push(payload);
+          return { state: { uuid: 'new-state' } };
+        }
+      }
+    }
+  } as unknown as Api;
+  return { api, writes, created };
+}
+
+describe('finding the state a CLI deploy made', () => {
+  it('takes the latest Tiltly state of this workspace', () => {
+    const states = [
+      buildState('older'),
+      buildState('latest', { updatedAt: '2026-11-20T00:00:00.000Z' }),
+      buildState('other-workspace', {
+        workspaceUuid: 'workspace-2',
+        updatedAt: '2026-11-22T00:00:00.000Z'
+      }),
+      buildState('other-project', {
+        contents: { resources: { 'model:accounts': {} } },
+        updatedAt: '2026-11-22T00:00:00.000Z'
+      })
+    ];
+
+    expect(findExistingState(states, workspaceUuid)).toBe('latest');
+  });
+
+  it('finds none in a workspace Tiltly never deployed to', () => {
+    expect(findExistingState([buildState('empty', { contents: {} })], workspaceUuid)).toBeNull();
+  });
+});
+
+describe('the state this workspace deploys into', () => {
+  it('keeps the one in the meta', async () => {
+    const { api, writes, created } = buildFakeApi(
+      { project: { stateUuid: 'kept', version: 'v1' } },
+      [buildState('existing')]
+    );
+
+    expect(await ensureState(api, workspaceUuid)).toEqual({
+      stateUuid: 'kept',
+      version: 'v1'
+    });
+    expect(writes).toEqual([]);
+    expect(created).toEqual([]);
+  });
+
+  it('adopts the state a CLI deploy made, and records it before deploying', async () => {
+    const { api, writes, created } = buildFakeApi({}, [buildState('existing')]);
+
+    expect(await ensureState(api, workspaceUuid)).toEqual({
+      stateUuid: 'existing',
+      version: ''
+    });
+    expect(writes).toEqual([{ key: 'project', value: { stateUuid: 'existing', version: '' } }]);
+    expect(created).toEqual([]);
+  });
+
+  it('creates one in a workspace with none', async () => {
+    const { api, writes } = buildFakeApi({}, []);
+
+    expect(await ensureState(api, workspaceUuid)).toEqual({
+      stateUuid: 'new-state',
+      version: ''
+    });
+    expect(writes).toEqual([{ key: 'project', value: { stateUuid: 'new-state', version: '' } }]);
+  });
+
+  it('reads nothing usable from an empty or broken record', async () => {
+    expect(await readStateRecord(buildFakeApi({}, []).api)).toBeNull();
+    expect(await readStateRecord(buildFakeApi({ project: { version: 'v1' } }, []).api)).toBeNull();
+  });
+});
