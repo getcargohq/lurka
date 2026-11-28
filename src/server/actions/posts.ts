@@ -6,7 +6,7 @@ import { postURLBody, sellsToBody } from '../../lib/validators';
 import type { ServerActionResult } from '../../types';
 import { getDemoAnalysis } from '../data/demo';
 import { startPublicRead } from '../data/publicResults';
-import { deleteWorkspacePost, startWorkspaceRead } from '../data/workspaceData';
+import { deleteWorkspacePost, getPostBusyMessage, startWorkspaceRead } from '../data/workspaceData';
 import { isDemo } from '../mode';
 import { describeActionError } from './describeActionError';
 import { parseActionInput } from './parseActionInput';
@@ -56,8 +56,8 @@ export async function checkPostInWorkspace(input: unknown): Promise<ServerAction
 }
 
 /**
- * Unlocks a post in the signed-in user's workspace, sorted for `sellsTo` (empty keeps what the
- * public read inferred). Started by the post page when the workspace has not read it yet.
+ * Unlocks a post in the signed-in user's workspace, sorted for `sellsTo` (empty uses the saved
+ * "what you sell" when set, else what the public read inferred). Started by the post page when the workspace has not read it yet.
  */
 export async function unlockPost(
   postIDInput: unknown,
@@ -81,6 +81,8 @@ export async function refreshPost(postIDInput: unknown): Promise<ServerActionRes
   if (postID.isOk === false) return postID;
   if (isDemo() === true) return { isOk: true, data: buildAppPostPath(postID.data) };
   try {
+    const busy = await getPostBusyMessage(postID.data);
+    if (busy !== null) return { isOk: false, message: busy };
     await startWorkspaceRead(postID.data, null, true);
     return { isOk: true, data: buildAppPostPath(postID.data) };
   } catch (error) {
@@ -94,6 +96,8 @@ export async function deletePost(postIDInput: unknown): Promise<ServerActionResu
   if (postID.isOk === false) return postID;
   if (isDemo() === true) return { isOk: false, message: 'The demo keeps its posts.' };
   try {
+    const busy = await getPostBusyMessage(postID.data);
+    if (busy !== null) return { isOk: false, message: busy };
     await deleteWorkspacePost(postID.data);
     return { isOk: true, data: appPostsPath };
   } catch (error) {

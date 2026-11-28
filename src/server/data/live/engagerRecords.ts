@@ -183,10 +183,7 @@ async function findRowIDs(api: Api, where: string): Promise<string[]> {
   const { rows } = await api.storage.query.execute({
     query: `SELECT id FROM ${engagerTable} WHERE ${where} LIMIT 10000`
   });
-  return zodIDs
-    .catch([])
-    .parse(rows)
-    .map((row) => row.id);
+  return zodIDs.parse(rows).map((row) => row.id);
 }
 
 function chunk<Item>(items: Item[]): Item[][] {

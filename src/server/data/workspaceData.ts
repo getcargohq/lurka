@@ -188,10 +188,7 @@ export async function startWorkspaceRead(
   const store = getResultStore();
   const key = workspaceKey(workspaceUuid, postID);
   const existing = await store.read<StoredWorkspaceRun>(key);
-  const kept =
-    isFresh === true && existing !== null && existing.status === 'done'
-      ? existing.result.sellsTo
-      : '';
+  const kept = isFresh === true ? await getPreviousSellsTo(api, existing, postID) : '';
   const saved = kept === '' && sellsTo === null ? await getDefaultSellsTo(api) : '';
   const unsaid = kept !== '' ? kept : saved;
   const wanted = sellsTo !== null ? sellsTo.trim() : unsaid;
@@ -295,21 +292,26 @@ export async function lookUpContact(handle: string, kind: ContactKind): Promise<
   const { api, workspaceUuid } = workspace;
   const store = getResultStore();
   const posts = await getStoredReadPosts(api);
-  const runs = await Promise.all(
+  // Through getWorkspaceResult, so a read the store lost is rebuilt from the model.
+  const results = await Promise.all(
     posts.map(async ({ post }) => ({
       key: workspaceKey(workspaceUuid, post.postID),
-      run: await store.read<StoredWorkspaceRun>(workspaceKey(workspaceUuid, post.postID))
+      result: await getWorkspaceResult(post.postID)
     }))
   );
-  const analyses = runs.flatMap(({ key, run }) =>
-    run !== null && run.status === 'done' ? [{ key, analysis: run.result }] : []
-  );
-  const appearances = analyses.flatMap(({ analysis }) =>
-    analysis.people.filter((person) => person.handle === handle)
-  );
-  const person = appearances[0];
+  const analyses = results
+    .flatMap(({ key, result }) =>
+      result.outcome === 'done' ? [{ key, analysis: result.analysis }] : []
+    )
+    .filter(({ analysis }) => analysis.people.some((judged) => judged.handle === handle));
+  const person = analyses.flatMap(({ analysis }) =>
+    analysis.people.filter((judged) => judged.handle === handle)
+  )[0];
   if (person === undefined)
     return { outcome: 'refused', message: 'This person is not on your posts.' };
+  if (analyses.some(({ analysis }) => isFindingEmails(analysis) === true) === true) {
+    return { outcome: 'refused', message: busyMessage };
+  }
   const answer = await findContactInWorkspace(api, person, kind);
   if (answer.outcome === 'notEligible') return { outcome: 'refused', message: answer.message };
   const value = answer.outcome === 'found' ? answer.value : '';
@@ -320,12 +322,10 @@ export async function lookUpContact(handle: string, kind: ContactKind): Promise<
       : { ...judged, phone: value, phoneStatus: value !== '' ? 'found' : 'notFound' };
   };
   await Promise.all(
-    analyses
-      .filter(({ analysis }) => analysis.people.some((judged) => judged.handle === handle))
-      .map(async ({ key, analysis }) => {
-        const updated = { ...analysis, people: analysis.people.map(update) };
-        await store.write<StoredWorkspaceRun>(key, { status: 'done', result: updated });
-      })
+    analyses.map(async ({ key, analysis }) => {
+      const updated = { ...analysis, people: analysis.people.map(update) };
+      await store.write<StoredWorkspaceRun>(key, { status: 'done', result: updated });
+    })
   );
   const status = value !== '' ? 'found' : 'notFound';
   await updateEngagerContact(
@@ -390,7 +390,40 @@ export async function deleteWorkspacePost(postID: string): Promise<void> {
   const workspace = await openWorkspace();
   if (workspace.outcome === 'demo') return;
   const { api, workspaceUuid } = workspace;
+  // The model rows go first: if that fails, the post is still listed and can be deleted again.
+  await removePostEngagers(api, postID);
   await forgetReadPost(api, postID);
   await getResultStore().remove(workspaceKey(workspaceUuid, postID));
-  await removePostEngagers(api, postID);
+}
+
+/** Why a post cannot be read again or deleted right now, or null when it can. */
+export async function getPostBusyMessage(postID: string): Promise<string | null> {
+  const result = await getWorkspaceResult(postID);
+  if (result.outcome === 'running')
+    return 'This post is still being read. Try again when it is done.';
+  if (result.outcome === 'done' && isFindingEmails(result.analysis) === true) return busyMessage;
+  return null;
+}
+
+const busyMessage = 'Work emails are still being looked up for this post. Try again in a minute.';
+
+/**
+ * While buyers' emails are looked up, the background read still writes this post: another
+ * write then would be overwritten, so reading again, deleting and lookups wait for it.
+ */
+function isFindingEmails(analysis: PostAnalysis): boolean {
+  return analysis.people.some((person) => person.emailStatus === 'pending');
+}
+
+/** The "sells to" a post was last sorted for: the store's, else the posts list's. */
+async function getPreviousSellsTo(
+  api: Api,
+  existing: StoredWorkspaceRun | null,
+  postID: string
+): Promise<string> {
+  if (existing !== null && existing.status === 'done') return existing.result.sellsTo;
+  const entry = (await getStoredReadPosts(api)).find(
+    (candidate) => candidate.post.postID === postID
+  );
+  return entry !== undefined ? entry.sellsTo : '';
 }

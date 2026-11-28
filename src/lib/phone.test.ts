@@ -38,6 +38,19 @@ describe('checkProfileMatchesCompany', () => {
     expect(checkProfileMatchesCompany('Globex', company)).toBe(false);
     expect(checkProfileMatchesCompany('', company)).toBe(false);
   });
+
+  it('never takes part of a name for the whole', () => {
+    const metabase = {
+      name: 'Metabase',
+      key: 'metabase',
+      domain: 'metabase.com',
+      source: 'bio' as const
+    };
+    const openai = { name: 'OpenAI', key: 'openai', domain: 'openai.com', source: 'bio' as const };
+    expect(checkProfileMatchesCompany('Meta', metabase)).toBe(false);
+    expect(checkProfileMatchesCompany('AI', openai)).toBe(false);
+    expect(checkProfileMatchesCompany('Acme Labs Research', company)).toBe(false);
+  });
 });
 
 describe('parsing the runs', () => {

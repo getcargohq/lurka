@@ -30,7 +30,7 @@ function getContact(person: BoardPerson, kind: ContactKind) {
       isPending: person.emailStatus === 'pending',
       wasNotFound: person.emailStatus === 'notFound',
       missing:
-        buildEmailLookup(person.name, '', domain) === null
+        buildEmailLookup(person.name, person.website, domain) === null
           ? 'Needs a full name and a company website'
           : null
     };

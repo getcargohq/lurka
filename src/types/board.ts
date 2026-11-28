@@ -20,6 +20,8 @@ export type BoardPerson = {
   title: string;
   role: Role;
   company: Company | null;
+  /** The profile's website, which an email lookup can take a company domain from. */
+  website: string;
   profileImageURL: string;
   followersCount: number;
   email: string;

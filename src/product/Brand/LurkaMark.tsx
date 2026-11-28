@@ -8,11 +8,11 @@ type LurkaMarkProps = {
   className?: string;
 };
 
-/** Lurka's mark: a tile in the text colour, so it inverts with the theme, with pink pupils. */
+/** Lurka's mark: white eyes with pink pupils on a dark tile, in both themes. */
 export const LurkaMark = ({ size = 'md', className }: LurkaMarkProps) => (
   <span
     className={cn(
-      'grid shrink-0 place-items-center bg-foreground text-background',
+      'grid shrink-0 place-items-center bg-foreground text-background dark:bg-card dark:text-foreground dark:ring-1 dark:ring-border',
       sizes[size],
       className
     )}

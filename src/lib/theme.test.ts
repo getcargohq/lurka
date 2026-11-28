@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getResolvedTheme, parseThemeMode } from './theme';
+import { getAppliedTheme, parseThemeMode } from './theme';
 
 describe('parseThemeMode', () => {
   it('keeps a stored choice', () => {
@@ -13,11 +13,11 @@ describe('parseThemeMode', () => {
   });
 });
 
-describe('getResolvedTheme', () => {
+describe('getAppliedTheme', () => {
   it('follows the system only in system mode', () => {
-    expect(getResolvedTheme('system', true)).toBe('dark');
-    expect(getResolvedTheme('system', false)).toBe('light');
-    expect(getResolvedTheme('light', true)).toBe('light');
-    expect(getResolvedTheme('dark', false)).toBe('dark');
+    expect(getAppliedTheme('system', true)).toBe('dark');
+    expect(getAppliedTheme('system', false)).toBe('light');
+    expect(getAppliedTheme('light', true)).toBe('light');
+    expect(getAppliedTheme('dark', false)).toBe('dark');
   });
 });

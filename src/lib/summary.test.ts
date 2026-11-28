@@ -131,6 +131,7 @@ describe('the spreadsheet', () => {
           title: '',
           role: 'gtm',
           company: null,
+          website: '',
           profileImageURL: '',
           followersCount: 1,
           email: '',

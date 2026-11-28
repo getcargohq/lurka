@@ -24,7 +24,6 @@ export function formatShortDate(date: string, now: number): string {
   });
 }
 
-/** `Nov 20, 2026`. */
 /** "Nov 29": a day soon enough that the year goes without saying, as a refill date. */
 export function formatDay(date: string): string {
   const parsed = new Date(date);
@@ -32,6 +31,7 @@ export function formatDay(date: string): string {
   return parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
+/** `Nov 20, 2026`. */
 export function formatLongDate(date: string): string {
   const parsed = new Date(date);
   if (Number.isNaN(parsed.getTime()) === true) return '';
@@ -97,10 +97,9 @@ export function describeAge(date: string, now: number): string {
 
 /** "Read 3d ago", "Read just now", or "Read on Oct 2" past a month. */
 export function describeReadAge(judgedAt: string, now: number): string {
-  const age = formatAge(judgedAt, now);
-  if (age === 'now') return 'Read just now';
-  if (/^\d+[mhd]$/.test(age) === true) return `Read ${age} ago`;
-  return `Read on ${age}`;
+  const age = describeAge(judgedAt, now);
+  if (age === 'Just now') return 'Read just now';
+  return age.endsWith(' ago') === true ? `Read ${age}` : `Read on ${age}`;
 }
 
 /** The first line of a post, short enough for a list row. */

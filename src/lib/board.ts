@@ -166,6 +166,7 @@ function buildPerson(appearances: Appearance[], now: number): BoardPerson {
     title: newest.person.title,
     role: newest.person.judgement.role,
     company: withCompany !== undefined ? withCompany.person.company : null,
+    website: newest.person.website,
     profileImageURL: newest.person.profileImageURL,
     followersCount: newest.person.followersCount,
     email: withEmail !== undefined ? withEmail.person.email : '',

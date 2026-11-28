@@ -62,9 +62,13 @@ export function createFileResultStore(folder: string = getCacheFolder()): Result
     write: (key, value) => writeValue(key, value),
     remove: (key) => {
       memory.delete(key);
-      queues.fileWrites = queues.fileWrites.then(() =>
-        rm(getFileName(folder, key), { force: true })
-      );
+      queues.fileWrites = queues.fileWrites.then(async () => {
+        try {
+          await rm(getFileName(folder, key), { force: true });
+        } catch (error) {
+          console.error(`Could not remove ${key} from disk: ${String(error)}`);
+        }
+      });
       return queues.fileWrites;
     },
     claim: (bucket, cap) => {

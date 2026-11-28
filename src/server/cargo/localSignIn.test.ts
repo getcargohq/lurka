@@ -11,7 +11,16 @@ function getResponse(response: Response | undefined): Response {
   return response;
 }
 
+/** The cookie value a sign-in sets, read back from its response. */
+function getSessionValue(): string {
+  const response = handleLocalSignIn(new NextRequest('http://localhost:3100/auth/login'));
+  if (response === undefined) throw new Error('Expected a response');
+  const cookie = response.headers.getSetCookie()[0];
+  return cookie.slice(cookie.indexOf('=') + 1, cookie.indexOf(';'));
+}
+
 const localEnvironment = {
+  AUTH_SESSION_SECRET: 'a'.repeat(64),
   LURKA_LOCAL_SIGN_IN: 'true',
   NODE_ENV: 'development',
   APP_BASE_URL: 'http://localhost:3100',
@@ -45,12 +54,26 @@ describe('local sign-in', () => {
 
   it('counts a session only on a request made to this machine', () => {
     setEnvironment(localEnvironment);
-    expect(hasLocalSession('1', new Headers({ host: 'localhost:3100' }))).toBe(true);
-    expect(hasLocalSession('1', new Headers({ host: 'lurka.example.com' }))).toBe(false);
+    const value = getSessionValue();
+    expect(hasLocalSession(value, new Headers({ host: 'localhost:3100' }))).toBe(true);
+    expect(hasLocalSession(value, new Headers({ host: 'lurka.example.com' }))).toBe(false);
     expect(
-      hasLocalSession('1', new Headers({ host: 'localhost:3100', 'x-forwarded-host': 'a.example' }))
+      hasLocalSession(
+        value,
+        new Headers({ host: 'localhost:3100', 'x-forwarded-host': 'a.example' })
+      )
     ).toBe(false);
     expect(hasLocalSession(undefined, new Headers({ host: 'localhost:3100' }))).toBe(false);
+  });
+
+  it('refuses a session cookie anyone could guess', () => {
+    setEnvironment(localEnvironment);
+    expect(hasLocalSession('1', new Headers({ host: 'localhost:3100' }))).toBe(false);
+  });
+
+  it('stays off without a session secret to key the cookie', () => {
+    setEnvironment({ ...localEnvironment, AUTH_SESSION_SECRET: '' });
+    expect(getLocalSignInToken()).toBeUndefined();
   });
 
   it('signs in with a cookie and returns only to a path of this app', () => {
@@ -61,7 +84,7 @@ describe('local sign-in', () => {
     );
     expect(response.headers.get('location')).toBe('http://localhost:3100/');
     expect(response.headers.getSetCookie()).toEqual([
-      expect.stringMatching(/^lurka-local-session=1;/)
+      expect.stringMatching(/^lurka-local-session=[0-9a-f]{64};/)
     ]);
   });
 

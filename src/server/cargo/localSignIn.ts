@@ -1,7 +1,8 @@
+import { createHmac } from 'node:crypto';
 import { type NextRequest, NextResponse } from 'next/server';
 import { getReturnPath, homePath } from '../../lib/routes';
 import type { CargoUser } from '../../types';
-import { getAppURL, getHostedToken } from './settings';
+import { getAppURL, getHostedToken, getSessionSecret } from './settings';
 import { workspaceCookie } from './workspaceCookie';
 
 /**
@@ -27,7 +28,20 @@ export function getLocalSignInToken(): string | undefined {
   if (process.env.NODE_ENV === 'production') return undefined;
   const appURL = getAppURL();
   if (appURL === undefined || isLocalHost(appURL) === false) return undefined;
+  if (getSessionSecret() === undefined) return undefined;
   return getHostedToken();
+}
+
+/**
+ * The cookie's value: a keyed hash of AUTH_SESSION_SECRET, so a client that only sets Host to
+ * localhost (anyone on the network, since `next dev` listens on every interface) cannot forge
+ * a session. It survives restarts, unlike a value made when the server starts.
+ */
+function getLocalSessionValue(): string {
+  const secret = getSessionSecret();
+  return createHmac('sha256', secret !== undefined ? secret : '')
+    .update('lurka-local-sign-in')
+    .digest('hex');
 }
 
 /** Whether this request carries a local session, on a request made to this machine. */
@@ -35,7 +49,7 @@ export function hasLocalSession(cookieValue: string | undefined, headers: Header
   const host = headers.get('host');
   return (
     getLocalSignInToken() !== undefined &&
-    cookieValue === '1' &&
+    cookieValue === getLocalSessionValue() &&
     host !== null &&
     isLocalRequest(`http://${host}`, headers) === true
   );
@@ -75,7 +89,10 @@ export function handleLocalSignIn(request: NextRequest): Response | undefined {
     const response = NextResponse.redirect(
       new URL(getReturnPath(searchParams.get('returnTo')), request.url)
     );
-    response.headers.append('set-cookie', `${localSessionCookie}=1; ${cookieAttributes}`);
+    response.headers.append(
+      'set-cookie',
+      `${localSessionCookie}=${getLocalSessionValue()}; ${cookieAttributes}`
+    );
     return response;
   }
   if (pathname === '/auth/logout') {

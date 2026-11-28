@@ -13,7 +13,7 @@ import { DownloadIcon } from 'lucide-react';
 import { useState } from 'react';
 import { checkHasSaidSomething, checkMatchesSearch } from '@/lib/board';
 import { formatCount, summarizePostText } from '@/lib/format';
-import { buildPeoplePath, type PeopleView, parsePeopleView } from '@/lib/routes';
+import { appPostsPath, buildPeoplePath, type PeopleView, parsePeopleView } from '@/lib/routes';
 import { CompanyList } from '@/product/CompanyList';
 import { PageFrame } from '@/product/PageFrame';
 import { PeopleTable } from '@/product/PeopleTable';
@@ -93,7 +93,14 @@ export const PeopleScreen = ({
       description={`Everyone who could buy, across the ${formatCount(postCount)} ${postCount === 1 ? 'post' : 'posts'} you checked.`}
       actions={
         <Button asChild variant="outline">
-          <a href="/app/people/people.csv" download>
+          <a
+            href={
+              postID !== null
+                ? `${appPostsPath}/${encodeURIComponent(postID)}/people.csv`
+                : '/app/people/people.csv'
+            }
+            download
+          >
             <DownloadIcon />
             Download CSV
           </a>

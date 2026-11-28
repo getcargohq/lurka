@@ -16,8 +16,26 @@ export function buildProfileSearch(
   };
 }
 
+/** Words that say what kind of company it is, not which one: "Acme, Inc." is Acme. */
+const legalWords = new Set([
+  'inc',
+  'llc',
+  'ltd',
+  'limited',
+  'gmbh',
+  'sas',
+  'sa',
+  'bv',
+  'corp',
+  'co',
+  'company',
+  'plc',
+  'ag'
+]);
+
 function normalize(text: string): string {
-  return text.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const words = text.toLowerCase().match(/[a-z0-9]+/g);
+  return (words !== null ? words : []).filter((word) => legalWords.has(word) === false).join('');
 }
 
 /**
@@ -26,13 +44,11 @@ function normalize(text: string): string {
  */
 export function checkProfileMatchesCompany(profileCompany: string, company: Company): boolean {
   const found = normalize(profileCompany);
-  if (found.length < 2) return false;
+  if (found.length < 3) return false;
   const named = normalize(company.name);
   const domainRoot = normalize(company.domain.split('.')[0]);
-  const candidates = [named, domainRoot].filter((candidate) => candidate.length >= 3);
-  return candidates.some(
-    (candidate) => found.includes(candidate) === true || candidate.includes(found) === true
-  );
+  // The same name, never a part of one: "Meta" is not "Metabase", "AI" is not "OpenAI".
+  return [named, domainRoot].some((candidate) => candidate.length >= 3 && candidate === found);
 }
 
 const zodProfile = z.object({

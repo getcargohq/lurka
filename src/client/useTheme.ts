@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import { defaultThemeMode, getResolvedTheme, parseThemeMode, themeStorageKey } from '@/lib/theme';
-import type { ResolvedTheme, ThemeMode } from '@/types';
+import { defaultThemeMode, getAppliedTheme, parseThemeMode, themeStorageKey } from '@/lib/theme';
+import type { AppliedTheme, ThemeMode } from '@/types';
 
 const darkQuery = '(prefers-color-scheme: dark)';
 const listeners = new Set<() => void>();
@@ -22,8 +22,8 @@ const getMode = (): ThemeMode => {
   return choice.mode;
 };
 
-const getTheme = (): ResolvedTheme =>
-  getResolvedTheme(getMode(), window.matchMedia(darkQuery).matches);
+const getTheme = (): AppliedTheme =>
+  getAppliedTheme(getMode(), window.matchMedia(darkQuery).matches);
 
 const applyTheme = () => {
   document.documentElement.classList.toggle('dark', getTheme() === 'dark');
@@ -55,10 +55,10 @@ const subscribe = (listener: () => void) => {
 
 const getServerMode = (): ThemeMode => defaultThemeMode;
 
-const getServerTheme = (): ResolvedTheme => 'light';
+const getServerTheme = (): AppliedTheme => 'light';
 
 /** The picked mode and the theme it resolves to; the class itself is set by the head script. */
-export function useTheme(): { mode: ThemeMode; theme: ResolvedTheme } {
+export function useTheme(): { mode: ThemeMode; theme: AppliedTheme } {
   const mode = useSyncExternalStore(subscribe, getMode, getServerMode);
   const theme = useSyncExternalStore(subscribe, getTheme, getServerTheme);
   return { mode, theme };
