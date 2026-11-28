@@ -116,9 +116,7 @@ following_count, tweet_count, verified), `how_they_engaged` ("reposted, replied"
   {
     "type": "noul",
     "id": "genuineInterest",
-    "instructions": "Does what they wrote show genuine interest in the product itself, such as a question, a use case or a specific comment?",
-    "trueCriteria": "A question, a use case or a specific comment about the product.",
-    "falseCriteria": "Generic praise, an emoji, self-promotion, or nothing written."
+    "instructions": "Does what they wrote show genuine interest in the product itself, such as a question, a use case or a specific comment?"
   }
 ]
 ```

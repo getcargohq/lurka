@@ -15,8 +15,8 @@ export type JevQuestion =
       type: 'noul';
       id: string;
       instructions: string;
-      trueCriteria: string;
-      falseCriteria: string;
+      trueCriteria?: string;
+      falseCriteria?: string;
     }
   | {
       type: 'score';
@@ -55,9 +55,7 @@ export function buildJudgeQuestions(sellsToText: string): JevQuestion[] {
       type: 'noul',
       id: questionIDs.genuineInterest,
       instructions:
-        'Does what they wrote show genuine interest in the product itself, such as a question, a use case or a specific comment?',
-      trueCriteria: 'A question, a use case or a specific comment about the product.',
-      falseCriteria: 'Generic praise, an emoji, self-promotion, or nothing written.'
+        'Does what they wrote show genuine interest in the product itself, such as a question, a use case or a specific comment?'
     }
   ];
 }

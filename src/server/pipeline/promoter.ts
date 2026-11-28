@@ -55,12 +55,11 @@ const wait = (milliseconds: number) =>
  */
 export async function isPromoter(
   person: PromoterCandidate,
-  { runner, waitForX }: PipelineDependencies,
-  sleep: (milliseconds: number) => Promise<void> = wait
+  { runner, waitForX, sleep }: PipelineDependencies
 ): Promise<PromoterCheck> {
-  const posts = (await readRecentPosts(runner, waitForX, person.handle, sleep)).map(
-    readWrittenPost
-  );
+  const posts = (
+    await readRecentPosts(runner, waitForX, person.handle, sleep !== undefined ? sleep : wait)
+  ).map(readWrittenPost);
   const output = await runner.runConnector('typesafe', 'evaluate', {
     state: {
       handle: person.handle,

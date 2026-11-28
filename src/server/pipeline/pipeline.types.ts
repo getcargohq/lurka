@@ -18,6 +18,8 @@ export type PipelineDependencies = {
   runner: ActionRunner;
   /** Spaces X calls: the connector allows 10 a second. */
   waitForX: () => Promise<void>;
+  /** How retries wait. Tests pass one that does not. */
+  sleep?: (milliseconds: number) => Promise<void>;
 };
 
 export type AnalyzeOptions = {

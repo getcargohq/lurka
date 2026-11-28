@@ -47,7 +47,10 @@ export function createCargoActionRunner(api: Api): ActionRunner {
   return {
     runConnector: async (integrationSlug, actionSlug, data) => {
       const connectorUuid = await findConnectorUuid(integrationSlug);
-      if (connectorUuid === undefined && integrationsNeedingConnector.has(integrationSlug) === true) {
+      if (
+        connectorUuid === undefined &&
+        integrationsNeedingConnector.has(integrationSlug) === true
+      ) {
         throw new Error(missingXConnectorMessage);
       }
       const result = (await api.orchestration.action.execute({

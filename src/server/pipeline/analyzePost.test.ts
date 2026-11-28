@@ -89,6 +89,7 @@ function buildRunner(buyerScores: Record<string, number>, promoters: string[]): 
           }
         ];
       }
+      if (integrationSlug === 'openAi') return { answer: { sellsTo: 'a CRM for agencies' } };
       if (integrationSlug === 'typesafe') {
         const state = data.state as { handle: string };
         if ('recent_posts' in state) {
@@ -117,7 +118,8 @@ describe('reading and judging one post', () => {
     const analysis = await analyzePost(
       {
         runner: buildRunner({ ada: 0.9, ben: 0.75, rex: 0.95, cy: 0.3 }, ['rex']),
-        waitForX: async () => {}
+        waitForX: async () => {},
+        sleep: async () => {}
       },
       postID,
       { sellsTo: 'a CRM', shouldEnrich: false, getNow: () => new Date('2026-11-27T10:00:00.000Z') }
@@ -134,12 +136,45 @@ describe('reading and judging one post', () => {
 
   it('finds buyers’ work emails only when asked to enrich', async () => {
     const analysis = await analyzePost(
-      { runner: buildRunner({ ada: 0.9 }, []), waitForX: async () => {} },
+      { runner: buildRunner({ ada: 0.9 }, []), waitForX: async () => {}, sleep: async () => {} },
       postID,
       { sellsTo: 'a CRM', shouldEnrich: true, getNow: () => new Date() }
     );
     const emails = analysis.people.map((person) => [person.handle, person.email]);
 
     expect(emails).toContainEqual(['ada', null]);
+  });
+
+  it('infers who the author sells to when nobody said, and judges against it', async () => {
+    const runner = buildRunner({ ada: 0.9 }, []);
+    const asked: string[] = [];
+    const progress: string[] = [];
+    const analysis = await analyzePost(
+      {
+        runner: {
+          ...runner,
+          runConnector: async (integrationSlug, actionSlug, data) => {
+            const questions = data.questions as { id: string; instructions: string }[] | undefined;
+            if (questions !== undefined && questions[1] !== undefined)
+              asked.push(questions[1].instructions);
+            return runner.runConnector(integrationSlug, actionSlug, data);
+          }
+        },
+        waitForX: async () => {},
+        sleep: async () => {}
+      },
+      postID,
+      {
+        sellsTo: null,
+        shouldEnrich: false,
+        getNow: () => new Date(),
+        onProgress: (step) => progress.push(step.stage)
+      }
+    );
+
+    expect(analysis.sellsTo).toBe('a CRM for agencies');
+    expect(asked[0]).toContain('push their company to buy, a CRM for agencies?');
+    expect(progress.slice(0, 2)).toEqual(['post', 'people']);
+    expect(progress.at(-1)).toBe('judging');
   });
 });
