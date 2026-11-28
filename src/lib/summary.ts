@@ -8,7 +8,7 @@ import type {
   RoleCount,
   XPost
 } from '../types';
-import { readRoleGroupLabel, roleDefinitions } from './roles';
+import { readRoleOption, roleDefinitions } from './roles';
 
 /** Every role with its count, the largest group first. */
 export function countRoles(roles: Role[]): RoleCount[] {
@@ -88,8 +88,8 @@ export function describeEngagements(engagements: EngagementKind[]): string {
 
 /** One plain line on why someone counts as a buyer. */
 export function describeFit(person: JudgedPerson): string {
-  const role = readRoleGroupLabel(person.judgement.role).replace(/s$/, '');
-  const parts = [role !== 'Other' ? role : 'Works at a matching company'];
+  const role = person.judgement.role;
+  const parts = [role !== 'unrelated' ? readRoleOption(role) : 'Works at a matching company'];
   if (person.company !== '') parts.push(`at ${person.company}`);
   const sentence = parts.join(' ');
   return person.judgement.genuineInterest >= 0.5

@@ -32,7 +32,10 @@ function listDeployPackages(): string[] {
 }
 
 const nextConfig: NextConfig = {
-  transpilePackages: ['@cargo-ai/ui']
+  transpilePackages: ['@cargo-ai/ui'],
+  // This folder is the project, even inside a parent folder with its own lockfile.
+  turbopack: { root: import.meta.dirname },
+  outputFileTracingRoot: import.meta.dirname
 };
 
 export default async function config(): Promise<NextConfig> {

@@ -17,7 +17,7 @@
     "test": "vitest run --passWithNoTests",
     "cargo:types": "cd cargo && npx -y @cargo-ai/cli@1.0.154 project types",
     "cargo:check": "cd cargo && npx -y @cargo-ai/cli@1.0.154 project check && tsc --noEmit -p tsconfig.json",
-    "ci": "npm run lint && npm run type-check && npm test && (test ! -f cargo/cargo.json || npm run cargo:check) && npm run build && npm run test:e2e",
+    "ci": "npm run lint && npm run type-check && npm test && npm run cargo:check && npm run build && npm run test:e2e",
     "test:e2e": "playwright test"
   },
   "dependencies": {

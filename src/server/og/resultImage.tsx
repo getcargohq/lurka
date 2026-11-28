@@ -48,7 +48,7 @@ function describeRoles(summary: PostSummary): string {
   return summary.roles
     .filter((entry) => entry.count > 0)
     .slice(0, 4)
-    .map((entry) => `${formatCount(entry.count)} ${readRoleGroupLabel(entry.role).toLowerCase()}`)
+    .map((entry) => `${formatCount(entry.count)} ${readRoleGroupLabel(entry.role)}`)
     .join(' · ');
 }
 

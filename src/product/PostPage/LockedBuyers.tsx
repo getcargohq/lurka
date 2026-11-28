@@ -33,7 +33,7 @@ export const LockedBuyers = ({ buyerCount, signInHref }: LockedBuyersProps) => (
         See the {formatCount(buyerCount)} who could buy, with their work email
       </p>
       <p className="max-w-sm text-sm text-muted-foreground">
-        Judged against what you sell, in your own Cargo workspace.
+        Sign in to unlock the list on this page. It runs in your own Cargo workspace.
       </p>
       <Button asChild variant="brand">
         <a href={signInHref}>Sign in with Cargo</a>
