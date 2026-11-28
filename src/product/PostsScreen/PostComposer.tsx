@@ -50,7 +50,7 @@ export const PostComposer = () => {
         <label htmlFor={inputID} className="sr-only">
           A link to any post on X
         </label>
-        <InputGroup className="h-12 rounded-full bg-background pl-2.5 pr-1.5">
+        <InputGroup className="h-12 rounded-full bg-background pl-2.5 pr-0.75">
           <InputGroupAddon>
             <XLogo className="size-4 text-foreground" />
           </InputGroupAddon>
@@ -66,7 +66,7 @@ export const PostComposer = () => {
             aria-describedby={error !== null ? errorID : undefined}
             className="text-base"
           />
-          <InputGroupAddon align="inline-end" className="pr-0">
+          <InputGroupAddon align="inline-end" className="pr-0 has-[>button]:mr-0">
             <Button type="submit" disabled={isPending === true}>
               {isPending === true ? <Spinner /> : null}
               Check
