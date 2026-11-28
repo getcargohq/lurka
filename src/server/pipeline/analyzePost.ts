@@ -3,9 +3,9 @@ import { extractCompany, getTitle } from '../../lib/company';
 import { createLimiter, mapWithConcurrency } from '../../lib/concurrency';
 import { getHouseHandles, isHouseAccount } from '../../lib/houseAccounts';
 import { describePost } from '../../lib/jev';
+import { judgeConfig, promoterConfig } from '../../lib/lurkaConfig';
 import { notChecked } from '../../lib/promoter';
 import { addFeedItem, describeFeedItem } from '../../lib/reading';
-import { judgeConfig, promoterConfig } from '../../lib/realreachConfig';
 import { buildPostCard, buildSummary, rankBuyers } from '../../lib/summary';
 import type {
   Engager,

@@ -1,0 +1,35 @@
+import { cn } from '@cargo-ai/ui/lib/utils';
+import { lurkaEye, lurkaEyes } from '@/lib/brandMark';
+
+const sizes = { sm: 'size-6 rounded-md', md: 'size-8 rounded-lg' };
+
+type LurkaMarkProps = {
+  size?: keyof typeof sizes;
+  className?: string;
+};
+
+/** Lurka's mark: a tile in the text colour, so it inverts with the theme, with pink pupils. */
+export const LurkaMark = ({ size = 'md', className }: LurkaMarkProps) => (
+  <span
+    className={cn(
+      'grid shrink-0 place-items-center bg-foreground text-background',
+      sizes[size],
+      className
+    )}
+    aria-hidden="true"
+  >
+    <svg viewBox="0 0 24 24" className="size-full" aria-hidden="true">
+      {lurkaEyes.map((eye) => (
+        <g key={eye.cx}>
+          <ellipse cx={eye.cx} cy={eye.cy} rx={lurkaEye.rx} ry={lurkaEye.ry} fill="currentColor" />
+          <circle
+            cx={eye.cx + lurkaEye.pupilOffsetX}
+            cy={eye.cy + lurkaEye.pupilOffsetY}
+            r={lurkaEye.pupilRadius}
+            className="fill-buyer"
+          />
+        </g>
+      ))}
+    </svg>
+  </span>
+);

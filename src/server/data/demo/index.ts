@@ -8,7 +8,7 @@ import { simulateDemoRead } from './reading';
 export { demoNow, launchPostID, zeroPostID };
 
 export const demoOnlyMessage =
-  'The demo reads two posts: our launch and a tips post. Run Realreach with Cargo to read any post.';
+  'The demo reads two posts: our launch and a tips post. Run Lurka with Cargo to read any post.';
 
 const demoAnalyses: PostAnalysis[] = demoPosts.map(buildDemoAnalysis);
 

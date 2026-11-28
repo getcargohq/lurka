@@ -11,7 +11,7 @@ import type {
   ReadPost
 } from '../types';
 import { compareInOrder } from './compare';
-import { judgeConfig } from './realreachConfig';
+import { judgeConfig } from './lurkaConfig';
 import { getRoleOption } from './roles';
 import { computeWarmth } from './warmth';
 import { normalizeHandle } from './xParsing';

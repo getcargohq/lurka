@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   state-file:
-    if: github.repository == 'getcargohq/realreach'
+    if: github.repository == 'getcargohq/lurka'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -2,6 +2,7 @@ import 'server-only';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
+import { lurkaEye, lurkaEyes } from '../../lib/brandMark';
 import { buildCrowd } from '../../lib/crowd';
 import { formatCount, formatShortDate } from '../../lib/format';
 import type { PostSummary } from '../../types';
@@ -41,9 +42,18 @@ async function loadFonts() {
 
 const Mark = ({ size }: { size: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="12" r="10" fill={colors.ink} />
-    <circle cx="12" cy="12" r="5.5" fill={colors.stage} />
-    <circle cx="12" cy="12" r="2.2" fill={colors.ink} />
+    <rect width="24" height="24" rx="6" fill={colors.ink} />
+    {lurkaEyes.map((eye) => (
+      <g key={eye.cx}>
+        <ellipse cx={eye.cx} cy={eye.cy} rx={lurkaEye.rx} ry={lurkaEye.ry} fill={colors.light} />
+        <circle
+          cx={eye.cx + lurkaEye.pupilOffsetX}
+          cy={eye.cy + lurkaEye.pupilOffsetY}
+          r={lurkaEye.pupilRadius}
+          fill={colors.buyer}
+        />
+      </g>
+    ))}
   </svg>
 );
 
@@ -172,7 +182,7 @@ const ShareCard = ({ summary }: { summary: PostSummary }) => (
         }}
       >
         <Mark size={26} />
-        <span style={{ color: colors.ink, fontWeight: 600 }}>Realreach</span>
+        <span style={{ color: colors.ink, fontWeight: 600 }}>Lurka</span>
         <span>by Cargo ×</span>
         <TypeSafe />
       </div>
@@ -226,7 +236,7 @@ const NotReadCard = () => (
     <span style={{ fontSize: 32, color: colors.secondary }}>Paste any post on X and find out.</span>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 22 }}>
       <Mark size={28} />
-      <span style={{ fontWeight: 600 }}>Realreach</span>
+      <span style={{ fontWeight: 600 }}>Lurka</span>
     </div>
   </div>
 );

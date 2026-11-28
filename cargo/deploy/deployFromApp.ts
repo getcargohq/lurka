@@ -34,7 +34,7 @@ async function deployState(): Promise<DeployOutcome> {
     baseUrl: getVariable(deployVariables.apiURL),
     accessToken: getVariable(deployVariables.accessToken),
     workspaceUuid,
-    origin: { name: 'realreach', version: '0.1.0' }
+    origin: { name: 'lurka', version: '0.1.0' }
   });
   const root = fileURLToPath(new URL('../infra', import.meta.url));
   const backend = cloudStateBackend({

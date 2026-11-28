@@ -16,17 +16,17 @@ describe('proxy', () => {
       new Response(null, {
         status: 302,
         headers: {
-          location: 'https://realreach.test/',
+          location: 'https://lurka.test/',
           'set-cookie': 'auth_session=; Path=/; Max-Age=0'
         }
       })
     );
 
-    const response = await proxy(new NextRequest('https://realreach.test/auth/logout'));
+    const response = await proxy(new NextRequest('https://lurka.test/auth/logout'));
 
     expect(response.headers.getSetCookie()).toEqual([
       'auth_session=; Path=/; Max-Age=0',
-      expect.stringMatching(/^realreach-workspace=; Path=\/; Max-Age=0/)
+      expect.stringMatching(/^lurka-workspace=; Path=\/; Max-Age=0/)
     ]);
   });
 
@@ -34,7 +34,7 @@ describe('proxy', () => {
     auth.handleRequest.mockResolvedValue(undefined);
     auth.refreshSession.mockResolvedValue({ session: undefined, sessionCookie: undefined });
 
-    const response = await proxy(new NextRequest('https://realreach.test/app/people'));
+    const response = await proxy(new NextRequest('https://lurka.test/app/people'));
 
     expect(response.headers.get('location')).toBeNull();
   });
@@ -47,7 +47,7 @@ describe('proxy', () => {
     });
 
     const response = await proxy(
-      new NextRequest('https://realreach.test/', { headers: { cookie: 'auth_session=stale' } })
+      new NextRequest('https://lurka.test/', { headers: { cookie: 'auth_session=stale' } })
     );
 
     expect(response.headers.getSetCookie()).toEqual(['auth_session=fresh; Path=/; HttpOnly']);
@@ -58,9 +58,9 @@ describe('proxy', () => {
     auth.handleRequest.mockResolvedValue(undefined);
     auth.refreshSession.mockResolvedValue({ session: undefined, sessionCookie: undefined });
 
-    const response = await proxy(new NextRequest('https://realreach.test/app/people?view=company'));
+    const response = await proxy(new NextRequest('https://lurka.test/app/people?view=company'));
 
-    expect(response.headers.get('x-middleware-request-x-realreach-path')).toBe(
+    expect(response.headers.get('x-middleware-request-x-lurka-path')).toBe(
       '/app/people?view=company'
     );
   });

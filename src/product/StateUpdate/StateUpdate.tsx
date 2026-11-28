@@ -12,7 +12,7 @@ export const StateUpdate = () => {
   useEffect(() => {
     void requestStateUpdate().then((outcome) => {
       if (outcome !== null && outcome.isDeployed === false) {
-        toast.error('Realreach could not update your Cargo workspace. It tries again next visit.');
+        toast.error('Lurka could not update your Cargo workspace. It tries again next visit.');
       }
     });
   }, []);

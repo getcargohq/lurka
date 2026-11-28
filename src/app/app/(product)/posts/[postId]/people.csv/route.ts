@@ -14,7 +14,7 @@ export async function GET(
     return new Response(buildPeopleCSV(people, postId), {
       headers: {
         'content-type': 'text/csv; charset=utf-8',
-        'content-disposition': `attachment; filename="realreach-${postId}.csv"`
+        'content-disposition': `attachment; filename="lurka-${postId}.csv"`
       }
     });
   } catch (error) {

@@ -3,7 +3,7 @@
 import { Button } from '@cargo-ai/ui/primitives/button';
 import { LogOut } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { RealreachMark } from '@/product/Brand';
+import { LurkaMark } from '@/product/Brand';
 import { chooseWorkspace, listWorkspaces, setUpWorkspace } from '@/server/actions/onboarding';
 import type { WorkspacePage } from '@/types';
 import { Loading } from './Loading';
@@ -16,7 +16,7 @@ type OnboardingScreenProps = {
 };
 
 /**
- * One step: the Cargo workspace the buyers list runs in. A workspace without Realreach gets
+ * One step: the Cargo workspace the buyers list runs in. A workspace without Lurka gets
  * its one model first; then it goes back to the post it came from.
  */
 export const OnboardingScreen = ({ firstName, returnTo, signInHref }: OnboardingScreenProps) => {
@@ -75,7 +75,7 @@ export const OnboardingScreen = ({ firstName, returnTo, signInHref }: Onboarding
       <div className="mx-auto flex w-full max-w-xl flex-col gap-8">
         <header className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <RealreachMark isTiled />
+            <LurkaMark />
             <Button asChild variant="ghost" size="sm" className="-mr-3 text-muted-foreground">
               <a href="/auth/logout">
                 <LogOut />
@@ -95,7 +95,7 @@ export const OnboardingScreen = ({ firstName, returnTo, signInHref }: Onboarding
         {error !== undefined ? <p className="text-sm text-destructive">{error}</p> : null}
         <WorkspaceStep workspaces={workspaces} selectedUuid={selectedUuid} onPick={pickWorkspace} />
         {isSettingUp === true ? (
-          <Loading text="Adding what Realreach needs to the workspace. This takes up to a minute." />
+          <Loading text="Adding what Lurka needs to the workspace. This takes up to a minute." />
         ) : null}
       </div>
     </main>

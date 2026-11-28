@@ -12,7 +12,7 @@ function getResponse(response: Response | undefined): Response {
 }
 
 const localEnvironment = {
-  REALREACH_LOCAL_SIGN_IN: 'true',
+  LURKA_LOCAL_SIGN_IN: 'true',
   NODE_ENV: 'development',
   APP_BASE_URL: 'http://localhost:3100',
   CARGO_API_TOKEN: 'token'
@@ -29,7 +29,7 @@ describe('local sign-in', () => {
   });
 
   it('stays off unless asked for', () => {
-    setEnvironment({ ...localEnvironment, REALREACH_LOCAL_SIGN_IN: 'false' });
+    setEnvironment({ ...localEnvironment, LURKA_LOCAL_SIGN_IN: 'false' });
     expect(getLocalSignInToken()).toBeUndefined();
   });
 
@@ -39,14 +39,14 @@ describe('local sign-in', () => {
   });
 
   it('stays off when the app is served anywhere but this machine', () => {
-    setEnvironment({ ...localEnvironment, APP_BASE_URL: 'https://realreach.example.com' });
+    setEnvironment({ ...localEnvironment, APP_BASE_URL: 'https://lurka.example.com' });
     expect(getLocalSignInToken()).toBeUndefined();
   });
 
   it('counts a session only on a request made to this machine', () => {
     setEnvironment(localEnvironment);
     expect(hasLocalSession('1', new Headers({ host: 'localhost:3100' }))).toBe(true);
-    expect(hasLocalSession('1', new Headers({ host: 'realreach.example.com' }))).toBe(false);
+    expect(hasLocalSession('1', new Headers({ host: 'lurka.example.com' }))).toBe(false);
     expect(
       hasLocalSession('1', new Headers({ host: 'localhost:3100', 'x-forwarded-host': 'a.example' }))
     ).toBe(false);
@@ -61,7 +61,7 @@ describe('local sign-in', () => {
     );
     expect(response.headers.get('location')).toBe('http://localhost:3100/');
     expect(response.headers.getSetCookie()).toEqual([
-      expect.stringMatching(/^realreach-local-session=1;/)
+      expect.stringMatching(/^lurka-local-session=1;/)
     ]);
   });
 
@@ -70,8 +70,8 @@ describe('local sign-in', () => {
       handleLocalSignIn(new NextRequest('http://localhost:3100/auth/logout'))
     );
     expect(response.headers.getSetCookie()).toEqual([
-      expect.stringMatching(/^realreach-local-session=; .*Max-Age=0/),
-      expect.stringMatching(/^realreach-workspace=; .*Max-Age=0/)
+      expect.stringMatching(/^lurka-local-session=; .*Max-Age=0/),
+      expect.stringMatching(/^lurka-workspace=; .*Max-Age=0/)
     ]);
   });
 

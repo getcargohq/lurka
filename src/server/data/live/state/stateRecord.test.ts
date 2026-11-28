@@ -8,7 +8,7 @@ function buildState(uuid: string, overrides: Record<string, unknown> = {}) {
   return {
     uuid,
     workspaceUuid,
-    contents: { resources: { 'model:realreach_engagers': {} } },
+    contents: { resources: { 'model:lurka_engagers': {} } },
     updatedAt: '2026-11-01T00:00:00.000Z',
     ...overrides
   };
@@ -40,7 +40,7 @@ function buildFakeApi(stored: Record<string, unknown>, states: ReturnType<typeof
 }
 
 describe('finding the state a CLI deploy made', () => {
-  it('takes the latest Realreach state of this workspace', () => {
+  it('takes the latest Lurka state of this workspace', () => {
     const states = [
       buildState('older'),
       buildState('latest', { updatedAt: '2026-11-20T00:00:00.000Z' }),
@@ -57,7 +57,7 @@ describe('finding the state a CLI deploy made', () => {
     expect(findExistingState(states, workspaceUuid)).toBe('latest');
   });
 
-  it('finds none in a workspace Realreach never deployed to', () => {
+  it('finds none in a workspace Lurka never deployed to', () => {
     expect(findExistingState([buildState('empty', { contents: {} })], workspaceUuid)).toBeNull();
   });
 });

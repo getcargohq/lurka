@@ -1,10 +1,10 @@
+import { publicConfig } from '../../lib/lurkaConfig';
 import {
   buildParaphraseRequest,
   checkIsParaphraseSafe,
   getPreviewEngagement,
   parseParaphrases
 } from '../../lib/paraphrase';
-import { publicConfig } from '../../lib/realreachConfig';
 import type { JudgedPerson } from '../../types';
 import type { ActionRunner } from './pipeline.types';
 

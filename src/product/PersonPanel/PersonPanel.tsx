@@ -29,7 +29,7 @@ type PersonPanelProps = {
 /**
  * One person, opened from a row: their bio, where they work and how it is known, warmth, how
  * to reach them, why they could buy, and everything they did on the user's posts. Escape and
- * the close button shut it. Realreach sends nothing: the user replies on X.
+ * the close button shut it. Lurka sends nothing: the user replies on X.
  */
 export const PersonPanel = ({ person, now, onClose }: PersonPanelProps) => (
   <Sheet
@@ -160,7 +160,7 @@ const PanelContent = ({ person, now }: { person: BoardPerson; now: number }) => 
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          Realreach never sends anything. You reply yourself.
+          Lurka never sends anything. You reply yourself.
         </p>
       </SheetFooter>
     </>

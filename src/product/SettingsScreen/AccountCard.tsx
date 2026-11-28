@@ -17,7 +17,7 @@ export const AccountCard = ({
     <div className="flex flex-col gap-1">
       <h2 className="font-medium">Cargo account</h2>
       <p className="text-sm text-muted-foreground">
-        Realreach signs you in with Cargo. Your name and email come from your Cargo account.
+        Lurka signs you in with Cargo. Your name and email come from your Cargo account.
       </p>
     </div>
     <div className="flex flex-wrap items-center gap-3">

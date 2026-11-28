@@ -8,9 +8,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# Realreach: agent guide
+# Lurka: agent guide
 
-Realreach is a Next.js app that finds who could buy among the people who engaged with a post on X. Cargo does the data work underneath: X reads, Jev judgements and work emails. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before you change anything. It holds the repository map, the code style, the UI rules, the testing rules and the public text rules, and all of them apply to you. This file adds what an agent needs on top.
+Lurka is a Next.js app that finds who could buy among the people who engaged with a post on X. Cargo does the data work underneath: X reads, Jev judgements and work emails. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before you change anything. It holds the repository map, the code style, the UI rules, the testing rules and the public text rules, and all of them apply to you. This file adds what an agent needs on top.
 
 ## Before you write code
 

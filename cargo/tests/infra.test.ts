@@ -20,7 +20,7 @@ function listResources(): Resource[] {
 describe('the Cargo project', () => {
   it('declares one engagers model with every column the app writes, and a folder', () => {
     const resources = listResources();
-    const model = resources.find((resource) => resource.slug === 'realreach_engagers');
+    const model = resources.find((resource) => resource.slug === 'lurka_engagers');
 
     expect(resources.map((resource) => resource.kind).sort()).toEqual(['folder', 'model']);
     const config = (model !== undefined ? model.spec.config : {}) as {

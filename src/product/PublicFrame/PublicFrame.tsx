@@ -3,7 +3,7 @@ import { Button } from '@cargo-ai/ui/primitives/button';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { appPostsPath, homePath, leaderboardPath } from '@/lib/routes';
-import { RealreachMark } from '@/product/Brand';
+import { LurkaMark } from '@/product/Brand';
 import type { FrameAccount } from '@/types';
 
 type PublicFrameProps = {
@@ -28,8 +28,8 @@ export const PublicFrame = ({ account, children, footer = 'full' }: PublicFrameP
           href={homePath}
           className="flex items-center gap-2 rounded-md text-base font-semibold tracking-tight md:text-lg"
         >
-          <RealreachMark />
-          Realreach
+          <LurkaMark size="sm" />
+          Lurka
         </Link>
         <PoweredByCargo variant="plain" className="hidden border-l pl-3 text-xs md:inline-flex" />
       </div>
@@ -47,7 +47,7 @@ export const PublicFrame = ({ account, children, footer = 'full' }: PublicFrameP
       <div className="ml-auto flex items-center gap-1.5">
         {account.isSignedIn === true ? (
           <Button asChild variant="outline" size="sm">
-            <Link href={appPostsPath}>Open Realreach</Link>
+            <Link href={appPostsPath}>Open Lurka</Link>
           </Button>
         ) : (
           <Button asChild variant="outline" size="sm">
@@ -61,9 +61,9 @@ export const PublicFrame = ({ account, children, footer = 'full' }: PublicFrameP
     </main>
     {footer === 'full' ? (
       <footer className="mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-3 border-t px-4.5 pt-5 pb-9 text-xs text-muted-foreground md:px-8">
-        <span>© 2026 Cargo. Realreach is open source.</span>
+        <span>© 2026 Cargo. Lurka is open source.</span>
         <span className="flex gap-3">
-          <a className="hover:text-foreground" href="https://github.com/getcargohq/realreach">
+          <a className="hover:text-foreground" href="https://github.com/getcargohq/lurka">
             GitHub
           </a>
           <a className="hover:text-foreground" href="/llms.txt">

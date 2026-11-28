@@ -6,7 +6,7 @@ import { getLocalSignInToken } from '../../cargo/localSignIn';
 import { getCacheFolder } from '../../store/fileResultStore';
 
 /**
- * What Realreach keeps per workspace: the state it deploys into and the posts read. Cargo keeps
+ * What Lurka keeps per workspace: the state it deploys into and the posts read. Cargo keeps
  * it as the OAuth app's meta, which only an OAuth sign-in may use, so local sign-in keeps it in
  * a file of the cache folder instead: its token reaches one workspace.
  */

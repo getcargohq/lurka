@@ -1,5 +1,5 @@
-/** The one model Realreach deploys: a row per person sorted, per post read signed in. */
-export const engagerModelSlug = 'realreach_engagers';
+/** The one model Lurka deploys: a row per person sorted, per post read signed in. */
+export const engagerModelSlug = 'lurka_engagers';
 
 export const engagerTable = `object.${engagerModelSlug}`;
 

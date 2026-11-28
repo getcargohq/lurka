@@ -1,5 +1,5 @@
 import type { Company } from '../types';
-import { emailConfig } from './realreachConfig';
+import { emailConfig } from './lurkaConfig';
 
 /** `https://www.acme.example/about` to `acme.example`. Empty when there is no usable domain. */
 export function getDomain(website: string): string {

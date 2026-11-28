@@ -1,5 +1,5 @@
 import type { Breakdown } from '../types';
-import { publicConfig } from './realreachConfig';
+import { publicConfig } from './lurkaConfig';
 
 export type CrowdDot = 'buyer' | 'person' | 'setAside' | 'unread';
 

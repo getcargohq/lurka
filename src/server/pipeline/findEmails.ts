@@ -1,6 +1,6 @@
 import { mapWithConcurrency } from '../../lib/concurrency';
 import { buildEmailLookup, parseWaterfallEmail } from '../../lib/email';
-import { emailConfig } from '../../lib/realreachConfig';
+import { emailConfig } from '../../lib/lurkaConfig';
 import type { JudgedPerson } from '../../types';
 import type { ActionRunner } from './pipeline.types';
 

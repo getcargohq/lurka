@@ -43,7 +43,7 @@ export function buildEngagerRow(postID: string, person: JudgedPerson, judgedAt: 
 async function findModelUuid(api: Api): Promise<string> {
   const { models } = await api.storage.model.all();
   const model = models.find((candidate) => candidate.slug === engagerModelSlug);
-  if (model === undefined) throw new Error('The Realreach model is missing. Open the app again.');
+  if (model === undefined) throw new Error('The Lurka model is missing. Open the app again.');
   return model.uuid;
 }
 

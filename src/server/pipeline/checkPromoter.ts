@@ -1,5 +1,6 @@
 import { NoAnswerError, runWithRetry } from '../../lib/concurrency';
 import { checkHasAnswers } from '../../lib/jev';
+import { promoterConfig } from '../../lib/lurkaConfig';
 import {
   buildPromoterQuestions,
   buildPromoterState,
@@ -7,7 +8,6 @@ import {
   getRecentActivity,
   notChecked
 } from '../../lib/promoter';
-import { promoterConfig } from '../../lib/realreachConfig';
 import { parseRecords, parseWrittenPost } from '../../lib/xParsing';
 import type { PromoterCheck, XUser } from '../../types';
 import type { PipelineDependencies } from './pipeline.types';

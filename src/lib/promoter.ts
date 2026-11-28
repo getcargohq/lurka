@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { PromoterCheck, XWrittenPost } from '../types';
 import type { JevQuestion } from './jev';
 import { parseYesProbability } from './jev';
-import { promoterConfig } from './realreachConfig';
+import { promoterConfig } from './lurkaConfig';
 import { normalizeHandle } from './xParsing';
 
 export const notChecked: PromoterCheck = {

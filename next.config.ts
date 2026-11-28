@@ -48,7 +48,7 @@ export default async function config(): Promise<NextConfig> {
   ];
   return {
     ...nextConfig,
-    env: { REALREACH_STATE_VERSION: await computeStateVersion(process.cwd()) },
+    env: { LURKA_STATE_VERSION: await computeStateVersion(process.cwd()) },
     // Onboarding's set up step and the update route both run the deploy.
     outputFileTracingIncludes: {
       '/app/onboarding': deployFiles,

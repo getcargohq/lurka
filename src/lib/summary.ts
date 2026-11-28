@@ -9,8 +9,8 @@ import type {
   XPost
 } from '../types';
 import { compareInOrder } from './compare';
+import { publicConfig } from './lurkaConfig';
 import { describeWithoutWords, getPreviewEngagement, getPublicRole } from './paraphrase';
-import { publicConfig } from './realreachConfig';
 
 export function buildPostCard(post: XPost): PostCard {
   return {

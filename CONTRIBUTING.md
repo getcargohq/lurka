@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for improving Realreach. It is a Next.js app that finds who could buy among the people who engaged with a post on X, with Cargo doing the data work underneath.
+Thanks for improving Lurka. It is a Next.js app that finds who could buy among the people who engaged with a post on X, with Cargo doing the data work underneath.
 
 ## What lives where
 
@@ -14,7 +14,7 @@ The layout follows Cargo's Olna app.
 | `src/server` | Server-only code. `cargo/` signs the person in with Cargo and builds Cargo clients. `actions/` holds the server actions. `pipeline/` reads and judges a post through Cargo actions. `data/` is the data layer: public results, the signed-in workspace, demo fixtures. `store/` keeps results between requests. |
 | `src/lib` | Pure helpers shared by both sides, one subject per file (`engagement.ts`, `jev.ts`, `buyerRule.ts`, `promoterConfig.ts`, …). |
 | `src/types` | Shared types, one file per subject, re-exported from `src/types/index.ts`. |
-| `cargo/` | The Cargo project: the `realreach_engagers` model under `cargo/infra`, tested in `cargo/tests`. |
+| `cargo/` | The Cargo project: the `lurka_engagers` model under `cargo/infra`, tested in `cargo/tests`. |
 | `e2e/` | Playwright navigation tests, run against a demo build. |
 | `scripts/` | The repo's own checks: `ui-kit`, `public-text` and `code-style`. |
 
@@ -25,8 +25,8 @@ Code under `src/server` and `src/lib` imports with relative paths, because the C
 You need Node 22 or later and npm.
 
 ```bash
-git clone https://github.com/getcargohq/realreach
-cd realreach
+git clone https://github.com/getcargohq/lurka
+cd lurka
 npm install
 npm run demo
 ```
@@ -115,7 +115,7 @@ Every pull request that changes behavior ships with tests that protect it. Copy,
 
 - Put tests beside the code they protect, as `*.test.ts`, using `describe` and `it`.
 - Test real behavior through the smallest existing interface: a mapper, a query builder, a `CargoClient` method, a server action's result.
-- Mock only at the Cargo API boundary, never inside Realreach' own logic.
+- Mock only at the Cargo API boundary, never inside Lurka' own logic.
 - Build fixtures from real Cargo response shapes. Before you write a fake of Cargo's behavior, observe the live behavior it stands in for.
 - For a bug, first write a test that fails for the reported reason, then fix it.
 - The demo client is sample data and is not tested. UI is checked by clicking through it, plus the navigation tests in `e2e/`.
@@ -126,7 +126,7 @@ The full guide is the test-quality skill in [`.claude/skills/test-quality/SKILL.
 
 - People sign in with Cargo and every signed-in Cargo call acts as them, with their own token, in the workspace they picked. The one shared credential is `CARGO_API_TOKEN`, used only for public result pages.
 - `src/server/data` and `src/server/pipeline` are the only code that reads or writes Cargo data.
-- `REALREACH_DEMO=false` switches to live data, behind sign-in. Anything else runs on demo data with no sign-in.
+- `LURKA_DEMO=false` switches to live data, behind sign-in. Anything else runs on demo data with no sign-in.
 - Cargo reads lag behind writes by up to a minute, so a finished read is shown from the result store, not read back from the model.
 - Tests and CI never call a live workspace, deploy or spend credits.
 - Never deploy to a workspace that serves real customers. Use a sandbox workspace for development.

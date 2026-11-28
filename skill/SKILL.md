@@ -1,11 +1,11 @@
 ---
-name: realreach
+name: lurka
 description: "Find who could buy among the people who engaged with a post on X. Reads reposts, replies and quotes with Cargo's X connector, sorts each person with Jev (TypeSafe), sets aside creators, bots and paid promoters, and counts the buyers. Triggers: \"who could buy from this post\", \"find the buyers in this X post\", \"who engaged with our launch\", \"was this launch worth it\". Needs the Cargo CLI and an X connector in the workspace."
 ---
 
-# Realreach: find the buyers in a post on X
+# Lurka: find the buyers in a post on X
 
-The same pipeline the Realreach app runs, with the Cargo CLI. Every call below is a Cargo
+The same pipeline the Lurka app runs, with the Cargo CLI. Every call below is a Cargo
 connector action, run with `--wait-until-finished`. The result of each call is in the
 response's `runContext.action`: an array for the X list actions, an object for Jev.
 

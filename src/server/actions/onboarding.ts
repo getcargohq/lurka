@@ -23,7 +23,7 @@ type CreatedWorkspace =
 
 const notSignedIn: DeployOutcome = { isDeployed: false, error: 'Sign in and pick a workspace.' };
 
-/** The workspaces the signed-in person may open Realreach in, and the one picked. */
+/** The workspaces the signed-in person may open Lurka in, and the one picked. */
 export async function listWorkspaces(search: string): Promise<ListedWorkspaces> {
   const current = await getCurrent();
   if (current.outcome !== 'notPicked' && current.outcome !== 'picked') {
@@ -37,7 +37,7 @@ export async function listWorkspaces(search: string): Promise<ListedWorkspaces> 
   };
 }
 
-/** Picks the workspace, and says whether Realreach was deployed in it already. */
+/** Picks the workspace, and says whether Lurka was deployed in it already. */
 export async function chooseWorkspace(workspaceUuid: string): Promise<ChosenWorkspace> {
   const current = await getCurrent();
   if (current.outcome !== 'notPicked' && current.outcome !== 'picked')
@@ -69,7 +69,7 @@ export async function createWorkspace(name: unknown): Promise<CreatedWorkspace> 
   }
 }
 
-/** Adds the model Realreach needs to the picked workspace. */
+/** Adds the model Lurka needs to the picked workspace. */
 export async function setUpWorkspace(): Promise<DeployOutcome> {
   const current = await getCurrent();
   if (current.outcome !== 'picked') return notSignedIn;

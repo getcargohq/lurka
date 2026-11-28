@@ -1,7 +1,7 @@
 import 'server-only';
 import type { Api } from '@cargo-ai/api';
 import { createPacer } from '../../lib/concurrency';
-import { peopleConfig } from '../../lib/realreachConfig';
+import { peopleConfig } from '../../lib/lurkaConfig';
 import type { JudgedPerson, PostAnalysis } from '../../types';
 import { analyzePost } from './analyzePost';
 import { createCargoActionRunner } from './cargoActionRunner';

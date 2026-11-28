@@ -34,7 +34,7 @@ import {
 import Link from 'next/link';
 import { setThemeMode, useTheme } from '@/client/useTheme';
 import { appPostsPath, appSettingsPath, homePath } from '@/lib/routes';
-import { RealreachMark, XLogo } from '@/product/Brand';
+import { LurkaMark, XLogo } from '@/product/Brand';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import type { ShellAccount } from '@/types';
 import { CreditsMeter } from './CreditsMeter';
@@ -57,10 +57,10 @@ export const AppSidebar = ({ account, signOutHref }: AppSidebarProps) => (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <SidebarMenuButton size="lg">
-                <RealreachMark isTiled />
+                <LurkaMark />
                 <span className="grid min-w-0 flex-1 text-left leading-tight">
                   <b className="truncate text-sm">{account.workspaceName}</b>
-                  <span className="truncate text-xs text-muted-foreground">Realreach</span>
+                  <span className="truncate text-xs text-muted-foreground">Lurka</span>
                 </span>
                 {account.isDemo === true ? <Badge variant="outline">Demo</Badge> : null}
                 <ChevronsUpDownIcon className="ml-auto text-faint" />
@@ -68,7 +68,7 @@ export const AppSidebar = ({ account, signOutHref }: AppSidebarProps) => (
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-64">
               <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                Realreach works in one Cargo workspace at a time
+                Lurka works in one Cargo workspace at a time
               </DropdownMenuLabel>
               {account.isDemo === false ? (
                 <DropdownMenuItem asChild>

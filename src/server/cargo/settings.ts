@@ -1,4 +1,4 @@
-import { publicConfig } from '../../lib/realreachConfig';
+import { publicConfig } from '../../lib/lurkaConfig';
 
 const defaultApiURL = 'https://api.getcargo.io';
 

@@ -35,7 +35,7 @@ export function getCargoAuth(): Auth | undefined {
   if (sessionSecret === undefined || appUrl === undefined) return undefined;
   shared.auth = buildAuth({
     appUrl,
-    appName: 'Realreach',
+    appName: 'Lurka',
     scope,
     sessionSecret,
     issuer: getCargoAuthIssuer(),

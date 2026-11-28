@@ -1,5 +1,5 @@
 import type { Engagement, EngagementKind, Engager, XPost, XUser, XWrittenPost } from '../types';
-import { peopleConfig } from './realreachConfig';
+import { peopleConfig } from './lurkaConfig';
 import { normalizeHandle } from './xParsing';
 
 /** How many items a list asks X for: a little over the count it lags behind, never past the cap. */

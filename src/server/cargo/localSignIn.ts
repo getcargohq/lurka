@@ -6,12 +6,12 @@ import { workspaceCookie } from './workspaceCookie';
 
 /**
  * Sign in with Cargo cannot run on localhost: Cargo downloads the app's client metadata from
- * APP_BASE_URL and accepts only an HTTPS client id. For development, `REALREACH_LOCAL_SIGN_IN=true`
+ * APP_BASE_URL and accepts only an HTTPS client id. For development, `LURKA_LOCAL_SIGN_IN=true`
  * signs in as the workspace of `CARGO_API_TOKEN` instead, so everything after sign-in runs
  * against real Cargo. It stays off in production builds and off any host but this machine.
  */
 
-export const localSessionCookie = 'realreach-local-session';
+export const localSessionCookie = 'lurka-local-session';
 
 const localHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
 
@@ -23,7 +23,7 @@ function isLocalHost(url: string): boolean {
 
 /** The token local sign-in acts with, or undefined when it is off. */
 export function getLocalSignInToken(): string | undefined {
-  if (process.env.REALREACH_LOCAL_SIGN_IN !== 'true') return undefined;
+  if (process.env.LURKA_LOCAL_SIGN_IN !== 'true') return undefined;
   if (process.env.NODE_ENV === 'production') return undefined;
   const appURL = getAppURL();
   if (appURL === undefined || isLocalHost(appURL) === false) return undefined;

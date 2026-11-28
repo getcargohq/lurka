@@ -34,7 +34,7 @@ const skippedFiles = new Set([
  * node_modules are linked in, so the copy resolves its packages as the original does.
  */
 async function copyRoot(root: string): Promise<string> {
-  const folder = await mkdtemp(join(tmpdir(), 'realreach-deploy-'));
+  const folder = await mkdtemp(join(tmpdir(), 'lurka-deploy-'));
   const keep = (source: string) => skippedFiles.has(basename(source)) === false;
   await Promise.all([
     cp(join(root, 'cargo'), join(folder, 'cargo'), { recursive: true, filter: keep }),

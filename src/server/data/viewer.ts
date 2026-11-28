@@ -4,7 +4,7 @@ import { cache } from 'react';
 import { getCargoUser } from '../cargo/auth';
 import { getCurrent, isWorkspaceSetUp } from '../cargo/current';
 
-export const demoSignedInCookie = 'realreach-demo-signed-in';
+export const demoSignedInCookie = 'lurka-demo-signed-in';
 
 /**
  * Who is looking: signed out, signed in but with no workspace ready yet, or ready. On demo

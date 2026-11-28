@@ -1,5 +1,5 @@
 import type { EngagementKind } from '../types';
-import { warmthConfig } from './realreachConfig';
+import { warmthConfig } from './lurkaConfig';
 
 /** One engagement as warmth counts it: what it was, when, and whether it showed interest. */
 export type WarmthEngagement = {

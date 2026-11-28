@@ -15,7 +15,7 @@ export type StateSession = {
 
 /** Computed from the project files when the app builds (next.config.ts). */
 const stateVersion =
-  process.env.REALREACH_STATE_VERSION !== undefined ? process.env.REALREACH_STATE_VERSION : '';
+  process.env.LURKA_STATE_VERSION !== undefined ? process.env.LURKA_STATE_VERSION : '';
 
 /** Whether the workspace has the model this version of the app declares. */
 export async function isStateCurrent(session: StateSession): Promise<boolean> {
@@ -23,7 +23,7 @@ export async function isStateCurrent(session: StateSession): Promise<boolean> {
   return record !== null && record.version === stateVersion;
 }
 
-/** Whether Realreach was ever deployed in the workspace. A record without a version has not finished. */
+/** Whether Lurka was ever deployed in the workspace. A record without a version has not finished. */
 export async function isStateDeployed(api: Api): Promise<boolean> {
   const record = await getStateRecord(api);
   return record !== null && record.version !== '';
@@ -50,7 +50,7 @@ export async function updateState(session: StateSession): Promise<DeployOutcome 
 }
 
 /**
- * Creates or updates the workspace's Realreach model, the way
+ * Creates or updates the workspace's Lurka model, the way
  * `cargo-ai project deploy --prune` does, then records the version deployed.
  */
 export async function deployState(session: StateSession): Promise<DeployOutcome> {

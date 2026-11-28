@@ -1,1 +1,1 @@
-export const workspaceCookie = 'realreach-workspace';
+export const workspaceCookie = 'lurka-workspace';

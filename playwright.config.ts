@@ -27,7 +27,7 @@ export default defineConfig({
     timeout: 300_000,
     reuseExistingServer: false,
     env: {
-      REALREACH_DEMO: 'true'
+      LURKA_DEMO: 'true'
     }
   }
 });

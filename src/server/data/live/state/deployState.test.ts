@@ -11,13 +11,13 @@ function buildSession(stored: Record<string, unknown>, modelSlugs: string[] = []
     apiURL: 'https://api.getcargo.io',
     accessToken: 'token',
     workspaceUuid: 'workspace-1',
-    appURL: 'https://realreach.example.com'
+    appURL: 'https://lurka.example.com'
   };
 }
 
 async function loadStateModule() {
   vi.resetModules();
-  vi.stubEnv('REALREACH_STATE_VERSION', 'files-v1');
+  vi.stubEnv('LURKA_STATE_VERSION', 'files-v1');
   return import('./deployState');
 }
 
@@ -43,7 +43,7 @@ describe('whether the workspace needs a deploy', () => {
     const older = { project: { stateUuid: 'state-1', version: 'old' } };
 
     expect(await isStateMissingModels(buildSession(older))).toBe(true);
-    expect(await isStateMissingModels(buildSession(older, ['realreach_engagers']))).toBe(false);
+    expect(await isStateMissingModels(buildSession(older, ['lurka_engagers']))).toBe(false);
   });
 
   it('is not deployed before a first deploy finishes, and is at any version after', async () => {

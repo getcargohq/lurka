@@ -3,10 +3,10 @@
  * process: these variables in, one outcome line out.
  */
 export const deployVariables = {
-  apiURL: 'REALREACH_DEPLOY_API_URL',
-  accessToken: 'REALREACH_DEPLOY_ACCESS_TOKEN',
-  workspaceUuid: 'REALREACH_DEPLOY_WORKSPACE_UUID',
-  stateUuid: 'REALREACH_DEPLOY_STATE_UUID'
+  apiURL: 'LURKA_DEPLOY_API_URL',
+  accessToken: 'LURKA_DEPLOY_ACCESS_TOKEN',
+  workspaceUuid: 'LURKA_DEPLOY_WORKSPACE_UUID',
+  stateUuid: 'LURKA_DEPLOY_STATE_UUID'
 } as const;
 
 export type DeployOutcome =

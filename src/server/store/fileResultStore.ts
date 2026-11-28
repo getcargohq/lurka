@@ -6,7 +6,7 @@ import { z } from 'zod';
 import type { ResultStore } from './resultStore.types';
 
 export function getCacheFolder(): string {
-  const folder = process.env.REALREACH_CACHE_DIR;
+  const folder = process.env.LURKA_CACHE_DIR;
   return folder !== undefined && folder !== '' ? folder : join(process.cwd(), '.cache');
 }
 

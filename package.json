@@ -1,5 +1,5 @@
 {
-  "name": "realreach",
+  "name": "lurka",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "type-check": "next typegen && tsc --noEmit",
-    "demo": "REALREACH_DEMO=true next dev",
+    "demo": "LURKA_DEMO=true next dev",
     "lint": "biome check src cargo/infra cargo/deploy cargo/tests scripts e2e playwright.config.ts && npm run lint:ui && npm run lint:style && npm run lint:text",
     "lint:ui": "node --import tsx scripts/ui-kit/cli.ts",
     "lint:style": "node --import tsx scripts/code-style/cli.ts",

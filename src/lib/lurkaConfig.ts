@@ -1,5 +1,5 @@
 /**
- * Every threshold and limit Realreach runs on, in one place. The judging numbers were
+ * Every threshold and limit Lurka runs on, in one place. The judging numbers were
  * calibrated on real posts read on 2026-11-27 and 2026-11-28: change them here, nowhere else.
  */
 

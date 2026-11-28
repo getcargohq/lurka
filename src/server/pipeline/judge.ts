@@ -5,7 +5,7 @@ import {
   checkHasAnswers,
   parseJudgement
 } from '../../lib/jev';
-import { judgeConfig } from '../../lib/realreachConfig';
+import { judgeConfig } from '../../lib/lurkaConfig';
 import type { Engager, Judgement } from '../../types';
 import type { PipelineDependencies } from './pipeline.types';
 

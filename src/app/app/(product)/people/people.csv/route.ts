@@ -9,7 +9,7 @@ export async function GET() {
     return new Response(buildPeopleCSV(board.people, null), {
       headers: {
         'content-type': 'text/csv; charset=utf-8',
-        'content-disposition': 'attachment; filename="realreach-people.csv"'
+        'content-disposition': 'attachment; filename="lurka-people.csv"'
       }
     });
   } catch (error) {

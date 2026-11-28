@@ -1,10 +1,10 @@
-# Realreach
+# Lurka: find buyers lurking in your audience
 
 > Paste any post on X and see who among the people who engaged (replies, reposts, quotes; likes
 > are private on X) could actually buy from you. Each person is sorted by Jev, TypeSafe's model;
 > creators, bots and paid promoters are set aside. The public answer shows counts and
 > paraphrases, never names; Sign in with Cargo unlocks the names and a board of everyone who
-> could buy, warmest first. Realreach never posts or messages anyone.
+> could buy, warmest first. Lurka never posts or messages anyone.
 
 The app is open source (MIT) and runs on Cargo. An agent runs the same pipeline with the Cargo CLI.
 
@@ -29,4 +29,4 @@ Optional, on your credits: `{"kind":"tool","templateSlug":"email_waterfall"}` wi
 
 ## Full instructions
 
-- [skill/SKILL.md](https://github.com/getcargohq/realreach/blob/main/skill/SKILL.md): every call, the exact Jev questions and the filters.
+- [skill/SKILL.md](https://github.com/getcargohq/lurka/blob/main/skill/SKILL.md): every call, the exact Jev questions and the filters.

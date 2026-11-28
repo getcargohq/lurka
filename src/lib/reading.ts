@@ -6,8 +6,8 @@ import type {
   StoredPublicRun,
   StoredRun
 } from '../types';
+import { publicConfig } from './lurkaConfig';
 import { getPublicRole } from './paraphrase';
-import { publicConfig } from './realreachConfig';
 
 /** The feed keeps this many lines. */
 export const feedLength = 4;

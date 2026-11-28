@@ -1,10 +1,12 @@
-# Realreach
+# Lurka
+
+Find buyers lurking in your audience.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
 Paste any post on X and see who, among the people who engaged with it, could actually buy from you.
 
-Realreach reads everyone who replied to, reposted or quoted the post (likes are private on X), sorts each person with Jev, TypeSafe's model, sets aside creators, bots and paid promoters, and answers with two numbers: how many engaged, and how many could buy. The answer is public and needs no sign-up. It shows counts, the crowd, and blurred rows with a paraphrase of what each buyer said, never a name. **Sign in with Cargo** unlocks the names and turns every post you check into a small board: people warmest first, the companies they name, and how to reach them (a DM on X, or a work email when one is found). Realreach never posts, likes or messages anyone. You reply yourself.
+Lurka reads everyone who replied to, reposted or quoted the post (likes are private on X), sorts each person with Jev, TypeSafe's model, sets aside creators, bots and paid promoters, and answers with two numbers: how many engaged, and how many could buy. The answer is public and needs no sign-up. It shows counts, the crowd, and blurred rows with a paraphrase of what each buyer said, never a name. **Sign in with Cargo** unlocks the names and turns every post you check into a small board: people warmest first, the companies they name, and how to reach them (a DM on X, or a work email when one is found). Lurka never posts, likes or messages anyone. You reply yourself.
 
 X only. Sorted by TypeSafe, powered by Cargo.
 
@@ -15,7 +17,7 @@ npm install
 npm run demo        # http://localhost:3000
 ```
 
-Demo mode (`REALREACH_DEMO=true`) runs every page on fixtures and makes no Cargo call, so it needs no token.
+Demo mode (`LURKA_DEMO=true`) runs every page on fixtures and makes no Cargo call, so it needs no token.
 
 | Where | What it shows |
 | --- | --- |
@@ -34,14 +36,14 @@ Copy `.env.example` to `.env.local` and fill it in:
 
 | Variable | What it is |
 | --- | --- |
-| `REALREACH_DEMO` | `false` to use Cargo. Anything else, or unset, is the demo. |
+| `LURKA_DEMO` | `false` to use Cargo. Anything else, or unset, is the demo. |
 | `APP_BASE_URL` | Where the app is served, public HTTPS. Cargo fetches `<APP_BASE_URL>/auth/client.json`. |
 | `AUTH_SESSION_SECRET` | `openssl rand -hex 32`. Seals the session cookie; changing it signs everyone out. |
 | `CARGO_API_TOKEN` | A token for the hosted workspace that reads posts for public answers. Never used for anyone signed in. |
 | `CARGO_WORKSPACE_UUID` | Optional: the hosted workspace, when the token reaches more than one. |
 | `PUBLIC_DAILY_POST_CAP` | New posts the hosted workspace reads per UTC day. Default 50. |
 | `PUBLIC_VISITOR_DAILY_CAP` | New posts one visitor can have read per UTC day. Default 5. |
-| `REALREACH_CACHE_DIR` | Where results are cached. Default `.cache/`. |
+| `LURKA_CACHE_DIR` | Where results are cached. Default `.cache/`. |
 | `CARGO_API_URL`, `CARGO_AUTH_ISSUER` | Optional, default `https://api.getcargo.io`. |
 
 ```bash
@@ -59,7 +61,7 @@ Signed in, everything runs in the user's own workspace, on its credits:
 
 - Unlocking a post reuses the people the public read already sorted when the "sells to" line is the same; otherwise it reads the post again.
 - Work emails are looked up in the background with `email_waterfall` (about 90 seconds each, a few at once) for buyers with a plain full name and a company domain. The board fills in as they land; everyone else is reached by a DM on X.
-- Every person sorted is written to the `realreach_engagers` model, and the post is added to the user's list (the app meta).
+- Every person sorted is written to the `lurka_engagers` model, and the post is added to the user's list (the app meta).
 
 ### How a post is read
 
@@ -72,17 +74,17 @@ All calls are Cargo connector actions made from the server (`orchestration.actio
 5. The paid promoter check on likely buyers only (`potentialBuyer >= 0.5`), six at once, alongside the sorting: `x.getUserPosts` (20 posts, retried with backoff when X rate-limits), with reposts counted apart from what they wrote, then two Jev questions. Anyone who boosted three or more launches by other accounts in the week of the post is set aside whatever Jev says.
 6. A buyer: `potentialBuyer >= 0.7` and not set aside. Public answers also get one `openAi.instruct` call that paraphrases what the top buyers said; a paraphrase that lifts four words of the original, or names anyone, is replaced by a plain "Asked a question".
 
-Every threshold is in `src/lib/realreachConfig.ts`. Public reads are cached per post and counted against the daily and per-visitor caps; the cache sits behind the `ResultStore` interface (`src/server/store`), files for v1.
+Every threshold is in `src/lib/lurkaConfig.ts`. Public reads are cached per post and counted against the daily and per-visitor caps; the cache sits behind the `ResultStore` interface (`src/server/store`), files for v1.
 
 Measured on 2026-11-28 against a real post with 39 people engaged: the answer took 131 seconds and 1.47 credits.
 
 ## Deploy
 
-A standard Next.js app. On Vercel, set the variables above in Production. Reads run after the response with `after()` and can take a few minutes, so the routes that start them ask for 300 seconds (Fluid compute). The file cache lives only as long as an instance (`REALREACH_CACHE_DIR=/tmp/realreach`): swap in a key-value store before real traffic. Keep deployment protection off the production domain, since Cargo fetches `/auth/client.json`.
+A standard Next.js app. On Vercel, set the variables above in Production. Reads run after the response with `after()` and can take a few minutes, so the routes that start them ask for 300 seconds (Fluid compute). The file cache lives only as long as an instance (`LURKA_CACHE_DIR=/tmp/lurka`): swap in a key-value store before real traffic. Keep deployment protection off the production domain, since Cargo fetches `/auth/client.json`.
 
 ## Cargo project
 
-`cargo/` declares one model, `realreach_engagers`, in a `🔒 Realreach` folder. The app deploys it itself: picking a workspace deploys it the first time, and a newer version updates it in the background. `npm run cargo:check` validates it offline.
+`cargo/` declares one model, `lurka_engagers`, in a `🔒 Lurka` folder. The app deploys it itself: picking a workspace deploys it the first time, and a newer version updates it in the background. `npm run cargo:check` validates it offline.
 
 ## What is where
 

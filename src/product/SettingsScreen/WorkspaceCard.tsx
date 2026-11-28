@@ -15,7 +15,7 @@ export const WorkspaceCard = ({ name, credits }: { name: string; credits: Credit
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="font-medium">{name}</h2>
         <p className="text-sm text-muted-foreground">
-          The Cargo workspace Realreach runs in. Plans and members are managed in Cargo.
+          The Cargo workspace Lurka runs in. Plans and members are managed in Cargo.
         </p>
       </div>
       <Button asChild variant="outline" size="sm">

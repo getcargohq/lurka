@@ -233,7 +233,7 @@ const PrivacyPanel = () => (
         </span>
         <h2 className="text-3xl font-semibold tracking-tight">Nobody hears from you</h2>
         <p className="text-base leading-relaxed">
-          Realreach only reads public replies, reposts and quotes. It never posts, likes or sends a
+          Lurka only reads public replies, reposts and quotes. It never posts, likes or sends a
           message, and the public answer shows counts, never names.
         </p>
       </div>

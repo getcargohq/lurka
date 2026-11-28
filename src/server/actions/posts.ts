@@ -14,7 +14,7 @@ import { parseActionInput } from './parseActionInput';
 const notAPostMessage = 'That is not a link to a post on X. Paste one like x.com/name/status/123.';
 
 const demoBoardMessage =
-  'The demo has the seven posts in your list. Run Realreach with Cargo to check any post.';
+  'The demo has the seven posts in your list. Run Lurka with Cargo to check any post.';
 
 function getPostID(input: unknown): ServerActionResult<string> {
   const parsed = parseActionInput(postURLBody, input);

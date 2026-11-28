@@ -14,7 +14,7 @@ afterEach(async () => {
 
 describe('the result store', () => {
   it('keeps values across store instances through the cache folder', async () => {
-    folder = await mkdtemp(join(tmpdir(), 'realreach-store-'));
+    folder = await mkdtemp(join(tmpdir(), 'lurka-store-'));
     await createFileResultStore(folder).write('public:1', { status: 'running', startedAt: 'x' });
     await createFileResultStore(folder).write('public:1', { status: 'done', result: 1 });
 
@@ -26,7 +26,7 @@ describe('the result store', () => {
   });
 
   it('lets a daily cap be claimed only that many times, even all at once', async () => {
-    folder = await mkdtemp(join(tmpdir(), 'realreach-store-'));
+    folder = await mkdtemp(join(tmpdir(), 'lurka-store-'));
     const store = createFileResultStore(folder);
     const claims = await Promise.all([1, 2, 3, 4].map(() => store.claim('public:2026-11-27', 3)));
 

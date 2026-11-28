@@ -1,6 +1,6 @@
 import type { ResolvedTheme, ThemeMode } from '../types';
 
-export const themeStorageKey = 'realreach-theme';
+export const themeStorageKey = 'lurka-theme';
 
 /** Light unless the user picks dark, as in Olna. */
 export const defaultThemeMode: ThemeMode = 'light';

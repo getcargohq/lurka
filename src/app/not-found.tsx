@@ -9,7 +9,7 @@ export default function NotFound() {
       description="The link may be old, or the page may have moved."
       action={
         <Button asChild size="sm">
-          <Link href="/">Back to Realreach</Link>
+          <Link href="/">Back to Lurka</Link>
         </Button>
       }
     />

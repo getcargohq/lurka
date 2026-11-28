@@ -23,7 +23,7 @@ test.describe('signed in on demo data', () => {
       page.waitForEvent('download'),
       page.getByRole('link', { name: 'Download CSV' }).click()
     ]);
-    expect(download.suggestedFilename()).toBe(`realreach-${launchID}.csv`);
+    expect(download.suggestedFilename()).toBe(`lurka-${launchID}.csv`);
     const csv = await (await page.request.get(`/app/posts/${launchID}/people.csv`)).text();
     expect(csv.split('\n')[0]).toContain('work_email');
     expect(csv.split('\n')).toHaveLength(21);
@@ -39,9 +39,7 @@ test.describe('signed in on demo data', () => {
     const panel = page.getByRole('dialog');
     await expect(panel.getByText('Why they could buy')).toBeVisible();
     await expect(panel.getByRole('link', { name: 'Reply on X' })).toBeVisible();
-    await expect(
-      panel.getByText('Realreach never sends anything. You reply yourself.')
-    ).toBeVisible();
+    await expect(panel.getByText('Lurka never sends anything. You reply yourself.')).toBeVisible();
     await expect(page).toHaveURL(/person=mayaops/);
     await page.keyboard.press('Escape');
     await expect(panel).toHaveCount(0);

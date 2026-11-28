@@ -1,5 +1,5 @@
 import type { Judgement, PromoterCheck } from '../types';
-import { judgeConfig } from './realreachConfig';
+import { judgeConfig } from './lurkaConfig';
 
 /** A company's own account engages, but it is never a person who buys. */
 function isPerson(judgement: Judgement): boolean {

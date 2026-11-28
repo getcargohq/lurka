@@ -82,8 +82,7 @@ export const WorkspaceStep = ({ workspaces, selectedUuid, onPick }: WorkspaceSte
       <NewWorkspace isFirst={workspaces.workspaces.length === 0} onCreated={onPick} />
       {workspaces.workspaces.length === 0 ? (
         <p className="text-xs text-muted-foreground">
-          Not seeing your team's workspace? An admin allows Realreach in Cargo, under Settings,
-          Apps.
+          Not seeing your team's workspace? An admin allows Lurka in Cargo, under Settings, Apps.
         </p>
       ) : null}
     </section>

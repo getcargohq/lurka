@@ -10,6 +10,6 @@ export function buildHostedApi(): Api | undefined {
     baseUrl: getCargoApiURL(),
     accessToken,
     workspaceUuid: getHostedWorkspaceUuid(),
-    origin: { name: 'realreach', version: '0.1.0' }
+    origin: { name: 'lurka', version: '0.1.0' }
   });
 }
