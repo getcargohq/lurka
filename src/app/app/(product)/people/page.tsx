@@ -11,6 +11,7 @@ type PeopleRouteProps = {
     view?: string | string[];
     q?: string | string[];
     person?: string | string[];
+    post?: string | string[];
   }>;
 };
 
@@ -27,10 +28,12 @@ export default async function PeopleRoute({ searchParams }: PeopleRouteProps) {
     getNow()
   ]);
   const handle = getParam(params.person);
+  const postID = getParam(params.post);
   return (
     <PeopleScreen
       board={board}
-      postCount={posts.length}
+      posts={posts}
+      initialPostID={posts.some((entry) => entry.post.postID === postID) === true ? postID : null}
       initialView={parsePeopleView(getParam(params.view))}
       initialQuery={getParam(params.q)}
       initialHandle={handle !== '' ? handle : null}

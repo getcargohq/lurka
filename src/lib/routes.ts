@@ -33,10 +33,16 @@ export function buildAppPostPath(postID: string): string {
   return `${appPostsPath}/${encodeURIComponent(postID)}`;
 }
 
-/** The People page, with a tab, a search, and a person's panel open. */
-export function buildPeoplePath(view: string, query: string, handle: string | null): string {
+/** The People page, with a tab, a search, a post, and a person's panel open. */
+export function buildPeoplePath(
+  view: string,
+  query: string,
+  handle: string | null,
+  postID: string | null = null
+): string {
   const params = new URLSearchParams();
   if (view !== 'warmest') params.set('view', view);
+  if (postID !== null) params.set('post', postID);
   if (query !== '') params.set('q', query);
   if (handle !== null) params.set('person', handle);
   const search = params.toString();

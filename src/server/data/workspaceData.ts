@@ -10,6 +10,7 @@ import type {
   Board,
   JudgedPerson,
   PostAnalysis,
+  PostCard,
   ReadPost,
   ReadProgress,
   ShellAccount,
@@ -71,7 +72,12 @@ export async function getWorkspaceResult(postID: string): Promise<WorkspaceResul
     workspaceKey(workspace.workspaceUuid, postID)
   );
   if (run !== null && run.status === 'running') {
-    return { outcome: 'running', startedAt: run.startedAt, progress: run.progress };
+    return {
+      outcome: 'running',
+      startedAt: run.startedAt,
+      post: run.post,
+      progress: run.progress
+    };
   }
   if (run !== null && run.status === 'done') return { outcome: 'done', analysis: run.result };
   const rebuilt = await rebuildFromModel(workspace.api, postID);
@@ -182,11 +188,14 @@ export async function startWorkspaceRead(
       ? publicAnalysis
       : null;
   const startedAt = new Date().toISOString();
-  const running = { isFinished: false };
+  const running: { isFinished: boolean; post: PostCard | null } = {
+    isFinished: false,
+    post: reused !== null ? reused.post : null
+  };
   await store.write<StoredWorkspaceRun>(key, {
     status: 'running',
     startedAt,
-    post: reused !== null ? reused.post : null,
+    post: running.post,
     progress: null
   });
   const writeProgress = throttleLatest((progress: ReadProgress) => {
@@ -194,7 +203,7 @@ export async function startWorkspaceRead(
     void store.write<StoredWorkspaceRun>(key, {
       status: 'running',
       startedAt,
-      post: null,
+      post: running.post,
       progress
     });
   }, progressGapMilliseconds);
@@ -206,7 +215,10 @@ export async function startWorkspaceRead(
           : await runPipeline(api, postID, {
               sellsTo: wanted !== '' ? wanted : null,
               shouldParaphrase: false,
-              onProgress: writeProgress
+              onProgress: writeProgress,
+              onPost: (post) => {
+                running.post = post;
+              }
             });
       running.isFinished = true;
       const marked = { ...read, people: markEmailLookups(read.people) };

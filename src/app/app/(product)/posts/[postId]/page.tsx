@@ -50,8 +50,10 @@ export default async function PostRoute({ params, searchParams }: PostRouteProps
       {result.outcome === 'notRead' ? <UnlockPost postID={postId} sellsTo={wanted} /> : null}
       {result.outcome !== 'failed' ? <AutoRefresh everyMilliseconds={2000} /> : null}
       <PostPending
+        post={result.outcome === 'running' ? result.post : null}
         progress={result.outcome === 'running' ? result.progress : null}
         failure={result.outcome === 'failed' ? result.message : null}
+        now={now}
       />
     </>
   );

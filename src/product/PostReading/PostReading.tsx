@@ -12,13 +12,15 @@ type PostReadingProps = {
   post: PostCardData | null;
   progress: ReadProgress | null;
   now: number;
+  /** In the app the page frame already sets the width and padding. */
+  isInApp?: boolean;
 };
 
 /**
  * The read as it goes: the post, how many could buy so far, the four steps, and the crowd
  * filling in with a feed of what Jev made of each person, never who they are.
  */
-export const PostReading = ({ post, progress, now }: PostReadingProps) => {
+export const PostReading = ({ post, progress, now, isInApp = false }: PostReadingProps) => {
   const people = progress !== null ? progress.peopleCount : 0;
   const buyers = progress !== null ? progress.buyerCount : 0;
   const setAside = progress !== null ? progress.setAsideCount : 0;
@@ -34,7 +36,10 @@ export const PostReading = ({ post, progress, now }: PostReadingProps) => {
     <section
       aria-live="polite"
       aria-busy="true"
-      className="mx-auto grid max-w-5xl items-center gap-8 px-4.5 pt-4 pb-14 md:grid-cols-2 md:gap-12 md:px-8 md:pt-6"
+      className={cn(
+        'grid items-center gap-8 md:grid-cols-2 md:gap-12',
+        isInApp === true ? 'py-2' : 'mx-auto max-w-5xl px-4.5 pt-4 pb-14 md:px-8 md:pt-6'
+      )}
     >
       <div className="flex flex-col gap-5.5">
         {post !== null ? (

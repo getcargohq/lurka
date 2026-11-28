@@ -1,11 +1,18 @@
 'use client';
 
 import { Button } from '@cargo-ai/ui/primitives/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@cargo-ai/ui/primitives/select';
 import { Tabs, TabsList, TabsTrigger } from '@cargo-ai/ui/primitives/tabs';
 import { DownloadIcon } from 'lucide-react';
 import { useState } from 'react';
 import { checkHasSaidSomething, checkMatchesSearch } from '@/lib/board';
-import { formatCount } from '@/lib/format';
+import { formatCount, summarizePostText } from '@/lib/format';
 import { buildPeoplePath, type PeopleView, parsePeopleView } from '@/lib/routes';
 import { CompanyList } from '@/product/CompanyList';
 import { PageFrame } from '@/product/PageFrame';
@@ -14,11 +21,12 @@ import { PersonPanel } from '@/product/PersonPanel';
 import { SearchField } from '@/product/SearchField';
 import { StatsCard } from '@/product/StatsCard';
 import { WarmestCards } from '@/product/WarmestCards';
-import type { Board } from '@/types';
+import type { Board, ReadPost } from '@/types';
 
 type PeopleScreenProps = {
   board: Board;
-  postCount: number;
+  posts: ReadPost[];
+  initialPostID: string | null;
   initialView: PeopleView;
   initialQuery: string;
   initialHandle: string | null;
@@ -32,7 +40,8 @@ type PeopleScreenProps = {
  */
 export const PeopleScreen = ({
   board,
-  postCount,
+  posts,
+  initialPostID,
   initialView,
   initialQuery,
   initialHandle,
@@ -41,20 +50,38 @@ export const PeopleScreen = ({
   const [view, setView] = useState<PeopleView>(initialView);
   const [query, setQuery] = useState(initialQuery);
   const [handle, setHandle] = useState<string | null>(initialHandle);
+  const [postID, setPostID] = useState<string | null>(initialPostID);
+  const postCount = posts.length;
 
-  const update = (nextView: PeopleView, nextQuery: string, nextHandle: string | null) => {
+  const update = (
+    nextView: PeopleView,
+    nextQuery: string,
+    nextHandle: string | null,
+    nextPostID: string | null = postID
+  ) => {
     setView(nextView);
     setQuery(nextQuery);
     setHandle(nextHandle);
-    window.history.replaceState(null, '', buildPeoplePath(nextView, nextQuery, nextHandle));
+    setPostID(nextPostID);
+    window.history.replaceState(
+      null,
+      '',
+      buildPeoplePath(nextView, nextQuery, nextHandle, nextPostID)
+    );
   };
 
-  const matching = board.people.filter((person) => checkMatchesSearch(person, query));
-  const shown =
-    view === 'said' ? matching.filter((person) => checkHasSaidSomething(person, null)) : matching;
-  const companies = board.companies.filter((company) =>
-    company.people.some((person) => checkMatchesSearch(person, query))
+  const isOnPost = (person: Board['people'][number]) =>
+    postID === null || person.postIDs.includes(postID) === true;
+  const matching = board.people.filter(
+    (person) => isOnPost(person) === true && checkMatchesSearch(person, query) === true
   );
+  const shown =
+    view === 'said' ? matching.filter((person) => checkHasSaidSomething(person, postID)) : matching;
+  const companies = board.companies
+    .map((company) => ({ ...company, people: company.people.filter(isOnPost) }))
+    .filter((company) =>
+      company.people.some((person) => checkMatchesSearch(person, query) === true)
+    );
   const selected = board.people.find((person) => person.handle === handle);
   const { stats } = board;
 
@@ -82,7 +109,10 @@ export const PeopleScreen = ({
         ]}
       />
       {view !== 'company' && query === '' && board.people.length > 0 ? (
-        <WarmestCards people={board.people} onOpen={(next) => update(view, query, next)} />
+        <WarmestCards
+          people={board.people.filter(isOnPost)}
+          onOpen={(next) => update(view, query, next)}
+        />
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
         <Tabs value={view} onValueChange={(next) => update(parsePeopleView(next), query, handle)}>
@@ -92,7 +122,25 @@ export const PeopleScreen = ({
             <TabsTrigger value="company">By company</TabsTrigger>
           </TabsList>
         </Tabs>
-        <div className="ml-auto">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {postCount > 1 ? (
+            <Select
+              value={postID !== null ? postID : 'all'}
+              onValueChange={(next) => update(view, query, handle, next === 'all' ? null : next)}
+            >
+              <SelectTrigger className="w-64" aria-label="Post">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All posts</SelectItem>
+                {posts.map((entry) => (
+                  <SelectItem key={entry.post.postID} value={entry.post.postID}>
+                    {summarizePostText(entry.post.text, 40)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : null}
           <SearchField
             value={query}
             placeholder="Search name, handle, bio"
@@ -103,14 +151,20 @@ export const PeopleScreen = ({
       {view === 'company' ? (
         <CompanyList
           companies={companies}
-          withoutCompanyCount={board.withoutCompanyCount}
+          withoutCompanyCount={
+            postID === null
+              ? board.withoutCompanyCount
+              : board.people.filter(
+                  (person) => isOnPost(person) === true && person.company === null
+                ).length
+          }
           onOpenPerson={(next) => update(view, query, next)}
           onSeeAll={(company) => update('warmest', company.name, null)}
         />
       ) : (
         <PeopleTable
           people={shown}
-          postID={null}
+          postID={postID}
           selectedHandle={handle}
           onOpen={(next) => update(view, query, next)}
           now={now}

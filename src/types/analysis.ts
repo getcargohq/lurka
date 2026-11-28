@@ -157,7 +157,12 @@ export type PublicResult =
 
 export type WorkspaceResult =
   | { outcome: 'done'; analysis: PostAnalysis }
-  | { outcome: 'running'; startedAt: string; progress: ReadProgress | null }
+  | {
+      outcome: 'running';
+      startedAt: string;
+      post: PostCard | null;
+      progress: ReadProgress | null;
+    }
   | { outcome: 'failed'; message: string }
   | { outcome: 'notRead' };
 
