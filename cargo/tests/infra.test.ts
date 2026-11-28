@@ -48,6 +48,8 @@ describe('the Cargo project', () => {
       'last_engaged_at',
       'email',
       'email_status',
+      'phone',
+      'phone_status',
       'judged_at'
     ]);
   });

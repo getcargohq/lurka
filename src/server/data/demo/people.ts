@@ -351,7 +351,9 @@ function toJudgedPerson(person: SamplePerson, postID: string, index: number): Ju
     },
     isBuyer: true,
     email: person.email,
-    emailStatus: person.emailStatus
+    emailStatus: person.emailStatus,
+    phone: '',
+    phoneStatus: 'notLooked'
   };
 }
 

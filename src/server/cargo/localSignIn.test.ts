@@ -45,9 +45,12 @@ describe('local sign-in', () => {
 
   it('counts a session only on a request made to this machine', () => {
     setEnvironment(localEnvironment);
-    expect(hasLocalSession('1', 'http://localhost:3100')).toBe(true);
-    expect(hasLocalSession('1', 'http://realreach.example.com')).toBe(false);
-    expect(hasLocalSession(undefined, 'http://localhost:3100')).toBe(false);
+    expect(hasLocalSession('1', new Headers({ host: 'localhost:3100' }))).toBe(true);
+    expect(hasLocalSession('1', new Headers({ host: 'realreach.example.com' }))).toBe(false);
+    expect(
+      hasLocalSession('1', new Headers({ host: 'localhost:3100', 'x-forwarded-host': 'a.example' }))
+    ).toBe(false);
+    expect(hasLocalSession(undefined, new Headers({ host: 'localhost:3100' }))).toBe(false);
   });
 
   it('signs in with a cookie and returns only to a path of this app', () => {
@@ -70,6 +73,13 @@ describe('local sign-in', () => {
       expect.stringMatching(/^realreach-local-session=; .*Max-Age=0/),
       expect.stringMatching(/^realreach-workspace=; .*Max-Age=0/)
     ]);
+  });
+
+  it('refuses sign-in through a tunnel that forwards a foreign host', () => {
+    const request = new NextRequest('http://localhost:3100/auth/login', {
+      headers: { host: 'abc.trycloudflare.com' }
+    });
+    expect(getResponse(handleLocalSignIn(request)).status).toBe(404);
   });
 
   it('answers 404 for the routes only Cargo calls', () => {

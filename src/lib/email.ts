@@ -11,6 +11,16 @@ type EmailLookup = { firstName: string; lastName: string; companyDomain: string 
 export function buildEmailLookup(name: string, website: string, domain: string) {
   const companyDomain = domain !== '' ? domain : getCompanyDomain(website);
   if (companyDomain === '') return null;
+  const fullName = getPlainFullName(name);
+  if (fullName === null) return null;
+  return { ...fullName, companyDomain } satisfies EmailLookup;
+}
+
+/**
+ * A first and last name from an X display name, or null when it is not a plain full name
+ * ("jk ⚡", "Ravi | Sales"): no credits go to a lookup that cannot find anyone.
+ */
+export function getPlainFullName(name: string): { firstName: string; lastName: string } | null {
   const beforeSeparator = name.split(/\s[|•·-]\s|\|/)[0];
   const words = beforeSeparator
     .replace(/[^\p{L}\p{M}\s'-]/gu, ' ')
@@ -23,7 +33,7 @@ export function buildEmailLookup(name: string, website: string, domain: string) 
   const isCapitalized = (word: string) => /^\p{Lu}/u.test(word);
   if (firstName.length < 2 || lastName.length < 2) return null;
   if (isCapitalized(firstName) === false || isCapitalized(lastName) === false) return null;
-  return { firstName, lastName, companyDomain } satisfies EmailLookup;
+  return { firstName, lastName };
 }
 
 const zodEmail = z.email();
@@ -37,10 +47,10 @@ export function parseWaterfallEmail(runContext: unknown): string {
   const zodPlace = z.object({ email: z.string() });
   const places = z
     .object({
-      action: z.unknown(),
-      end: z.unknown(),
-      nodes: z.object({ end: z.unknown() }).catch({ end: undefined }),
-      email: z.unknown()
+      action: z.unknown().optional(),
+      end: z.unknown().optional(),
+      nodes: z.object({ end: z.unknown().optional() }).catch({ end: undefined }),
+      email: z.unknown().optional()
     })
     .catch({ action: undefined, end: undefined, nodes: { end: undefined }, email: undefined })
     .parse(runContext);

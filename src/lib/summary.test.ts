@@ -135,6 +135,8 @@ describe('the spreadsheet', () => {
           followersCount: 1,
           email: '',
           emailStatus: 'notEligible',
+          phone: '',
+          phoneStatus: 'notLooked',
           warmth: 50,
           engagements: [],
           postIDs: ['1'],

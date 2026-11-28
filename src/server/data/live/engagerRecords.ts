@@ -34,6 +34,8 @@ export function buildEngagerRow(postID: string, person: JudgedPerson, judgedAt: 
     last_engaged_at: times.length > 0 ? [...times].sort().reverse()[0] : judgedAt,
     email: person.email,
     email_status: person.emailStatus,
+    phone: person.phone,
+    phone_status: person.phoneStatus,
     judged_at: judgedAt
   };
 }
@@ -101,7 +103,9 @@ const zodRow = z.object({
   email: zodText,
   email_status: z
     .enum(['notLooked', 'notEligible', 'pending', 'found', 'notFound'])
-    .catch('notLooked')
+    .catch('notLooked'),
+  phone: zodText.catch(''),
+  phone_status: z.enum(['notLooked', 'found', 'notFound']).catch('notLooked')
 });
 
 /** A model row back into a person, for a read the result store no longer holds. */
@@ -143,7 +147,9 @@ export function parseEngagerRow(row: unknown): JudgedPerson {
     isBuyer: checkIsBuyer(judgement, promoter),
     email: raw.email,
     // A lookup still pending when the store was lost will not answer any more.
-    emailStatus: raw.email_status === 'pending' ? 'notFound' : raw.email_status
+    emailStatus: raw.email_status === 'pending' ? 'notFound' : raw.email_status,
+    phone: raw.phone,
+    phoneStatus: raw.phone_status
   };
 }
 

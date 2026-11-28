@@ -13,6 +13,7 @@ const header = [
   'last_engaged',
   'what_they_said',
   'work_email',
+  'phone',
   'why_they_could_buy'
 ];
 
@@ -32,6 +33,7 @@ export function buildPeopleCSV(people: BoardPerson[], postID: string | null): st
       last !== undefined ? last.at.slice(0, 10) : '',
       getLatestSaid(person, postID),
       person.emailStatus === 'found' ? person.email : '',
+      person.phoneStatus === 'found' ? person.phone : '',
       person.reasons.join('; ')
     ];
   });

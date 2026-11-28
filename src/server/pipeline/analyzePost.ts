@@ -136,6 +136,8 @@ function toJudgedPerson(
     promoter,
     isBuyer: checkIsBuyer(judgement, promoter),
     email: '',
-    emailStatus: 'notLooked'
+    emailStatus: 'notLooked',
+    phone: '',
+    phoneStatus: 'notLooked'
   };
 }

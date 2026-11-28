@@ -5,6 +5,7 @@ import type {
   CompanyGroup,
   EmailStatus,
   JudgedPerson,
+  PhoneStatus,
   PostAnalysis,
   PostsStats,
   ReadPost
@@ -156,6 +157,7 @@ function buildPerson(appearances: Appearance[], now: number): BoardPerson {
     .sort((left, right) => right.at.localeCompare(left.at));
   const withCompany = appearances.find(({ person }) => person.company !== null);
   const withEmail = appearances.find(({ person }) => person.emailStatus === 'found');
+  const withPhone = appearances.find(({ person }) => person.phoneStatus === 'found');
   const postIDs = appearances.map(({ analysis }) => analysis.post.postID);
   const person: BoardPerson = {
     handle: newest.person.handle,
@@ -168,6 +170,8 @@ function buildPerson(appearances: Appearance[], now: number): BoardPerson {
     followersCount: newest.person.followersCount,
     email: withEmail !== undefined ? withEmail.person.email : '',
     emailStatus: getEmailStatus(appearances.map((appearance) => appearance.person.emailStatus)),
+    phone: withPhone !== undefined ? withPhone.person.phone : '',
+    phoneStatus: getPhoneStatus(appearances.map((appearance) => appearance.person.phoneStatus)),
     warmth: computeWarmth(
       engagements,
       Math.max(...appearances.map((appearance) => appearance.person.judgement.buyerScore)),
@@ -185,6 +189,12 @@ function getEmailStatus(statuses: EmailStatus[]): EmailStatus {
   const order: EmailStatus[] = ['found', 'pending', 'notFound', 'notEligible', 'notLooked'];
   const best = order.find((status) => statuses.includes(status));
   return best !== undefined ? best : 'notLooked';
+}
+
+/** A phone found on any post, then a lookup that found nothing. */
+function getPhoneStatus(statuses: PhoneStatus[]): PhoneStatus {
+  if (statuses.includes('found') === true) return 'found';
+  return statuses.includes('notFound') === true ? 'notFound' : 'notLooked';
 }
 
 function groupCompanies(people: BoardPerson[]): CompanyGroup[] {

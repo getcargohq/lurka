@@ -18,3 +18,8 @@ export const workspaceNameBody = z
   .trim()
   .min(1, { error: 'Name the workspace.' })
   .max(80, { error: 'Keep the name under 80 characters.' });
+
+export const contactBody = z.object({
+  handle: z.string().regex(/^\w{1,15}$/, 'That is not an X handle.'),
+  kind: z.enum(['email', 'phone'], 'Ask for an email or a phone.')
+});

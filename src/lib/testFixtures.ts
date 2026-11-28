@@ -74,6 +74,8 @@ export function buildPerson(handle: string, overrides: Partial<JudgedPerson> = {
     isBuyer: true,
     email: '',
     emailStatus: 'notLooked',
+    phone: '',
+    phoneStatus: 'notLooked',
     ...overrides
   };
 }

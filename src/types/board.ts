@@ -1,4 +1,4 @@
-import type { Company, EmailStatus, Role } from './analysis';
+import type { Company, EmailStatus, PhoneStatus, Role } from './analysis';
 import type { EngagementKind } from './x';
 
 /** One thing a person did on one of the user's posts. */
@@ -24,6 +24,8 @@ export type BoardPerson = {
   followersCount: number;
   email: string;
   emailStatus: EmailStatus;
+  phone: string;
+  phoneStatus: PhoneStatus;
   /** 0 to 100: more and newer replies and quotes count more. */
   warmth: number;
   /** Newest first. */

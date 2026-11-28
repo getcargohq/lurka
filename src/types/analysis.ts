@@ -48,6 +48,9 @@ export type Company = {
  */
 export type EmailStatus = 'notLooked' | 'notEligible' | 'pending' | 'found' | 'notFound';
 
+/** A phone, looked up only when the user asks for it on someone's panel. */
+export type PhoneStatus = 'notLooked' | 'found' | 'notFound';
+
 export type JudgedPerson = {
   handle: string;
   name: string;
@@ -63,6 +66,8 @@ export type JudgedPerson = {
   isBuyer: boolean;
   email: string;
   emailStatus: EmailStatus;
+  phone: string;
+  phoneStatus: PhoneStatus;
 };
 
 /** The post as a result page shows it. */

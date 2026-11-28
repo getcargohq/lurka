@@ -8,6 +8,7 @@ import { countBreakdown, rankBuyers } from '../../lib/summary';
 import { throttleLatest } from '../../lib/throttle';
 import type {
   Board,
+  JudgedPerson,
   PostAnalysis,
   ReadPost,
   ReadProgress,
@@ -18,9 +19,10 @@ import type {
 import { getCargoUser } from '../cargo/auth';
 import { getCurrent } from '../cargo/current';
 import { AccessRefusedError, WorkspaceNotPickedError } from '../cargo/errors';
+import type { ContactKind } from '../pipeline/findContact';
 import { markEmailLookups } from '../pipeline/findEmails';
 import { PostNotReadableError } from '../pipeline/pipeline.types';
-import { runEmailLookups, runPipeline } from '../pipeline/runInWorkspace';
+import { findContactInWorkspace, runEmailLookups, runPipeline } from '../pipeline/runInWorkspace';
 import { getResultStore } from '../store/fileResultStore';
 import { demoNow, getDemoAnalysis, getDemoBoard, getDemoReadPosts } from './demo';
 import { getReadPosts as getStoredReadPosts, rememberReadPost } from './live/appMeta';
@@ -241,4 +243,59 @@ export async function startWorkspaceRead(
       });
     }
   });
+}
+
+export type ContactLookup =
+  | { outcome: 'found'; value: string }
+  | { outcome: 'notFound'; message: string }
+  | { outcome: 'refused'; message: string };
+
+/**
+ * Looks up one person's email or phone when the user asks, then writes the answer to every post
+ * they engaged with, in the result store and the workspace model, so the board shows it.
+ */
+export async function lookUpContact(handle: string, kind: ContactKind): Promise<ContactLookup> {
+  const workspace = await openWorkspace();
+  if (workspace.outcome === 'demo') {
+    return { outcome: 'refused', message: 'The demo does not look anyone up.' };
+  }
+  const { api, workspaceUuid } = workspace;
+  const store = getResultStore();
+  const posts = await getStoredReadPosts(api);
+  const runs = await Promise.all(
+    posts.map(async ({ post }) => ({
+      key: workspaceKey(workspaceUuid, post.postID),
+      run: await store.read<StoredWorkspaceRun>(workspaceKey(workspaceUuid, post.postID))
+    }))
+  );
+  const analyses = runs.flatMap(({ key, run }) =>
+    run !== null && run.status === 'done' ? [{ key, analysis: run.result }] : []
+  );
+  const appearances = analyses.flatMap(({ analysis }) =>
+    analysis.people.filter((person) => person.handle === handle)
+  );
+  const person = appearances[0];
+  if (person === undefined)
+    return { outcome: 'refused', message: 'This person is not on your posts.' };
+  const answer = await findContactInWorkspace(api, person, kind);
+  if (answer.outcome === 'notEligible') return { outcome: 'refused', message: answer.message };
+  const value = answer.outcome === 'found' ? answer.value : '';
+  const update = (judged: JudgedPerson): JudgedPerson => {
+    if (judged.handle !== handle) return judged;
+    return kind === 'email'
+      ? { ...judged, email: value, emailStatus: value !== '' ? 'found' : 'notFound' }
+      : { ...judged, phone: value, phoneStatus: value !== '' ? 'found' : 'notFound' };
+  };
+  await Promise.all(
+    analyses
+      .filter(({ analysis }) => analysis.people.some((judged) => judged.handle === handle))
+      .map(async ({ key, analysis }) => {
+        const updated = { ...analysis, people: analysis.people.map(update) };
+        await store.write<StoredWorkspaceRun>(key, { status: 'done', result: updated });
+        await writeEngagers(api, updated).catch((error: unknown) =>
+          console.error(`A contact was not written to the workspace: ${describeRunError(error)}`)
+        );
+      })
+  );
+  return answer.outcome === 'found' ? answer : { outcome: 'notFound', message: answer.message };
 }

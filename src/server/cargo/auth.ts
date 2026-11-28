@@ -71,7 +71,7 @@ const getLiveSession = cache(async (): Promise<LiveSession | undefined> => {
     const cookie = (await cookies()).get(localSessionCookie);
     const isSignedIn = hasLocalSession(
       cookie !== undefined ? cookie.value : undefined,
-      `http://${requestHeaders.get('host')}`
+      requestHeaders
     );
     return isSignedIn === true ? { accessToken: localToken, user: localUser } : undefined;
   }

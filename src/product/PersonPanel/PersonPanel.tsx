@@ -10,17 +10,13 @@ import {
   SheetHeader,
   SheetTitle
 } from '@cargo-ai/ui/primitives/sheet';
-import { CheckIcon, CopyIcon } from 'lucide-react';
-import { useState } from 'react';
-import { toast } from 'sonner';
-import { normalizeError } from '@/lib/errors';
+import { CheckIcon } from 'lucide-react';
 import { formatCompact, formatShortDate, summarizePostText } from '@/lib/format';
-import { copyFeedbackDuration } from '@/lib/timing';
 import { XLogo } from '@/product/Brand';
-import { ReachThem } from '@/product/PeopleTable';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import { WarmthMeter } from '@/product/WarmthMeter';
 import type { BoardPerson } from '@/types';
+import { ContactField } from './ContactField';
 
 const kindLabels = { reply: 'Replied', quote: 'Quoted', repost: 'Reposted' } as const;
 
@@ -98,7 +94,11 @@ const PanelContent = ({ person, now }: { person: BoardPerson; now: number }) => 
           </dd>
           <dt className="text-muted-foreground">Email</dt>
           <dd className="min-w-0">
-            <ReachThem person={person} />
+            <ContactField person={person} kind="email" />
+          </dd>
+          <dt className="text-muted-foreground">Phone</dt>
+          <dd className="min-w-0">
+            <ContactField person={person} kind="phone" />
           </dd>
         </dl>
         <section className="flex flex-col gap-2 rounded-xl border bg-background p-3.5">
@@ -158,31 +158,11 @@ const PanelContent = ({ person, now }: { person: BoardPerson; now: number }) => 
               Reply on X
             </a>
           </Button>
-          {person.emailStatus === 'found' ? <CopyEmail email={person.email} /> : null}
         </div>
         <p className="text-xs text-muted-foreground">
           Realreach never sends anything. You reply yourself.
         </p>
       </SheetFooter>
     </>
-  );
-};
-
-const CopyEmail = ({ email }: { email: string }) => {
-  const [hasCopied, setHasCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(email);
-      setHasCopied(true);
-      window.setTimeout(() => setHasCopied(false), copyFeedbackDuration);
-    } catch (error) {
-      toast.error(normalizeError(error));
-    }
-  };
-  return (
-    <Button variant="outline" onClick={copy} aria-live="polite">
-      {hasCopied === true ? <CheckIcon /> : <CopyIcon />}
-      {hasCopied === true ? 'Copied' : 'Copy email'}
-    </Button>
   );
 };

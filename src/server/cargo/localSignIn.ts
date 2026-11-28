@@ -31,21 +31,46 @@ export function getLocalSignInToken(): string | undefined {
 }
 
 /** Whether this request carries a local session, on a request made to this machine. */
-export function hasLocalSession(cookieValue: string | undefined, requestURL: string): boolean {
+export function hasLocalSession(cookieValue: string | undefined, headers: Headers): boolean {
+  const host = headers.get('host');
   return (
-    getLocalSignInToken() !== undefined && cookieValue === '1' && isLocalHost(requestURL) === true
+    getLocalSignInToken() !== undefined &&
+    cookieValue === '1' &&
+    host !== null &&
+    isLocalRequest(`http://${host}`, headers) === true
   );
 }
 
 const cookieAttributes = 'Path=/; HttpOnly; SameSite=Lax';
 
 /**
+ * Whether the request was made to this machine: Next.js builds the request URL from the
+ * server's own address, so the Host and X-Forwarded-Host a tunnel would send are checked too.
+ */
+export function isLocalRequest(requestURL: string, headers: Headers): boolean {
+  const hosts = [headers.get('host'), headers.get('x-forwarded-host')].filter(
+    (host): host is string => host !== null
+  );
+  return (
+    isLocalHost(requestURL) === true &&
+    hosts.every((host) => isLocalHost(`http://${host}`) === true)
+  );
+}
+
+/**
  * Answers /auth/login and /auth/logout with a plain cookie, and the two routes only Cargo calls
  * with 404. Returns undefined for every other path, or when the request is not to this machine.
  */
 export function handleLocalSignIn(request: NextRequest): Response | undefined {
+  const { pathname } = request.nextUrl;
+  if (
+    pathname.startsWith('/auth/') === true &&
+    isLocalRequest(request.url, request.headers) === false
+  ) {
+    return new Response(null, { status: 404 });
+  }
   if (isLocalHost(request.url) === false) return undefined;
-  const { pathname, searchParams } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
   if (pathname === '/auth/login') {
     const response = NextResponse.redirect(
       new URL(getReturnPath(searchParams.get('returnTo')), request.url)

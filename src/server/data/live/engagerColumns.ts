@@ -25,5 +25,7 @@ export const engagerColumns = [
   { slug: 'last_engaged_at', type: 'date' },
   { slug: 'email', type: 'string' },
   { slug: 'email_status', type: 'string' },
+  { slug: 'phone', type: 'string' },
+  { slug: 'phone_status', type: 'string' },
   { slug: 'judged_at', type: 'date' }
 ] as const;
