@@ -1,0 +1,177 @@
+import { CargoMark } from '@cargo-ai/ui/components/cargo-mark';
+import { Button } from '@cargo-ai/ui/primitives/button';
+import { ChevronRightIcon } from 'lucide-react';
+import { formatCount } from '@/lib/format';
+import { describeSellsTo } from '@/lib/summary';
+import { BlurredBuyerRow } from '@/product/BlurredBuyerRow';
+import { SortedByTypeSafe } from '@/product/Brand';
+import { Crowd } from '@/product/Crowd';
+import { PersonAvatar } from '@/product/PersonAvatar';
+import { PostCard } from '@/product/PostCard';
+import { ShareActions } from '@/product/ShareActions';
+import type { PostSummary } from '@/types';
+import { SellsToChange } from './SellsToChange';
+
+type PublicAnswerProps = {
+  summary: PostSummary;
+  shareURL: string;
+  /** Sign in with Cargo, coming back to the post unlocked in the app. */
+  unlockHref: string;
+  /** Where changing who they sell to goes. */
+  sortHref: string;
+  now: number;
+};
+
+/**
+ * The public answer: how many engaged and how many could buy, the crowd, and the buyers as
+ * blurred rows with a paraphrase of what they said. Names wait for sign-in.
+ */
+export const PublicAnswer = ({
+  summary,
+  shareURL,
+  unlockHref,
+  sortHref,
+  now
+}: PublicAnswerProps) => {
+  const { breakdown, counts, post } = summary;
+  const shareText = `${formatCount(counts.people)} people engaged with my post on X. ${formatCount(breakdown.couldBuy)} could buy.`;
+  const hidden = Math.max(0, breakdown.couldBuy - summary.previews.length);
+  return (
+    <>
+      <section className="mx-auto grid max-w-6xl items-start gap-6 px-4.5 pt-1 pb-32 md:grid-cols-2 md:gap-10 md:px-8 md:pt-6 md:pb-12">
+        <div className="flex flex-col gap-3.5 md:gap-5">
+          <a
+            href={unlockHref}
+            className="hidden h-7.5 w-fit items-center gap-2 rounded-full border bg-card py-0.5 pr-3 pl-0.5 text-xs font-medium md:inline-flex"
+          >
+            <span className="inline-flex h-6.5 items-center rounded-full bg-foreground px-2.5 text-background">
+              @{post.authorHandle}?
+            </span>
+            Is this your post? See who they are, free
+            <ChevronRightIcon className="size-3.5 text-faint" aria-hidden="true" />
+          </a>
+          <PostCard post={post} now={now} isShort className="hidden md:flex" />
+          <span className="flex items-center gap-2 text-xs text-muted-foreground md:hidden">
+            <PersonAvatar name={post.authorName} seed={post.authorHandle} size="sm" isInk />@
+            {post.authorHandle} ·{' '}
+            <span className="tabular-nums">{formatCount(post.viewCount)}</span> views
+          </span>
+          <h1 className="text-4xl leading-none font-semibold tracking-tighter md:text-6xl">
+            <span className="tabular-nums">{formatCount(counts.people)}</span> engaged.
+            <br />
+            <span className="text-buyer-text">
+              <span className="tabular-nums">{formatCount(breakdown.couldBuy)}</span> could buy.
+            </span>
+          </h1>
+          <div className="flex flex-wrap items-center gap-2.5 text-sm text-secondary-foreground">
+            <span className="hidden md:inline">
+              Buyers for{' '}
+              <b className="font-semibold text-foreground">{describeSellsTo(summary.sellsTo)}</b>
+            </span>
+            <span className="hidden md:inline">
+              <SellsToChange sellsTo={summary.sellsTo} action={sortHref} />
+            </span>
+            <span className="inline-flex h-6 items-center rounded-full border bg-card px-2.5 text-xs">
+              <SortedByTypeSafe />
+            </span>
+          </div>
+          <ShareActions shareURL={shareURL} shareText={shareText} className="hidden md:flex" />
+          <div className="dark flex flex-col gap-3.5 rounded-3xl bg-background p-3.5 md:p-5">
+            <Crowd breakdown={breakdown} columns={20} />
+            <dl className="grid grid-cols-3 gap-2 md:grid-cols-4">
+              <Figure value={breakdown.couldBuy} label="could buy" isBuyer />
+              <Figure value={breakdown.creators} label="creators" />
+              <span className="hidden md:block">
+                <Figure value={breakdown.engineers} label="engineers" />
+              </span>
+              <span className="hidden md:block">
+                <Figure
+                  value={breakdown.others + breakdown.botsAndPromoters}
+                  label="others, bots, promoters"
+                />
+              </span>
+              <span className="md:hidden">
+                <Figure
+                  value={breakdown.engineers + breakdown.others + breakdown.botsAndPromoters}
+                  label="others"
+                />
+              </span>
+            </dl>
+          </div>
+        </div>
+        <section
+          aria-labelledby="buyers-heading"
+          className="flex flex-col overflow-hidden rounded-2xl border bg-card"
+        >
+          <div className="flex h-12 items-center justify-between border-b px-4">
+            <h2 id="buyers-heading" className="text-sm font-semibold">
+              The {formatCount(breakdown.couldBuy)} who could buy
+            </h2>
+            <span className="text-xs text-muted-foreground">Most engaged first</span>
+          </div>
+          <ul>
+            {summary.previews.map((preview, index) => (
+              <BlurredBuyerRow
+                key={`${preview.role}-${preview.said}`}
+                preview={preview}
+                index={index}
+              />
+            ))}
+          </ul>
+          <div className="flex flex-col items-center gap-2.5 bg-background px-4 pt-4.5 pb-5 text-center">
+            {hidden > 0 ? (
+              <span className="text-sm text-secondary-foreground">
+                + {formatCount(hidden)} more, with who they are and how to reach them
+              </span>
+            ) : null}
+            <Button asChild size="lg" className="hidden w-full md:inline-flex">
+              <a href={unlockHref}>See who they are, free</a>
+            </Button>
+            <SignInNote />
+          </div>
+        </section>
+      </section>
+      <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col gap-2 border-t bg-background px-4.5 pt-3 pb-6 md:hidden">
+        <Button asChild size="lg" className="w-full">
+          <a href={unlockHref}>See who they are, free</a>
+        </Button>
+        <ShareActions shareURL={shareURL} shareText={shareText} hasCopy={false} isSecondary />
+      </div>
+    </>
+  );
+};
+
+const Figure = ({
+  value,
+  label,
+  isBuyer = false
+}: {
+  value: number;
+  label: string;
+  isBuyer?: boolean;
+}) => (
+  <div className="flex flex-col gap-0.5">
+    <dt className="order-2 text-xs text-muted-foreground">{label}</dt>
+    <dd
+      className={
+        isBuyer === true
+          ? 'text-xl font-semibold text-buyer tabular-nums'
+          : 'text-xl font-semibold tabular-nums'
+      }
+    >
+      {formatCount(value)}
+    </dd>
+  </div>
+);
+
+/** One click with Cargo, said as plainly as the button. */
+export const SignInNote = () => (
+  <span className="inline-flex flex-wrap items-center justify-center gap-1 text-xs text-muted-foreground">
+    One click with your
+    <span className="inline-flex items-center gap-1 font-semibold text-foreground">
+      <CargoMark className="h-3.5 w-auto" />
+      Cargo
+    </span>
+    account, or create one free. Nothing is posted.
+  </span>
+);

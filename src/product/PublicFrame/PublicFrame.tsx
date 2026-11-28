@@ -1,67 +1,83 @@
-import { SiteFooter } from '@cargo-ai/ui/blocks/site-footer';
-import { SiteHeader } from '@cargo-ai/ui/blocks/site-header';
-import { Page } from '@cargo-ai/ui/layout/page';
-import { cn } from '@cargo-ai/ui/lib/utils';
+import { PoweredByCargo } from '@cargo-ai/ui/components/powered-by-cargo';
 import { Button } from '@cargo-ai/ui/primitives/button';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Logo } from '@/product/Logo';
-
-export type FrameAccount =
-  | { isSignedIn: false; signInHref: string }
-  | { isSignedIn: true; firstName: string; signOutHref: string };
+import { appPostsPath, homePath, leaderboardPath } from '@/lib/routes';
+import { RealreachMark } from '@/product/Brand';
+import type { FrameAccount } from '@/types';
 
 type PublicFrameProps = {
   account: FrameAccount;
-  isWide?: boolean;
   children: ReactNode;
+  /** The answer pages carry a line about likes instead of the full footer. */
+  footer?: 'full' | 'note';
 };
 
-const links = [
-  { label: 'This week’s launches', href: '/leaderboard' },
-  { label: 'Use it from your agent', href: '/#agent' }
+const navigation = [
+  { href: '/#how', label: 'How it works' },
+  { href: leaderboardPath, label: 'Leaderboard' },
+  { href: '/#faq', label: 'FAQ' }
 ];
 
-function AccountAction({ account }: { account: FrameAccount }) {
-  if (account.isSignedIn === false) {
-    return (
-      <Button asChild size="sm" variant="brand">
-        <a href={account.signInHref}>Sign in with Cargo</a>
-      </Button>
-    );
-  }
-  return (
-    <span className="flex items-center gap-3 text-sm">
-      <span className="text-muted-foreground">
-        {account.firstName !== '' ? account.firstName : 'Signed in'}
-      </span>
-      <Button asChild size="sm" variant="ghost">
-        <a href={account.signOutHref}>Sign out</a>
-      </Button>
-    </span>
-  );
-}
-
-/** Every page: the site header, one centred column, the footer. There is no app shell. */
-export const PublicFrame = ({ account, isWide, children }: PublicFrameProps) => (
-  <Page className="bg-background text-foreground">
-    <SiteHeader
-      logo={<Logo />}
-      links={links}
-      actions={<AccountAction account={account} />}
-      mobileActions={<AccountAction account={account} />}
-    />
-    <main
-      className={cn(
-        'mx-auto flex w-full flex-col gap-5 px-4 py-10 sm:py-14',
-        isWide === true ? 'max-w-4xl' : 'max-w-2xl'
-      )}
-    >
+/** Every public page: the header, the page, and the footer. */
+export const PublicFrame = ({ account, children, footer = 'full' }: PublicFrameProps) => (
+  <div className="flex min-h-svh flex-col bg-background text-foreground">
+    <header className="mx-auto flex h-16 w-full max-w-6xl items-center gap-5 px-4.5 md:px-8">
+      <div className="flex items-center gap-3">
+        <Link
+          href={homePath}
+          className="flex items-center gap-2 rounded-md text-base font-semibold tracking-tight md:text-lg"
+        >
+          <RealreachMark />
+          Realreach
+        </Link>
+        <PoweredByCargo variant="plain" className="hidden border-l pl-3 text-xs md:inline-flex" />
+      </div>
+      <nav aria-label="Main" className="hidden items-center gap-1 text-sm md:flex">
+        {navigation.map((entry) => (
+          <Link
+            key={entry.href}
+            href={entry.href}
+            className="rounded-md px-2.5 py-2 text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {entry.label}
+          </Link>
+        ))}
+      </nav>
+      <div className="ml-auto">
+        {account.isSignedIn === true ? (
+          <Button asChild variant="outline" size="sm">
+            <Link href={appPostsPath}>Open Realreach</Link>
+          </Button>
+        ) : (
+          <Button asChild variant="outline" size="sm">
+            <a href={account.signInHref}>Sign in</a>
+          </Button>
+        )}
+      </div>
+    </header>
+    <main id="main" className="flex-1">
       {children}
     </main>
-    <SiteFooter
-      logo={<Logo />}
-      columns={[{ title: 'Realreach', links: [{ label: 'Paste a post', href: '/' }, ...links] }]}
-      legal="Built on Cargo. MIT licensed."
-    />
-  </Page>
+    {footer === 'full' ? (
+      <footer className="mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-3 border-t px-4.5 pt-5 pb-9 text-xs text-muted-foreground md:px-8">
+        <span>© 2026 Cargo. Realreach is open source.</span>
+        <span className="flex gap-3">
+          <a className="hover:text-foreground" href="https://github.com/getcargohq/realreach">
+            GitHub
+          </a>
+          <a className="hover:text-foreground" href="/llms.txt">
+            Docs
+          </a>
+          <a className="hover:text-foreground" href="https://getcargo.io">
+            getcargo.io
+          </a>
+        </span>
+      </footer>
+    ) : (
+      <footer className="flex justify-center px-5 pb-6 text-xs text-muted-foreground">
+        Reads public replies, reposts and quotes. Likes are private on X.
+      </footer>
+    )}
+  </div>
 );

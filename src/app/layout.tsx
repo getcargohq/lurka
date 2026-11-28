@@ -1,10 +1,13 @@
+import { Toaster } from '@cargo-ai/ui/primitives/sonner';
+import { TooltipProvider } from '@cargo-ai/ui/primitives/tooltip';
 import type { Metadata, Viewport } from 'next';
 
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'Realreach', template: '%s · Realreach' },
-  description: 'Your post got views. Find out who could actually buy.',
+  title: { default: 'Realreach: who in the crowd could buy', template: '%s · Realreach' },
+  description:
+    'Paste any post on X and see who among the people who engaged could actually buy from you. Sorted by TypeSafe, powered by Cargo.',
   icons: { icon: '/favicon.svg' },
   metadataBase: new URL(
     process.env.APP_BASE_URL !== undefined && process.env.APP_BASE_URL !== ''
@@ -22,7 +25,16 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body>{children}</body>
+      <body>
+        <a
+          href="#main"
+          className="sr-only z-50 rounded-md bg-card px-3 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        >
+          Skip to content
+        </a>
+        <TooltipProvider>{children}</TooltipProvider>
+        <Toaster position="bottom-right" theme="light" />
+      </body>
     </html>
   );
 }

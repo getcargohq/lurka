@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { RealreachMark } from '@/product/RealreachMark';
+import { RealreachMark } from '@/product/Brand';
 
 type FullPageMessageProps = {
   title: string;

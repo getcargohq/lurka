@@ -1,0 +1,96 @@
+import { Button } from '@cargo-ai/ui/primitives/button';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { formatCount } from '@/lib/format';
+import { homePath } from '@/lib/routes';
+import type { PostSummary } from '@/types';
+import { CheckAgainButton } from './CheckAgainButton';
+import { SellsToChange } from './SellsToChange';
+
+type StateCardProps = {
+  eyebrow: string;
+  title: ReactNode;
+  accent: string;
+  text: string;
+  children: ReactNode;
+  extra?: ReactNode;
+};
+
+const StateCard = ({ eyebrow, title, accent, text, children, extra }: StateCardProps) => (
+  <section className="mx-auto max-w-2xl px-4.5 pt-4 pb-14 md:px-8 md:pt-8">
+    <div className="flex flex-col gap-4 rounded-2xl border bg-card p-7">
+      <span className="text-xs font-medium text-muted-foreground">{eyebrow}</span>
+      <h1 className="text-3xl leading-tight font-semibold tracking-tight">
+        {title}
+        <br />
+        <span className="text-buyer-text">{accent}</span>
+      </h1>
+      <p className="text-sm leading-relaxed text-secondary-foreground">{text}</p>
+      {extra}
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </div>
+  </section>
+);
+
+/** Nobody on the post could buy: who was there instead, and where buyers show up. */
+export const NoBuyersState = ({
+  summary,
+  sortHref
+}: {
+  summary: PostSummary;
+  sortHref: string;
+}) => {
+  const { breakdown } = summary;
+  const rows = [
+    { label: 'Creators and other builders', count: breakdown.creators + breakdown.others },
+    { label: 'Engineers', count: breakdown.engineers },
+    { label: 'Bots and paid promoters', count: breakdown.botsAndPromoters }
+  ];
+  return (
+    <StateCard
+      eyebrow="No buyers on this post"
+      title={
+        <>
+          <span className="tabular-nums">{formatCount(summary.counts.people)}</span> engaged.
+        </>
+      }
+      accent="None could buy, yet."
+      text="Most people on this post are creators and other builders. That is normal for a tips post: launch posts and product demos are where buyers show up."
+      extra={
+        <dl className="flex flex-col gap-2 rounded-xl bg-background p-3.5 text-sm">
+          {rows.map((row) => (
+            <div key={row.label} className="flex justify-between">
+              <dt className="text-secondary-foreground">{row.label}</dt>
+              <dd className="font-semibold tabular-nums">{formatCount(row.count)}</dd>
+            </div>
+          ))}
+        </dl>
+      }
+    >
+      <Button asChild size="lg">
+        <Link href={homePath}>Check a launch post</Link>
+      </Button>
+      <SellsToChange
+        sellsTo={summary.sellsTo}
+        action={sortHref}
+        label="Change who you sell to"
+        isButton
+      />
+    </StateCard>
+  );
+};
+
+/** X would not give the post, or the read failed: nothing was spent, try again or another. */
+export const NotReadState = ({ postID, message }: { postID: string; message: string }) => (
+  <StateCard
+    eyebrow="Could not read the post"
+    title="X did not answer"
+    accent="this time."
+    text={`Nothing was used from your credits. ${message}`}
+  >
+    <CheckAgainButton postID={postID} />
+    <Button asChild variant="outline" size="lg">
+      <Link href={homePath}>Check another post</Link>
+    </Button>
+  </StateCard>
+);

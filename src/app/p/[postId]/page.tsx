@@ -1,60 +1,91 @@
 import type { Metadata } from 'next';
 import { formatCount } from '@/lib/format';
-import { buildOnboardingPath, buildResultPath, chooseSignInPath } from '@/lib/routes';
-import { type BuyersAccess, PostPage } from '@/product/PostPage';
+import { buildAppPostPath, buildResultPath, chooseSignInPath } from '@/lib/routes';
+import { AutoRefresh } from '@/product/AutoRefresh';
+import { PostReading, StartRead } from '@/product/PostReading';
+import { NoBuyersState, NotReadState, PublicAnswer } from '@/product/PublicAnswer';
 import { PublicFrame } from '@/product/PublicFrame';
 import { getPublicResult } from '@/server/data/publicResults';
 import { getViewer } from '@/server/data/viewer';
-import { getCRMName, getWorkspaceResult } from '@/server/data/workspaceData';
-import { readFrameAccount } from '@/server/frameAccount';
+import { getFrameAccount } from '@/server/frameAccount';
 import { isDemo } from '@/server/mode';
-import { buildShareURL } from '@/server/publicLinks';
+import { getShareURL } from '@/server/publicLinks';
 
 export const maxDuration = 300;
 
-type ResultRouteProps = { params: Promise<{ postId: string }> };
+type ResultRouteProps = {
+  params: Promise<{ postId: string }>;
+  searchParams: Promise<{ reading?: string | string[] }>;
+};
+
+/** The demo replays its read from the time in `?reading=`, so the link stays shareable. */
+function getDemoStartedAt(reading: string | string[] | undefined): number | null {
+  if (isDemo() === false || reading === undefined || Array.isArray(reading) === true) return null;
+  return /^\d{10,14}$/.test(reading) === true ? Number(reading) : null;
+}
 
 export async function generateMetadata({ params }: ResultRouteProps): Promise<Metadata> {
   const { postId } = await params;
-  const result = await getPublicResult(postId);
+  const result = await getPublicResult(postId, null);
   if (result.outcome !== 'done') return { title: 'Who could buy' };
   const { summary } = result;
-  const title = `${formatCount(summary.buyerCount)} could buy, out of ${formatCount(summary.counts.people)} who engaged`;
-  const description = `@${summary.post.authorHandle}'s post: ${formatCount(summary.post.viewCount)} views, ${formatCount(summary.counts.people)} people engaged, ${formatCount(summary.buyerCount)} could buy.`;
+  const title = `${formatCount(summary.counts.people)} engaged. ${formatCount(summary.breakdown.couldBuy)} could buy.`;
+  const description = `@${summary.post.authorHandle}'s post on X: ${formatCount(summary.post.viewCount)} views, ${formatCount(summary.counts.people)} people engaged, ${formatCount(summary.breakdown.couldBuy)} could buy. Sorted by TypeSafe.`;
   return {
     title,
     description,
-    openGraph: { title, description, url: buildShareURL(postId), type: 'website' },
+    openGraph: { title, description, url: getShareURL(postId), type: 'website' },
     twitter: { card: 'summary_large_image', title, description }
   };
 }
 
-async function readAccess(postID: string): Promise<BuyersAccess> {
-  const returnTo = buildResultPath(postID);
-  const viewer = await getViewer();
-  if (viewer.outcome === 'signedOut') {
-    return { outcome: 'signedOut', signInHref: chooseSignInPath(isDemo(), returnTo) };
-  }
-  if (viewer.outcome === 'needsWorkspace') {
-    return { outcome: 'needsWorkspace', onboardingHref: buildOnboardingPath(returnTo) };
-  }
-  const [result, crmName] = await Promise.all([getWorkspaceResult(postID), getCRMName()]);
-  return { outcome: 'ready', result, crmName };
-}
-
-export default async function ResultRoute({ params }: ResultRouteProps) {
-  const { postId } = await params;
-  const [result, account] = await Promise.all([
-    getPublicResult(postId),
-    readFrameAccount(buildResultPath(postId))
+export default async function ResultRoute({ params, searchParams }: ResultRouteProps) {
+  const [{ postId }, { reading }] = await Promise.all([params, searchParams]);
+  const demoStartedAt = getDemoStartedAt(reading);
+  const [result, account, viewer] = await Promise.all([
+    getPublicResult(postId, demoStartedAt),
+    getFrameAccount(buildResultPath(postId)),
+    getViewer()
   ]);
-  const access =
-    result.outcome === 'done'
-      ? await readAccess(postId)
-      : { outcome: 'signedOut' as const, signInHref: '' };
+  const appPath = buildAppPostPath(postId);
+  const unlockHref = viewer.outcome === 'signedOut' ? chooseSignInPath(isDemo(), appPath) : appPath;
+  const sortHref = `${buildResultPath(postId)}/sort`;
+  const now = Date.now();
+
+  if (result.outcome === 'done') {
+    return (
+      <PublicFrame account={account} footer="note">
+        {demoStartedAt !== null ? <AutoRefresh cleanPath={buildResultPath(postId)} /> : null}
+        {result.summary.breakdown.couldBuy > 0 ? (
+          <PublicAnswer
+            summary={result.summary}
+            shareURL={getShareURL(postId)}
+            unlockHref={unlockHref}
+            sortHref={sortHref}
+            now={now}
+          />
+        ) : (
+          <NoBuyersState summary={result.summary} sortHref={sortHref} />
+        )}
+      </PublicFrame>
+    );
+  }
+  if (result.outcome === 'failed') {
+    return (
+      <PublicFrame account={account} footer="note">
+        <NotReadState postID={postId} message={result.message} />
+      </PublicFrame>
+    );
+  }
   return (
-    <PublicFrame account={account}>
-      <PostPage postID={postId} result={result} access={access} shareURL={buildShareURL(postId)} />
+    <PublicFrame account={account} footer="note">
+      {result.outcome === 'notRead' ? <StartRead postID={postId} /> : null}
+      <AutoRefresh everyMilliseconds={demoStartedAt !== null ? 700 : 1500} />
+      <PostReading
+        post={result.outcome === 'running' ? result.post : null}
+        progress={result.outcome === 'running' ? result.progress : null}
+        now={now}
+      />
     </PublicFrame>
   );
 }
