@@ -91,7 +91,7 @@ export const PostReading = ({ post, progress, now, isInApp = false }: PostReadin
           the answer.
         </p>
       </div>
-      <div className="dark flex flex-col gap-4 rounded-3xl bg-background p-5.5">
+      <div className="dark flex flex-col gap-4 rounded-3xl bg-background dark:bg-card dark:ring-1 dark:ring-edge p-5.5">
         <div className="flex items-end justify-between">
           <span className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">Everyone who engaged</span>

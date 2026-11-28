@@ -39,10 +39,11 @@ describe('the demo', () => {
 });
 
 describe('the avatar tones', () => {
-  it('keep white initials above 4.5:1', () => {
+  it('keep white initials above 4.5:1 in both themes', () => {
     const css = readFileSync(join(import.meta.dirname, '../../../app/globals.css'), 'utf8');
-    const tones = [...css.matchAll(/--avatar-\d: (#[0-9a-f]{6});/g)].map((match) => match[1]);
-    expect(tones).toHaveLength(8);
+    const matches = [...css.matchAll(/--(avatar-\d): (#[0-9a-f]{6});/g)];
+    expect(new Set(matches.map((match) => match[1])).size).toBe(8);
+    const tones = matches.map((match) => match[2]);
     for (const tone of tones) expect(getContrast(tone, '#fafafa')).toBeGreaterThanOrEqual(4.5);
   });
 });

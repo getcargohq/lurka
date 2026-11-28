@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = 3100;
+// E2E_PORT runs the suite beside a server already on 3100.
+const port = process.env.E2E_PORT !== undefined ? Number(process.env.E2E_PORT) : 3100;
 const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({

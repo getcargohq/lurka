@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { appPostsPath, homePath, leaderboardPath } from '@/lib/routes';
 import { RealreachMark } from '@/product/Brand';
+import { ThemeButton } from '@/product/ThemeButton';
 import type { FrameAccount } from '@/types';
 
 type PublicFrameProps = {
@@ -44,7 +45,8 @@ export const PublicFrame = ({ account, children, footer = 'full' }: PublicFrameP
           </Link>
         ))}
       </nav>
-      <div className="ml-auto">
+      <div className="ml-auto flex items-center gap-1.5">
+        <ThemeButton />
         {account.isSignedIn === true ? (
           <Button asChild variant="outline" size="sm">
             <Link href={appPostsPath}>Open Realreach</Link>

@@ -80,7 +80,7 @@ export const PublicAnswer = ({
           <ShareActions shareURL={shareURL} shareText={shareText} className="hidden md:flex" />
         </div>
         <div className="flex min-w-0 flex-col gap-4">
-          <div className="dark flex flex-col gap-3.5 rounded-3xl bg-background p-3.5 md:p-5">
+          <div className="dark flex flex-col gap-3.5 rounded-3xl bg-background dark:bg-card dark:ring-1 dark:ring-edge p-3.5 md:p-5">
             <Crowd breakdown={breakdown} columns={20} />
             <dl className="grid grid-cols-3 gap-2 md:grid-cols-4">
               <Figure value={breakdown.couldBuy} label="could buy" isBuyer />

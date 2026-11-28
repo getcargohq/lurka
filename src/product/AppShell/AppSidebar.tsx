@@ -26,6 +26,7 @@ import Link from 'next/link';
 import { appPostsPath, homePath } from '@/lib/routes';
 import { RealreachMark, XLogo } from '@/product/Brand';
 import { PersonAvatar } from '@/product/PersonAvatar';
+import { ThemeMenuItems } from '@/product/ThemeMenu';
 import type { ShellAccount } from '@/types';
 import { CreditsMeter } from './CreditsMeter';
 import { SidebarNavigation } from './SidebarNavigation';
@@ -104,6 +105,8 @@ export const AppSidebar = ({ account, signOutHref }: AppSidebarProps) => (
           <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
             {account.isDemo === true ? 'Signed in to the demo' : 'Signed in with Cargo'}
           </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <ThemeMenuItems />
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
             <a href={signOutHref}>

@@ -5,4 +5,5 @@ export * from './leaderboard';
 export * from './session';
 export * from './state';
 export * from './store';
+export * from './theme';
 export * from './x';
