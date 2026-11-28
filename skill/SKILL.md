@@ -1,6 +1,6 @@
 ---
 name: realreach
-description: "Find who could buy among the people who engaged with a post on X. Reads reposts, replies and quotes with Cargo's X connector, judges each person with Jev (TypeSafe), sets aside creators, bots and launch promoters, and counts the buyers. Triggers: \"who could buy from this post\", \"find the buyers in this X post\", \"who engaged with our launch\", \"was this launch worth it\". Needs the Cargo CLI and an X connector in the workspace."
+description: "Find who could buy among the people who engaged with a post on X. Reads reposts, replies and quotes with Cargo's X connector, sorts each person with Jev (TypeSafe), sets aside creators, bots and paid promoters, and counts the buyers. Triggers: \"who could buy from this post\", \"find the buyers in this X post\", \"who engaged with our launch\", \"was this launch worth it\". Needs the Cargo CLI and an X connector in the workspace."
 ---
 
 # Realreach: find the buyers in a post on X
@@ -33,10 +33,15 @@ cargo-ai orchestration action execute \
 Returns `tweet_id, text, created_at, like_count, retweet_count, reply_count, quote_count,
 view_count, author{handle, name, bio, website, ...}`.
 
+`getPostDetails` failed with "No post" on every post on 2026-11-28. When it fails or answers
+without the post, read `getPostComments` with `{"tweetId":"<post id>","limit":5}`: the item whose
+`tweet_id` equals the post id is the post itself, with the same fields. If neither returns it,
+the post cannot be read (deleted, private or protected).
+
 ## 2. Read who engaged
 
-Ask for no more than the post's own counts, and at most 500. X rate-limits these at 10 calls
-a second.
+Run the three at once. X's counts lag its lists, so ask for the count times 1.3 plus 20, at
+most 500. X rate-limits these at 10 calls a second.
 
 ```bash
 cargo-ai orchestration action execute \
@@ -54,12 +59,13 @@ Never call `getPostLikers`: likes are private on X and it returns nothing.
 
 Filters, before anyone is judged:
 
-- Replies: keep an item only when `author.handle` is set and `created_at` is at or after the
-  post's `created_at`. The endpoint also returns some older, unrelated posts.
+- Replies: keep an item only when `author.handle` is set, its `tweet_id` is not the post's own,
+  and `created_at` is at or after the post's `created_at`. The endpoint returns the post itself
+  first, and some older, unrelated posts.
 - Quotes: keep an item only when `quoted_tweet.tweet_id` equals the post id. About a quarter
   quote something else.
-- People: dedupe by lowercased handle (merge how they engaged and up to 3 texts), drop the
-  post's author, and stop at 500.
+- People: dedupe by lowercased handle (merge how they engaged and what they wrote, up to 3
+  texts go to Jev), drop the post's author, and stop at 500.
 
 ## 3. Who the author sells to
 
@@ -98,7 +104,7 @@ following_count, tweet_count, verified), `how_they_engaged` ("reposted, replied"
     "instructions": "Which best describes this X account, from its bio, name and what it wrote?",
     "options": [
       { "option": "GTM or RevOps", "description": "Works in sales, revops, growth, marketing or GTM engineering." },
-      { "option": "B2B founder or exec", "description": "Founder, CEO or exec of a software or B2B company." },
+      { "option": "B2B owner or exec", "description": "Started, owns or leads a software or B2B company: CEO, owner or exec." },
       { "option": "Engineer", "description": "Software engineer not in GTM." },
       { "option": "Creator", "description": "Content creator, influencer, ghostwriter, newsletter or growth persona posting for reach." },
       { "option": "Agency or consultant", "description": "Runs or works at a GTM, lead-gen or marketing agency." },
@@ -116,7 +122,9 @@ following_count, tweet_count, verified), `how_they_engaged` ("reposted, replied"
   {
     "type": "noul",
     "id": "genuineInterest",
-    "instructions": "Does what they wrote show genuine interest in the product itself, such as a question, a use case or a specific comment?"
+    "instructions": "Does what they wrote show genuine interest in the product itself, such as a question, a use case or a specific comment?",
+    "trueCriteria": "A specific question, use case, or substantive opinion about the product.",
+    "falseCriteria": "Generic praise, emoji, hype, self-promotion, or nothing written."
   }
 ]
 ```
@@ -124,10 +132,10 @@ following_count, tweet_count, verified), `how_they_engaged` ("reposted, replied"
 Output: `{"answers": {"role": {"choice", "confidence", "probabilities"}, "potentialBuyer":
 {"noul": <probability>}, "genuineInterest": {"noul": <probability>}}}`.
 
-## 5. Set aside launch promoters
+## 5. Set aside paid promoters
 
-Only for people with `potentialBuyer >= 0.7`, at most 2 or 3 at once (getUserPosts hits X's
-rate limit at about 8 in parallel):
+Only for likely buyers (`potentialBuyer >= 0.5`), about 6 at once (getUserPosts hit X's rate
+limit at 8 in parallel), alongside step 4 rather than after it:
 
 ```bash
 cargo-ai orchestration action execute \
@@ -135,24 +143,39 @@ cargo-ai orchestration action execute \
   --data '{"handle":"<handle>","limit":20}' --wait-until-finished
 ```
 
-If it returns an object with `fallbackErrorMessage` instead of an array, wait and retry
-(2 s, 4 s, 8 s). Then `typesafe.evaluate` with state `{handle, bio, followers_count,
-recent_posts: [{date, text}]}` and two questions:
+If it returns an object with `fallbackErrorMessage` instead of an array, or the run fails, wait
+and retry (1.5 s, 3 s, 6 s, 12 s). Split the posts: `is_retweet: true` items are reposts, whose
+original is in `retweeted_tweet{text, author.handle}`; the rest are their own posts.
 
-- noul `launchPromoter`: "Do several of these recent posts promote or hype product launches of
-  different companies that are not the account's own company?" (true: three or more recent
-  posts announce, hype or congratulate launches of different third-party products, as a paid or
-  habitual launch promoter would; false: posts mostly about their own work, company, opinions or
-  life, at most one or two mentions of other launches).
-- score `promoCount`: "How many of these recent posts promote a third-party product launch?"
-  with levels `0, 1, 2, 3-4, 5-9, 10+`.
+Count the launches they boosted the week of the post: distinct accounts (not their own) whose
+post they reposted or quoted (`quoted_tweet{text, author.handle}`) within seven days of the
+post's `created_at`, when that post reads as a launch ("introducing", "launch", "now live", "just
+shipped", "Product Hunt", "is live", "out now", "announcing", "beta is open", "waitlist").
 
-Set aside when `launchPromoter >= 0.5`, or `>= 0.4` with 20,000 followers or more.
+Then `typesafe.evaluate` with state `{handle, bio, followers_count, original_posts: [{date,
+text}], reposts: [{date, author, text}], repost_share, launches_by_others_boosted_this_week}` and
+two questions:
+
+- noul `launchPromoter`: "Do several of these recent posts or reposts promote or hype product
+  launches of different companies that are not the account's own company?" (true: three or more
+  recent posts or reposts announce, hype or congratulate launches of different third-party
+  products, as a paid or habitual launch promoter would; false: posts mostly about their own
+  work, company, opinions or life, at most one or two mentions of other launches).
+- score `promoCount`: "How many of these recent posts and reposts promote a third-party product
+  launch?" with levels `0, 1, 2, 3-4, 5-9, 10+`. The answer is `{score, legend}`: the level is
+  `legend[round(score)]`.
+
+Set aside when 3 or more launches were boosted that week, when `launchPromoter >= 0.5`, or when
+`launchPromoter >= 0.4` with 20,000 followers or more.
 
 ## 6. The answer
 
 A buyer is someone with `potentialBuyer >= 0.7` who was not set aside. Report views, people who
-engaged, the role breakdown, and how many could buy.
+engaged, and the groups: could buy, creators, engineers, bots and paid promoters, others.
+
+A public answer never names anyone. To describe buyers, paraphrase what they wrote in one
+`openAi.instruct` call (third person, under 12 words, no names, handles, links or quotation
+marks), and drop any paraphrase that repeats four words in a row of the original.
 
 ## Optional: work emails
 
@@ -165,4 +188,7 @@ cargo-ai orchestration action execute \
   --wait-until-finished
 ```
 
-The company domain comes from the profile's website. Skip anyone without one.
+The company domain comes from the profile's website, skipping social and link-page domains
+(linkedin.com, x.com, linktr.ee, github.com, substack.com, ...). Skip anyone without one, or
+whose display name is not a plain first and last name. About 9% of buyers get an email, and
+each lookup takes about 90 seconds: reach everyone else with a DM on X.

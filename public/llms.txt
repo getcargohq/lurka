@@ -1,30 +1,31 @@
 # Realreach
 
-> Find who could buy among the people who engaged with a post on X. Realreach reads everyone
-> who reposted, replied to or quoted a post, judges each person with Jev (TypeSafe's model),
-> sets aside creators, bots and launch promoters, and says how many could buy.
+> Paste any post on X and see who among the people who engaged (replies, reposts, quotes; likes
+> are private on X) could actually buy from you. Each person is sorted by Jev, TypeSafe's model;
+> creators, bots and paid promoters are set aside. The public answer shows counts and
+> paraphrases, never names; Sign in with Cargo unlocks the names and a board of everyone who
+> could buy, warmest first. Realreach never posts or messages anyone.
 
-The app is open source (MIT) and runs on Cargo. An agent runs the same pipeline with the
-Cargo CLI.
+The app is open source (MIT) and runs on Cargo. An agent runs the same pipeline with the Cargo CLI.
 
 ## Sign in
 
-- Install and sign in: `npm install -g @cargo-ai/cli`, then `cargo-ai login --email you@company.example` and `cargo-ai login --email you@company.example --code <code>`.
+- `npm install -g @cargo-ai/cli`, then `cargo-ai login --email you@company.example` and `cargo-ai login --email you@company.example --code <code>`.
 - The workspace needs an X connector (`cargo-ai connection connector list`, integrationSlug `x`).
 
 ## The pipeline
 
 Every step is `cargo-ai orchestration action execute --action '<json>' --data '<json>' --wait-until-finished`; the result is in `runContext.action`.
 
-1. `{"kind":"connector","integrationSlug":"x","actionSlug":"getPostDetails"}` with `{"tweetId":"<id>"}`.
-2. `getRetweeters`, `getPostComments`, `getQuoteTweets` with `{"tweetId":"<id>","limit":500}`. Never `getPostLikers`: likes are private.
-3. Filters: replies need `author.handle` and `created_at >=` the post's; quotes need `quoted_tweet.tweet_id ==` the post id; dedupe by lowercased handle, drop the author, cap at 500.
+1. The post: `{"kind":"connector","integrationSlug":"x","actionSlug":"getPostDetails"}` with `{"tweetId":"<id>"}`. When it fails, read `getPostComments` with `{"tweetId":"<id>","limit":5}`: its item whose `tweet_id` is the post id is the post.
+2. `getRetweeters`, `getPostComments`, `getQuoteTweets` at once, with `{"tweetId":"<id>","limit":<count x 1.3 + 20, at most 500>}`. Never `getPostLikers`.
+3. Filters: replies need `author.handle`, another `tweet_id` than the post and `created_at >=` the post's; quotes need `quoted_tweet.tweet_id ==` the post id; dedupe by lowercased handle, drop the author, cap at 500.
 4. Who the author sells to: one `openAi.instruct` call on the author's bio, website and post, returning `{"sellsTo": "..."}`; fallback "a B2B software product".
-5. One `{"kind":"connector","integrationSlug":"typesafe","actionSlug":"evaluate"}` per person, about 10 at once, with three questions: choice `role` (GTM or RevOps / B2B founder or exec / Engineer / Creator / Agency or consultant / Crypto or unrelated / Bot or spam), noul `potentialBuyer` ("Could this person plausibly buy, or push their company to buy, <sells to>?"), noul `genuineInterest`.
-6. Promoter check for candidates (`potentialBuyer >= 0.7`): `x.getUserPosts` `{"handle","limit":20}` (retry when it answers `fallbackErrorMessage`, 2 or 3 at once), then Jev noul `launchPromoter` and score `promoCount`. Set aside at `launchPromoter >= 0.5`, or `>= 0.4` with 20,000+ followers.
+5. `{"kind":"connector","integrationSlug":"typesafe","actionSlug":"evaluate"}` per person, about 10 at once: choice `role`, noul `potentialBuyer`, noul `genuineInterest`.
+6. Paid promoter check for likely buyers (`potentialBuyer >= 0.5`), about 6 at once with backoff: `x.getUserPosts` `{"handle","limit":20}`, reposts (`is_retweet`) apart from original posts, then Jev noul `launchPromoter` and score `promoCount`. Set aside at `launchPromoter >= 0.5`, `>= 0.4` with 20,000+ followers, or 3+ launches by other accounts reposted or quoted within a week of the post.
 7. A buyer: `potentialBuyer >= 0.7` and not set aside.
 
-Optional, on your credits: `{"kind":"tool","templateSlug":"email_waterfall"}` with `{"firstName","lastName","companyDomain"}` for each buyer.
+Optional, on your credits: `{"kind":"tool","templateSlug":"email_waterfall"}` with `{"firstName","lastName","companyDomain"}` for each buyer with a plain full name and a company website.
 
 ## Full instructions
 

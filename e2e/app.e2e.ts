@@ -32,7 +32,10 @@ test.describe('signed in on demo data', () => {
   test('People: tabs, search, the person panel and Escape', async ({ page }) => {
     await signIn(page, '/app/people');
     await expect(page.getByRole('heading', { name: 'Warmest right now' })).toBeVisible();
-    await page.getByRole('listitem').getByRole('button', { name: /mayaops/ }).click();
+    await page
+      .getByRole('listitem')
+      .getByRole('button', { name: /mayaops/ })
+      .click();
     const panel = page.getByRole('dialog');
     await expect(panel.getByText('Why they could buy')).toBeVisible();
     await expect(panel.getByRole('link', { name: 'Reply on X' })).toBeVisible();
@@ -51,7 +54,10 @@ test.describe('signed in on demo data', () => {
     await signIn(page, '/app/people?view=company');
     await expect(page.getByText('named in 10 bios')).toBeVisible();
     await page.getByRole('button', { name: 'See all 10 at @northfold' }).click();
-    await expect(page.getByRole('tab', { name: 'Warmest' })).toHaveAttribute('data-state', 'active');
+    await expect(page.getByRole('tab', { name: 'Warmest' })).toHaveAttribute(
+      'data-state',
+      'active'
+    );
     await expect(page.getByLabel('Search name, handle, bio')).toHaveValue('@northfold');
     await page.getByLabel('Search name, handle, bio').fill('');
     await page.getByRole('tab', { name: 'By company' }).click();
