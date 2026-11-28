@@ -1,5 +1,5 @@
 import { cn } from '@cargo-ai/ui/lib/utils';
-import { lurkaEye, lurkaEyes } from '@/lib/brandMark';
+import { lurkaEye, lurkaEyes, lurkaSpot } from '@/lib/brandMark';
 
 const sizes = { sm: 'size-6 rounded-md', md: 'size-8 rounded-lg' };
 
@@ -8,7 +8,7 @@ type LurkaMarkProps = {
   className?: string;
 };
 
-/** Lurka's mark: white eyes with pink pupils on a dark tile, in both themes. */
+/** Lurka's mark: white eyes on a dark tile in both themes, with a pink dot for someone spotted. */
 export const LurkaMark = ({ size = 'md', className }: LurkaMarkProps) => (
   <span
     className={cn(
@@ -26,10 +26,17 @@ export const LurkaMark = ({ size = 'md', className }: LurkaMarkProps) => (
             cx={eye.cx + lurkaEye.pupilOffsetX}
             cy={eye.cy + lurkaEye.pupilOffsetY}
             r={lurkaEye.pupilRadius}
-            className="fill-buyer"
+            className="fill-foreground dark:fill-card"
           />
         </g>
       ))}
+      <circle
+        cx={lurkaSpot.cx}
+        cy={lurkaSpot.cy}
+        r={lurkaSpot.r}
+        strokeWidth={lurkaSpot.outline}
+        className="fill-buyer stroke-foreground dark:stroke-card"
+      />
     </svg>
   </span>
 );

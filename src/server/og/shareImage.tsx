@@ -2,7 +2,7 @@ import 'server-only';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
-import { lurkaEye, lurkaEyes } from '../../lib/brandMark';
+import { lurkaEye, lurkaEyes, lurkaSpot } from '../../lib/brandMark';
 import { buildCrowd } from '../../lib/crowd';
 import { formatCount, formatShortDate } from '../../lib/format';
 import type { PostSummary } from '../../types';
@@ -50,10 +50,18 @@ const Mark = ({ size }: { size: number }) => (
           cx={eye.cx + lurkaEye.pupilOffsetX}
           cy={eye.cy + lurkaEye.pupilOffsetY}
           r={lurkaEye.pupilRadius}
-          fill={colors.buyer}
+          fill={colors.ink}
         />
       </g>
     ))}
+    <circle
+      cx={lurkaSpot.cx}
+      cy={lurkaSpot.cy}
+      r={lurkaSpot.r}
+      fill={colors.buyer}
+      stroke={colors.ink}
+      strokeWidth={lurkaSpot.outline}
+    />
   </svg>
 );
 
