@@ -22,7 +22,13 @@ export const RefreshPostButton = ({ postID }: { postID: string }) => {
       router.refresh();
     });
   return (
-    <Button variant="outline" size="sm" onClick={refresh} disabled={isPending === true}>
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={refresh}
+      disabled={isPending === true}
+      className="text-muted-foreground"
+    >
       {isPending === true ? <Spinner /> : <RefreshCwIcon aria-hidden="true" />}
       Read again
     </Button>

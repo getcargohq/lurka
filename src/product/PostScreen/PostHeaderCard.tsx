@@ -49,7 +49,7 @@ export const PostHeaderCard = ({
               @{post.authorHandle} · {formatLongDate(post.createdAt)}
             </span>
           </span>
-          <span className="ml-auto hidden text-xs text-muted-foreground sm:inline">
+          <span className="ml-auto hidden text-xs text-faint sm:inline">
             {describeReadAge(judgedAt, now)}
           </span>
           <RefreshPostButton postID={post.postID} />

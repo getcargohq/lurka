@@ -30,7 +30,9 @@ export function checkProfileMatchesCompany(profileCompany: string, company: Comp
   const named = normalize(company.name);
   const domainRoot = normalize(company.domain.split('.')[0]);
   const candidates = [named, domainRoot].filter((candidate) => candidate.length >= 3);
-  return candidates.some((candidate) => found.includes(candidate) || candidate.includes(found));
+  return candidates.some(
+    (candidate) => found.includes(candidate) === true || candidate.includes(found) === true
+  );
 }
 
 const zodProfile = z.object({
