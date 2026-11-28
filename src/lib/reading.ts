@@ -10,7 +10,7 @@ import { getPublicRole } from './paraphrase';
 import { publicConfig } from './realreachConfig';
 
 /** The feed keeps this many lines. */
-const feedLength = 4;
+export const feedLength = 4;
 
 /** One line of the live feed: what Jev made of someone, in words that never identify them. */
 export function describeFeedItem(person: JudgedPerson): FeedItem {
@@ -39,7 +39,7 @@ export const feedLabels: Record<FeedItem['verdict'], string> = {
   couldBuy: 'Could buy',
   creator: 'Creator',
   setAside: 'Set aside',
-  other: 'Other'
+  other: 'Not a fit'
 };
 
 export type ReadingStep = {

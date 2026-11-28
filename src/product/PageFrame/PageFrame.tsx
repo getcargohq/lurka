@@ -1,5 +1,5 @@
 import { SidebarTrigger } from '@cargo-ai/ui/primitives/sidebar';
-import { ChevronLeftIcon } from 'lucide-react';
+import { ArrowLeftIcon } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -39,7 +39,7 @@ export const PageFrame = ({
             href={back.href}
             className="inline-flex w-fit items-center gap-1 rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
-            <ChevronLeftIcon className="size-4" aria-hidden="true" />
+            <ArrowLeftIcon className="size-4" aria-hidden="true" />
             {back.label}
           </Link>
         ) : null}

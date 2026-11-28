@@ -5,6 +5,7 @@ import type {
   PostAnalysis,
   PostCard,
   PostSummary,
+  Role,
   XPost
 } from '../types';
 import { compareInOrder } from './compare';
@@ -61,6 +62,16 @@ export function rankBuyers(people: JudgedPerson[]): JudgedPerson[] {
     );
 }
 
+/** Roles that name a buyer on their own. Anyone else in the buyers list is there for their company. */
+const buyerRoles: Role[] = ['gtm', 'executive'];
+
+/** A buyer's role as their row shows it: never a group like "Engineers" in a list of buyers. */
+export function getPreviewRole(person: JudgedPerson): string {
+  const role = getPublicRole(person.title, person.judgement.role);
+  if (buyerRoles.includes(person.judgement.role) === true) return role;
+  return role === person.title ? role : 'Works at a matching company';
+}
+
 /**
  * The blurred rows of a public answer, from ranked buyers and the paraphrases written for
  * them (by the same index). A missing paraphrase says how they engaged instead.
@@ -72,7 +83,7 @@ export function buildPreviews(rankedBuyers: JudgedPerson[], paraphrases: string[
     const text = engagement !== undefined ? engagement.text : '';
     const paraphrase = paraphrases[index];
     return {
-      role: getPublicRole(person.title, person.judgement.role),
+      role: getPreviewRole(person),
       kind,
       said:
         paraphrase !== undefined && paraphrase !== ''

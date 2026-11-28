@@ -11,22 +11,15 @@ import { Item } from '@cargo-ai/ui/primitives/item';
 import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
 import { useState } from 'react';
 import { describeCompanySource } from '@/lib/board';
-import { formatCount, getToneIndex } from '@/lib/format';
+import { formatCount } from '@/lib/format';
 import { getRoleGroupLabel } from '@/lib/roles';
+import { CompanyMark } from '@/product/CompanyMark';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import { WarmthMeter } from '@/product/WarmthMeter';
 import type { CompanyGroup } from '@/types';
 
 const columns = '20px minmax(0, 1fr) 96px 150px 112px';
 const shownPeople = 3;
-const tones = [
-  'bg-avatar-2',
-  'bg-avatar-1',
-  'bg-avatar-4',
-  'bg-avatar-3',
-  'bg-avatar-8',
-  'bg-avatar-7'
-];
 const kindLabels = { reply: 'Replied', quote: 'Quoted', repost: 'Reposted' } as const;
 
 type CompanyListProps = {
@@ -90,15 +83,7 @@ export const CompanyList = ({
                     <ChevronRightIcon className="size-4 text-muted-foreground" aria-hidden="true" />
                   )}
                   <span className="flex min-w-0 flex-1 items-center gap-3">
-                    <span
-                      className={cn(
-                        'grid size-8 shrink-0 place-items-center rounded-lg text-sm font-bold text-primary-foreground',
-                        tones[getToneIndex(company.key, tones.length)]
-                      )}
-                      aria-hidden="true"
-                    >
-                      {company.name.replace(/^@/, '').charAt(0).toUpperCase()}
-                    </span>
+                    <CompanyMark name={company.name} domain={company.domain} seed={company.key} />
                     <span className="flex min-w-0 flex-col leading-snug">
                       <b className="text-sm font-semibold">{company.name}</b>
                       <span className="truncate text-xs text-muted-foreground">

@@ -39,7 +39,7 @@ export const PublicAnswer = ({
   return (
     <>
       <section className="mx-auto grid max-w-6xl items-start gap-6 px-4.5 pt-1 pb-32 md:grid-cols-2 md:gap-10 md:px-8 md:pt-6 md:pb-12">
-        <div className="flex flex-col gap-3.5 md:gap-5">
+        <div className="flex min-w-0 flex-col gap-3.5 md:gap-5">
           <a
             href={unlockHref}
             className="hidden h-7.5 w-fit items-center gap-2 rounded-full border bg-card py-0.5 pr-3 pl-0.5 text-xs font-medium md:inline-flex"
@@ -78,6 +78,8 @@ export const PublicAnswer = ({
             </span>
           </div>
           <ShareActions shareURL={shareURL} shareText={shareText} className="hidden md:flex" />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
           <div className="dark flex flex-col gap-3.5 rounded-3xl bg-background p-3.5 md:p-5">
             <Crowd breakdown={breakdown} columns={20} />
             <dl className="grid grid-cols-3 gap-2 md:grid-cols-4">
@@ -100,38 +102,38 @@ export const PublicAnswer = ({
               </span>
             </dl>
           </div>
+          <section
+            aria-labelledby="buyers-heading"
+            className="flex flex-col overflow-hidden rounded-2xl border bg-card"
+          >
+            <div className="flex h-12 items-center justify-between border-b px-4">
+              <h2 id="buyers-heading" className="text-sm font-semibold">
+                The {formatCount(breakdown.couldBuy)} who could buy
+              </h2>
+              <span className="text-xs text-muted-foreground">Most engaged first</span>
+            </div>
+            <ul>
+              {summary.previews.map((preview, index) => (
+                <BlurredBuyerRow
+                  key={`${preview.role}-${preview.said}`}
+                  preview={preview}
+                  index={index}
+                />
+              ))}
+            </ul>
+            <div className="flex flex-col items-center gap-2.5 bg-background px-4 pt-4.5 pb-5 text-center">
+              {hidden > 0 ? (
+                <span className="text-sm text-secondary-foreground">
+                  + {formatCount(hidden)} more, with who they are and how to reach them
+                </span>
+              ) : null}
+              <Button asChild size="lg" className="hidden w-full md:inline-flex">
+                <a href={unlockHref}>See who they are, free</a>
+              </Button>
+              <SignInNote />
+            </div>
+          </section>
         </div>
-        <section
-          aria-labelledby="buyers-heading"
-          className="flex flex-col overflow-hidden rounded-2xl border bg-card"
-        >
-          <div className="flex h-12 items-center justify-between border-b px-4">
-            <h2 id="buyers-heading" className="text-sm font-semibold">
-              The {formatCount(breakdown.couldBuy)} who could buy
-            </h2>
-            <span className="text-xs text-muted-foreground">Most engaged first</span>
-          </div>
-          <ul>
-            {summary.previews.map((preview, index) => (
-              <BlurredBuyerRow
-                key={`${preview.role}-${preview.said}`}
-                preview={preview}
-                index={index}
-              />
-            ))}
-          </ul>
-          <div className="flex flex-col items-center gap-2.5 bg-background px-4 pt-4.5 pb-5 text-center">
-            {hidden > 0 ? (
-              <span className="text-sm text-secondary-foreground">
-                + {formatCount(hidden)} more, with who they are and how to reach them
-              </span>
-            ) : null}
-            <Button asChild size="lg" className="hidden w-full md:inline-flex">
-              <a href={unlockHref}>See who they are, free</a>
-            </Button>
-            <SignInNote />
-          </div>
-        </section>
       </section>
       <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col gap-2 border-t bg-background px-4.5 pt-3 pb-6 md:hidden">
         <Button asChild size="lg" className="w-full">

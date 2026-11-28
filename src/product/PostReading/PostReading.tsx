@@ -2,7 +2,7 @@ import { cn } from '@cargo-ai/ui/lib/utils';
 import { Skeleton } from '@cargo-ai/ui/primitives/skeleton';
 import { CheckIcon } from 'lucide-react';
 import { formatCount } from '@/lib/format';
-import { feedLabels, getReadingSteps, getReadShare } from '@/lib/reading';
+import { feedLabels, feedLength, getReadingSteps, getReadShare } from '@/lib/reading';
 import { TypeSafeName } from '@/product/Brand';
 import { Crowd, CrowdLegend } from '@/product/Crowd';
 import { PostCard } from '@/product/PostCard';
@@ -140,6 +140,7 @@ const verdictClasses: Record<FeedItem['verdict'], string> = {
   other: 'text-muted-foreground'
 };
 
+/** Always as tall as a full feed, so the card keeps its height while lines arrive. */
 const Feed = ({ items }: { items: FeedItem[] }) => (
   <ul className="flex flex-col gap-1.5" aria-label="Latest people sorted">
     {items.map((item, index) => (
@@ -148,7 +149,6 @@ const Feed = ({ items }: { items: FeedItem[] }) => (
         key={`${index}-${item.description}`}
         className="flex animate-in items-center gap-2.5 rounded-xl border bg-card px-3 py-2.5 text-sm fade-in"
       >
-        <span className="size-6.5 shrink-0 rounded-full bg-muted" aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate text-secondary-foreground">
           {item.description}
         </span>
@@ -158,8 +158,17 @@ const Feed = ({ items }: { items: FeedItem[] }) => (
       </li>
     ))}
     <li className="flex items-center gap-2.5 rounded-xl border bg-card px-3 py-2.5 text-sm opacity-45">
-      <span className="size-6.5 shrink-0 rounded-full bg-muted" aria-hidden="true" />
       <span className="text-secondary-foreground">Reading…</span>
     </li>
+    {Array.from({ length: feedLength - items.length }, (_, index) => (
+      <li
+        // biome-ignore lint/suspicious/noArrayIndexKey: empty slots have nothing else to key on
+        key={`slot-${index}`}
+        className="flex items-center gap-2.5 rounded-xl border border-dashed px-3 py-2.5 text-sm opacity-30"
+        aria-hidden="true"
+      >
+        <span>&nbsp;</span>
+      </li>
+    ))}
   </ul>
 );

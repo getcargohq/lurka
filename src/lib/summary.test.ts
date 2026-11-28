@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { buildCrowd } from './crowd';
 import { buildPeopleCSV } from './csv';
-import { buildPreviews, countBreakdown, describeSellsTo, rankBuyers, toSummary } from './summary';
+import {
+  buildPreviews,
+  countBreakdown,
+  describeSellsTo,
+  getPreviewRole,
+  rankBuyers,
+  toSummary
+} from './summary';
 import { buildPerson } from './testFixtures';
 
 const people = [
@@ -137,5 +144,21 @@ describe('the spreadsheet', () => {
       null
     );
     expect(csv.split('\n')[1].startsWith('"\'=HYPERLINK(""x"")"')).toBe(true);
+  });
+});
+
+describe('getPreviewRole', () => {
+  const judgement = { roleConfidence: 0.9, buyerScore: 0.9, genuineInterest: 0.8 };
+
+  it('keeps a buyer role as it is', () => {
+    expect(getPreviewRole(buildPerson('a', { title: 'RevOps lead' }))).toBe('RevOps lead');
+  });
+
+  it('never calls a buyer by a group like Engineers', () => {
+    const person = buildPerson('b', {
+      title: 'building cool stuff at @acme',
+      judgement: { ...judgement, role: 'engineer' }
+    });
+    expect(getPreviewRole(person)).toBe('Works at a matching company');
   });
 });

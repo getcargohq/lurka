@@ -24,8 +24,8 @@ const dotClasses: Record<'dark' | 'light', Record<CrowdDot, string>> = {
   },
   light: {
     buyer: 'bg-buyer',
-    person: 'bg-foreground/15',
-    setAside: 'bg-muted',
+    person: 'bg-foreground/30',
+    setAside: 'bg-foreground/5',
     unread: 'ring-1 ring-inset ring-border'
   }
 };

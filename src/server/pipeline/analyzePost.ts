@@ -1,6 +1,7 @@
 import { checkIsBuyer, checkIsPromoterCandidate } from '../../lib/buyerRule';
 import { extractCompany, getTitle } from '../../lib/company';
 import { createLimiter, mapWithConcurrency } from '../../lib/concurrency';
+import { getHouseHandles, isHouseAccount } from '../../lib/houseAccounts';
 import { describePost } from '../../lib/jev';
 import { notChecked } from '../../lib/promoter';
 import { addFeedItem, describeFeedItem } from '../../lib/reading';
@@ -52,7 +53,11 @@ export async function analyzePost(
   });
   const { post } = engagement;
   progress.stage = 'sorting';
-  progress.peopleCount = engagement.people.length;
+  const houseHandles = getHouseHandles(post.author);
+  const crowd = engagement.people.filter(
+    (engager) => isHouseAccount(houseHandles, engager.user.handle) === false
+  );
+  progress.peopleCount = crowd.length;
   report();
   const sellsTo =
     options.sellsTo !== null && options.sellsTo.trim() !== ''
@@ -71,7 +76,7 @@ export async function analyzePost(
   };
 
   const pending = await mapWithConcurrency(
-    engagement.people,
+    crowd,
     judgeConfig.concurrency,
     async (engager): Promise<Promise<JudgedPerson>> => {
       const judgement = await judgePerson(dependencies, engager, sellsTo, postDescription);
