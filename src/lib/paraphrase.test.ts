@@ -29,6 +29,9 @@ describe('paraphrases for public pages', () => {
   it('shows a plain title or the group Jev chose, never a company', () => {
     expect(getPublicRole('RevOps lead', 'gtm')).toBe('RevOps lead');
     expect(getPublicRole('Head of Growth at a 40 person startup', 'gtm')).toBe('GTM and RevOps');
+    expect(getPublicRole('CEO Acme', 'executive')).toBe('B2B execs');
+    expect(getPublicRole('🌍 Implement A.I', 'agency')).toBe('Agencies');
+    expect(getPublicRole('VP Sales', 'gtm')).toBe('VP Sales');
     expect(getPublicRole('', 'executive')).toBe('B2B execs');
   });
 

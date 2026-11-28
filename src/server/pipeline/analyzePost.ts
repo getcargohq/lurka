@@ -45,9 +45,12 @@ export async function analyzePost(
     if (options.onProgress !== undefined) options.onProgress({ ...progress });
   };
   report();
-  const engagement = await fetchEngagement(dependencies, postID);
+  // The post shows as soon as it is read: the three lists after it take up to a minute.
+  const engagement = await fetchEngagement(dependencies, postID, (read) => {
+    if (options.onPost !== undefined) options.onPost(buildPostCard(read));
+    report();
+  });
   const { post } = engagement;
-  if (options.onPost !== undefined) options.onPost(buildPostCard(post));
   progress.stage = 'sorting';
   progress.peopleCount = engagement.people.length;
   report();

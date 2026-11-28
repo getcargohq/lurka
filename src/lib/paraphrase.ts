@@ -86,12 +86,66 @@ export function describeWithoutWords(kind: EngagementKind, text: string): string
   return text !== '' ? 'Replied with a comment' : 'Replied';
 }
 
+/** Words a public role may be made of: job words only, so a title never names a company. */
+const roleWords = [
+  'account',
+  'advisor',
+  'angel',
+  'b2b',
+  'bdr',
+  'ceo',
+  'cfo',
+  'chief',
+  'co',
+  'coo',
+  'cro',
+  'cto',
+  'demand',
+  'designer',
+  'developer',
+  'director',
+  'engineer',
+  'engineering',
+  'executive',
+  'gen',
+  'gtm',
+  'growth',
+  'head',
+  'lead',
+  'leader',
+  'manager',
+  'marketer',
+  'marketing',
+  'of',
+  'ops',
+  'operations',
+  'owner',
+  'partner',
+  'partnerships',
+  'president',
+  'product',
+  'revenue',
+  'revops',
+  'sales',
+  'sdr',
+  'senior',
+  'svp',
+  'vp',
+  'yc',
+  'and'
+];
+
 /**
- * The role a public page shows: the bio's title when it is short and plain, else the group
- * Jev put them in. Never a company: titles are cut before the @ or "at" that names one.
+ * The role a public page shows: the bio's title when every word of it is a job word, else the
+ * group Jev put them in. A title like "CEO Acme" falls back, so a company is never named.
  */
 export function getPublicRole(title: string, role: Role): string {
-  const isPlain = title !== '' && title.length <= 28 && /[@\d]|https?:/.test(title) === false;
+  const words = title.toLowerCase().match(/[a-z]+/g);
+  const isPlain =
+    words !== null &&
+    title.length <= 28 &&
+    /^[\p{L}\s,&/-]+$/u.test(title) === true &&
+    words.every((word) => roleWords.includes(word));
   return isPlain === true ? title : getRoleGroupLabel(role);
 }
 

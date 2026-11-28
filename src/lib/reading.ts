@@ -60,7 +60,8 @@ export function getReadingSteps(progress: ReadProgress | null): ReadingStep[] {
   const people = progress !== null ? progress.peopleCount : 0;
   return [
     {
-      label: 'Collected replies, reposts and quotes',
+      label:
+        at > 0 ? 'Collected replies, reposts and quotes' : 'Collecting replies, reposts and quotes',
       state: stateOf(0),
       note: at > 0 ? `${people} people` : ''
     },

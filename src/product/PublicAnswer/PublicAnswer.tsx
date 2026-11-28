@@ -52,9 +52,11 @@ export const PublicAnswer = ({
           </a>
           <PostCard post={post} now={now} isShort className="hidden md:flex" />
           <span className="flex items-center gap-2 text-xs text-muted-foreground md:hidden">
-            <PersonAvatar name={post.authorName} seed={post.authorHandle} size="sm" isInk />@
-            {post.authorHandle} ·{' '}
-            <span className="tabular-nums">{formatCount(post.viewCount)}</span> views
+            <PersonAvatar name={post.authorName} seed={post.authorHandle} size="sm" isInk />
+            <span>
+              @{post.authorHandle} ·{' '}
+              <span className="tabular-nums">{formatCount(post.viewCount)}</span> views
+            </span>
           </span>
           <h1 className="text-4xl leading-none font-semibold tracking-tighter md:text-6xl">
             <span className="tabular-nums">{formatCount(counts.people)}</span> engaged.

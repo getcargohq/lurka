@@ -19,9 +19,11 @@ export const postNotReadableMessage =
  */
 export async function fetchEngagement(
   dependencies: PipelineDependencies,
-  postID: string
+  postID: string,
+  onPost: (post: XPost) => void
 ): Promise<PostEngagement> {
   const post = await fetchPost(dependencies, postID);
+  onPost(post);
   const [rawReposters, rawReplies, rawQuotes] = await Promise.all([
     fetchList(dependencies, 'getRetweeters', postID, post.repostCount),
     fetchList(dependencies, 'getPostComments', postID, post.replyCount),
