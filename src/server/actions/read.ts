@@ -4,7 +4,7 @@ import { parsePostID } from '../../lib/postURL';
 import { postURLBody, sellsToBody } from '../../lib/validators';
 import type { ServerActionResult } from '../../types';
 import { startPublicRead } from '../data/publicResults';
-import { startWorkspaceRead } from '../data/workspaceData';
+import { sendPostBuyersToCRM, startWorkspaceRead } from '../data/workspaceData';
 import { describeActionError } from './describeActionError';
 import { parseActionInput } from './parseActionInput';
 
@@ -46,6 +46,17 @@ export async function unlockBuyers(
   try {
     await startWorkspaceRead(postID.data, parsedSellsTo.input !== '' ? parsedSellsTo.input : null);
     return postID;
+  } catch (error) {
+    return { isOk: false, message: describeActionError(error) };
+  }
+}
+
+/** Sends a post's buyers with a work email to the workspace's CRM. Answers how many were added. */
+export async function sendToCRM(input: unknown): Promise<ServerActionResult<number>> {
+  const postID = readPostID(input);
+  if (postID.isOk === false) return postID;
+  try {
+    return { isOk: true, data: await sendPostBuyersToCRM(postID.data) };
   } catch (error) {
     return { isOk: false, message: describeActionError(error) };
   }

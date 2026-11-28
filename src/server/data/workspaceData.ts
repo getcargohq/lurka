@@ -18,6 +18,7 @@ import { runEnrichment, runPipeline } from '../pipeline/runInWorkspace';
 import { getResultStore } from '../store/fileResultStore';
 import { buildExampleAnalysis, examplePostID, exampleReadPost } from './demo/fixture';
 import { readReadPosts, rememberReadPost } from './live/appMeta';
+import { findCRMConnection, sendBuyersToCRM } from './live/crmContacts';
 import { readEngagers, writeEngagers } from './live/engagerRecords';
 import { readPublicAnalysis } from './publicResults';
 import { canStartRun, describeRunError } from './runState';
@@ -184,4 +185,28 @@ async function unlockPublicAnalysis(
   onProgress({ stage: 'emails', peopleCount, judgedCount: peopleCount });
   const people = await runEnrichment(api, analysis.people);
   return { ...analysis, people };
+}
+
+/** The CRM buyers can be sent to, by name, or null when none is connected. Demo has HubSpot. */
+export async function getCRMName(): Promise<string | null> {
+  const workspace = await openWorkspace();
+  if (workspace.outcome === 'demo') return 'HubSpot';
+  const connection = await findCRMConnection(workspace.api);
+  if (connection === null) return null;
+  return connection.integrationSlug === 'hubspot' ? 'HubSpot' : 'Salesforce';
+}
+
+/** Sends a read's buyers with a work email to the CRM. Answers how many were added. */
+export async function sendPostBuyersToCRM(postID: string): Promise<number> {
+  const result = await getWorkspaceResult(postID);
+  if (result.outcome !== 'done') return 0;
+  const workspace = await openWorkspace();
+  if (workspace.outcome === 'demo') {
+    return result.analysis.people.filter(
+      (person) => person.isBuyer === true && person.email !== null
+    ).length;
+  }
+  const connection = await findCRMConnection(workspace.api);
+  if (connection === null) throw new Error('No CRM is connected to this workspace.');
+  return sendBuyersToCRM(workspace.api, connection, result.analysis.people);
 }
