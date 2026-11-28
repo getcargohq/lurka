@@ -14,7 +14,7 @@ export default defineConfig({
     baseURL,
     trace: 'off'
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } } }],
   webServer: {
     command: `npm run build && npm start -- --port ${port}`,
     url: baseURL,
