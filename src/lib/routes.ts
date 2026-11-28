@@ -25,9 +25,12 @@ export function buildResultPath(postID: string): string {
   return `/p/${encodeURIComponent(postID)}`;
 }
 
-/** Where a sign-in link goes: on demo data nobody signs in, so it returns straight there. */
+/** Where a sign-in link goes: on demo data nobody signs in, so a cookie stands in for it. */
 export function chooseSignInPath(isDemo: boolean, returnTo: string): string {
-  return isDemo === true
-    ? `${readReturnPath(returnTo)}${readReturnPath(returnTo).includes('?') === true ? '&' : '?'}demoSignedIn=1`
-    : buildSignInPath(returnTo);
+  if (isDemo === false) return buildSignInPath(returnTo);
+  return `/demo/sign-in?returnTo=${encodeURIComponent(readReturnPath(returnTo))}`;
+}
+
+export function chooseSignOutPath(isDemo: boolean): string {
+  return isDemo === true ? '/demo/sign-out' : '/auth/logout';
 }
