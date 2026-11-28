@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import type { ResultStore } from './resultStore.types';
 
-function getCacheFolder(): string {
+export function getCacheFolder(): string {
   const folder = process.env.REALREACH_CACHE_DIR;
   return folder !== undefined && folder !== '' ? folder : join(process.cwd(), '.cache');
 }

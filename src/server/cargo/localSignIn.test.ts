@@ -1,0 +1,81 @@
+import { NextRequest } from 'next/server';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getLocalSignInToken, handleLocalSignIn, hasLocalSession } from './localSignIn';
+
+function setEnvironment(values: Record<string, string>) {
+  for (const [name, value] of Object.entries(values)) vi.stubEnv(name, value);
+}
+
+function getResponse(response: Response | undefined): Response {
+  if (response === undefined) throw new Error('Expected a response');
+  return response;
+}
+
+const localEnvironment = {
+  REALREACH_LOCAL_SIGN_IN: 'true',
+  NODE_ENV: 'development',
+  APP_BASE_URL: 'http://localhost:3100',
+  CARGO_API_TOKEN: 'token'
+};
+
+describe('local sign-in', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('acts with the API token when asked for, in development, on localhost', () => {
+    setEnvironment(localEnvironment);
+    expect(getLocalSignInToken()).toBe('token');
+  });
+
+  it('stays off unless asked for', () => {
+    setEnvironment({ ...localEnvironment, REALREACH_LOCAL_SIGN_IN: 'false' });
+    expect(getLocalSignInToken()).toBeUndefined();
+  });
+
+  it('stays off in a production build', () => {
+    setEnvironment({ ...localEnvironment, NODE_ENV: 'production' });
+    expect(getLocalSignInToken()).toBeUndefined();
+  });
+
+  it('stays off when the app is served anywhere but this machine', () => {
+    setEnvironment({ ...localEnvironment, APP_BASE_URL: 'https://realreach.example.com' });
+    expect(getLocalSignInToken()).toBeUndefined();
+  });
+
+  it('counts a session only on a request made to this machine', () => {
+    setEnvironment(localEnvironment);
+    expect(hasLocalSession('1', 'http://localhost:3100')).toBe(true);
+    expect(hasLocalSession('1', 'http://realreach.example.com')).toBe(false);
+    expect(hasLocalSession(undefined, 'http://localhost:3100')).toBe(false);
+  });
+
+  it('signs in with a cookie and returns only to a path of this app', () => {
+    const response = getResponse(
+      handleLocalSignIn(
+        new NextRequest('http://localhost:3100/auth/login?returnTo=https://evil.example.com')
+      )
+    );
+    expect(response.headers.get('location')).toBe('http://localhost:3100/');
+    expect(response.headers.getSetCookie()).toEqual([
+      expect.stringMatching(/^realreach-local-session=1;/)
+    ]);
+  });
+
+  it('signs out and forgets the workspace picked', () => {
+    const response = getResponse(
+      handleLocalSignIn(new NextRequest('http://localhost:3100/auth/logout'))
+    );
+    expect(response.headers.getSetCookie()).toEqual([
+      expect.stringMatching(/^realreach-local-session=; .*Max-Age=0/),
+      expect.stringMatching(/^realreach-workspace=; .*Max-Age=0/)
+    ]);
+  });
+
+  it('answers 404 for the routes only Cargo calls', () => {
+    const response = getResponse(
+      handleLocalSignIn(new NextRequest('http://localhost:3100/auth/client.json'))
+    );
+    expect(response.status).toBe(404);
+  });
+});

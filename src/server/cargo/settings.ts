@@ -31,7 +31,8 @@ export function getCargoAuthIssuer(): string | undefined {
 
 /**
  * `CARGO_API_TOKEN`: the one shared credential, for the hosted workspace that reads posts for
- * public answers. Never used for anyone signed in, and never to show a name.
+ * public answers. Never used for anyone signed in, and never to show a name, except by local
+ * sign-in in development (localSignIn.ts).
  */
 export function getHostedToken(): string | undefined {
   return getOptional('CARGO_API_TOKEN');

@@ -1,6 +1,7 @@
 import { SESSION_COOKIE } from '@cargo-ai/auth';
 import { type NextRequest, NextResponse } from 'next/server';
 import { getCargoAuth } from '@/server/cargo/auth';
+import { getLocalSignInToken, handleLocalSignIn } from '@/server/cargo/localSignIn';
 import { workspaceCookie } from '@/server/cargo/workspaceCookie';
 import { isDemo } from '@/server/mode';
 import { requestPathHeader } from '@/server/requestPath';
@@ -18,6 +19,12 @@ import { requestPathHeader } from '@/server/requestPath';
 export async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(requestPathHeader, `${request.nextUrl.pathname}${request.nextUrl.search}`);
+  if (isDemo() === false && getLocalSignInToken() !== undefined) {
+    const localResponse = handleLocalSignIn(request);
+    if (localResponse !== undefined) return localResponse;
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
+
   const auth = getCargoAuth();
   if (isDemo() === true || auth === undefined) {
     return NextResponse.next({ request: { headers: requestHeaders } });

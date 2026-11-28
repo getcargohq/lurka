@@ -28,7 +28,13 @@ export const OnboardingScreen = ({ firstName, returnTo, signInHref }: Onboarding
   const pickWorkspace = useCallback(
     async (workspaceUuid: string) => {
       setError(undefined);
-      const chosen = await chooseWorkspace(workspaceUuid);
+      const chosen = await chooseWorkspace(workspaceUuid).catch(() => ({
+        outcome: 'failed' as const
+      }));
+      if (chosen.outcome === 'failed') {
+        setError('Cargo did not answer. Pick the workspace again.');
+        return;
+      }
       if (chosen.outcome === 'refused') {
         setError('Cargo did not open this workspace for you. Pick another one.');
         return;

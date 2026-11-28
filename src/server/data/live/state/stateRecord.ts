@@ -2,6 +2,7 @@ import 'server-only';
 import type { Api } from '@cargo-ai/api';
 import { z } from 'zod';
 import type { StateRecord } from '../../../../types';
+import { getAppMetaStore } from '../appMetaStore';
 
 const stateRecordKey = 'project';
 
@@ -18,12 +19,12 @@ type StoredState = {
 const zodStateRecord = z.object({ stateUuid: z.string().min(1), version: z.string().catch('') });
 
 export async function getStateRecord(api: Api): Promise<StateRecord | null> {
-  const parsed = zodStateRecord.safeParse(await api.oauth.meta.get(stateRecordKey));
+  const parsed = zodStateRecord.safeParse(await getAppMetaStore(api).get(stateRecordKey));
   return parsed.success === true ? parsed.data : null;
 }
 
 export function writeStateRecord(api: Api, record: StateRecord): Promise<void> {
-  return api.oauth.meta.set({ key: stateRecordKey, value: record });
+  return getAppMetaStore(api).set(stateRecordKey, record);
 }
 
 function checkHasStateMarker(contents: Record<string, unknown>): boolean {

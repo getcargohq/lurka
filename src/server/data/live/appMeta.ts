@@ -2,6 +2,7 @@ import 'server-only';
 import type { Api } from '@cargo-ai/api';
 import { z } from 'zod';
 import type { ReadPost } from '../../../types';
+import { getAppMetaStore } from './appMetaStore';
 
 /** The signed-in list of posts, kept in the Cargo app meta, as Tiltly keeps its settings. */
 const postsKey = 'posts';
@@ -32,7 +33,7 @@ export async function getReadPosts(api: Api): Promise<ReadPost[]> {
   const stored = z
     .object({ posts: z.array(z.unknown()) })
     .catch({ posts: [] })
-    .parse(await api.oauth.meta.get(postsKey));
+    .parse(await getAppMetaStore(api).get(postsKey));
   return stored.posts.flatMap((value) => {
     const parsed = zodReadPost.safeParse(value);
     return parsed.success === true ? [parsed.data] : [];
@@ -49,5 +50,5 @@ export function addReadPost(posts: ReadPost[], added: ReadPost): ReadPost[] {
 
 export async function rememberReadPost(api: Api, added: ReadPost): Promise<void> {
   const posts = addReadPost(await getReadPosts(api), added);
-  await api.oauth.meta.set({ key: postsKey, value: { posts } });
+  await getAppMetaStore(api).set(postsKey, { posts });
 }
