@@ -1,9 +1,0 @@
-import { CopyButton } from '@/product/CopyButton';
-
-/** The one line to give an agent, with a copy button. */
-export const AgentLine = ({ line }: { line: string }) => (
-  <div className="flex w-full flex-col gap-3 rounded-xl border bg-muted p-3 sm:flex-row sm:items-center">
-    <code className="min-w-0 flex-1 font-mono text-sm break-all">{line}</code>
-    <CopyButton text={line} label="Copy" />
-  </div>
-);
