@@ -83,9 +83,15 @@ const rawElementNames = new Set([
   'hr'
 ]);
 
-export function readKitColorNames(kitStylesheet: string): Set<string> {
-  const themeBlock = kitStylesheet.match(/@theme inline \{([\s\S]*?)\n\}/)?.[1] ?? '';
-  const names = [...themeBlock.matchAll(/--color-([a-z0-9-]+):/g)].map((match) => match[1] ?? '');
+/**
+ * The color names a class may use: the kit's, plus the app's own product tokens, which
+ * `checkStylesheet` limits to the buyer and avatar namespaces.
+ */
+export function readKitColorNames(kitStylesheet: string, appStylesheet = ''): Set<string> {
+  const names = [kitStylesheet, appStylesheet].flatMap((stylesheet) => {
+    const themeBlock = stylesheet.match(/@theme inline \{([\s\S]*?)\n\}/)?.[1] ?? '';
+    return [...themeBlock.matchAll(/--color-([a-z0-9-]+):/g)].map((match) => match[1] ?? '');
+  });
   return new Set([...names, 'transparent', 'current', 'inherit']);
 }
 
@@ -212,6 +218,12 @@ const allowedStylesheetLinePatterns = [
   /^--(sidebar-)?primary(-foreground)?: var\(--brand(-foreground)?\);$/,
   // An app may recolour the kit's brand, as Olna turns it black and white.
   /^--brand(-foreground|-text)?: #[0-9a-f]{6};$/,
+  // Product tokens with one meaning each: pink is buyers, avatars carry white initials.
+  /^@theme inline \{$/,
+  /^--(buyer|avatar)[a-z0-9-]*: #([0-9a-f]{6}|[0-9a-f]{8});$/,
+  /^--color-(buyer|avatar)[a-z0-9-]*: var\(--(buyer|avatar)[a-z0-9-]*\);$/,
+  /^--shadow-buyer-glow: 0 0 \d+px var\(--buyer-glow\);$/,
+  /^\/\*.*\*\/$/,
   /^\}$/
 ];
 

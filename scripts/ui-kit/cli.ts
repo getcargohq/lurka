@@ -15,7 +15,8 @@ function listFiles(directory: string): string[] {
 }
 
 const kitColorNames = readKitColorNames(
-  readFileSync(join(projectRoot, 'node_modules/@cargo-ai/ui/build/styles.css'), 'utf8')
+  readFileSync(join(projectRoot, 'node_modules/@cargo-ai/ui/build/styles.css'), 'utf8'),
+  readFileSync(join(sourceRoot, 'app/globals.css'), 'utf8')
 );
 
 const violations: Violation[] = listFiles(sourceRoot).flatMap((path) => {

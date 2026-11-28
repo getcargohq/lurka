@@ -174,4 +174,33 @@ describe('stylesheets', () => {
       6
     ]);
   });
+
+  it('allows the buyer and avatar tokens, and nothing else of the app', () => {
+    const stylesheetText = [
+      '@theme inline {',
+      '  --color-buyer: var(--buyer);',
+      '  --color-avatar-1: var(--avatar-1);',
+      '  --shadow-buyer-glow: 0 0 10px var(--buyer-glow);',
+      '  --color-surface: var(--surface);',
+      '}',
+      '@layer base {',
+      '  :root {',
+      '    /* pink means buyers */',
+      '    --buyer: #ff5ca8;',
+      '    --buyer-glow: #ff5ca880;',
+      '    --surface: #ffffff;',
+      '  }',
+      '}'
+    ].join('\n');
+
+    expect(checkStylesheet('src/app/globals.css', stylesheetText).map(({ line }) => line)).toEqual([
+      5, 12
+    ]);
+  });
+
+  it('lets classes use the color tokens the app declares', () => {
+    const names = readKitColorNames('', '@theme inline {\n  --color-buyer: var(--buyer);\n}');
+    expect(names.has('buyer')).toBe(true);
+    expect(names.has('surface')).toBe(false);
+  });
 });

@@ -7,11 +7,44 @@
 @import "tailwindcss";
 @import "@cargo-ai/ui/styles.css";
 
+/* Black means action, so the brand is ink. Pink means buyers and nothing else. */
+@theme inline {
+  --color-buyer: var(--buyer);
+  --color-buyer-text: var(--buyer-text);
+  --color-buyer-subtle: var(--buyer-subtle);
+  --color-buyer-border: var(--buyer-border);
+  --color-buyer-track: var(--buyer-track);
+  --color-avatar-1: var(--avatar-1);
+  --color-avatar-2: var(--avatar-2);
+  --color-avatar-3: var(--avatar-3);
+  --color-avatar-4: var(--avatar-4);
+  --color-avatar-5: var(--avatar-5);
+  --color-avatar-6: var(--avatar-6);
+  --color-avatar-7: var(--avatar-7);
+  --color-avatar-8: var(--avatar-8);
+  --shadow-buyer-glow: 0 0 10px var(--buyer-glow);
+}
+
 @layer base {
   :root {
     --brand: #111113;
     --brand-foreground: #fafafa;
     --brand-text: #111113;
+    --buyer: #ff5ca8;
+    --buyer-text: #db2777;
+    --buyer-subtle: #fdf2f8;
+    --buyer-border: #f9d0e3;
+    --buyer-track: #efe9ec;
+    --buyer-glow: #ff5ca880;
+    /* White initials stay above 4.5:1 on every one of these. */
+    --avatar-1: #be185d;
+    --avatar-2: #3f3f46;
+    --avatar-3: #9d174d;
+    --avatar-4: #52525b;
+    --avatar-5: #c2185b;
+    --avatar-6: #71717a;
+    --avatar-7: #831843;
+    --avatar-8: #27272a;
   }
   .dark {
     --brand: #fafafa;
