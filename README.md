@@ -13,7 +13,7 @@ npm install
 npm run demo
 ```
 
-Open http://localhost:3000. Demo mode (`REALREACH_DEMO`, on unless set to `false`) serves every page from fixture data and makes no Cargo call. It has one post, Cargo's own launch of 2026-11-20 (`/p/2123850834622742627`), with the real aggregate counts (276,632 views, 121 people engaged, 20 could buy) and fictional people in the list.
+Open http://localhost:3000. Demo mode (`REALREACH_DEMO`, on unless set to `false`) serves every page from fixture data and makes no Cargo call. It has one post, Cargo's own launch of 2026-11-20 (`/p/2123850834622742627`), with the real aggregate counts (276,632 views, 121 people engaged, 20 could buy) and fictional people in the list. On demo data, Sign in with Cargo sets a cookie instead (`/demo/sign-in`) and unlocks the list on the same page; Sign out clears it.
 
 ## Run with Cargo
 
