@@ -53,6 +53,11 @@ export async function rememberReadPost(api: Api, added: ReadPost): Promise<void>
   await getAppMetaStore(api).set(postsKey, { posts });
 }
 
+export async function forgetReadPost(api: Api, postID: string): Promise<void> {
+  const posts = (await getReadPosts(api)).filter((entry) => entry.post.postID !== postID);
+  await getAppMetaStore(api).set(postsKey, { posts });
+}
+
 /** What the user sells, and to whom: when set, every read is sorted for it. */
 const sellsToKey = 'sellsTo';
 

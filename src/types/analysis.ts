@@ -7,6 +7,7 @@ export type Role =
   | 'creator'
   | 'agency'
   | 'company'
+  | 'personal'
   | 'unrelated'
   | 'bot';
 

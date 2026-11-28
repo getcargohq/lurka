@@ -28,13 +28,19 @@ import { findContactInWorkspace, runEmailLookups, runPipeline } from '../pipelin
 import { getResultStore } from '../store/fileResultStore';
 import { demoNow, getDemoAnalysis, getDemoBoard, getDemoReadPosts } from './demo';
 import {
+  forgetReadPost,
   getDefaultSellsTo,
   getReadPosts as getStoredReadPosts,
   rememberReadPost,
   saveDefaultSellsTo
 } from './live/appMeta';
 import { getCredits } from './live/credits';
-import { getEngagers, writeEngagers } from './live/engagerRecords';
+import {
+  getEngagers,
+  removePostEngagers,
+  updateEngagerContact,
+  writeEngagers
+} from './live/engagerRecords';
 import { getPublicAnalysis } from './publicResults';
 import { describeRunError } from './runState';
 
@@ -319,10 +325,17 @@ export async function lookUpContact(handle: string, kind: ContactKind): Promise<
       .map(async ({ key, analysis }) => {
         const updated = { ...analysis, people: analysis.people.map(update) };
         await store.write<StoredWorkspaceRun>(key, { status: 'done', result: updated });
-        await writeEngagers(api, updated).catch((error: unknown) =>
-          console.error(`A contact was not written to the workspace: ${describeRunError(error)}`)
-        );
       })
+  );
+  const status = value !== '' ? 'found' : 'notFound';
+  await updateEngagerContact(
+    api,
+    handle,
+    kind === 'email'
+      ? { email: value, email_status: status }
+      : { phone: value, phone_status: status }
+  ).catch((error: unknown) =>
+    console.error(`A contact was not written to the workspace: ${describeRunError(error)}`)
   );
   return answer.outcome === 'found' ? answer : { outcome: 'notFound', message: answer.message };
 }
@@ -366,4 +379,18 @@ export async function setDefaultSellsTo(sellsTo: string): Promise<void> {
   const workspace = await openWorkspace();
   if (workspace.outcome === 'demo') return;
   await saveDefaultSellsTo(workspace.api, sellsTo.trim());
+}
+
+/**
+ * Deletes a post from the user's workspace: it leaves Posts, its people leave People unless
+ * another post has them, and its rows leave the workspace model. Contacts found stay on the
+ * people's other posts.
+ */
+export async function deleteWorkspacePost(postID: string): Promise<void> {
+  const workspace = await openWorkspace();
+  if (workspace.outcome === 'demo') return;
+  const { api, workspaceUuid } = workspace;
+  await forgetReadPost(api, postID);
+  await getResultStore().remove(workspaceKey(workspaceUuid, postID));
+  await removePostEngagers(api, postID);
 }

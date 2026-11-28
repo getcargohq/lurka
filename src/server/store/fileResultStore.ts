@@ -1,6 +1,6 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import type { ResultStore } from './resultStore.types';
@@ -60,6 +60,13 @@ export function createFileResultStore(folder: string = getCacheFolder()): Result
   return {
     read: async <Value>(key: string) => (await getValue(key)) as Value | null,
     write: (key, value) => writeValue(key, value),
+    remove: (key) => {
+      memory.delete(key);
+      queues.fileWrites = queues.fileWrites.then(() =>
+        rm(getFileName(folder, key), { force: true })
+      );
+      return queues.fileWrites;
+    },
     claim: (bucket, cap) => {
       // One claim at a time, so two requests never both take the last slot.
       queues.claims = queues.claims.then(async () => {

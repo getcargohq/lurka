@@ -1,12 +1,12 @@
 'use server';
 
 import { parsePostID } from '../../lib/postURL';
-import { buildAppPostPath, buildResultPath } from '../../lib/routes';
+import { appPostsPath, buildAppPostPath, buildResultPath } from '../../lib/routes';
 import { postURLBody, sellsToBody } from '../../lib/validators';
 import type { ServerActionResult } from '../../types';
 import { getDemoAnalysis } from '../data/demo';
 import { startPublicRead } from '../data/publicResults';
-import { startWorkspaceRead } from '../data/workspaceData';
+import { deleteWorkspacePost, startWorkspaceRead } from '../data/workspaceData';
 import { isDemo } from '../mode';
 import { describeActionError } from './describeActionError';
 import { parseActionInput } from './parseActionInput';
@@ -83,6 +83,19 @@ export async function refreshPost(postIDInput: unknown): Promise<ServerActionRes
   try {
     await startWorkspaceRead(postID.data, null, true);
     return { isOk: true, data: buildAppPostPath(postID.data) };
+  } catch (error) {
+    return { isOk: false, message: describeActionError(error) };
+  }
+}
+
+/** Deletes a post from the signed-in user's workspace and answers the Posts page. */
+export async function deletePost(postIDInput: unknown): Promise<ServerActionResult<string>> {
+  const postID = getPostID(postIDInput);
+  if (postID.isOk === false) return postID;
+  if (isDemo() === true) return { isOk: false, message: 'The demo keeps its posts.' };
+  try {
+    await deleteWorkspacePost(postID.data);
+    return { isOk: true, data: appPostsPath };
   } catch (error) {
     return { isOk: false, message: describeActionError(error) };
   }

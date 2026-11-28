@@ -37,22 +37,22 @@ describe('people who engaged', () => {
       replies: [buildWritten('ada', 'r1', '2026-11-20T17:00:00.000Z')],
       quotes: [buildWritten('ben', 'q1', '2026-11-20T18:00:00.000Z')]
     });
-    expect(people.map((person) => person.user.handle)).toEqual(['Ada', 'ben']);
-    expect(people[0].engagements.map((engagement) => engagement.kind)).toEqual(['repost', 'reply']);
-    expect(people[0].engagements[1].postID).toBe('r1');
+    expect(people.map((person) => person.user.handle)).toEqual(['ada', 'ben']);
+    expect(people[0].engagements.map((engagement) => engagement.kind)).toEqual(['reply', 'repost']);
+    expect(people[0].engagements[0].postID).toBe('r1');
   });
 
-  it('stops at the cap, in the order people were read', () => {
+  it('stops at the cap, keeping people who wrote something before reposters', () => {
     const people = collectEngagers(
       {
         post: samplePost,
         reposters: [buildUser('a'), buildUser('b'), buildUser('c')],
-        replies: [],
-        quotes: []
+        replies: [buildWritten('writer', 'r1', '2026-11-20T17:00:00.000Z')],
+        quotes: [buildWritten('quoter', 'q1', '2026-11-20T18:00:00.000Z')]
       },
-      2
+      3
     );
-    expect(people.map((person) => person.user.handle)).toEqual(['a', 'b']);
+    expect(people.map((person) => person.user.handle)).toEqual(['writer', 'quoter', 'a']);
   });
 
   it('gives Jev at most three things someone wrote', () => {

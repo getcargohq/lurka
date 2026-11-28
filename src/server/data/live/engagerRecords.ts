@@ -176,3 +176,47 @@ function parseJSON(text: string): unknown {
     return null;
   }
 }
+
+const zodIDs = z.array(z.object({ id: z.union([z.string(), z.number().transform(String)]) }));
+
+async function findRowIDs(api: Api, where: string): Promise<string[]> {
+  const { rows } = await api.storage.query.execute({
+    query: `SELECT id FROM ${engagerTable} WHERE ${where} LIMIT 10000`
+  });
+  return zodIDs
+    .catch([])
+    .parse(rows)
+    .map((row) => row.id);
+}
+
+function chunk<Item>(items: Item[]): Item[][] {
+  return Array.from({ length: Math.ceil(items.length / bulkSize) }, (_, index) =>
+    items.slice(index * bulkSize, (index + 1) * bulkSize)
+  );
+}
+
+/** Writes a contact found for someone onto every row of theirs, on every post and read. */
+export async function updateEngagerContact(
+  api: Api,
+  handle: string,
+  data: { email: string; email_status: string } | { phone: string; phone_status: string }
+): Promise<void> {
+  const [modelUuid, ids] = await Promise.all([
+    findModelUuid(api),
+    findRowIDs(api, `handle = ${quoteText(handle)}`)
+  ]);
+  for (const batch of chunk(ids)) {
+    await api.storage.record.updateBulk({ modelUuid, records: batch.map((id) => ({ id, data })) });
+  }
+}
+
+/** Removes every read of a post from the model. */
+export async function removePostEngagers(api: Api, postID: string): Promise<void> {
+  const [modelUuid, ids] = await Promise.all([
+    findModelUuid(api),
+    findRowIDs(api, `post_id = ${quoteText(postID)}`)
+  ]);
+  for (const batch of chunk(ids)) {
+    await api.storage.record.removeBulk({ modelUuid, ids: batch });
+  }
+}

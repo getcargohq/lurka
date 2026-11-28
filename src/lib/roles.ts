@@ -39,7 +39,7 @@ export const roleDefinitions: RoleDefinition[] = [
   {
     role: 'bot',
     option: 'Bot or spam',
-    description: 'Automated, spammy, empty or engagement-farming.',
+    description: 'Automated, spammy or engagement-farming account.',
     groupLabel: 'Bots'
   },
   {
@@ -47,6 +47,13 @@ export const roleDefinitions: RoleDefinition[] = [
     option: 'Agency or consultant',
     description: 'Runs or works at a GTM, lead-gen or marketing agency.',
     groupLabel: 'Agencies'
+  },
+  {
+    role: 'personal',
+    option: 'Personal or empty profile',
+    description:
+      'A real person whose profile says nothing about work: empty, personal or a fan account.',
+    groupLabel: 'Personal profiles'
   },
   {
     role: 'company',

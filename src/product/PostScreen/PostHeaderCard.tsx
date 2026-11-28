@@ -5,6 +5,7 @@ import { SortedByTypeSafe, XLogo } from '@/product/Brand';
 import { Crowd } from '@/product/Crowd';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import type { Breakdown, PostCard } from '@/types';
+import { PostMenu } from './PostMenu';
 import { RefreshPostButton } from './RefreshPostButton';
 
 type PostHeaderCardProps = {
@@ -59,6 +60,7 @@ export const PostHeaderCard = ({
               Open on X
             </a>
           </Button>
+          <PostMenu postID={post.postID} />
         </div>
         <p className="text-base leading-relaxed">{post.text}</p>
         <p className="flex flex-wrap gap-x-4.5 gap-y-1 text-sm text-muted-foreground tabular-nums">
