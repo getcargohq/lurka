@@ -26,7 +26,7 @@ describe('proxy', () => {
 
     expect(response.headers.getSetCookie()).toEqual([
       'auth_session=; Path=/; Max-Age=0',
-      expect.stringMatching(/^tiltly-workspace=; Path=\/; Max-Age=0/)
+      expect.stringMatching(/^realreach-workspace=; Path=\/; Max-Age=0/)
     ]);
   });
 

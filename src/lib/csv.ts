@@ -1,66 +1,36 @@
-const delimiters = [',', ';', '\t'];
+import type { JudgedPerson } from '../types';
+import { formatPercent } from './format';
+import { describeEngagements, describeFit } from './summary';
 
-export function detectDelimiter(text: string): string {
-  const line = text.replace(/^\uFEFF/, '').split(/\r?\n/, 1)[0];
-  const firstLine = line !== undefined ? line : '';
-  const unquoted = firstLine.replace(/"[^"]*"/g, '');
-  const counts = delimiters.map((delimiter) => unquoted.split(delimiter).length - 1);
-  const most = Math.max(...counts);
-  const delimiter = delimiters[counts.indexOf(most)];
-  return most === 0 || delimiter === undefined ? ',' : delimiter;
+function quoteCell(value: string): string {
+  // A leading = + - @ would run as a formula in a spreadsheet.
+  const safe = /^[=+\-@]/.test(value) === true ? `'${value}` : value;
+  return /[",\n]/.test(safe) === true ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
-export function parseCsv(text: string, delimiter = detectDelimiter(text)): string[][] {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = '';
-  let isQuoted = false;
-  let quoteStart = -1;
-  const source = text.replace(/^\uFEFF/, '');
-  for (let index = 0; index < source.length; index += 1) {
-    const character = source[index];
-    if (isQuoted === true) {
-      if (character === '"' && source[index + 1] === '"') {
-        cell += '"';
-        index += 1;
-      } else if (character === '"') {
-        isQuoted = false;
-      } else {
-        cell += character;
-      }
-    } else if (character === '"') {
-      isQuoted = true;
-      quoteStart = index;
-    } else if (character === delimiter) {
-      row.push(cell);
-      cell = '';
-    } else if (character === '\n' || character === '\r') {
-      if (character === '\r' && source[index + 1] === '\n') index += 1;
-      row.push(cell);
-      rows.push(row);
-      row = [];
-      cell = '';
-    } else {
-      cell += character;
-    }
-  }
-  if (isQuoted === true) {
-    return parseCsv(source.slice(0, quoteStart) + source.slice(quoteStart + 1), delimiter);
-  }
-  if (cell !== '' || row.length > 0) {
-    row.push(cell);
-    rows.push(row);
-  }
-  return rows.filter((cells) => cells.some((value) => value.trim() !== ''));
-}
+const header = [
+  'name',
+  'x_handle',
+  'title',
+  'company',
+  'website',
+  'why_they_fit',
+  'how_they_engaged',
+  'fit_score',
+  'work_email'
+];
 
-export function readCsvRecords(text: string): Record<string, string>[] {
-  const [header, ...rows] = parseCsv(text);
-  if (header === undefined) return [];
-  const keys = header.map((name) => name.trim().toLowerCase());
-  return rows.map((cells) =>
-    Object.fromEntries(
-      keys.map((key, index) => [key, cells[index] !== undefined ? cells[index].trim() : ''])
-    )
-  );
+export function buildBuyersCSV(people: JudgedPerson[]): string {
+  const rows = people.map((person) => [
+    person.name,
+    person.handle,
+    person.title,
+    person.company,
+    person.website,
+    describeFit(person),
+    describeEngagements(person.engagements),
+    formatPercent(person.judgement.buyerScore),
+    person.email !== null ? person.email : ''
+  ]);
+  return [header, ...rows].map((row) => row.map(quoteCell).join(',')).join('\n');
 }

@@ -3,9 +3,14 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Tiltly',
-  description: 'Know which companies to call today, and why.',
-  icons: { icon: '/favicon.svg' }
+  title: { default: 'Realreach', template: '%s · Realreach' },
+  description: 'Your post got views. Find out who could actually buy.',
+  icons: { icon: '/favicon.svg' },
+  metadataBase: new URL(
+    process.env.APP_BASE_URL !== undefined && process.env.APP_BASE_URL !== ''
+      ? process.env.APP_BASE_URL
+      : 'http://localhost:3000'
+  )
 };
 
 export const viewport: Viewport = {

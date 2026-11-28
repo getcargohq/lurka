@@ -21,8 +21,7 @@ export default defineConfig({
     timeout: 300_000,
     reuseExistingServer: false,
     env: {
-      EXPOSE_TESTING_API: '1',
-      TILTLY_DEMO: 'true'
+      REALREACH_DEMO: 'true'
     }
   }
 });

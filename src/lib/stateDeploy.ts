@@ -3,12 +3,10 @@
  * process: these variables in, one outcome line out.
  */
 export const deployVariables = {
-  apiURL: 'TILTLY_DEPLOY_API_URL',
-  accessToken: 'TILTLY_DEPLOY_ACCESS_TOKEN',
-  workspaceUuid: 'TILTLY_DEPLOY_WORKSPACE_UUID',
-  stateUuid: 'TILTLY_DEPLOY_STATE_UUID',
-  /** The workspace as the app read it, a `WorkspaceSnapshot` in JSON. */
-  workspace: 'TILTLY_WORKSPACE'
+  apiURL: 'REALREACH_DEPLOY_API_URL',
+  accessToken: 'REALREACH_DEPLOY_ACCESS_TOKEN',
+  workspaceUuid: 'REALREACH_DEPLOY_WORKSPACE_UUID',
+  stateUuid: 'REALREACH_DEPLOY_STATE_UUID'
 } as const;
 
 export type DeployOutcome =

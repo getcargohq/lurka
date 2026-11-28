@@ -5,7 +5,7 @@ import { Input } from '@cargo-ai/ui/primitives/input';
 import { Spinner } from '@cargo-ai/ui/primitives/spinner';
 import { PlusIcon } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
-import { useDebouncedValue } from '@/client/hooks';
+import { useDebouncedValue } from '@/client/useDebouncedValue';
 import { createWorkspace, listWorkspaces } from '@/server/actions/onboarding';
 import type { WorkspacePage } from '@/types';
 import { Loading } from './Loading';
@@ -82,7 +82,7 @@ export const WorkspaceStep = ({ workspaces, selectedUuid, onPick }: WorkspaceSte
       <NewWorkspace isFirst={workspaces.workspaces.length === 0} onCreated={onPick} />
       {workspaces.workspaces.length === 0 ? (
         <p className="text-xs text-muted-foreground">
-          Not seeing your team's workspace? An admin allows Tiltly in Cargo, under Settings, Apps.
+          Not seeing your team's workspace? An admin allows Realreach in Cargo, under Settings, Apps.
         </p>
       ) : null}
     </section>

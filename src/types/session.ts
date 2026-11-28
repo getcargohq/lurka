@@ -13,9 +13,3 @@ export type WorkspacePage = {
   workspaces: WorkspaceOption[];
   hasMore: boolean;
 };
-
-export type LiveSessionOptions = {
-  accessToken: string;
-  workspaceUuid: string;
-  cookieSecret: string;
-};

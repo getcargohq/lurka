@@ -1,5 +1,5 @@
 {
-  "name": "tiltly",
+  "name": "realreach",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,12 +8,12 @@
     "build": "next build",
     "start": "next start",
     "type-check": "next typegen && tsc --noEmit",
-    "demo": "TILTLY_DEMO=true next dev",
-    "lint": "biome check src cargo/infra cargo/outputs cargo/deploy cargo/tests scripts e2e playwright.config.ts && npm run lint:ui && npm run lint:style && npm run lint:text",
+    "demo": "REALREACH_DEMO=true next dev",
+    "lint": "biome check src cargo/infra cargo/deploy cargo/tests scripts e2e playwright.config.ts && npm run lint:ui && npm run lint:style && npm run lint:text",
     "lint:ui": "node --import tsx scripts/ui-kit/cli.ts",
     "lint:style": "node --import tsx scripts/code-style/cli.ts",
     "lint:text": "node --import tsx scripts/public-text/cli.ts",
-    "format": "biome check --write src cargo/infra cargo/outputs cargo/deploy cargo/tests scripts e2e playwright.config.ts",
+    "format": "biome check --write src cargo/infra cargo/deploy cargo/tests scripts e2e playwright.config.ts",
     "test": "vitest run --passWithNoTests",
     "cargo:types": "cd cargo && npx -y @cargo-ai/cli@1.0.154 project types",
     "cargo:check": "cd cargo && npx -y @cargo-ai/cli@1.0.154 project check && tsc --noEmit -p tsconfig.json",
@@ -33,8 +33,7 @@
     "react-dom": "^19.3.1",
     "server-only": "0.0.1",
     "sonner": "^2.0.8",
-    "zod": "^4.6.7",
-    "zustand": "^5.1.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.8",

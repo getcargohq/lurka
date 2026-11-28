@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none" role="img" aria-labelledby="title">
-  <title id="title">Tiltly</title>
+  <title id="title">Realreach</title>
   <rect width="512" height="512" rx="96" fill="#111113"/>
-  <rect x="96" y="296" width="64" height="104" rx="16" fill="#fafafa"/>
-  <rect x="192" y="216" width="64" height="184" rx="16" fill="#fafafa"/>
-  <rect x="288" y="136" width="64" height="264" rx="16" fill="#fafafa" transform="rotate(16 320 400)"/>
+  <path fill="#fafafa" fill-rule="evenodd" d="M256 106a150 150 0 1 1 0 300a150 150 0 0 1 0-300zm0 46a104 104 0 1 0 0 208a104 104 0 0 0 0-208z"/>
+  <circle cx="256" cy="256" r="52" fill="#fafafa"/>
 </svg>

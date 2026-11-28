@@ -1,0 +1,13 @@
+{
+  "weekOf": "2026-11-23",
+  "isSample": true,
+  "note": "Sample data. Only the Cargo row is a real read (2026-11-27); every other launch is fictional. The weekly job that fills this file comes later.",
+  "entries": [
+    { "postID": "2123850834622742627", "launch": "Cargo launch", "handle": "getcargohq", "views": 276632, "engaged": 121, "couldBuy": 20 },
+    { "postID": "1000000000000000001", "launch": "Northwind Sync", "handle": "northwind_example", "views": 132400, "engaged": 188, "couldBuy": 41 },
+    { "postID": "1000000000000000002", "launch": "Lumen Agents", "handle": "lumen_example", "views": 139800, "engaged": 154, "couldBuy": 33 },
+    { "postID": "1000000000000000003", "launch": "Brightline 2.0", "handle": "brightline_example", "views": 61200, "engaged": 97, "couldBuy": 18 },
+    { "postID": "1000000000000000004", "launch": "Quillstack Inbox", "handle": "quillstack_example", "views": 412000, "engaged": 302, "couldBuy": 15 },
+    { "postID": "1000000000000000005", "launch": "Fernhill Forecasts", "handle": "fernhill_example", "views": 23900, "engaged": 41, "couldBuy": 9 }
+  ]
+}

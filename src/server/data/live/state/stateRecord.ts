@@ -2,11 +2,10 @@ import 'server-only';
 import type { Api } from '@cargo-ai/api';
 import type { StateRecord } from '../../../../types';
 
-// The meta key stays 'project': records already stored under it are kept.
 const stateRecordKey = 'project';
 
-/** A resource only Tiltly declares, which marks a state as a Tiltly one. */
-const stateMarker = 'model:tiltly_company_state';
+/** A resource only Realreach declares, which marks a state as a Realreach one. */
+const stateMarker = 'model:realreach_engagers';
 
 type StoredState = {
   uuid: string;
@@ -36,7 +35,7 @@ function hasStateMarker(contents: Record<string, unknown>): boolean {
 }
 
 /**
- * The state a CLI deploy already made for Tiltly in this workspace, the latest one when
+ * The state a CLI deploy already made for Realreach in this workspace, the latest one when
  * there are several: adopting it keeps those resources instead of creating every one twice.
  */
 export function findExistingState(states: StoredState[], workspaceUuid: string): string | null {

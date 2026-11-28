@@ -1,79 +1,32 @@
-const millisecondsPerDay = 86_400_000;
+const countFormat = new Intl.NumberFormat('en-US');
 
-export function countDaysSince(isoDate: string): number {
-  return Math.floor((Date.now() - new Date(isoDate).getTime()) / millisecondsPerDay);
+export function formatCount(count: number): string {
+  return countFormat.format(Math.round(count));
 }
 
-export const unknownValue = '—';
+/** `2026-11-20`, the date as written everywhere in the app. */
+export function formatDate(date: string): string {
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime()) === true) return '';
+  return parsed.toISOString().slice(0, 10);
+}
 
-/** "871,886": whole credits, as Cargo's billing shows them. */
+export function formatPercent(probability: number): string {
+  return `${Math.round(probability * 100)}`;
+}
+
+/** Buyers per 10,000 views, to one decimal. */
+export function computeBuyersPerTenThousandViews(buyers: number, views: number): number {
+  if (views <= 0) return 0;
+  return Math.round((buyers / views) * 100_000) / 10;
+}
+
+export function pluralize(count: number, singular: string, plural: string): string {
+  return `${formatCount(count)} ${count === 1 ? singular : plural}`;
+}
+
 export function formatCredits(count: number): string {
   return Math.floor(count).toLocaleString('en-US');
-}
-
-export function formatRelativeDay(isoDate: string): string {
-  const time = new Date(isoDate).getTime();
-  if (Number.isNaN(time) === true || time <= 0) return unknownValue;
-  const dayCount = countDaysSince(isoDate);
-  if (dayCount <= 0) return 'Today';
-  if (dayCount === 1) return 'Yesterday';
-  if (dayCount < 7) return `${dayCount} days ago`;
-  if (dayCount < 14) return 'Last week';
-  if (dayCount < 31) return `${Math.floor(dayCount / 7)} weeks ago`;
-  if (dayCount < 61) return 'Last month';
-  if (dayCount < 365) return `${Math.floor(dayCount / 30)} months ago`;
-  return 'Over a year ago';
-}
-
-export function countLabel(count: number, singular: string, plural: string): string {
-  return `${count} ${count === 1 ? singular : plural}`;
-}
-
-export function countPages(totalCount: number, pageSize: number): number {
-  return Math.max(1, Math.ceil(totalCount / pageSize));
-}
-
-export function greetByHour(hour: number): string {
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
-}
-
-export function describeQuietOrganizations(shownCount: number, quietCount: number): string {
-  if (shownCount === 0) {
-    return quietCount === 1
-      ? 'Your one company was quiet'
-      : `All ${countLabel(quietCount, 'company was', 'companies were')} quiet`;
-  }
-  return `${countLabel(quietCount, 'other company was', 'other companies were')} quiet`;
-}
-
-export function describeOrganizationFacts(organization: {
-  industry: string;
-  employeeCount: number;
-  location: string;
-  domain: string;
-}): string {
-  const size =
-    organization.employeeCount !== 0
-      ? countLabel(organization.employeeCount, 'person', 'people')
-      : '';
-  return [organization.industry, size, organization.location, organization.domain]
-    .filter(Boolean)
-    .join(' · ');
-}
-
-export function formatDate(isoDate: string): string {
-  return new Date(isoDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
-}
-
-/** "Nov 29": a day of the year, as Olna shows it. */
-export function formatDay(isoDate: string): string {
-  return new Date(isoDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-}
-
-export function formatCompactNumber(value: number): string {
-  return new Intl.NumberFormat('en', { notation: 'compact' }).format(value);
 }
 
 export function getInitials(name: string): string {
@@ -84,18 +37,32 @@ export function getInitials(name: string): string {
     .join('');
 }
 
-export function readFirstName(name: string): string {
-  const firstName = name.split(' ')[0];
-  return firstName !== undefined ? firstName : name;
+const minute = 60_000;
+const hour = 60 * minute;
+const day = 24 * hour;
+
+/** "now", "5m", "16h", "3d", then the date: how long ago, as Olna's lists say it. */
+export function formatAge(date: string, now: number): string {
+  const time = new Date(date).getTime();
+  if (Number.isNaN(time) === true) return '';
+  const elapsed = Math.max(0, now - time);
+  if (elapsed < minute) return 'now';
+  if (elapsed < hour) return `${Math.floor(elapsed / minute)}m`;
+  if (elapsed < day) return `${Math.floor(elapsed / hour)}h`;
+  if (elapsed < 30 * day) return `${Math.floor(elapsed / day)}d`;
+  return formatDate(date);
 }
 
-export function countCharactersLeft(text: string, limit: number): number {
-  return limit - text.trim().length;
+/** "Good morning" by the browser's own hour. */
+export function getGreeting(hourOfDay: number): string {
+  if (hourOfDay < 5) return 'Good evening';
+  if (hourOfDay < 12) return 'Good morning';
+  if (hourOfDay < 18) return 'Good afternoon';
+  return 'Good evening';
 }
 
-export function describeCharactersLeft(charactersLeft: number): string {
-  if (charactersLeft < 0) {
-    return `${countLabel(-charactersLeft, 'character', 'characters')} over the limit`;
-  }
-  return `${countLabel(charactersLeft, 'character', 'characters')} left`;
+/** The first line of a post, short enough for a list row. */
+export function summarizePostText(text: string, limit = 90): string {
+  const oneLine = text.replace(/\s+/g, ' ').trim();
+  return oneLine.length > limit ? `${oneLine.slice(0, limit - 3)}...` : oneLine;
 }

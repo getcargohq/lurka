@@ -12,14 +12,14 @@ export default function GlobalError({ retry }: ErrorInfo) {
       <body>
         <FullPageMessage
           title="Something went wrong."
-          description="Tiltly could not load. Try again in a moment."
+          description="Realreach could not load. Try again in a moment."
           action={
             <div className="flex gap-2">
               <Button size="sm" onClick={retry}>
                 Try again
               </Button>
               <Button asChild variant="outline" size="sm">
-                <a href="/app">Back to today's list</a>
+                <a href="/">Back to Realreach</a>
               </Button>
             </div>
           }

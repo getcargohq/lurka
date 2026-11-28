@@ -13,18 +13,15 @@ import { readAppURL, readCargoApiURL, readCargoAuthIssuer, readSessionSecret } f
  */
 
 /**
- * Write on what the app changes: signal and state records, the models and
- * tools it deploys, the state and its folder, delivery actions, the
- * person's daily email. Connections are write too, because Cargo serves a
- * connector's lists (the CRM's owners, Cargo Signals' tools) on write. Read
- * on the credits left.
+ * Write on what the app changes: engager records, the model it deploys, the state and its
+ * folder, and the runs it starts (X reads, Jev, email finding). Connections are read to find
+ * the X connector. Read on the credits left.
  */
 const scope = [
   'storage:write',
   'orchestration:write',
-  'connection:write',
+  'connection:read',
   'workspaceManagement:write',
-  'notification:write',
   'billing:read'
 ];
 
@@ -37,7 +34,7 @@ export function getCargoAuth(): Auth | undefined {
   if (sessionSecret === undefined || appUrl === undefined) return undefined;
   cargoAuth = buildAuth({
     appUrl,
-    appName: 'Tiltly',
+    appName: 'Realreach',
     scope,
     sessionSecret,
     issuer: readCargoAuthIssuer(),

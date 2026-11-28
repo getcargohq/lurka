@@ -50,7 +50,7 @@ describe('the files a deploy reads', () => {
 
     expect(files).toContain('cargo/infra/models.ts');
     expect(files).toContain('cargo/deploy/deployFromApp.ts');
-    expect(files).toContain('src/server/data/live/queries/feedQueries.ts');
+    expect(files).toContain('src/server/data/live/engagerColumns.ts');
   });
 });
 

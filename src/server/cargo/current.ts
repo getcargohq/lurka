@@ -43,7 +43,7 @@ export const getCurrent = cache(async (): Promise<Current> => {
 });
 
 /**
- * Whether the product can open: a workspace is picked and Tiltly is
+ * Whether the product can open: a workspace is picked and Realreach is
  * deployed in it. An older version still opens; the app updates it in the
  * background. Demo data always can.
  */

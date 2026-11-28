@@ -1,18 +1,17 @@
-import { AppShell } from '@/product/AppShell';
-import { NotFoundMessage } from '@/product/NotFoundMessage';
-import { PageFrame } from '@/product/PageFrame';
+import { Button } from '@cargo-ai/ui/primitives/button';
+import Link from 'next/link';
+import { FullPageMessage } from '@/product/FullPageMessage';
 
 export default function NotFound() {
   return (
-    <AppShell>
-      <PageFrame section="Not found">
-        <NotFoundMessage
-          title="We could not find that page."
-          description="The link may be old, or the page may have moved."
-          backHref="/app"
-          backLabel="Back to today's list"
-        />
-      </PageFrame>
-    </AppShell>
+    <FullPageMessage
+      title="We could not find that page."
+      description="The link may be old, or the page may have moved."
+      action={
+        <Button asChild size="sm">
+          <Link href="/">Back to Realreach</Link>
+        </Button>
+      }
+    />
   );
 }

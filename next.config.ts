@@ -32,15 +32,7 @@ function listDeployPackages(): string[] {
 }
 
 const nextConfig: NextConfig = {
-  transpilePackages: ['@cargo-ai/ui'],
-  cacheComponents: true,
-  partialPrefetching: true,
-  typedRoutes: true,
-  experimental: {
-    serverActions: { bodySizeLimit: '11mb' },
-    staleTimes: { dynamic: 60 },
-    exposeTestingApiInProductionBuild: process.env.EXPOSE_TESTING_API === '1'
-  }
+  transpilePackages: ['@cargo-ai/ui']
 };
 
 export default async function config(): Promise<NextConfig> {
@@ -53,11 +45,13 @@ export default async function config(): Promise<NextConfig> {
   ];
   return {
     ...nextConfig,
-    env: { TILTLY_STATE_VERSION: await computeStateVersion(process.cwd()) },
-    // Onboarding's Set up step and the update route both run the deploy.
+    env: { REALREACH_STATE_VERSION: await computeStateVersion(process.cwd()) },
+    // Onboarding's set up step and the update route both run the deploy.
     outputFileTracingIncludes: {
       '/app/onboarding': deployFiles,
-      '/api/state/update': deployFiles
+      '/api/state/update': deployFiles,
+      '/p/[postId]/opengraph-image': ['./node_modules/@fontsource/inter/files/inter-latin-*-normal.woff'],
+      '/p/[postId]/twitter-image': ['./node_modules/@fontsource/inter/files/inter-latin-*-normal.woff']
     }
   };
 }
