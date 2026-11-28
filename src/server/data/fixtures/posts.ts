@@ -1,15 +1,15 @@
 import type { Breakdown, PostCard } from '../../../types';
 
-/** The demo's clock, so ages and warmth read the same on every visit. */
-export const demoNow = Date.parse('2026-11-27T12:00:00.000Z');
+/** The fixtures. clock, so ages and warmth read the same on every visit. */
+export const fixtureNow = Date.parse('2026-11-27T12:00:00.000Z');
 
 /** Our launch post: the counts and text are the real ones, read on 2026-11-27. */
 export const launchPostID = '2123850834622742627';
 
-/** A tips post where nobody could buy, for the zero state. Sample data. */
+/** A tips post where nobody could buy, for the zero state. Made up. */
 export const zeroPostID = '2124466200000000001';
 
-export type DemoPost = {
+export type FixturePost = {
   card: PostCard;
   breakdown: Breakdown;
   sellsTo: string;
@@ -25,7 +25,7 @@ function buildPost(
   text: string,
   counts: Counts,
   breakdown: Breakdown
-): DemoPost {
+): FixturePost {
   return {
     card: {
       postID,
@@ -52,8 +52,8 @@ export const launchPost = buildPost(
   { couldBuy: 20, creators: 43, engineers: 19, botsAndPromoters: 21, others: 18 }
 );
 
-/** Every post the demo user checked, newest first. Everything but the launch is sample data. */
-export const demoPosts: DemoPost[] = [
+/** Every post the signed-in fixture user checked, newest first. Everything but the launch is made up. */
+export const fixturePosts: FixturePost[] = [
   buildPost(
     '2125180000000000026',
     '2026-11-26T15:10:00.000Z',

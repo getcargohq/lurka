@@ -111,5 +111,16 @@ export const publicConfig = {
   /** Dots in the crowd, whatever the number of people. */
   crowdSize: 120,
   /** A read that said nothing for this long died with its instance and can start again. */
-  staleRunMilliseconds: 15 * 60 * 1000
+  staleRunMilliseconds: 15 * 60 * 1000,
+  /**
+   * Finished public reads the index keeps, newest first: the landing's recent answers and the
+   * week's leaderboard come from it. A week at the default daily cap is 350 reads.
+   */
+  indexCap: 400,
+  /** Answers the landing shows under the paste box, the featured one included. */
+  recentCount: 7,
+  /** Rows the leaderboard shows. */
+  leaderboardSize: 25,
+  /** Below this many ranked posts the leaderboard keeps open spots, so it never looks broken. */
+  leaderboardOpenSpots: 3
 } as const;

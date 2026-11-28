@@ -32,7 +32,7 @@ export type Credits = {
 export type ShellAccount = {
   userName: string;
   workspaceName: string;
-  isDemo: boolean;
+  isFixtures: boolean;
   /** Null for someone Cargo shows no billing to. */
   credits: Credits | null;
   postCount: number;

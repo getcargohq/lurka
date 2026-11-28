@@ -43,3 +43,4 @@ cargo/cargo.state.json
 
 # Cached public results (the v1 file store)
 .cache/
+.cache-e2e-*/

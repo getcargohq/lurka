@@ -13,7 +13,7 @@ import { saveSellsTo } from '@/server/actions/settings';
  * What the user sells, and to whom. Set, every post they check is sorted for it, a
  * competitor's included; empty, each read guesses from the post itself.
  */
-export const SellsToCard = ({ sellsTo, isDemo }: { sellsTo: string; isDemo: boolean }) => {
+export const SellsToCard = ({ sellsTo, isFixtures }: { sellsTo: string; isFixtures: boolean }) => {
   const router = useRouter();
   const inputID = useId();
   const [value, setValue] = useState(sellsTo);
@@ -55,7 +55,7 @@ export const SellsToCard = ({ sellsTo, isDemo }: { sellsTo: string; isDemo: bool
           maxLength={sellsToLimit}
           rows={2}
           placeholder="A tool for B2B sales teams to find who to call this week"
-          disabled={isDemo === true}
+          disabled={isFixtures === true}
         />
         <div className="flex items-center justify-between gap-3">
           <span className="text-xs text-muted-foreground tabular-nums">

@@ -34,7 +34,7 @@ export const PublicAnswer = ({
   now
 }: PublicAnswerProps) => {
   const { breakdown, counts, post } = summary;
-  const shareText = `${formatCount(counts.engaged)} people engaged with my post on X. ${formatCount(breakdown.couldBuy)} could buy.`;
+  const shareText = buildShareText(summary);
   const hidden = Math.max(0, breakdown.couldBuy - summary.previews.length);
   return (
     <>
@@ -58,11 +58,13 @@ export const PublicAnswer = ({
               <span className="tabular-nums">{formatCount(post.viewCount)}</span> views
             </span>
           </span>
-          <h1 className="text-4xl leading-none font-semibold tracking-tighter md:text-6xl">
-            <span className="tabular-nums">{formatCount(counts.engaged)}</span> engaged.
-            <br />
-            <span className="text-buyer-text">
-              <span className="tabular-nums">{formatCount(breakdown.couldBuy)}</span> could buy.
+          <h1 className="flex flex-col gap-2 md:gap-3">
+            <span className="text-8xl leading-none font-semibold tracking-tighter text-buyer-text tabular-nums md:text-9xl">
+              {formatCount(breakdown.couldBuy)}
+            </span>
+            <span className="text-2xl leading-tight font-semibold tracking-tight text-balance md:text-4xl">
+              could buy, of <span className="tabular-nums">{formatCount(counts.engaged)}</span> who
+              engaged.
             </span>
           </h1>
           <div className="flex flex-wrap items-center gap-2.5 text-sm text-secondary-foreground">
@@ -170,6 +172,16 @@ const Figure = ({
     </dd>
   </div>
 );
+
+/** What "Share the number" posts on X above the link: the number first, then the invitation. */
+export function buildShareText(summary: PostSummary): string {
+  const buyers = `${formatCount(summary.breakdown.couldBuy)} could buy.`;
+  const headline =
+    summary.post.viewCount > 0
+      ? `${formatCount(summary.post.viewCount)} views. ${buyers}`
+      : `${formatCount(summary.counts.engaged)} engaged. ${buyers}`;
+  return `${headline}\n\nLurka read everyone who engaged with this post on X. Find the buyers lurking in yours:`;
+}
 
 /** One click with Cargo, said as plainly as the button. */
 export const SignInNote = () => (

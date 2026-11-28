@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { buildAppPostPath, chooseSignInPath } from '@/lib/routes';
 import { sellsToBody } from '@/lib/validators';
 import { getViewer } from '@/server/data/viewer';
-import { isDemo } from '@/server/mode';
+import { isTestFixtures } from '@/server/fixturesMode';
 
 /**
  * Sorting a post again for someone else's buyers: it runs in the user's own workspace, so it
@@ -17,6 +17,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<'/p/[po
       ? `${appPath}?sellsTo=${encodeURIComponent(parsed.data)}`
       : appPath;
   const viewer = await getViewer();
-  const destination = viewer.outcome === 'signedOut' ? chooseSignInPath(isDemo(), target) : target;
+  const destination =
+    viewer.outcome === 'signedOut' ? chooseSignInPath(isTestFixtures(), target) : target;
   return NextResponse.redirect(new URL(destination, request.url));
 }

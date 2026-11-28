@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import { lurkaEye, lurkaEyes, lurkaSpot } from '../../lib/brandMark';
 import { buildCrowd } from '../../lib/crowd';
-import { formatCount, formatShortDate } from '../../lib/format';
+import { formatCompact, formatCount, formatShortDate } from '../../lib/format';
 import type { PostSummary } from '../../types';
 import { getPublicResult } from '../data/publicResults';
 
@@ -65,13 +65,11 @@ const Mark = ({ size }: { size: number }) => (
   </svg>
 );
 
-const TypeSafe = () => (
-  <span
-    style={{ display: 'flex', alignItems: 'center', gap: 6, color: colors.ink, fontWeight: 600 }}
-  >
+const TypeSafe = ({ color }: { color: string }) => (
+  <span style={{ display: 'flex', alignItems: 'center', gap: 6, color, fontWeight: 600 }}>
     <svg width="11" height="16" viewBox="0 0 15.532 22" aria-hidden="true">
       <path
-        fill={colors.ink}
+        fill={color}
         fillRule="evenodd"
         d="M7.531.063a.47.47 0 0 1 .47 0l.008.005 3.64 2.1a.47.47 0 0 1 .236.407v3.942l3.412 1.97a.47.47 0 0 1 .234.407v8.425a.47.47 0 0 1-.235.406l-.002.002-7.296 4.21a.47.47 0 0 1-.47 0l-3.643-2.112-.061-.043a.47.47 0 0 1-.172-.333v-3.966L.233 13.507A.47.47 0 0 1 0 13.1V4.676a.47.47 0 0 1 .235-.407zM5.06 19.42l2.704 1.568 6.36-3.67-2.708-1.564zM8.236 9.165v3.941l-.001.031a.47.47 0 0 1-.292.404L4.59 15.483v3.123l6.356-3.665V7.6zm3.65 5.776 2.706 1.564v-7.34l-2.707-1.564zm-10.477-1.84 2.71 1.569 2.704-1.567-2.63-1.52-.073-.041zm-.47-8.154v7.341l2.712-1.56V6.782a.47.47 0 0 1 .235-.407l3.41-1.965V1.282zm3.651 5.782 2.707 1.56V9.164L4.59 7.6zm.47-3.946 2.706 1.569 2.706-1.567-2.706-1.561zM8.234 4.41l2.71 1.56V2.847l-2.71-1.565z"
       />
@@ -111,149 +109,175 @@ const CrowdDots = ({ summary }: { summary: PostSummary }) => {
   );
 };
 
-/** The share card: the counts and the crowd, never a name. */
-const ShareCard = ({ summary }: { summary: PostSummary }) => (
-  <div
-    style={{
-      width: '100%',
-      height: '100%',
-      display: 'flex',
-      alignItems: 'center',
-      gap: 48,
-      padding: '56px 60px',
-      background: colors.stage,
-      color: colors.ink,
-      fontFamily: 'Inter'
-    }}
-  >
+const Footer = () => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+    <Mark size={46} />
+    <div style={{ display: 'flex', flexDirection: 'column' }}>
+      <span style={{ color: colors.ink, fontWeight: 600, fontSize: 26, lineHeight: 1.1 }}>
+        Lurka
+      </span>
+      <span style={{ color: colors.secondary, fontSize: 19 }}>
+        Find buyers lurking in your audience.
+      </span>
+    </div>
+  </div>
+);
+
+/** The share card: the number who could buy as the hero, the crowd beside it, never a name. */
+const ShareCard = ({ summary }: { summary: PostSummary }) => {
+  const { post, breakdown, counts } = summary;
+  const context =
+    post.viewCount > 0
+      ? `of ${formatCount(counts.engaged)} who engaged · ${formatCompact(post.viewCount)} views`
+      : `of ${formatCount(counts.engaged)} who engaged`;
+  const digits = formatCount(breakdown.couldBuy).length;
+  return (
     <div
       style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
+        width: '100%',
         height: '100%',
-        flex: 1.05
+        display: 'flex',
+        gap: 44,
+        padding: '52px 56px',
+        background: colors.stage,
+        color: colors.ink,
+        fontFamily: 'Inter'
       }}
     >
       <div
         style={{
           display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-          fontSize: 20,
-          color: colors.secondary
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          flex: 1
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            width: 44,
-            height: 44,
-            borderRadius: 999,
-            background: colors.ink,
-            color: colors.light,
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontWeight: 600
-          }}
-        >
-          {summary.post.authorHandle.charAt(0).toUpperCase()}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 24 }}>
+          <div
+            style={{
+              display: 'flex',
+              width: 48,
+              height: 48,
+              borderRadius: 999,
+              background: colors.ink,
+              color: colors.light,
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 600
+            }}
+          >
+            {post.authorHandle.charAt(0).toUpperCase()}
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span style={{ fontWeight: 600 }}>@{post.authorHandle}</span>
+            <span style={{ color: colors.secondary, fontSize: 20 }}>
+              Post on X, {formatShortDate(post.createdAt, Date.now())}
+            </span>
+          </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <span style={{ color: colors.ink, fontWeight: 600 }}>@{summary.post.authorHandle}</span>
-          <span>post on X, {formatShortDate(summary.post.createdAt, Date.now())}</span>
+          <span
+            style={{
+              fontSize: digits > 4 ? 170 : 230,
+              fontWeight: 600,
+              lineHeight: 0.86,
+              letterSpacing: digits > 4 ? -8 : -12,
+              color: colors.buyerText
+            }}
+          >
+            {formatCount(breakdown.couldBuy)}
+          </span>
+          <span style={{ fontSize: 60, fontWeight: 600, letterSpacing: -2, marginTop: 14 }}>
+            could buy
+          </span>
+          <span style={{ fontSize: 26, color: colors.secondary, marginTop: 8 }}>{context}</span>
         </div>
+        <Footer />
       </div>
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
-          fontSize: 84,
-          fontWeight: 600,
-          lineHeight: 0.98,
-          letterSpacing: -4
+          justifyContent: 'center',
+          gap: 22,
+          padding: 30,
+          borderRadius: 28,
+          background: colors.dark,
+          color: colors.light
         }}
       >
-        <span>{formatCount(summary.post.viewCount)}</span>
-        <span>views.</span>
-        <span style={{ color: colors.buyerText }}>
-          {formatCount(summary.breakdown.couldBuy)} could buy.
-        </span>
-      </div>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-          fontSize: 20,
-          color: colors.secondary
-        }}
-      >
-        <Mark size={26} />
-        <span style={{ color: colors.ink, fontWeight: 600 }}>Lurka</span>
-        <span>by Cargo ×</span>
-        <TypeSafe />
-      </div>
-    </div>
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 22,
-        padding: 30,
-        borderRadius: 24,
-        background: colors.dark,
-        color: colors.light
-      }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={{ fontSize: 17, color: colors.darkMuted }}>Engaged</span>
-          <span style={{ fontSize: 48, fontWeight: 600, lineHeight: 1 }}>
-            {formatCount(summary.counts.engaged)}
+        <CrowdDots summary={summary} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 18, fontSize: 18 }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8, color: colors.light }}>
+            <div style={{ width: 12, height: 12, borderRadius: 999, background: colors.buyer }} />
+            Could buy
           </span>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
-          <span style={{ fontSize: 17, color: colors.darkMuted }}>Could buy</span>
-          <span style={{ fontSize: 48, fontWeight: 600, lineHeight: 1, color: colors.buyer }}>
-            {formatCount(summary.breakdown.couldBuy)}
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8, color: colors.darkMuted }}>
+            <div style={{ width: 12, height: 12, borderRadius: 999, background: colors.person }} />
+            Everyone else
+          </span>
+          <span style={{ display: 'flex', marginLeft: 'auto', color: colors.darkMuted }}>
+            Sorted by{' '}
+            <span style={{ marginLeft: 6 }}>
+              <TypeSafe color={colors.light} />
+            </span>
           </span>
         </div>
       </div>
-      <CrowdDots summary={summary} />
     </div>
-  </div>
-);
+  );
+};
 
-const NotReadCard = () => (
+/** Lurka's own card: the five-word line, for the home page and a post not read yet. */
+const BrandCard = () => (
   <div
     style={{
       width: '100%',
       height: '100%',
       display: 'flex',
       flexDirection: 'column',
-      justifyContent: 'center',
-      gap: 24,
+      justifyContent: 'space-between',
       padding: '64px 72px',
       background: colors.stage,
       color: colors.ink,
       fontFamily: 'Inter'
     }}
   >
-    <span style={{ fontSize: 76, fontWeight: 600, letterSpacing: -3 }}>Who could buy?</span>
-    <span style={{ fontSize: 32, color: colors.secondary }}>Paste any post on X and find out.</span>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 22 }}>
-      <Mark size={28} />
-      <span style={{ fontWeight: 600 }}>Lurka</span>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+      <Mark size={64} />
+      <span style={{ fontSize: 44, fontWeight: 600, letterSpacing: -1 }}>Lurka</span>
     </div>
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        fontSize: 104,
+        fontWeight: 600,
+        lineHeight: 0.98,
+        letterSpacing: -5,
+        maxWidth: 1000
+      }}
+    >
+      <span>Find </span>
+      <span style={{ color: colors.buyerText }}>buyers </span>
+      <span>lurking in your audience.</span>
+    </div>
+    <span style={{ fontSize: 30, color: colors.secondary }}>
+      Paste a post on X. See how many of the people who engaged could buy.
+    </span>
   </div>
 );
 
 /** The 1200 by 630 card a shared answer shows on X. */
 export async function renderShareImage(postID: string): Promise<ImageResponse> {
-  const [result, fonts] = await Promise.all([getPublicResult(postID, null), loadFonts()]);
+  const [result, fonts] = await Promise.all([getPublicResult(postID), loadFonts()]);
   return new ImageResponse(
-    result.outcome === 'done' ? <ShareCard summary={result.summary} /> : <NotReadCard />,
+    result.outcome === 'done' ? <ShareCard summary={result.summary} /> : <BrandCard />,
     { ...shareImageSize, fonts }
   );
+}
+
+/** The 1200 by 630 card the home page shows when shared. */
+export async function renderBrandImage(): Promise<ImageResponse> {
+  return new ImageResponse(<BrandCard />, { ...shareImageSize, fonts: await loadFonts() });
 }

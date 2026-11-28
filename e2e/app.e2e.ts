@@ -3,10 +3,10 @@ import { expect, type Page, test } from '@playwright/test';
 const launchID = '2123850834622742627';
 
 async function signIn(page: Page, returnTo: string) {
-  await page.goto(`/demo/sign-in?returnTo=${encodeURIComponent(returnTo)}`);
+  await page.goto(`/test/sign-in?returnTo=${encodeURIComponent(returnTo)}`);
 }
 
-test.describe('signed in on demo data', () => {
+test.describe('signed in on test fixtures', () => {
   test('See who they are signs in and opens the post', async ({ page }) => {
     await page.goto(`/p/${launchID}`);
     await page.getByRole('link', { name: 'See who they are, free' }).first().click();
@@ -68,7 +68,7 @@ test.describe('signed in on demo data', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Posts 7');
     await page.getByLabel('A link to any post on X').fill('https://x.com/someone/status/12345');
     await page.getByRole('button', { name: 'Check', exact: true }).click();
-    await expect(page.getByText('The demo has the seven posts')).toBeVisible();
+    await expect(page.getByText('Test fixtures have seven posts')).toBeVisible();
     await page
       .getByLabel('A link to any post on X')
       .fill(`https://x.com/aureeaubert/status/${launchID}`);

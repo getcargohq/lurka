@@ -4,17 +4,16 @@ import { parsePostID } from '../../lib/postURL';
 import { appPostsPath, buildAppPostPath, buildResultPath } from '../../lib/routes';
 import { postURLBody, sellsToBody } from '../../lib/validators';
 import type { ServerActionResult } from '../../types';
-import { getDemoAnalysis } from '../data/demo';
+import { getFixtureAnalysis } from '../data/fixtures';
 import { startPublicRead } from '../data/publicResults';
 import { deleteWorkspacePost, getPostBusyMessage, startWorkspaceRead } from '../data/workspaceData';
-import { isDemo } from '../mode';
+import { isTestFixtures } from '../fixturesMode';
 import { describeActionError } from './describeActionError';
 import { parseActionInput } from './parseActionInput';
 
 const notAPostMessage = 'That is not a link to a post on X. Paste one like x.com/name/status/123.';
 
-const demoBoardMessage =
-  'The demo has the seven posts in your list. Run Lurka with Cargo to check any post.';
+const fixtureBoardMessage = 'Test fixtures have seven posts and read no other.';
 
 function getPostID(input: unknown): ServerActionResult<string> {
   const parsed = parseActionInput(postURLBody, input);
@@ -33,7 +32,7 @@ export async function checkPost(input: unknown): Promise<ServerActionResult<stri
     if (started.outcome === 'refused') return { isOk: false, message: started.message };
     return {
       isOk: true,
-      data: buildResultPath(postID.data, isDemo() === true ? Date.now() : null)
+      data: buildResultPath(postID.data)
     };
   } catch (error) {
     return { isOk: false, message: describeActionError(error) };
@@ -44,8 +43,8 @@ export async function checkPost(input: unknown): Promise<ServerActionResult<stri
 export async function checkPostInWorkspace(input: unknown): Promise<ServerActionResult<string>> {
   const postID = getPostID(input);
   if (postID.isOk === false) return postID;
-  if (isDemo() === true && getDemoAnalysis(postID.data) === undefined) {
-    return { isOk: false, message: demoBoardMessage };
+  if (isTestFixtures() === true && getFixtureAnalysis(postID.data) === undefined) {
+    return { isOk: false, message: fixtureBoardMessage };
   }
   try {
     await startWorkspaceRead(postID.data, null);
@@ -79,7 +78,7 @@ export async function unlockPost(
 export async function refreshPost(postIDInput: unknown): Promise<ServerActionResult<string>> {
   const postID = getPostID(postIDInput);
   if (postID.isOk === false) return postID;
-  if (isDemo() === true) return { isOk: true, data: buildAppPostPath(postID.data) };
+  if (isTestFixtures() === true) return { isOk: true, data: buildAppPostPath(postID.data) };
   try {
     const busy = await getPostBusyMessage(postID.data);
     if (busy !== null) return { isOk: false, message: busy };
@@ -94,7 +93,7 @@ export async function refreshPost(postIDInput: unknown): Promise<ServerActionRes
 export async function deletePost(postIDInput: unknown): Promise<ServerActionResult<string>> {
   const postID = getPostID(postIDInput);
   if (postID.isOk === false) return postID;
-  if (isDemo() === true) return { isOk: false, message: 'The demo keeps its posts.' };
+  if (isTestFixtures() === true) return { isOk: false, message: 'Test fixtures keep their posts.' };
   try {
     const busy = await getPostBusyMessage(postID.data);
     if (busy !== null) return { isOk: false, message: busy };

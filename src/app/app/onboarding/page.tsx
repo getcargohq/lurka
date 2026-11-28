@@ -14,7 +14,7 @@ export default async function OnboardingRoute({ searchParams }: PageProps<'/app/
     returnTo !== undefined && Array.isArray(returnTo) === false ? returnTo : undefined
   );
   const current = await getCurrent();
-  if (current.outcome === 'demo') redirect(homePath);
+  if (current.outcome === 'fixtures') redirect(homePath);
   const signInHref = buildSignInPath(`/app/onboarding?returnTo=${encodeURIComponent(returnPath)}`);
   if (current.outcome === 'signedOut') redirect(signInHref);
   const user = await getCargoUser();

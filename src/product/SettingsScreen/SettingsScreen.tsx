@@ -33,11 +33,15 @@ export const SettingsScreen = ({ tab, settings }: { tab: SettingsTab; settings: 
             <TabsTrigger value="workspace">Workspace</TabsTrigger>
           </TabsList>
           <TabsContent value="you" className="flex flex-col gap-6">
-            <AccountCard name={settings.userName} email={settings.email} isDemo={settings.isDemo} />
+            <AccountCard
+              name={settings.userName}
+              email={settings.email}
+              isFixtures={settings.isFixtures}
+            />
           </TabsContent>
           <TabsContent value="workspace" className="flex flex-col gap-6">
             <WorkspaceCard name={settings.workspaceName} credits={settings.credits} />
-            <SellsToCard sellsTo={settings.sellsTo} isDemo={settings.isDemo} />
+            <SellsToCard sellsTo={settings.sellsTo} isFixtures={settings.isFixtures} />
           </TabsContent>
         </Tabs>
       </div>

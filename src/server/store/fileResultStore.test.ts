@@ -33,4 +33,14 @@ describe('the result store', () => {
     expect(claims.filter((claimed) => claimed === true)).toHaveLength(3);
     expect(await store.claim('public:2026-11-28', 3)).toBe(true);
   });
+
+  it('keeps a list newest first, each id once, capped, even when updated all at once', async () => {
+    folder = await mkdtemp(join(tmpdir(), 'lurka-store-'));
+    const store = createFileResultStore(folder);
+    await Promise.all(['1', '2', '3', '4'].map((id) => store.prepend('public-index', id, 3)));
+    await store.prepend('public-index', '3', 3);
+
+    expect(await store.read('public-index')).toEqual(['3', '4', '2']);
+    expect(await createFileResultStore(folder).read('public-index')).toEqual(['3', '4', '2']);
+  });
 });

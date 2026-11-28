@@ -1,27 +1,60 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
-const launchPath = '/p/2123850834622742627';
-const zeroPath = '/p/2124466200000000001';
+// The suite runs on test fixtures against an empty result store, in order: the landing and the
+// leaderboard are checked before any read, then as reads finish.
+test.describe.configure({ mode: 'serial' });
 
-test.describe('public pages on demo data', () => {
+const launchID = '2123850834622742627';
+const hotTakeID = '2124450000000000024';
+const zeroID = '2124466200000000001';
+const launchPath = `/p/${launchID}`;
+const zeroPath = `/p/${zeroID}`;
+const answerTimeout = { timeout: 30_000 };
+
+async function waitForAnswer(page: Page, couldBuy: number, engaged: number) {
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    new RegExp(`^${couldBuy}\\s*could buy, of ${engaged} who engaged\\.$`),
+    answerTimeout
+  );
+}
+
+test.describe('public pages', () => {
+  test('a fresh deployment: the landing waits for its first answer, the board is empty', async ({
+    page
+  }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Find buyers lurking in your audience.'
+    );
+    await expect(page.getByText('Your number goes here.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Checked recently' })).toHaveCount(0);
+    await expect(page.getByText(/checked this week/)).toHaveCount(0);
+    await page.goto('/leaderboard');
+    await expect(
+      page.getByRole('heading', { name: 'This week’s board is empty. Be on it.' })
+    ).toBeVisible();
+    await expect(page.getByLabel('A link to a post on X')).toBeVisible();
+  });
+
   test('landing to reading to answer', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('276,632 views.20 could buy.');
     await page
       .getByLabel('A link to a post on X')
-      .fill('https://x.com/aureeaubert/status/2123850834622742627');
+      .fill(`https://x.com/aureeaubert/status/${launchID}`);
     await page.getByRole('button', { name: 'Find my buyers' }).first().click();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('so far.');
-    await expect(page.getByText('Checking possible buyers for paid promotion')).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('121 engaged.20 could buy.', {
-      timeout: 20_000
-    });
     await expect(page).toHaveURL(launchPath);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('so far.', answerTimeout);
+    await expect(page.getByText('Checking possible buyers for paid promotion')).toBeVisible();
+    await waitForAnswer(page, 20, 121);
     await expect(page.getByRole('heading', { name: 'The 20 who could buy' })).toBeVisible();
     await expect(page.getByText('Asked how to version plays without breaking them')).toBeVisible();
     await expect(
       page.getByText('+ 14 more, with who they are and how to reach them')
     ).toBeVisible();
+    const share = page.getByRole('link', { name: 'Share the number' }).first();
+    const intent = new URL(String(await share.getAttribute('href')));
+    expect(intent.searchParams.get('text')).toContain('276,632 views. 20 could buy.');
+    expect(intent.searchParams.get('url')).toContain(launchPath);
   });
 
   test('a link that is not a post says so in place', async ({ page }) => {
@@ -32,41 +65,80 @@ test.describe('public pages on demo data', () => {
   });
 
   test('public pages never carry a name or a reply word for word', async ({ request }) => {
-    const html = await (await request.get(launchPath)).text();
-    for (const word of ['Maya', 'mayaops', 'Okafor', 'We break ours every quarter']) {
-      expect(html).not.toContain(word);
+    for (const path of [launchPath, '/', '/leaderboard']) {
+      const html = await (await request.get(path)).text();
+      for (const word of ['Maya', 'mayaops', 'Okafor', 'We break ours every quarter']) {
+        expect(html, path).not.toContain(word);
+      }
     }
+  });
+
+  test('a shared link reads the post on its first visit, and the landing shows real reads', async ({
+    page
+  }) => {
+    await page.goto(`/p/${hotTakeID}`);
+    await waitForAnswer(page, 21, 88);
+    await page.goto('/');
+    const proof = page.getByRole('link', { name: /21 of 88 people could buy/ });
+    await expect(proof).toBeVisible();
+    await expect(page.getByText('Your number goes here.')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Checked recently' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Never ship/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: '2 posts checked this week' })).toBeVisible();
+    await proof.click();
+    await expect(page).toHaveURL(`/p/${hotTakeID}`);
+  });
+
+  test('the leaderboard ranks this week’s reads by people who could buy', async ({ page }) => {
+    await page.goto('/leaderboard');
+    const rows = page.getByRole('row');
+    await expect(rows.nth(1)).toContainText('Hot take');
+    await expect(rows.nth(1)).toContainText('21');
+    await expect(rows.nth(2)).toContainText('Never ship');
+    await expect(rows.nth(3)).toContainText('Open spot.');
+    await rows.nth(2).getByRole('link').click();
+    await expect(page).toHaveURL(launchPath);
   });
 
   test('zero buyers and could not read', async ({ page }) => {
     await page.goto(zeroPath);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      '41 engaged.None could buy, yet.'
+      '41 engaged.None could buy, yet.',
+      answerTimeout
     );
     await expect(page.getByText('Bots and paid promoters')).toBeVisible();
     await page.getByRole('button', { name: 'Change who you sell to' }).click();
     await expect(page.getByLabel('Who do you sell to?')).toBeVisible();
     await page.keyboard.press('Escape');
     await page.goto('/p/1234567890123');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('X did not answerthis time.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'X did not answerthis time.',
+      answerTimeout
+    );
     await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Check another post' })).toBeVisible();
+    await page.goto('/leaderboard');
+    await expect(page.getByRole('row').filter({ hasText: 'cold emails' })).toHaveCount(0);
   });
 
-  test('the leaderboard and the share card', async ({ page, request }) => {
-    await page.goto('/leaderboard');
-    await expect(page.getByText('Week of 2026-11-30 · sample data')).toBeVisible();
-    await expect(page.getByRole('cell', { name: /Northfold Agents/ })).toBeVisible();
-    const image = await request.get(`${launchPath}/opengraph-image`);
-    expect(image.status()).toBe(200);
-    expect(image.headers()['content-type']).toContain('image/png');
+  test('the share cards', async ({ request }) => {
+    for (const path of [`${launchPath}/opengraph-image`, '/opengraph-image']) {
+      const image = await request.get(path);
+      expect(image.status(), path).toBe(200);
+      expect(image.headers()['content-type']).toContain('image/png');
+    }
+  });
+
+  test('the test sign-in only answers on test fixtures', async ({ request }) => {
+    const response = await request.get('/test/sign-in?returnTo=/', { maxRedirects: 0 });
+    expect(response.status()).toBe(307);
   });
 });
 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-  test('the landing and the answer fit the screen', async ({ page }) => {
+  test('every public page fits the screen', async ({ page }) => {
     for (const path of ['/', launchPath, zeroPath, '/leaderboard']) {
       await page.goto(path);
       const overflow = await page.evaluate(
@@ -74,6 +146,12 @@ test.describe('on a phone', () => {
       );
       expect(overflow, path).toBeLessThanOrEqual(0);
     }
+    await page.goto('/p/2122700000000000018');
+    await expect(page.getByText(/^Read \d+ of 19 people$/)).toBeVisible(answerTimeout);
+    const readingOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(readingOverflow, 'the reading screen').toBeLessThanOrEqual(0);
     await page.goto(launchPath);
     await expect(page.getByRole('link', { name: 'See who they are, free' }).last()).toBeVisible();
     await expect(page.getByRole('link', { name: 'Share the number' }).last()).toBeVisible();

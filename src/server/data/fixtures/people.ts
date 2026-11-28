@@ -7,10 +7,10 @@ import type {
   PostAnalysis,
   Role
 } from '../../../types';
-import { type DemoPost, demoNow, demoPosts, launchPost } from './posts';
+import { type FixturePost, fixtureNow, fixturePosts, launchPost } from './posts';
 
 /**
- * Sample people for the demo, as in the mockups: every name, handle, bio and email is made up.
+ * Sample people for the test fixtures, as in the mockups: every name, handle, bio and email is made up.
  * Only the launch post's counts are real.
  */
 
@@ -33,7 +33,7 @@ type SamplePerson = {
   engagements: SampleEngagement[];
 };
 
-const [nov26, nov24, launch, nov18, nov14, nov11] = demoPosts.map((post) => post.card.postID);
+const [nov26, nov24, launch, nov18, nov14, nov11] = fixturePosts.map((post) => post.card.postID);
 
 const named: SamplePerson[] = [
   {
@@ -253,7 +253,7 @@ const sampleTexts = [
   'We tried building this in-house last year and gave up.'
 ];
 
-/** Each sample address, for the few sample people the demo has an email for. */
+/** Each sample address, for the few sample people with an email. */
 const sampleEmails: Record<string, string> = {
   hanasato: 'hana@ledgerline.com',
   owenhart: 'owen@gunwale.io',
@@ -276,14 +276,14 @@ function fillPosts(): SamplePerson[] {
       engagements: []
     };
   });
-  const order: DemoPost[] = [launchPost, ...demoPosts.filter((post) => post !== launchPost)];
+  const order: FixturePost[] = [launchPost, ...fixturePosts.filter((post) => post !== launchPost)];
   const cursor = { next: 0, text: 0 };
   for (const post of order) {
     const postID = post.card.postID;
     const namedCount = named.filter((person) =>
       person.engagements.some((engagement) => engagement.postID === postID)
     ).length;
-    const daysSincePost = Math.floor((demoNow - Date.parse(post.card.createdAt)) / 86_400_000);
+    const daysSincePost = Math.floor((fixtureNow - Date.parse(post.card.createdAt)) / 86_400_000);
     const slots = Array.from({ length: post.breakdown.couldBuy - namedCount }, (_, slot) => slot);
     for (const slot of slots) {
       const person = generated[cursor.next % generated.length];
@@ -322,7 +322,7 @@ function toJudgedPerson(person: SamplePerson, postID: string, index: number): Ju
       kind: engagement.kind,
       postID: '',
       text: engagement.text,
-      at: new Date(demoNow - engagement.daysAgo * 86_400_000).toISOString()
+      at: new Date(fixtureNow - engagement.daysAgo * 86_400_000).toISOString()
     }));
   const hasText = engagements.some((engagement) => engagement.text !== '');
   return {
@@ -367,8 +367,8 @@ const launchPreviews: BuyerPreview[] = [
   { role: 'CEO', kind: 'reply', said: 'Wanted this number after their own launch' }
 ];
 
-/** One demo post read in full: its counts, and the sample buyers who engaged with it. */
-export function buildDemoAnalysis(post: DemoPost): PostAnalysis {
+/** One fixture post read in full: its counts, and the sample buyers who engaged with it. */
+export function buildFixtureAnalysis(post: FixturePost): PostAnalysis {
   const postID = post.card.postID;
   const people = samplePeople
     .filter((person) => person.engagements.some((engagement) => engagement.postID === postID))

@@ -27,7 +27,7 @@ import { markEmailLookups } from '../pipeline/findEmails';
 import { PostNotReadableError } from '../pipeline/pipeline.types';
 import { findContactInWorkspace, runEmailLookups, runPipeline } from '../pipeline/runInWorkspace';
 import { getResultStore } from '../store/fileResultStore';
-import { demoNow, getDemoAnalysis, getDemoBoard, getDemoReadPosts } from './demo';
+import { fixtureNow, getFixtureAnalysis, getFixtureBoard, getFixtureReadPosts } from './fixtures';
 import {
   forgetReadPost,
   getDefaultSellsTo,
@@ -45,11 +45,11 @@ import {
 import { getPublicAnalysis } from './publicResults';
 import { describeRunError } from './runState';
 
-type Workspace = { outcome: 'demo' } | { outcome: 'live'; api: Api; workspaceUuid: string };
+type Workspace = { outcome: 'fixtures' } | { outcome: 'live'; api: Api; workspaceUuid: string };
 
 async function openWorkspace(): Promise<Workspace> {
   const current = await getCurrent();
-  if (current.outcome === 'demo') return { outcome: 'demo' };
+  if (current.outcome === 'fixtures') return { outcome: 'fixtures' };
   if (current.outcome === 'signedOut') throw new AccessRefusedError(401, 'Sign in to continue.');
   if (current.outcome === 'notPicked') throw new WorkspaceNotPickedError();
   return {
@@ -59,16 +59,16 @@ async function openWorkspace(): Promise<Workspace> {
   };
 }
 
-/** The clock pages show ages and warmth by: the demo's own, so its sample data stays put. */
+/** The clock pages show ages and warmth by: the fixtures' own, so they stay put. */
 export async function getNow(): Promise<number> {
   const workspace = await getCurrent();
-  return workspace.outcome === 'demo' ? demoNow : Date.now();
+  return workspace.outcome === 'fixtures' ? fixtureNow : Date.now();
 }
 
 /** Every post the user checked, newest first. */
 export const getReadPosts = cache(async (): Promise<ReadPost[]> => {
   const workspace = await openWorkspace();
-  if (workspace.outcome === 'demo') return getDemoReadPosts();
+  if (workspace.outcome === 'fixtures') return getFixtureReadPosts();
   return getStoredReadPosts(workspace.api);
 });
 
@@ -77,8 +77,8 @@ const workspaceKey = (workspaceUuid: string, postID: string) =>
 
 export async function getWorkspaceResult(postID: string): Promise<WorkspaceResult> {
   const workspace = await openWorkspace();
-  if (workspace.outcome === 'demo') {
-    const analysis = getDemoAnalysis(postID);
+  if (workspace.outcome === 'fixtures') {
+    const analysis = getFixtureAnalysis(postID);
     return analysis !== undefined ? { outcome: 'done', analysis } : { outcome: 'notRead' };
   }
   const run = await getResultStore().read<StoredWorkspaceRun>(
@@ -104,7 +104,7 @@ export async function getWorkspaceResult(postID: string): Promise<WorkspaceResul
 /** The board: everyone who could buy across every post read, warmest first. */
 export const getBoard = cache(async (): Promise<Board> => {
   const workspace = await openWorkspace();
-  if (workspace.outcome === 'demo') return getDemoBoard();
+  if (workspace.outcome === 'fixtures') return getFixtureBoard();
   const posts = await getReadPosts();
   const results = await Promise.all(posts.map((entry) => getWorkspaceResult(entry.post.postID)));
   const analyses = results.flatMap((result) =>
@@ -117,11 +117,11 @@ export const getBoard = cache(async (): Promise<Board> => {
 export const getShellAccount = cache(async (): Promise<ShellAccount> => {
   const workspace = await openWorkspace();
   const [posts, board] = await Promise.all([getReadPosts(), getBoard()]);
-  if (workspace.outcome === 'demo') {
+  if (workspace.outcome === 'fixtures') {
     return {
       userName: 'Aurelien',
       workspaceName: 'Cargo',
-      isDemo: true,
+      isFixtures: true,
       credits: {
         left: 482,
         planRemaining: 82,
@@ -142,7 +142,7 @@ export const getShellAccount = cache(async (): Promise<ShellAccount> => {
   return {
     userName: user !== undefined ? (user.firstName !== '' ? user.firstName : user.name) : '',
     workspaceName: current !== null ? current.workspace.name : 'Cargo',
-    isDemo: false,
+    isFixtures: false,
     credits,
     postCount: posts.length,
     peopleCount: board.people.length
@@ -187,7 +187,7 @@ export async function startWorkspaceRead(
   isFresh = false
 ): Promise<void> {
   const workspace = await openWorkspace();
-  if (workspace.outcome === 'demo') return;
+  if (workspace.outcome === 'fixtures') return;
   const { api, workspaceUuid } = workspace;
   const store = getResultStore();
   const key = workspaceKey(workspaceUuid, postID);
@@ -292,8 +292,8 @@ export type ContactLookup =
  */
 export async function lookUpContact(handle: string, kind: ContactKind): Promise<ContactLookup> {
   const workspace = await openWorkspace();
-  if (workspace.outcome === 'demo') {
-    return { outcome: 'refused', message: 'The demo does not look anyone up.' };
+  if (workspace.outcome === 'fixtures') {
+    return { outcome: 'refused', message: 'Test fixtures look nobody up.' };
   }
   const { api, workspaceUuid } = workspace;
   const store = getResultStore();
@@ -347,7 +347,7 @@ export async function lookUpContact(handle: string, kind: ContactKind): Promise<
 }
 
 export type Settings = {
-  isDemo: boolean;
+  isFixtures: boolean;
   userName: string;
   email: string;
   workspaceName: string;
@@ -359,7 +359,7 @@ export type Settings = {
 export async function getSettings(): Promise<Settings> {
   const workspace = await openWorkspace();
   const account = await getShellAccount();
-  if (workspace.outcome === 'demo') {
+  if (workspace.outcome === 'fixtures') {
     return { ...pickAccount(account), email: 'you@example.com', sellsTo: '' };
   }
   const [user, sellsTo] = await Promise.all([getCargoUser(), getDefaultSellsTo(workspace.api)]);
@@ -373,7 +373,7 @@ export async function getSettings(): Promise<Settings> {
 
 function pickAccount(account: ShellAccount) {
   return {
-    isDemo: account.isDemo,
+    isFixtures: account.isFixtures,
     userName: account.userName,
     workspaceName: account.workspaceName,
     credits: account.credits
@@ -383,7 +383,7 @@ function pickAccount(account: ShellAccount) {
 /** Saves what the user sells; empty goes back to a guess from each post. */
 export async function setDefaultSellsTo(sellsTo: string): Promise<void> {
   const workspace = await openWorkspace();
-  if (workspace.outcome === 'demo') return;
+  if (workspace.outcome === 'fixtures') return;
   await saveDefaultSellsTo(workspace.api, sellsTo.trim());
 }
 
@@ -394,7 +394,7 @@ export async function setDefaultSellsTo(sellsTo: string): Promise<void> {
  */
 export async function deleteWorkspacePost(postID: string): Promise<void> {
   const workspace = await openWorkspace();
-  if (workspace.outcome === 'demo') return;
+  if (workspace.outcome === 'fixtures') return;
   const { api, workspaceUuid } = workspace;
   // The model rows go first: if that fails, the post is still listed and can be deleted again.
   await removePostEngagers(api, postID);

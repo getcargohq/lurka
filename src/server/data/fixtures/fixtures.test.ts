@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { getDemoAnalysis, getDemoBoard, getDemoPublicResult, launchPostID, zeroPostID } from '.';
-import { demoReadMilliseconds } from './reading';
+import { describe, expect, it, vi } from 'vitest';
+import { getFixtureAnalysis, getFixtureBoard, getPublicFixture, launchPostID, zeroPostID } from '.';
+import { runFixtureRead } from './reading';
 
-describe('the demo', () => {
-  it('keeps our launch’s real counts and twenty sample buyers', () => {
-    const launch = getDemoAnalysis(launchPostID);
+describe('the test fixtures', () => {
+  it('keep our launch’s real counts and twenty sample buyers', () => {
+    const launch = getFixtureAnalysis(launchPostID);
     expect(launch !== undefined ? launch.counts : null).toEqual({
       reposts: 26,
       replies: 109,
@@ -18,20 +18,30 @@ describe('the demo', () => {
     expect(launch !== undefined ? launch.post.viewCount : 0).toBe(276_632);
   });
 
-  it('replays the read from when the link was pasted, then answers', () => {
-    const startedAt = Date.parse('2026-11-28T12:00:00.000Z');
-    const reading = getDemoPublicResult(launchPostID, startedAt, startedAt + 3000);
-    expect(reading.outcome).toBe('running');
-    expect(
-      getDemoPublicResult(launchPostID, startedAt, startedAt + demoReadMilliseconds).outcome
-    ).toBe('done');
-    const zero = getDemoPublicResult(zeroPostID, null, startedAt);
-    expect(zero.outcome === 'done' ? zero.summary.breakdown.couldBuy : -1).toBe(0);
-    expect(getDemoPublicResult('1234567', null, startedAt).outcome).toBe('failed');
+  it('read a fixture post with progress, judged now, and refuse any other post', async () => {
+    vi.useFakeTimers();
+    const progress: string[] = [];
+    const reading = runFixtureRead(getPublicFixture(zeroPostID), {
+      onProgress: (step) => progress.push(step.stage),
+      onPost: () => undefined
+    });
+    await vi.runAllTimersAsync();
+    const analysis = await reading;
+    expect(analysis.breakdown.couldBuy).toBe(0);
+    expect(Date.parse(analysis.judgedAt)).toBe(Date.now());
+    expect(progress).toContain('sorting');
+    expect(progress).toContain('checking');
+    const refused = runFixtureRead(getPublicFixture('1234567'), {
+      onProgress: () => undefined,
+      onPost: () => undefined
+    }).catch((error: unknown) => (error instanceof Error ? error.name : ''));
+    await vi.runAllTimersAsync();
+    expect(await refused).toBe('PostNotReadableError');
+    vi.useRealTimers();
   });
 
-  it('builds a board whose every person engaged with a demo post', () => {
-    const board = getDemoBoard();
+  it('builds a board whose every person engaged with a fixture post', () => {
+    const board = getFixtureBoard();
     expect(board.people.length).toBeGreaterThan(40);
     expect(board.people[0].handle).toBe('mayaops');
     expect(board.stats.cameBack).toBeGreaterThan(5);

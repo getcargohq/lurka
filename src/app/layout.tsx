@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   description:
     'Paste any post on X and see who among the people who engaged could actually buy from you. Sorted by TypeSafe, powered by Cargo.',
   icons: { icon: '/favicon.svg' },
+  twitter: { card: 'summary_large_image' },
   metadataBase: new URL(
     process.env.APP_BASE_URL !== undefined && process.env.APP_BASE_URL !== ''
       ? process.env.APP_BASE_URL

@@ -41,7 +41,7 @@ export const PostReading = ({ post, progress, now, isInApp = false }: PostReadin
         isInApp === true ? 'py-2' : 'mx-auto max-w-5xl px-4.5 pt-4 pb-14 md:px-8 md:pt-6'
       )}
     >
-      <div className="flex flex-col gap-5.5">
+      <div className="flex min-w-0 flex-col gap-5.5">
         {post !== null ? (
           <PostCard post={post} now={now} isShort />
         ) : (
@@ -91,7 +91,7 @@ export const PostReading = ({ post, progress, now, isInApp = false }: PostReadin
           the answer.
         </p>
       </div>
-      <div className="dark flex flex-col gap-4 rounded-3xl bg-background dark:bg-card dark:ring-1 dark:ring-edge p-5.5">
+      <div className="dark flex min-w-0 flex-col gap-4 rounded-3xl bg-background dark:bg-card dark:ring-1 dark:ring-edge p-5.5">
         <div className="flex items-end justify-between">
           <span className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">Everyone who engaged</span>

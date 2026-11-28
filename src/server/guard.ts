@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { appPostsPath, buildOnboardingPath, chooseSignInPath, getReturnPath } from '../lib/routes';
 import { getViewer } from './data/viewer';
-import { isDemo } from './mode';
+import { isTestFixtures } from './fixturesMode';
 import { requestPathHeader } from './requestPath';
 
 /**
@@ -16,6 +16,6 @@ export async function requireReadyViewer(): Promise<void> {
   const requestHeaders = await headers();
   const asked = requestHeaders.get(requestPathHeader);
   const returnTo = asked !== null ? getReturnPath(asked) : appPostsPath;
-  if (viewer.outcome === 'signedOut') redirect(chooseSignInPath(isDemo(), returnTo));
+  if (viewer.outcome === 'signedOut') redirect(chooseSignInPath(isTestFixtures(), returnTo));
   redirect(buildOnboardingPath(returnTo));
 }

@@ -5,14 +5,14 @@ import {
   isStateMissingModels,
   type StateSession
 } from '../data/live/state/deployState';
-import { isDemo } from '../mode';
+import { isTestFixtures } from '../fixturesMode';
 import { getCargoAccessToken } from './auth';
 import { buildCargoApi } from './client';
 import { getSelectedWorkspaceUuid } from './selection';
 import { getAppURL, getCargoApiURL } from './settings';
 
 type Current =
-  | { outcome: 'demo' }
+  | { outcome: 'fixtures' }
   | { outcome: 'signedOut' }
   | { outcome: 'notPicked'; accessToken: string }
   | { outcome: 'picked'; accessToken: string; session: StateSession };
@@ -30,7 +30,7 @@ export function buildStateSession(accessToken: string, workspaceUuid: string): S
 
 /** Who is signed in and the workspace they picked, once per request. */
 export const getCurrent = cache(async (): Promise<Current> => {
-  if (isDemo() === true) return { outcome: 'demo' };
+  if (isTestFixtures() === true) return { outcome: 'fixtures' };
   const accessToken = await getCargoAccessToken();
   if (accessToken === undefined) return { outcome: 'signedOut' };
   const workspaceUuid = await getSelectedWorkspaceUuid();
@@ -45,11 +45,11 @@ export const getCurrent = cache(async (): Promise<Current> => {
 /**
  * Whether the product can open: a workspace is picked and Lurka is
  * deployed in it. An older version still opens; the app updates it in the
- * background. Demo data always can.
+ * background. Test fixtures always can.
  */
 export const isWorkspaceSetUp = cache(async (): Promise<boolean> => {
   const current = await getCurrent();
-  if (current.outcome === 'demo') return true;
+  if (current.outcome === 'fixtures') return true;
   if (current.outcome !== 'picked') return false;
   return isStateDeployed(current.session.api);
 });

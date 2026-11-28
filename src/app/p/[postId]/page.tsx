@@ -7,26 +7,19 @@ import { NoBuyersState, NotReadState, PublicAnswer } from '@/product/PublicAnswe
 import { PublicFrame } from '@/product/PublicFrame';
 import { getPublicResult } from '@/server/data/publicResults';
 import { getViewer } from '@/server/data/viewer';
+import { isTestFixtures } from '@/server/fixturesMode';
 import { getFrameAccount } from '@/server/frameAccount';
-import { isDemo } from '@/server/mode';
 import { getShareURL } from '@/server/publicLinks';
 
 export const maxDuration = 300;
 
 type ResultRouteProps = {
   params: Promise<{ postId: string }>;
-  searchParams: Promise<{ reading?: string | string[] }>;
 };
-
-/** The demo replays its read from the time in `?reading=`, so the link stays shareable. */
-function getDemoStartedAt(reading: string | string[] | undefined): number | null {
-  if (isDemo() === false || reading === undefined || Array.isArray(reading) === true) return null;
-  return /^\d{10,14}$/.test(reading) === true ? Number(reading) : null;
-}
 
 export async function generateMetadata({ params }: ResultRouteProps): Promise<Metadata> {
   const { postId } = await params;
-  const result = await getPublicResult(postId, null);
+  const result = await getPublicResult(postId);
   if (result.outcome !== 'done') return { title: 'Who could buy' };
   const { summary } = result;
   const title = `${formatCount(summary.counts.engaged)} engaged. ${formatCount(summary.breakdown.couldBuy)} could buy.`;
@@ -39,23 +32,22 @@ export async function generateMetadata({ params }: ResultRouteProps): Promise<Me
   };
 }
 
-export default async function ResultRoute({ params, searchParams }: ResultRouteProps) {
-  const [{ postId }, { reading }] = await Promise.all([params, searchParams]);
-  const demoStartedAt = getDemoStartedAt(reading);
+export default async function ResultRoute({ params }: ResultRouteProps) {
+  const { postId } = await params;
   const [result, account, viewer] = await Promise.all([
-    getPublicResult(postId, demoStartedAt),
+    getPublicResult(postId),
     getFrameAccount(buildResultPath(postId)),
     getViewer()
   ]);
   const appPath = buildAppPostPath(postId);
-  const unlockHref = viewer.outcome === 'signedOut' ? chooseSignInPath(isDemo(), appPath) : appPath;
+  const unlockHref =
+    viewer.outcome === 'signedOut' ? chooseSignInPath(isTestFixtures(), appPath) : appPath;
   const sortHref = `${buildResultPath(postId)}/sort`;
   const now = Date.now();
 
   if (result.outcome === 'done') {
     return (
       <PublicFrame account={account} footer="note">
-        {demoStartedAt !== null ? <AutoRefresh cleanPath={buildResultPath(postId)} /> : null}
         {result.summary.breakdown.couldBuy > 0 ? (
           <PublicAnswer
             summary={result.summary}
@@ -80,7 +72,7 @@ export default async function ResultRoute({ params, searchParams }: ResultRouteP
   return (
     <PublicFrame account={account} footer="note">
       {result.outcome === 'notRead' ? <StartRead postID={postId} /> : null}
-      <AutoRefresh everyMilliseconds={demoStartedAt !== null ? 700 : 1500} />
+      <AutoRefresh everyMilliseconds={1500} />
       <PostReading
         post={result.outcome === 'running' ? result.post : null}
         progress={result.outcome === 'running' ? result.progress : null}

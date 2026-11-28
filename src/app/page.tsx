@@ -1,20 +1,22 @@
 import { Landing } from '@/product/Landing';
 import { PublicFrame } from '@/product/PublicFrame';
-import { getDemoPublicResult, launchPostID } from '@/server/data/demo';
-import { getWeeklyCheckCount } from '@/server/data/publicResults';
+import { getRecentPublicReads, getWeeklyCheckCount } from '@/server/data/publicResults';
 import { getFrameAccount } from '@/server/frameAccount';
 
 export default async function HomeRoute() {
-  const [account, weeklyCheckCount] = await Promise.all([
+  const [account, weeklyCheckCount, recent] = await Promise.all([
     getFrameAccount('/app/posts'),
-    getWeeklyCheckCount()
+    getWeeklyCheckCount(),
+    getRecentPublicReads()
   ]);
-  // Our launch is the page's example on every server: its counts are fixed, read on 2026-11-27.
-  const example = getDemoPublicResult(launchPostID, null, Date.now());
-  if (example.outcome !== 'done') throw new Error('The launch example is missing.');
   return (
     <PublicFrame account={account}>
-      <Landing example={example.summary} weeklyCheckCount={weeklyCheckCount} now={Date.now()} />
+      <Landing
+        featured={recent.featured}
+        others={recent.others}
+        weeklyCheckCount={weeklyCheckCount}
+        now={Date.now()}
+      />
     </PublicFrame>
   );
 }

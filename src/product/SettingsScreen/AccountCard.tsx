@@ -7,11 +7,11 @@ import { PersonAvatar } from '@/product/PersonAvatar';
 export const AccountCard = ({
   name,
   email,
-  isDemo
+  isFixtures
 }: {
   name: string;
   email: string;
-  isDemo: boolean;
+  isFixtures: boolean;
 }) => (
   <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
     <div className="flex flex-col gap-1">
@@ -29,7 +29,7 @@ export const AccountCard = ({
         </p>
       </div>
       <Button asChild variant="outline" size="sm">
-        <a href={chooseSignOutPath(isDemo)}>
+        <a href={chooseSignOutPath(isFixtures)}>
           <LogOutIcon />
           Sign out
         </a>

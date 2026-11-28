@@ -21,6 +21,6 @@ export const AppShell = ({ account, signOutHref, children }: AppShellProps) => (
       </div>
     </SidebarInset>
     {/* Not behind the data: a version that adds columns writes nothing until it is deployed. */}
-    {account.isDemo === false ? <StateUpdate /> : null}
+    {account.isFixtures === false ? <StateUpdate /> : null}
   </SidebarProvider>
 );

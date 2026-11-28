@@ -1,7 +1,6 @@
 'use client';
 
 import { PoweredByCargo } from '@cargo-ai/ui/components/powered-by-cargo';
-import { Badge } from '@cargo-ai/ui/primitives/badge';
 import { Button } from '@cargo-ai/ui/primitives/button';
 import {
   DropdownMenu,
@@ -62,7 +61,6 @@ export const AppSidebar = ({ account, signOutHref }: AppSidebarProps) => (
                   <b className="truncate text-sm">{account.workspaceName}</b>
                   <span className="truncate text-xs text-muted-foreground">Lurka</span>
                 </span>
-                {account.isDemo === true ? <Badge variant="outline">Demo</Badge> : null}
                 <ChevronsUpDownIcon className="ml-auto text-faint" />
               </SidebarMenuButton>
             </DropdownMenuTrigger>
@@ -70,7 +68,7 @@ export const AppSidebar = ({ account, signOutHref }: AppSidebarProps) => (
               <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
                 Lurka works in one Cargo workspace at a time
               </DropdownMenuLabel>
-              {account.isDemo === false ? (
+              {account.isFixtures === false ? (
                 <DropdownMenuItem asChild>
                   <a href="/app/onboarding">
                     <ArrowLeftRightIcon />

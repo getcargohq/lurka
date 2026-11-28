@@ -35,7 +35,11 @@ export function createFileResultStore(folder: string = getCacheFolder()): Result
   };
 
   // Files are written one after another, so the last value set is the last one on disk.
-  const queues = { fileWrites: Promise.resolve(), claims: Promise.resolve(true) };
+  const queues = {
+    fileWrites: Promise.resolve(),
+    claims: Promise.resolve(true),
+    lists: Promise.resolve()
+  };
 
   const writeValue = (key: string, value: unknown): Promise<void> => {
     memory.set(key, value);
@@ -81,7 +85,18 @@ export function createFileResultStore(folder: string = getCacheFolder()): Result
       });
       return queues.claims;
     },
-    count: countUses
+    count: countUses,
+    prepend: (key, id, cap) => {
+      // One list update at a time, so two reads finishing together both land.
+      queues.lists = queues.lists.then(async () => {
+        const list = z
+          .array(z.string())
+          .catch([])
+          .parse(await getValue(key));
+        await writeValue(key, [id, ...list.filter((entry) => entry !== id)].slice(0, cap));
+      });
+      return queues.lists;
+    }
   };
 }
 

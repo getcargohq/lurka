@@ -25,10 +25,8 @@ export function buildOnboardingPath(returnTo: string): string {
   return `${onboardingPath}?returnTo=${encodeURIComponent(getReturnPath(returnTo))}`;
 }
 
-/** A public answer. On demo data `reading` replays the read from when the link was pasted. */
-export function buildResultPath(postID: string, demoStartedAt: number | null = null): string {
-  const path = `/p/${encodeURIComponent(postID)}`;
-  return demoStartedAt !== null ? `${path}?reading=${demoStartedAt}` : path;
+export function buildResultPath(postID: string): string {
+  return `/p/${encodeURIComponent(postID)}`;
 }
 
 export function buildAppPostPath(postID: string): string {
@@ -51,14 +49,14 @@ export function buildPeoplePath(
   return search !== '' ? `${appPeoplePath}?${search}` : appPeoplePath;
 }
 
-/** Where a sign-in link goes: on demo data nobody signs in, so a cookie stands in for it. */
-export function chooseSignInPath(isDemo: boolean, returnTo: string): string {
-  if (isDemo === false) return buildSignInPath(returnTo);
-  return `/demo/sign-in?returnTo=${encodeURIComponent(getReturnPath(returnTo))}`;
+/** Where a sign-in link goes: on test fixtures nobody signs in, so a cookie stands in for it. */
+export function chooseSignInPath(isFixtures: boolean, returnTo: string): string {
+  if (isFixtures === false) return buildSignInPath(returnTo);
+  return `/test/sign-in?returnTo=${encodeURIComponent(getReturnPath(returnTo))}`;
 }
 
-export function chooseSignOutPath(isDemo: boolean): string {
-  return isDemo === true ? '/demo/sign-out' : '/auth/logout';
+export function chooseSignOutPath(isFixtures: boolean): string {
+  return isFixtures === true ? '/test/sign-out' : '/auth/logout';
 }
 
 export type PeopleView = 'warmest' | 'said' | 'company';

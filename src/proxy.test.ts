@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 const auth = vi.hoisted(() => ({ handleRequest: vi.fn(), refreshSession: vi.fn() }));
 
 vi.mock('@/server/cargo/auth', () => ({ getCargoAuth: () => auth }));
-vi.mock('@/server/mode', () => ({ isDemo: () => false }));
+vi.mock('@/server/fixturesMode', () => ({ isTestFixtures: () => false }));
 
 const { proxy } = await import('./proxy');
 

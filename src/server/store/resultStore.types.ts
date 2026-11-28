@@ -1,6 +1,6 @@
 /**
  * Where read results are kept between requests. v1 keeps them in memory and in `.cache/`;
- * a key-value store such as Vercel KV can replace it behind the same five methods.
+ * a key-value store such as Vercel KV can replace it behind the same six methods.
  */
 export type ResultStore = {
   read: <Value>(key: string) => Promise<Value | null>;
@@ -10,4 +10,9 @@ export type ResultStore = {
   claim: (bucket: string, cap: number) => Promise<boolean>;
   /** How many uses `bucket` counted so far. */
   count: (bucket: string) => Promise<number>;
+  /**
+   * Puts `id` first in the list at `key`, once (an id already there moves to the front), and
+   * keeps the newest `cap`. The list is read back with `read<string[]>(key)`.
+   */
+  prepend: (key: string, id: string, cap: number) => Promise<void>;
 };
