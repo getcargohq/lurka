@@ -175,6 +175,6 @@ describe('reading and judging one post', () => {
     expect(analysis.sellsTo).toBe('a CRM for agencies');
     expect(asked[0]).toContain('push their company to buy, a CRM for agencies?');
     expect(progress.slice(0, 2)).toEqual(['post', 'people']);
-    expect(progress.at(-1)).toBe('judging');
+    expect(progress[progress.length - 1]).toBe('judging');
   });
 });
