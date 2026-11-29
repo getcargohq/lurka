@@ -51,7 +51,7 @@ type LandingProps = {
 export const Landing = ({ featured, others, weeklyCheckCount, board, now }: LandingProps) => (
   <>
     <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-4 pb-14 md:grid-cols-2 md:gap-14 md:px-8 md:pt-12 md:pb-20">
-      <div className="flex flex-col gap-5 md:gap-6">
+      <div className="flex min-w-0 flex-col gap-5 md:gap-6">
         <h1 className="text-4xl leading-tight font-semibold tracking-tighter text-balance md:text-5xl">
           Find <span className="text-buyer-text">buyers</span> lurking in your audience.
         </h1>
@@ -76,7 +76,7 @@ export const Landing = ({ featured, others, weeklyCheckCount, board, now }: Land
         </div>
       </div>
       {featured !== null ? (
-        <TiltCard>
+        <TiltCard className="min-w-0">
           <ProofCard summary={featured} now={now} />
         </TiltCard>
       ) : (
@@ -113,9 +113,9 @@ const HeroProof = ({
   return (
     <Link
       href={leaderboardPath}
-      className="group flex w-fit items-center gap-3 rounded-full border bg-card py-1.5 pr-4 pl-1.5 shadow-sm"
+      className="group flex w-fit max-w-full items-center gap-3 rounded-2xl border bg-card py-1.5 pr-4 pl-1.5 shadow-sm sm:rounded-full"
     >
-      <span className="flex -space-x-2">
+      <span className="flex shrink-0 -space-x-2">
         {board.posts.slice(0, heroProofFaces).map((entry) => (
           <PersonAvatar
             key={entry.post.postID}
@@ -128,7 +128,7 @@ const HeroProof = ({
           />
         ))}
       </span>
-      <span className="text-sm text-secondary-foreground">
+      <span className="min-w-0 text-sm text-pretty text-secondary-foreground">
         <b className="font-semibold text-buyer-text tabular-nums">{formatCount(buyers)}</b>{' '}
         {buyers === 1 ? 'buyer' : 'buyers'} found among{' '}
         <b className="font-semibold text-foreground tabular-nums">{formatCount(engaged)}</b> people,
