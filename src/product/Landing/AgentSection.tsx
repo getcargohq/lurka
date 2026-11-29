@@ -78,7 +78,7 @@ export const AgentSection = () => (
           <CopyButton text={agentPrompt} label="Copy the prompt" isPrimary />
         </div>
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col items-start gap-2">
         <span className="text-xs text-muted-foreground">Or run it yourself</span>
         <InstallCommand command="npx lurka check <post link>" />
       </div>
