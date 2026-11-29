@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { NextConfig } from 'next';
+import { cargoPrivacyURL, cargoTermsURL } from './src/lib/routes';
 import { computeStateVersion } from './src/lib/stateVersion';
 
 type LockedPackage = {
@@ -35,7 +36,12 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@cargo-ai/ui'],
   // This folder is the project, even inside a parent folder with its own lockfile.
   turbopack: { root: import.meta.dirname },
-  outputFileTracingRoot: import.meta.dirname
+  outputFileTracingRoot: import.meta.dirname,
+  // Lurka runs under Cargo's privacy policy and terms; its own addresses lead there.
+  redirects: async () => [
+    { source: '/privacy', destination: cargoPrivacyURL, permanent: false },
+    { source: '/terms', destination: cargoTermsURL, permanent: false }
+  ]
 };
 
 export default async function config(): Promise<NextConfig> {

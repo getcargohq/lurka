@@ -36,6 +36,13 @@ const footerColumns = [
       { href: cargoSiteURL, label: 'getcargo.ai' },
       { href: cargoDocsURL, label: 'Docs' }
     ]
+  },
+  {
+    title: 'Legal',
+    links: [
+      { href: '/privacy', label: 'Privacy' },
+      { href: '/terms', label: 'Terms' }
+    ]
   }
 ];
 
@@ -87,7 +94,7 @@ export const PublicFrame = ({ account, children, footer = 'full' }: PublicFrameP
     {footer === 'full' ? (
       <footer className="border-t">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4.5 pt-12 pb-10 md:px-8">
-          <div className="grid gap-10 md:grid-cols-4">
+          <div className="grid gap-10 md:grid-cols-5">
             <div className="flex flex-col gap-3 md:col-span-2">
               <span className="flex items-center gap-3">
                 <Link
@@ -126,7 +133,7 @@ export const PublicFrame = ({ account, children, footer = 'full' }: PublicFrameP
             ))}
           </div>
           <p className="border-t pt-6 text-xs text-muted-foreground">
-            © 2026 Cargo. Lurka runs on Cargo: one account, free to start.
+            © 2026 Cargo. Lurka is a Cargo product, under Cargo's privacy policy and terms.
           </p>
         </div>
       </footer>

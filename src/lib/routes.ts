@@ -72,3 +72,7 @@ export const cargoSiteURL = 'https://getcargo.ai';
 
 /** Cargo's documentation. */
 export const cargoDocsURL = 'https://docs.getcargo.ai';
+
+/** Lurka is a Cargo product: Cargo's privacy policy and terms are Lurka's. */
+export const cargoPrivacyURL = 'https://www.getcargo.ai/privacy';
+export const cargoTermsURL = 'https://www.getcargo.ai/terms';

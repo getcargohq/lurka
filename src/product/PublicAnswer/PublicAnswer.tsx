@@ -193,6 +193,14 @@ export const SignInNote = () => (
       <CargoMark className="h-3.5 w-auto" />
       Cargo
     </span>
-    account, or create one free. Nothing is posted.
+    account, or create one free. Nothing is posted. By continuing you agree to Cargo's{' '}
+    <a href="/terms" className="underline underline-offset-2 hover:text-foreground">
+      Terms
+    </a>{' '}
+    and{' '}
+    <a href="/privacy" className="underline underline-offset-2 hover:text-foreground">
+      Privacy Policy
+    </a>
+    .
   </span>
 );
