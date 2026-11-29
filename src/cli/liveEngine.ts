@@ -24,7 +24,7 @@ async function saveEngagers(api: Api, analysis: PostAnalysis): Promise<SaveOutco
   if (models.some((model) => model.slug === engagerModelSlug) === false) {
     return { outcome: 'skipped', message: modelMissingMessage };
   }
-  await writeEngagers(api, analysis);
+  await writeEngagers(api, analysis, 'cli');
   return { outcome: 'saved', rowCount: analysis.people.length };
 }
 

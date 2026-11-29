@@ -103,3 +103,47 @@ export const keptAnswerBody = z.object({
   isSaved: z.boolean(),
   analysis: z.custom<PostAnalysis>((value) => keptAnalysisShape.safeParse(value).success === true)
 });
+
+const storageText = z
+  .union([z.string(), z.number().transform(String)])
+  .nullable()
+  .catch('')
+  .transform((value) => (value === null ? '' : value));
+
+const storageCount = z.coerce.number().catch(0);
+
+/** A date column as storage SQL answers it, as an ISO string, or '' when it is not a date. */
+const storageDate = z
+  .union([z.string(), z.object({ value: z.string() }).transform((date) => date.value)])
+  .transform((value) => new Date(value))
+  .transform((date) => (Number.isNaN(date.getTime()) === true ? '' : date.toISOString()))
+  .catch('');
+
+/**
+ * One read of a post as the engagers model groups it: the post and read columns every row of
+ * the read carries, and how many people and buyers it has. Rows saved before the model carried
+ * the post have no `source`, and are not a post that can be shown.
+ */
+export const engagerPostRowBody = z.object({
+  post_id: z.union([z.string(), z.number().transform(String)]),
+  judged_at: storageDate,
+  source: z.enum(['app', 'cli']),
+  post_text: storageText,
+  post_created_at: storageDate,
+  post_view_count: storageCount,
+  post_reply_count: storageCount,
+  post_repost_count: storageCount,
+  post_quote_count: storageCount,
+  post_author_handle: storageText,
+  post_author_name: storageText,
+  post_author_image_url: storageText,
+  engaged_count: storageCount,
+  sells_to: storageText,
+  people_count: storageCount,
+  buyer_count: storageCount
+});
+
+/** Posts deleted in the app, as kept in its meta. */
+export const deletedPostsBody = z
+  .object({ posts: z.array(z.object({ postID: z.string(), deletedAt: z.string() })) })
+  .catch({ posts: [] });

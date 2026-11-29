@@ -5,7 +5,8 @@ import { cache } from 'react';
 import { buildBoard } from '../../lib/board';
 import { peopleConfig } from '../../lib/lurkaConfig';
 import { planRead } from '../../lib/reading';
-import { countBreakdown, rankBuyers, withEngagedCount } from '../../lib/summary';
+import { buildAnalysisFromRead, mergeReadPosts } from '../../lib/readPosts';
+import { rankBuyers, withEngagedCount } from '../../lib/summary';
 import { throttleLatest } from '../../lib/throttle';
 import type {
   Board,
@@ -31,11 +32,15 @@ import { fixtureNow, getFixtureAnalysis, getFixtureBoard, getFixtureReadPosts } 
 import {
   forgetReadPost,
   getDefaultSellsTo,
+  getDeletedPosts,
   getReadPosts as getStoredReadPosts,
+  postsLimit,
+  rememberDeletedPost,
   rememberReadPost,
   saveDefaultSellsTo
 } from './live/appMeta';
 import { getCredits } from './live/credits';
+import { getModelReadPosts } from './live/engagerPosts';
 import {
   getEngagers,
   removePostEngagers,
@@ -65,12 +70,28 @@ export async function getNow(): Promise<number> {
   return workspace.outcome === 'fixtures' ? fixtureNow : Date.now();
 }
 
-/** Every post the user checked, newest first. */
+/** Every post the user checked, in the app or from the command line, newest first. */
 export const getReadPosts = cache(async (): Promise<ReadPost[]> => {
   const workspace = await openWorkspace();
   if (workspace.outcome === 'fixtures') return getFixtureReadPosts();
-  return getStoredReadPosts(workspace.api);
+  return listReadPosts(workspace.api);
 });
+
+/**
+ * The app's own posts list, plus the posts the command line saved, which only the workspace
+ * model holds. When the model cannot be read, the app's own list still shows.
+ */
+async function listReadPosts(api: Api): Promise<ReadPost[]> {
+  const [appPosts, modelPosts, deletedPosts] = await Promise.all([
+    getStoredReadPosts(api),
+    getModelReadPosts(api).catch((error: unknown) => {
+      console.error(`The workspace model's posts were not read: ${describeRunError(error)}`);
+      return [];
+    }),
+    getDeletedPosts(api)
+  ]);
+  return mergeReadPosts(appPosts, modelPosts, deletedPosts, postsLimit);
+}
 
 const workspaceKey = (workspaceUuid: string, postID: string) =>
   `workspace:${workspaceUuid}:${postID}`;
@@ -149,28 +170,14 @@ export const getShellAccount = cache(async (): Promise<ShellAccount> => {
   };
 });
 
-/** A read the result store no longer holds, rebuilt from the model and the posts list. */
+/**
+ * A read the result store does not hold, rebuilt from the model and the posts list: one the
+ * store lost, or one the command line saved, which never reached the store.
+ */
 async function rebuildFromModel(api: Api, postID: string): Promise<PostAnalysis | null> {
-  const entry = (await getStoredReadPosts(api)).find((entry) => entry.post.postID === postID);
+  const entry = (await getReadPosts()).find((candidate) => candidate.post.postID === postID);
   if (entry === undefined) return null;
-  const people = await getEngagers(api, postID, entry.judgedAt);
-  if (people.length === 0) return null;
-  return {
-    post: entry.post,
-    counts: {
-      reposts: entry.post.repostCount,
-      replies: entry.post.replyCount,
-      quotes: entry.post.quoteCount,
-      engaged: Math.max(entry.engagedCount, people.length),
-      people: people.length
-    },
-    breakdown: countBreakdown(people),
-    previews: [],
-    sellsTo: entry.sellsTo,
-    judgedAt: entry.judgedAt,
-    people,
-    creditsUsed: 0
-  };
+  return buildAnalysisFromRead(entry, await getEngagers(api, postID, entry.judgedAt));
 }
 
 const progressGapMilliseconds = 1000;
@@ -204,6 +211,11 @@ export async function startWorkspaceRead(
   const plan = planRead(existing, Date.now());
   if (plan === 'running') return;
   if (plan === 'answered' && isNewSellsTo === false && isFresh === false) return;
+  if (existing === null && isFresh === false) {
+    // A read the command line saved is answered already: opening it again spends nothing.
+    const savedRead = await rebuildFromModel(api, postID);
+    if (savedRead !== null && (wanted === '' || wanted === savedRead.sellsTo)) return;
+  }
   const publicAnalysis = isFresh === true ? null : await getPublicAnalysis(postID);
   const reused =
     publicAnalysis !== null && (wanted === '' || wanted === publicAnalysis.sellsTo)
@@ -267,7 +279,7 @@ export async function startWorkspaceRead(
         };
         await store.write<StoredWorkspaceRun>(key, { status: 'done', result: current.analysis });
       });
-      await writeEngagers(api, current.analysis).catch((error: unknown) =>
+      await writeEngagers(api, current.analysis, 'app').catch((error: unknown) =>
         console.error(`The read was not written to the workspace: ${describeRunError(error)}`)
       );
     } catch (error) {
@@ -298,7 +310,7 @@ export async function lookUpContact(handle: string, kind: ContactKind): Promise<
   }
   const { api, workspaceUuid } = workspace;
   const store = getResultStore();
-  const posts = await getStoredReadPosts(api);
+  const posts = await getReadPosts();
   // Through getWorkspaceResult, so a read the store lost is rebuilt from the model.
   const results = await Promise.all(
     posts.map(async ({ post }) => ({
@@ -399,6 +411,7 @@ export async function deleteWorkspacePost(postID: string): Promise<void> {
   const { api, workspaceUuid } = workspace;
   // The model rows go first: if that fails, the post is still listed and can be deleted again.
   await removePostEngagers(api, postID);
+  await rememberDeletedPost(api, postID);
   await forgetReadPost(api, postID);
   await getResultStore().remove(workspaceKey(workspaceUuid, postID));
 }
@@ -429,8 +442,6 @@ async function getPreviousSellsTo(
   postID: string
 ): Promise<string> {
   if (existing !== null && existing.status === 'done') return existing.result.sellsTo;
-  const entry = (await getStoredReadPosts(api)).find(
-    (candidate) => candidate.post.postID === postID
-  );
+  const entry = (await listReadPosts(api)).find((candidate) => candidate.post.postID === postID);
   return entry !== undefined ? entry.sellsTo : '';
 }

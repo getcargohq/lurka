@@ -50,7 +50,19 @@ describe('the Cargo project', () => {
       'email_status',
       'phone',
       'phone_status',
-      'judged_at'
+      'judged_at',
+      'post_text',
+      'post_created_at',
+      'post_view_count',
+      'post_reply_count',
+      'post_repost_count',
+      'post_quote_count',
+      'post_author_handle',
+      'post_author_name',
+      'post_author_image_url',
+      'engaged_count',
+      'sells_to',
+      'source'
     ]);
   });
 });

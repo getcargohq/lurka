@@ -1,7 +1,8 @@
 import 'server-only';
 import type { Api } from '@cargo-ai/api';
 import { z } from 'zod';
-import type { ReadPost } from '../../../types';
+import { deletedPostsBody } from '../../../lib/validators';
+import type { DeletedPost, ReadPost } from '../../../types';
 import { getAppMetaStore } from './appMetaStore';
 
 /** The signed-in list of posts, kept in the Cargo app meta, as Tiltly keeps its settings. */
@@ -57,6 +58,22 @@ export async function rememberReadPost(api: Api, added: ReadPost): Promise<void>
 export async function forgetReadPost(api: Api, postID: string): Promise<void> {
   const posts = (await getReadPosts(api)).filter((entry) => entry.post.postID !== postID);
   await getAppMetaStore(api).set(postsKey, { posts });
+}
+
+/**
+ * Posts deleted in the app. Their model rows are removed too, but Cargo keeps returning them
+ * for up to a minute, so a post only the model lists (the command line's) would come back.
+ */
+const deletedPostsKey = 'deletedPosts';
+
+export async function getDeletedPosts(api: Api): Promise<DeletedPost[]> {
+  return deletedPostsBody.parse(await getAppMetaStore(api).get(deletedPostsKey)).posts;
+}
+
+export async function rememberDeletedPost(api: Api, postID: string): Promise<void> {
+  const kept = (await getDeletedPosts(api)).filter((deleted) => deleted.postID !== postID);
+  const posts = [{ postID, deletedAt: new Date().toISOString() }, ...kept].slice(0, postsLimit);
+  await getAppMetaStore(api).set(deletedPostsKey, { posts });
 }
 
 /** What the user sells, and to whom: when set, every read is sorted for it. */

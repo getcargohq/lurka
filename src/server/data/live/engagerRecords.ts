@@ -4,16 +4,24 @@ import { z } from 'zod';
 import { checkIsBuyer } from '../../../lib/buyerRule';
 import { notChecked } from '../../../lib/promoter';
 import { roleDefinitions } from '../../../lib/roles';
-import type { JudgedPerson, PostAnalysis } from '../../../types';
+import type { EngagerSource, JudgedPerson, PostAnalysis } from '../../../types';
 import { engagerModelSlug, engagerTable } from './engagerColumns';
 
 const bulkSize = 500;
 
-/** One model row per person, as the engagers model declares its columns. */
-export function buildEngagerRow(postID: string, person: JudgedPerson, judgedAt: string) {
+/**
+ * One model row per person, as the engagers model declares its columns. The post and the read
+ * ride on every row, so the posts the command line saves can be listed and opened in the app.
+ */
+export function buildEngagerRow(
+  analysis: PostAnalysis,
+  person: JudgedPerson,
+  source: EngagerSource
+) {
+  const { post, judgedAt } = analysis;
   const times = person.engagements.map((engagement) => engagement.at).filter((at) => at !== '');
   return {
-    post_id: postID,
+    post_id: post.postID,
     handle: person.handle,
     name: person.name,
     bio: person.bio,
@@ -36,7 +44,19 @@ export function buildEngagerRow(postID: string, person: JudgedPerson, judgedAt: 
     email_status: person.emailStatus,
     phone: person.phone,
     phone_status: person.phoneStatus,
-    judged_at: judgedAt
+    judged_at: judgedAt,
+    post_text: post.text,
+    post_created_at: post.createdAt,
+    post_view_count: post.viewCount,
+    post_reply_count: post.replyCount,
+    post_repost_count: post.repostCount,
+    post_quote_count: post.quoteCount,
+    post_author_handle: post.authorHandle,
+    post_author_name: post.authorName,
+    post_author_image_url: post.authorImageURL,
+    engaged_count: analysis.counts.engaged,
+    sells_to: analysis.sellsTo,
+    source
   };
 }
 
@@ -48,11 +68,13 @@ async function findModelUuid(api: Api): Promise<string> {
 }
 
 /** Appends this read's rows: a post read twice keeps both reads, told apart by judged_at. */
-export async function writeEngagers(api: Api, analysis: PostAnalysis): Promise<void> {
+export async function writeEngagers(
+  api: Api,
+  analysis: PostAnalysis,
+  source: EngagerSource
+): Promise<void> {
   const modelUuid = await findModelUuid(api);
-  const rows = analysis.people.map((person) =>
-    buildEngagerRow(analysis.post.postID, person, analysis.judgedAt)
-  );
+  const rows = analysis.people.map((person) => buildEngagerRow(analysis, person, source));
   const batches = Array.from({ length: Math.ceil(rows.length / bulkSize) }, (_, index) =>
     rows.slice(index * bulkSize, (index + 1) * bulkSize)
   );
@@ -153,7 +175,7 @@ export function parseEngagerRow(row: unknown): JudgedPerson {
   };
 }
 
-function quoteText(text: string): string {
+export function quoteText(text: string): string {
   return `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 }
 
