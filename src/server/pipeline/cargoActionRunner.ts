@@ -1,6 +1,7 @@
 import 'server-only';
 import type { Api, Orchestration } from '@cargo-ai/api';
 import { z } from 'zod';
+import { actionConfig } from '../../lib/lurkaConfig';
 import type { ActionRunner } from './pipeline.types';
 
 export const missingXConnectorMessage =
@@ -19,6 +20,28 @@ const zodExecuted = z.object({
   }),
   runContext: z.record(z.string(), z.unknown()).catch({})
 });
+
+const timedOut = Symbol('timedOut');
+
+/** The promise's value, or `timedOut` when it takes longer than `milliseconds`. */
+function withTimeout<Value>(
+  promise: Promise<Value>,
+  milliseconds: number
+): Promise<Value | typeof timedOut> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => resolve(timedOut), milliseconds);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
+}
 
 /**
  * Runs connector actions and preset tools through the Cargo API, the call
@@ -47,11 +70,22 @@ export function createCargoActionRunner(api: Api): ActionRunner {
   const execute = async (
     action: Orchestration.Action,
     data: Record<string, unknown>,
-    name: string
-  ) => {
-    const result = zodExecuted.parse(
-      await api.orchestration.action.execute({ action, data, waitUntilFinished: true })
+    name: string,
+    timeoutMilliseconds: number,
+    retries: number
+  ): Promise<Record<string, unknown>> => {
+    const answer = await withTimeout(
+      api.orchestration.action.execute({ action, data, waitUntilFinished: true }),
+      timeoutMilliseconds
     );
+    if (answer === timedOut) {
+      if (retries > 0) {
+        console.warn(`${name} gave no answer in ${timeoutMilliseconds} ms; trying again.`);
+        return execute(action, data, name, timeoutMilliseconds, retries - 1);
+      }
+      throw new Error(`${name} gave no answer in ${Math.round(timeoutMilliseconds / 1000)} s.`);
+    }
+    const result = zodExecuted.parse(answer);
     state.credits += result.run.executions.reduce(
       (sum, execution) =>
         sum + (execution.creditsUsedCount !== null ? execution.creditsUsedCount : 0),
@@ -78,11 +112,20 @@ export function createCargoActionRunner(api: Api): ActionRunner {
           ? { kind: 'connector', integrationSlug, connectorUuid, actionSlug }
           : { kind: 'connector', integrationSlug, actionSlug },
         data,
-        `${integrationSlug}.${actionSlug}`
+        `${integrationSlug}.${actionSlug}`,
+        actionConfig.connectorTimeoutMilliseconds,
+        actionConfig.connectorRetries
       );
       return runContext.action;
     },
-    runTool: (templateSlug, data) => execute({ kind: 'tool', templateSlug }, data, templateSlug),
+    runTool: (templateSlug, data) =>
+      execute(
+        { kind: 'tool', templateSlug },
+        data,
+        templateSlug,
+        actionConfig.toolTimeoutMilliseconds,
+        0
+      ),
     getCreditsUsed: () => Math.round(state.credits * 1000) / 1000
   };
 }

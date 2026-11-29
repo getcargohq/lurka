@@ -33,6 +33,18 @@ export const peopleConfig = {
   xCallsPerSecond: 10
 } as const;
 
+export const actionConfig = {
+  /**
+   * How long one Cargo action may take before it counts as hung. On 2026-11-29 a call got no
+   * answer for 5 minutes and sank a whole check; X calls answer in seconds, tools like the email
+   * lookup in about 90 s.
+   */
+  connectorTimeoutMilliseconds: 120_000,
+  toolTimeoutMilliseconds: 240_000,
+  /** A hung X call is tried once more: it costs a fraction of a credit. Tools are not retried. */
+  connectorRetries: 1
+} as const;
+
 export const judgeConfig = {
   /** Jev answers in about 1.8 s; ten at once keeps a 200-person post near a minute. */
   concurrency: 10,
