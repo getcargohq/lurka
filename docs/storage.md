@@ -11,7 +11,7 @@ Results, the public line, the caps and the counters live behind one interface, `
 | --- | --- | --- | --- |
 | `public:<postID>` | A public check: waiting in line, running with its progress, failed, or the finished counts and paraphrases (never a name). | About 1 KB | Never |
 | `public-people:<postID>` | The sorted people behind a public answer, so signing in unlocks them without reading again. Server only. | About 0.75 KB a person, up to about 400 KB | Never |
-| `workspace:<workspaceUuid>:<postID>` | A signed-in read: progress, failure, or the full analysis. Deleting the post removes it. | Up to about 1.5 MB at 2,000 people | Never |
+| `workspace:<workspaceUuid>:<postID>` | A signed-in read while it runs: its post and progress, or why it failed. Once its rows are in the workspace model, a marker naming the read (its `judgedAt`) and whether work emails are still being looked up. Never a person, email or phone. The marker goes on the first page view after the read settles; deleting the post removes it. | Under 2 KB | Never; a failure is shown for 10 minutes, a marker counts for 2 |
 | `public-index` | Finished public checks, newest first, the latest 400. | Under 10 KB | Never |
 | `public-queue` | Posts waiting for a slot, in order. | Small | Never |
 | `public-running` | Posts being read, with when each started, so a dead one frees its slot. | Small | Never |
@@ -20,6 +20,19 @@ Results, the public line, the caps and the counters live behind one interface, `
 | `claims:public-retry:<postID>` | The one restart a dead check gets. | A number | 8 days |
 | `claims:loop:<event>:<YYYY-MM-DD>` | Share-loop counts for `/stats`: checks, share clicks, unlock clicks, workspaces picked, unlocks. | A number | 8 days |
 | `bot:*`, `claims:bot:*` | The reply bot's state and caps: see [reply-bot.md](reply-bot.md). | Small | Varies |
+
+## Signed-in data
+
+A signed-in read lives in the user's own workspace, as rows of the `lurka_engagers` model plus its entry in the app's posts list. Pages build every finished read, the post page and the People board alike, from those rows: the board asks for the latest read of every post in one query. The result store holds only what is described above.
+
+Cargo's reads lag its writes by 20 to 60 seconds, so `src/server/data/recentWrites` bridges the gap:
+
+- The instance that saves a read, or finds an email, keeps the rows and values in memory for two minutes and overlays them on what a query returns.
+- A contact the user looks up also rides in a signed, two-minute cookie in their own browser, so the refresh that follows shows it on any instance.
+- Another instance that sees the store's marker but no rows yet shows the read at its last step, and keeps polling, instead of offering to read it again.
+- Email lookups in the background wait until a query returns the read's rows before updating them, since an update finds its rows by query.
+
+Values an older version kept in `workspace:*` (a whole analysis) are ignored, and removed when the read is next opened from its rows.
 
 ## Guarantees
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildPerson } from '../../../lib/testFixtures';
 import type { PostAnalysis } from '../../../types';
 import { engagerColumns } from './engagerColumns';
-import { buildEngagerRow, parseEngagerRow } from './engagerRecords';
+import { buildEngagerRow, groupReadsForQueries, parseEngagerRow } from './engagerRecords';
 
 function buildAnalysis(): PostAnalysis {
   return {
@@ -75,5 +75,20 @@ describe('parseEngagerRow', () => {
     expect(parseEngagerRow(oldRow)).toEqual(
       expect.objectContaining({ handle: 'asker', isBuyer: true })
     );
+  });
+});
+
+describe('groupReadsForQueries', () => {
+  it('keeps reads in one query until their rows would pass the limit', () => {
+    const reads = [
+      { postID: '1', peopleCount: 400 },
+      { postID: '2', peopleCount: 500 },
+      { postID: '3', peopleCount: 300 },
+      { postID: '4', peopleCount: 2000 }
+    ];
+
+    expect(
+      groupReadsForQueries(reads, 1000).map((group) => group.map((read) => read.postID))
+    ).toEqual([['1', '2'], ['3'], ['4']]);
   });
 });

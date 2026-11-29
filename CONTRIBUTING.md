@@ -127,7 +127,7 @@ The full guide is the test-quality skill in [`.claude/skills/test-quality/SKILL.
 - People sign in with Cargo and every signed-in Cargo call acts as them, with their own token, in the workspace they picked. The one shared credential is `CARGO_API_TOKEN`, used only for public result pages.
 - `src/server/data` and `src/server/pipeline` are the only code that reads or writes Cargo data.
 - `LURKA_DEMO=false` switches to live data, behind sign-in. Anything else runs on demo data with no sign-in.
-- Cargo reads lag behind writes by up to a minute, so a finished read is shown from the result store, not read back from the model.
+- A signed-in read lives in the workspace model only; the result store keeps a running read's progress and never a person. Cargo reads lag writes by up to a minute, so what the app just wrote is overlaid from `src/server/data/recentWrites` until queries return it.
 - Tests and CI never call a live workspace, deploy or spend credits.
 - Never deploy to a workspace that serves real customers. Use a sandbox workspace for development.
 - Never commit secrets. Credentials come from environment variables, and `.env.local` is ignored.
