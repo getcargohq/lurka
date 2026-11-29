@@ -75,14 +75,19 @@ arguments.
 
 `--save` (the default) appends the read's people to the workspace's `lurka_engagers` model with
 the app's own `writeEngagers`, so they are in the workspace's data as soon as the command ends.
+Every row also carries the post (text, author, counts), the read's "sells to" and engaged count,
+and `source = cli`. The app lists the posts it finds in the model beside its own, so a saved
+post shows in the app's Posts list, usually within a minute (Cargo reads lag writes), and opens
+on its post page as a finished read, without reading or spending again.
 
-What it cannot do: the app's list of posts and its "what you sell" setting live in the meta of
-Lurka's OAuth app, and Cargo only lets that app read or write it. A `cargo-ai login` session or
-an API token is refused ("Only an OAuth app keeps meta"), checked on 2026-11-28. So the command
-does not add the post to the app's Posts list and does not read the saved "what you sell", and
-it cannot deploy the model either, since a deploy records its state in that same meta. When the
-model is missing, it saves nothing and asks the user to sign in at lurka.ai/app once, which
-deploys it.
+What it cannot do: the app's own list of posts and its "what you sell" setting live in the meta
+of Lurka's OAuth app, and Cargo only lets that app read or write it. A `cargo-ai login` session
+or an API token is refused ("Only an OAuth app keeps meta"), checked on 2026-11-28. So the
+command does not read the saved "what you sell", and it cannot deploy the model either, since a
+deploy records its state in that same meta. When the model is missing, it saves nothing and asks
+the user to sign in at lurka.ai/app once, which deploys it. A workspace whose model predates the
+post columns gets them the next time someone opens the app, which updates the model in the
+background; posts saved before that are not listed.
 
 ## Emails without sorting twice
 

@@ -171,6 +171,15 @@ export type WorkspaceResult =
   | { outcome: 'failed'; message: string }
   | { outcome: 'notRead' };
 
+/** Where a read was saved to the workspace model from. */
+export type EngagerSource = 'app' | 'cli';
+
+/** A post deleted in the app, kept so model rows Cargo still returns do not list it again. */
+export type DeletedPost = {
+  postID: string;
+  deletedAt: string;
+};
+
 /** One post in the signed-in list. */
 export type ReadPost = {
   post: PostCard;
