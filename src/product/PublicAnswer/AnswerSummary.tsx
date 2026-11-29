@@ -1,4 +1,3 @@
-import { Button } from '@cargo-ai/ui/primitives/button';
 import { formatCount } from '@/lib/format';
 import { describeSampleBrief, describeSellsTo } from '@/lib/summary';
 import { SortedByTypeSafe } from '@/product/Brand';
@@ -8,7 +7,7 @@ import { ShareActions } from '@/product/ShareActions';
 import type { PostSummary } from '@/types';
 import { SellsToChange } from './SellsToChange';
 import { SignInNote } from './SignInNote';
-import { UnlockLink } from './UnlockLink';
+import { UnlockButton } from './UnlockButton';
 
 type AnswerSummaryProps = {
   summary: PostSummary;
@@ -50,9 +49,9 @@ export const AnswerSummary = ({
           views
         </span>
       </span>
-      <div className="flex flex-col gap-4">
-        <h1 className="flex flex-col gap-2">
-          <span className="flex flex-wrap items-baseline gap-x-3">
+      <div className="flex flex-col gap-4 md:items-center md:text-center">
+        <h1 className="flex flex-col gap-2 md:items-center">
+          <span className="flex flex-wrap items-baseline gap-x-3 md:justify-center">
             <span className="text-7xl leading-none font-semibold tracking-tight text-buyer-text tabular-nums md:text-8xl">
               {formatCount(breakdown.couldBuy)}
             </span>{' '}
@@ -76,14 +75,17 @@ export const AnswerSummary = ({
           </p>
         </div>
       </div>
-      <div className="hidden flex-col items-start gap-3 md:flex">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild size="lg">
-            <UnlockLink href={unlockHref}>See who they are</UnlockLink>
-          </Button>
-          <ShareActions shareURL={shareURL} shareText={shareText} />
+      <div className="hidden flex-col gap-5 md:flex">
+        <div className="flex flex-col items-center gap-3">
+          <UnlockButton href={unlockHref} couldBuy={breakdown.couldBuy} />
+          <SignInNote />
         </div>
-        <SignInNote />
+        <ShareActions
+          shareURL={shareURL}
+          shareText={shareText}
+          isOutlined
+          className="grid grid-cols-2 gap-2"
+        />
       </div>
     </div>
   );

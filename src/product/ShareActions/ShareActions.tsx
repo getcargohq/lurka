@@ -17,11 +17,13 @@ type ShareActionsProps = {
   hasCopy?: boolean;
   /** On a phone the share button spans the bar under the main one. */
   isFullWidth?: boolean;
+  /** Under a full width main action, as a row of its own. */
+  isOutlined?: boolean;
   className?: string;
 };
 
 /**
- * Share the number on X with the answer's link, or copy the link. Quiet buttons beside the page's
+ * Share the number on X with the answer's link, or copy the link. Quiet buttons near the page's
  * main action, the same height as it.
  */
 export const ShareActions = ({
@@ -29,6 +31,7 @@ export const ShareActions = ({
   shareText,
   hasCopy = true,
   isFullWidth = false,
+  isOutlined = false,
   className
 }: ShareActionsProps) => {
   const [hasCopied, setHasCopied] = useState(false);
@@ -44,12 +47,14 @@ export const ShareActions = ({
     }
   };
 
+  const variant = isOutlined === true ? 'outline' : 'ghost';
+
   return (
     <div className={cn('flex flex-wrap gap-1', className)}>
       <Button
         asChild
         size="lg"
-        variant="ghost"
+        variant={variant}
         className={isFullWidth === true ? 'w-full' : undefined}
       >
         <a
@@ -63,7 +68,7 @@ export const ShareActions = ({
         </a>
       </Button>
       {hasCopy === true ? (
-        <Button variant="ghost" size="lg" onClick={copyLink} aria-live="polite">
+        <Button variant={variant} size="lg" onClick={copyLink} aria-live="polite">
           {hasCopied === true ? <CheckIcon /> : <CopyIcon />}
           {hasCopied === true ? 'Copied' : 'Copy link'}
         </Button>

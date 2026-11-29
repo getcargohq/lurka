@@ -1,4 +1,3 @@
-import { Button } from '@cargo-ai/ui/primitives/button';
 import { formatCount } from '@/lib/format';
 import { buildShareText } from '@/lib/share';
 import { BlurredBuyerRow } from '@/product/BlurredBuyerRow';
@@ -8,7 +7,7 @@ import { TiltCard } from '@/product/TiltCard';
 import type { PostSummary } from '@/types';
 import { AnswerSummary } from './AnswerSummary';
 import { SignInNote } from './SignInNote';
-import { UnlockLink } from './UnlockLink';
+import { UnlockButton } from './UnlockButton';
 
 type PublicAnswerProps = {
   summary: PostSummary;
@@ -104,9 +103,7 @@ export const PublicAnswer = ({
         </div>
       </section>
       <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col gap-2 border-t bg-background px-4.5 pt-3 pb-6 md:hidden">
-        <Button asChild size="lg" className="w-full">
-          <UnlockLink href={unlockHref}>See who they are</UnlockLink>
-        </Button>
+        <UnlockButton href={unlockHref} couldBuy={breakdown.couldBuy} />
         <ShareActions shareURL={shareURL} shareText={shareText} hasCopy={false} isFullWidth />
       </div>
     </>
