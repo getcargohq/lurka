@@ -40,14 +40,17 @@ export function findExistingState(states: StoredState[], workspaceUuid: string):
 export async function ensureState(api: Api, workspaceUuid: string): Promise<StateRecord> {
   const stored = await getStateRecord(api);
   if (stored !== null) return stored;
-  const { states } = await api.workspaceManagement.state.all();
-  const existing = findExistingState(states, workspaceUuid);
-  const stateUuid =
-    existing !== null
-      ? existing
-      : (await api.workspaceManagement.state.create({ gitProvider: 'github' })).state.uuid;
+  const stateUuid = await findOrCreateStateUuid(api, workspaceUuid);
   // Kept before deploying, so a deploy that fails partway continues in the same state.
   const record = { stateUuid, version: '' };
   await writeStateRecord(api, record);
   return record;
+}
+
+async function findOrCreateStateUuid(api: Api, workspaceUuid: string): Promise<string> {
+  const { states } = await api.workspaceManagement.state.all();
+  const existing = findExistingState(states, workspaceUuid);
+  if (existing !== null) return existing;
+  const { state } = await api.workspaceManagement.state.create({ gitProvider: 'github' });
+  return state.uuid;
 }

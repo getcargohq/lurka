@@ -10,12 +10,12 @@ const deployScript = 'cargo/deploy/deployFromApp.ts';
 const timeoutMilliseconds = 4 * 60 * 1000;
 
 // The CLI's own files are a deployment's, not the app's: the app keeps its state in the meta.
-const skippedFiles = new Set([
+const skippedFiles = [
   'cargo.state.json',
   'cargo.state.cache.json',
   'cargo.state.audit.jsonl',
   'node_modules'
-]);
+];
 
 /**
  * A copy of the project in a temporary folder: the CDK writes beside the resource files while
@@ -24,7 +24,7 @@ const skippedFiles = new Set([
  */
 async function copyRoot(root: string): Promise<string> {
   const folder = await mkdtemp(join(tmpdir(), 'lurka-deploy-'));
-  const keep = (source: string) => skippedFiles.has(basename(source)) === false;
+  const keep = (source: string) => skippedFiles.includes(basename(source)) === false;
   await Promise.all([
     cp(join(root, 'cargo'), join(folder, 'cargo'), { recursive: true, filter: keep }),
     cp(join(root, 'src'), join(folder, 'src'), { recursive: true }),

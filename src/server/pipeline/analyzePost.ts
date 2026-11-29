@@ -13,14 +13,15 @@ import type {
   Judgement,
   PostAnalysis,
   PromoterCheck,
-  ReadProgress
+  ReadProgress,
+  XPost
 } from '../../types';
 import { checkPromoter } from './checkPromoter';
 import { fetchEngagement } from './fetchEngagement';
 import { inferSellsTo } from './inferSellsTo';
 import { judgePerson } from './judge';
 import { paraphraseBuyers } from './paraphrase';
-import type { AnalyzeOptions, PipelineDependencies } from './pipeline.types';
+import type { ActionRunner, AnalyzeOptions, PipelineDependencies } from './pipeline.types';
 
 /**
  * The whole read of one post: who engaged, Jev's judgement of each of them (ten at once), the
@@ -58,10 +59,7 @@ export async function analyzePost(
   const crowd = everyone.slice(0, options.sortCap);
   progress.peopleCount = crowd.length;
   report();
-  const sellsTo =
-    options.sellsTo !== null && options.sellsTo.trim() !== ''
-      ? options.sellsTo.trim()
-      : await inferSellsTo(dependencies.runner, post);
+  const sellsTo = await getSellsTo(dependencies.runner, post, options.sellsTo);
   const postDescription = describePost(post.author.handle, post.author.bio, post.text);
   const limitPromoterChecks = createLimiter(promoterConfig.concurrency);
 
@@ -101,10 +99,7 @@ export async function analyzePost(
   );
   progress.stage = 'answer';
   report();
-  const paraphrases =
-    options.shouldParaphrase === true
-      ? await paraphraseBuyers(dependencies.runner, rankBuyers(people))
-      : [];
+  const paraphrases = await getParaphrases(dependencies.runner, people, options.shouldParaphrase);
   const summary = buildSummary({
     post,
     repostCount: engagement.repostCount,
@@ -143,4 +138,24 @@ function toJudgedPerson(
     phone: '',
     phoneStatus: 'notLooked'
   };
+}
+
+/** Who buyers are sorted for: what the reader said, or else inferred from the author. */
+async function getSellsTo(
+  runner: ActionRunner,
+  post: XPost,
+  sellsTo: string | null
+): Promise<string> {
+  if (sellsTo !== null && sellsTo.trim() !== '') return sellsTo.trim();
+  return inferSellsTo(runner, post);
+}
+
+/** Paraphrases for the public page's blurred rows; a signed-in read shows the words instead. */
+async function getParaphrases(
+  runner: ActionRunner,
+  people: JudgedPerson[],
+  shouldParaphrase: boolean
+): Promise<string[]> {
+  if (shouldParaphrase === false) return [];
+  return paraphraseBuyers(runner, rankBuyers(people));
 }

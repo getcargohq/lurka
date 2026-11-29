@@ -17,7 +17,7 @@ export function buildProfileSearch(
 }
 
 /** Words that say what kind of company it is, not which one: "Acme, Inc." is Acme. */
-const legalWords = new Set([
+const legalWords = [
   'inc',
   'llc',
   'ltd',
@@ -31,11 +31,13 @@ const legalWords = new Set([
   'company',
   'plc',
   'ag'
-]);
+];
 
 function normalize(text: string): string {
   const words = text.toLowerCase().match(/[a-z0-9]+/g);
-  return (words !== null ? words : []).filter((word) => legalWords.has(word) === false).join('');
+  return (words !== null ? words : [])
+    .filter((word) => legalWords.includes(word) === false)
+    .join('');
 }
 
 /**

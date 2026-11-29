@@ -95,22 +95,21 @@ export function buildMarkdownAnswer(input: MarkdownAnswerInput): string {
     '',
     buildPostURL(post.authorHandle, post.postID),
     '',
-    buildCountsLine(analysis),
-    ...(sample !== null ? [sample] : []),
-    '',
-    ...(shown.length > 0
-      ? buildTable(shown, post.postID)
-      : ['Nobody who engaged reads as a buyer for what you sell.']),
-    ...(people.length > shown.length && csvPath !== null
-      ? ['', `The other ${formatCount(people.length - shown.length)} are in ${csvPath}.`]
-      : []),
-    '',
-    describeOthers(analysis),
-    ...(notes.length > 0 ? ['', ...notes] : []),
-    '',
-    'Next, try:',
-    ...buildNextPrompts(post.postID).map((prompt) => `- ${prompt}`)
+    buildCountsLine(analysis)
   ];
+  if (sample !== null) lines.push(sample);
+  lines.push('');
+  if (shown.length > 0) {
+    lines.push(...buildTable(shown, post.postID));
+  } else {
+    lines.push('Nobody who engaged reads as a buyer for what you sell.');
+  }
+  if (people.length > shown.length && csvPath !== null) {
+    lines.push('', `The other ${formatCount(people.length - shown.length)} are in ${csvPath}.`);
+  }
+  lines.push('', describeOthers(analysis));
+  if (notes.length > 0) lines.push('', ...notes);
+  lines.push('', 'Next, try:', ...buildNextPrompts(post.postID).map((prompt) => `- ${prompt}`));
   return `${lines.join('\n').replace(/\n{3,}/g, '\n\n')}\n`;
 }
 

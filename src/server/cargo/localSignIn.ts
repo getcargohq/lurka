@@ -14,12 +14,12 @@ import { workspaceCookie } from './workspaceCookie';
 
 export const localSessionCookie = 'lurka-local-session';
 
-const localHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
+const localHosts = ['localhost', '127.0.0.1', '[::1]'];
 
 export const localUser: CargoUser = { firstName: 'Local', name: 'Local sign-in', email: '' };
 
 function isLocalHost(url: string): boolean {
-  return URL.canParse(url) === true && localHosts.has(new URL(url).hostname) === true;
+  return URL.canParse(url) === true && localHosts.includes(new URL(url).hostname) === true;
 }
 
 /** The token local sign-in acts with, or undefined when it is off. */
