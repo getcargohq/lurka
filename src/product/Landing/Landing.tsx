@@ -4,14 +4,25 @@ import {
   AccordionItem,
   AccordionTrigger
 } from '@cargo-ai/ui/primitives/accordion';
-import { ArrowRightIcon, EyeOffIcon, LockIcon, MessageSquareOffIcon } from 'lucide-react';
+import {
+  ArrowRightIcon,
+  CircleHelpIcon,
+  EyeOffIcon,
+  LockIcon,
+  MailIcon,
+  MessageCircleIcon,
+  MessageSquareOffIcon,
+  PhoneIcon,
+  QuoteIcon,
+  Repeat2Icon
+} from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { describeReadAge, formatCompact, formatCount, summarizePostText } from '@/lib/format';
 import { publicConfig } from '@/lib/lurkaConfig';
 import { buildResultPath, leaderboardPath } from '@/lib/routes';
 import { BlurredBuyerRow } from '@/product/BlurredBuyerRow';
-import { SortedByTypeSafe, TypeSafeName } from '@/product/Brand';
+import { SortedByTypeSafe, TypeSafeName, XLogo } from '@/product/Brand';
 import { Crowd } from '@/product/Crowd';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import type { Leaderboard, PostSummary } from '@/types';
@@ -34,7 +45,7 @@ export const Landing = ({ featured, others, weeklyCheckCount, board, now }: Land
   <>
     <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-4 pb-14 md:grid-cols-2 md:gap-14 md:px-8 md:pt-12 md:pb-20">
       <div className="flex flex-col gap-5 md:gap-6">
-        <h1 className="text-5xl leading-none font-semibold tracking-tighter text-balance md:text-7xl">
+        <h1 className="text-4xl leading-tight font-semibold tracking-tighter text-balance md:text-5xl">
           Find <span className="text-buyer-text">buyers</span> lurking in your audience.
         </h1>
         <p className="max-w-md text-base leading-relaxed text-pretty text-secondary-foreground md:text-lg">
@@ -53,7 +64,7 @@ export const Landing = ({ featured, others, weeklyCheckCount, board, now }: Land
         ) : null}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
           <SortedByTypeSafe />
-          <span>Counts only, never names</span>
+          <span>Nobody is named until you sign in</span>
           {weeklyCheckCount > 0 ? (
             <Link
               href={leaderboardPath}
@@ -355,19 +366,25 @@ const RecentRead = ({ summary, now }: { summary: PostSummary; now: number }) => 
   );
 };
 
-const sortingDots = ['p', 'b', 'p', 's', 'p', 'b', 'p', 'p', 's', 'b', 'p', 'p'];
+/** Step 1: the three public kinds of engagement, each with a few faces and a count. */
+const engagementKinds = [
+  { icon: MessageCircleIcon, label: 'Replies', count: 184, seeds: ['a', 'b', 'c'] },
+  { icon: Repeat2Icon, label: 'Reposts', count: 1920, seeds: ['d', 'e', 'f'] },
+  { icon: QuoteIcon, label: 'Quotes', count: 96, seeds: ['g', 'h', 'i'] }
+];
 
-const sortingDotClasses: Record<string, string> = {
-  b: 'bg-buyer',
-  s: 'bg-foreground/10',
-  p: 'bg-foreground/35'
-};
+/** Step 2: people as TypeSafe sorts them, by role, with the verdict each one gets. */
+const sortedPeople = [
+  { seed: 'j', role: 'Head of Growth', verdict: 'Could buy', isBuyer: true, isSetAside: false },
+  { seed: 'k', role: 'Engineer', verdict: 'Not a buyer', isBuyer: false, isSetAside: false },
+  { seed: 'l', role: 'Paid promoter', verdict: 'Set aside', isBuyer: false, isSetAside: true }
+];
 
 const HowItWorks = () => (
   <section
     id="how"
     aria-labelledby="how-heading"
-    className="mx-auto flex max-w-6xl scroll-mt-6 flex-col gap-7 border-t px-4 pt-14 pb-16 md:px-8"
+    className="mx-auto flex max-w-6xl scroll-mt-6 flex-col gap-7 px-4 pt-14 pb-16 md:px-8"
   >
     <h2 id="how-heading" className="max-w-xl text-3xl font-semibold tracking-tight text-balance">
       From a link to the people who could buy
@@ -378,10 +395,32 @@ const HowItWorks = () => (
         title="Everyone who did something"
         description="Every reply, repost and quote on the post. Likes are private on X, so they are left out."
       >
-        <span className="flex -space-x-1.5" aria-hidden="true">
-          {['a', 'b', 'c', 'd', 'e', 'f'].map((seed) => (
-            <PersonAvatar key={seed} name="" seed={seed} size="md" className="ring-2 ring-card" />
+        <span className="flex w-full flex-col gap-2.5" aria-hidden="true">
+          {engagementKinds.map((kind) => (
+            <span key={kind.label} className="flex items-center gap-2.5">
+              <kind.icon className="size-4 shrink-0 text-muted-foreground" />
+              <span className="w-16 text-sm text-secondary-foreground">{kind.label}</span>
+              <span className="flex -space-x-1.5">
+                {kind.seeds.map((seed) => (
+                  <PersonAvatar
+                    key={seed}
+                    name=""
+                    seed={seed}
+                    size="xs"
+                    isInk
+                    className="ring-2 ring-card"
+                  />
+                ))}
+              </span>
+              <span className="ml-auto text-sm font-semibold tabular-nums">
+                {formatCount(kind.count)}
+              </span>
+            </span>
           ))}
+          <span className="flex items-center justify-between border-t pt-2.5 text-sm">
+            <span className="text-muted-foreground">People who engaged</span>
+            <span className="font-semibold tabular-nums">2,200</span>
+          </span>
         </span>
       </Step>
       <Step
@@ -394,13 +433,32 @@ const HowItWorks = () => (
           </>
         }
       >
-        <span className="grid w-full grid-cols-12 gap-1.5" aria-hidden="true">
-          {sortingDots.map((kind, index) => (
+        <span className="flex w-full flex-col gap-2" aria-hidden="true">
+          {sortedPeople.map((person) => (
             <span
-              // biome-ignore lint/suspicious/noArrayIndexKey: a dot has no identity beyond its place
-              key={index}
-              className={`aspect-square rounded-full ${sortingDotClasses[kind]}`}
-            />
+              key={person.seed}
+              className="flex items-center gap-2.5 rounded-lg border bg-background px-2.5 py-2"
+            >
+              <PersonAvatar name="" seed={person.seed} size="xs" isInk={person.isBuyer === false} />
+              <span
+                className={
+                  person.isSetAside === true
+                    ? 'text-sm text-muted-foreground line-through'
+                    : 'text-sm font-medium'
+                }
+              >
+                {person.role}
+              </span>
+              <span
+                className={
+                  person.isBuyer === true
+                    ? 'ml-auto rounded-full bg-buyer-subtle px-2 py-0.5 text-xs font-semibold text-buyer-text'
+                    : 'ml-auto rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground'
+                }
+              >
+                {person.verdict}
+              </span>
+            </span>
           ))}
         </span>
       </Step>
@@ -409,14 +467,26 @@ const HowItWorks = () => (
         title="Then you see who they are"
         description="The public answer shows counts. Sign in with Cargo, free, to see the names and how to reach each one."
       >
-        <span className="flex w-full flex-col gap-1.5" aria-hidden="true">
+        <span className="flex w-full flex-col gap-2" aria-hidden="true">
+          <span className="flex items-center gap-2.5 rounded-lg border border-buyer bg-buyer-subtle px-2.5 py-2">
+            <PersonAvatar name="" seed="m" size="xs" />
+            <span className="flex min-w-0 flex-col">
+              <span className="text-sm font-medium">VP Sales</span>
+              <span className="text-xs text-muted-foreground">Replied: “we need this”</span>
+            </span>
+            <span className="ml-auto flex gap-1.5 text-buyer-text">
+              <MailIcon className="size-3.5" />
+              <PhoneIcon className="size-3.5" />
+              <XLogo className="size-3.5" />
+            </span>
+          </span>
           {[0, 1].map((row) => (
             <span
               key={row}
-              className="flex items-center gap-2 rounded-lg border bg-background px-2.5 py-2"
+              className="flex items-center gap-2.5 rounded-lg border bg-background px-2.5 py-2"
             >
-              <span className="size-5 shrink-0 rounded-full bg-avatar-1 blur-xs" />
-              <span className="h-2 w-20 rounded-full bg-foreground/25 blur-xs" />
+              <span className="size-5 shrink-0 rounded-full bg-foreground/30 blur-xs" />
+              <span className="h-2 w-24 rounded-full bg-foreground/25 blur-xs" />
               <LockIcon className="ml-auto size-3.5 text-muted-foreground" />
             </span>
           ))}
@@ -435,7 +505,7 @@ type StepProps = {
 
 const Step = ({ number, title, description, children }: StepProps) => (
   <li className="flex flex-col gap-3">
-    <div className="flex h-24 items-center rounded-2xl border bg-card px-5">{children}</div>
+    <div className="flex h-48 items-center rounded-2xl border bg-card p-4 md:p-5">{children}</div>
     <span className="flex items-baseline gap-2">
       <span className="text-sm font-semibold text-muted-foreground tabular-nums">{number}</span>
       <b className="text-base font-semibold">{title}</b>
@@ -514,25 +584,35 @@ const questions = [
   }
 ];
 
+/**
+ * The FAQ as Olna draws it, in this page's own column: a pill and the title on the left, the
+ * questions on the right, all closed.
+ */
 const Questions = () => (
   <section
     id="faq"
     aria-labelledby="faq-heading"
-    className="mx-auto flex max-w-3xl scroll-mt-6 flex-col gap-5 px-4 pb-16 md:px-8"
+    className="mx-auto grid max-w-6xl scroll-mt-6 items-start gap-8 px-4 pt-8 pb-20 md:grid-cols-5 md:gap-12 md:px-8"
   >
-    <h2 id="faq-heading" className="text-3xl font-semibold tracking-tight">
-      What people ask first
-    </h2>
-    <Accordion
-      type="single"
-      collapsible
-      defaultValue={questions[0].question}
-      className="w-full overflow-hidden rounded-2xl border bg-card px-5"
-    >
+    <div className="flex flex-col gap-4 md:sticky md:top-24 md:col-span-2">
+      <span className="inline-flex h-7 w-fit items-center gap-1.5 rounded-full border bg-card px-3 text-xs font-medium text-muted-foreground shadow-sm">
+        <CircleHelpIcon className="size-3.5 text-foreground" aria-hidden="true" />
+        FAQ
+      </span>
+      <h2
+        id="faq-heading"
+        className="text-4xl leading-tight font-semibold tracking-tighter text-balance md:text-5xl"
+      >
+        What people ask first
+      </h2>
+    </div>
+    <Accordion type="single" collapsible className="w-full md:col-span-3">
       {questions.map((entry) => (
         <AccordionItem key={entry.question} value={entry.question}>
-          <AccordionTrigger className="text-base">{entry.question}</AccordionTrigger>
-          <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
+          <AccordionTrigger className="py-5 text-base font-semibold">
+            {entry.question}
+          </AccordionTrigger>
+          <AccordionContent className="text-base leading-relaxed text-pretty text-muted-foreground">
             {entry.answer}
           </AccordionContent>
         </AccordionItem>

@@ -6,7 +6,7 @@
 > paraphrases, never names; Sign in with Cargo unlocks the names and a board of everyone who
 > could buy, warmest first. Lurka never posts or messages anyone.
 
-The app is open source (MIT) and runs on Cargo. An agent runs the same pipeline with the Cargo CLI.
+The app runs on Cargo. An agent runs the same pipeline with the Cargo CLI.
 
 ## Sign in
 
@@ -26,7 +26,3 @@ Every step is `cargo-ai orchestration action execute --action '<json>' --data '<
 7. A buyer: `potentialBuyer >= 0.7` and not set aside.
 
 Optional, on your credits: `{"kind":"tool","templateSlug":"email_waterfall"}` with `{"firstName","lastName","companyDomain"}` for each buyer with a plain full name and a company website.
-
-## Full instructions
-
-- [skill/SKILL.md](https://github.com/getcargohq/lurka/blob/main/skill/SKILL.md): every call, the exact Jev questions and the filters.

@@ -20,6 +20,25 @@ const navigation = [
   { href: '/#faq', label: 'FAQ' }
 ];
 
+const footerColumns = [
+  {
+    title: 'Product',
+    links: [
+      { href: '/#how', label: 'How it works' },
+      { href: leaderboardPath, label: 'Leaderboard' },
+      { href: '/#faq', label: 'FAQ' },
+      { href: '/llms.txt', label: 'For agents' }
+    ]
+  },
+  {
+    title: 'Cargo',
+    links: [
+      { href: 'https://getcargo.io', label: 'getcargo.io' },
+      { href: 'https://docs.getcargo.io', label: 'Docs' }
+    ]
+  }
+];
+
 /** Every public page: the header, the page, and the footer. */
 export const PublicFrame = ({ account, children, footer = 'full' }: PublicFrameProps) => (
   <div className="flex min-h-svh flex-col bg-background text-foreground">
@@ -62,19 +81,46 @@ export const PublicFrame = ({ account, children, footer = 'full' }: PublicFrameP
       {children}
     </main>
     {footer === 'full' ? (
-      <footer className="mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-3 border-t px-4.5 pt-5 pb-9 text-xs text-muted-foreground md:px-8">
-        <span>© 2026 Cargo. Lurka is open source.</span>
-        <span className="flex gap-3">
-          <a className="hover:text-foreground" href="https://github.com/getcargohq/lurka">
-            GitHub
-          </a>
-          <a className="hover:text-foreground" href="/llms.txt">
-            Docs
-          </a>
-          <a className="hover:text-foreground" href="https://getcargo.io">
-            getcargo.io
-          </a>
-        </span>
+      <footer className="border-t">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4.5 pt-12 pb-10 md:px-8">
+          <div className="grid gap-10 md:grid-cols-4">
+            <div className="flex flex-col gap-3 md:col-span-2">
+              <span className="flex items-center gap-3">
+                <Link
+                  href={homePath}
+                  className="flex items-center gap-2 rounded-md text-lg font-semibold tracking-tight"
+                >
+                  <LurkaMark size="sm" />
+                  Lurka
+                </Link>
+                <PoweredByCargo variant="plain" className="border-l pl-3 text-xs" />
+              </span>
+              <p className="text-sm text-muted-foreground">Find buyers lurking in your audience.</p>
+            </div>
+            {footerColumns.map((column) => (
+              <div key={column.title} className="flex flex-col gap-3">
+                <span className="text-xs font-semibold tracking-widest uppercase">
+                  {column.title}
+                </span>
+                <ul className="flex flex-col gap-2.5">
+                  {column.links.map((entry) => (
+                    <li key={entry.href}>
+                      <a
+                        href={entry.href}
+                        className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {entry.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <p className="border-t pt-6 text-xs text-muted-foreground">
+            © 2026 Cargo. Lurka runs on Cargo: one account, free to start.
+          </p>
+        </div>
       </footer>
     ) : (
       <footer className="flex justify-center px-5 pb-6 text-xs text-muted-foreground">

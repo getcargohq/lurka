@@ -74,7 +74,7 @@ export const LeaderboardTable = ({ board }: { board: Leaderboard }) => {
       )}
       <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <SortedByTypeSafe />
-        <span>Counts only, never anyone who engaged.</span>
+        <span>Numbers only: nobody who engaged is named here.</span>
       </p>
     </section>
   );
