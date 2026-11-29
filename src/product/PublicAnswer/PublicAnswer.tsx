@@ -10,6 +10,7 @@ import { Crowd } from '@/product/Crowd';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import { PostCard } from '@/product/PostCard';
 import { ShareActions } from '@/product/ShareActions';
+import { TiltCard } from '@/product/TiltCard';
 import type { PostSummary } from '@/types';
 import { SellsToChange } from './SellsToChange';
 import { UnlockLink } from './UnlockLink';
@@ -93,28 +94,30 @@ export const PublicAnswer = ({
           <ShareActions shareURL={shareURL} shareText={shareText} className="hidden md:flex" />
         </div>
         <div className="flex min-w-0 flex-col gap-4">
-          <div className="dark flex flex-col gap-3.5 rounded-3xl bg-background dark:bg-card dark:ring-1 dark:ring-edge p-3.5 md:p-5">
-            <Crowd breakdown={breakdown} columns={20} />
-            <dl className="grid grid-cols-3 gap-2 md:grid-cols-4">
-              <Figure value={breakdown.couldBuy} label="could buy" isBuyer />
-              <Figure value={breakdown.creators} label="creators" />
-              <span className="hidden md:block">
-                <Figure value={breakdown.engineers} label="engineers" />
-              </span>
-              <span className="hidden md:block">
-                <Figure
-                  value={breakdown.others + breakdown.botsAndPromoters}
-                  label="others, bots, promoters"
-                />
-              </span>
-              <span className="md:hidden">
-                <Figure
-                  value={breakdown.engineers + breakdown.others + breakdown.botsAndPromoters}
-                  label="others"
-                />
-              </span>
-            </dl>
-          </div>
+          <TiltCard className="min-w-0">
+            <div className="dark flex flex-col gap-3.5 rounded-3xl bg-background dark:bg-card dark:ring-1 dark:ring-edge p-3.5 md:p-5">
+              <Crowd breakdown={breakdown} columns={20} />
+              <dl className="grid grid-cols-3 gap-2 md:grid-cols-4">
+                <Figure value={breakdown.couldBuy} label="could buy" isBuyer />
+                <Figure value={breakdown.creators} label="creators" />
+                <span className="hidden md:block">
+                  <Figure value={breakdown.engineers} label="engineers" />
+                </span>
+                <span className="hidden md:block">
+                  <Figure
+                    value={breakdown.others + breakdown.botsAndPromoters}
+                    label="others, bots, promoters"
+                  />
+                </span>
+                <span className="md:hidden">
+                  <Figure
+                    value={breakdown.engineers + breakdown.others + breakdown.botsAndPromoters}
+                    label="others"
+                  />
+                </span>
+              </dl>
+            </div>
+          </TiltCard>
           <section
             aria-labelledby="buyers-heading"
             className="flex flex-col overflow-hidden rounded-2xl border bg-card"

@@ -6,6 +6,7 @@ import { feedLabels, feedLength, getReadingSteps, getReadShare } from '@/lib/rea
 import { TypeSafeName } from '@/product/Brand';
 import { Crowd, CrowdLegend } from '@/product/Crowd';
 import { PostCard } from '@/product/PostCard';
+import { TiltCard } from '@/product/TiltCard';
 import type { Breakdown, FeedItem, PostCard as PostCardData, ReadProgress } from '@/types';
 
 type PostReadingProps = {
@@ -91,25 +92,27 @@ export const PostReading = ({ post, progress, now, isInApp = false }: PostReadin
           the answer.
         </p>
       </div>
-      <div className="dark flex min-w-0 flex-col gap-4 rounded-3xl bg-background dark:bg-card dark:ring-1 dark:ring-edge p-5.5">
-        <div className="flex items-end justify-between">
-          <span className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Everyone who engaged</span>
-            <b className="text-4xl leading-none font-semibold tabular-nums">
-              {formatCount(people)}
-            </b>
-          </span>
-          <span className="flex flex-col items-end gap-1">
-            <span className="text-xs text-muted-foreground">Could buy</span>
-            <b className="text-4xl leading-none font-semibold text-buyer tabular-nums">
-              {formatCount(buyers)}
-            </b>
-          </span>
+      <TiltCard className="min-w-0">
+        <div className="dark flex min-w-0 flex-col gap-4 rounded-3xl bg-background dark:bg-card dark:ring-1 dark:ring-edge p-5.5">
+          <div className="flex items-end justify-between">
+            <span className="flex flex-col gap-1">
+              <span className="text-xs text-muted-foreground">Everyone who engaged</span>
+              <b className="text-4xl leading-none font-semibold tabular-nums">
+                {formatCount(people)}
+              </b>
+            </span>
+            <span className="flex flex-col items-end gap-1">
+              <span className="text-xs text-muted-foreground">Could buy</span>
+              <b className="text-4xl leading-none font-semibold text-buyer tabular-nums">
+                {formatCount(buyers)}
+              </b>
+            </span>
+          </div>
+          <Crowd breakdown={breakdown} columns={20} readShare={getReadShare(progress)} />
+          <CrowdLegend />
+          <Feed items={progress !== null ? progress.feed : []} />
         </div>
-        <Crowd breakdown={breakdown} columns={20} readShare={getReadShare(progress)} />
-        <CrowdLegend />
-        <Feed items={progress !== null ? progress.feed : []} />
-      </div>
+      </TiltCard>
     </section>
   );
 };
