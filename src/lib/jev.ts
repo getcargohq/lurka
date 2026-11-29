@@ -1,7 +1,7 @@
-import { z } from 'zod';
 import type { Engager, JevQuestion, Judgement } from '../types';
 import { getWrittenTexts } from './engagement';
 import { findRoleByOption, roleDefinitions } from './roles';
+import { zodAnyAnswers, zodJudgeOutput, zodNoul } from './validators';
 
 /** What buyers are sorted for when nothing better is known about the author. */
 export const genericICP = 'a B2B software product';
@@ -68,20 +68,6 @@ export function describePost(authorHandle: string, authorBio: string, text: stri
   return `A post on X by @${authorHandle}${bio}: ${short}`;
 }
 
-const zodProbability = z
-  .number()
-  .catch(0)
-  .transform((value) => Math.min(1, Math.max(0, value)));
-const zodNoul = z.object({ noul: zodProbability }).catch({ noul: 0 });
-
-const zodJudgeAnswers = z.object({
-  role: z
-    .object({ choice: z.string().catch(''), confidence: zodProbability })
-    .catch({ choice: '', confidence: 0 }),
-  potentialBuyer: zodNoul,
-  genuineInterest: zodNoul
-});
-
 /** The yes probability of a yes/no answer, `{ noul: <probability> }`. */
 export function parseYesProbability(answer: unknown): number {
   return zodNoul.parse(answer).noul;
@@ -92,10 +78,7 @@ export function parseYesProbability(answer: unknown): number {
  * missing or unknown role counts as unrelated, never as a buyer role.
  */
 export function parseJudgement(output: unknown): Judgement {
-  const { answers } = z
-    .object({ answers: zodJudgeAnswers.catch(zodJudgeAnswers.parse({})) })
-    .catch({ answers: zodJudgeAnswers.parse({}) })
-    .parse(output);
+  const { answers } = zodJudgeOutput.parse(output);
   const role = findRoleByOption(answers.role.choice);
   return {
     role: role !== null ? role : 'unrelated',
@@ -107,5 +90,5 @@ export function parseJudgement(output: unknown): Judgement {
 
 /** Whether Jev answered at all: an empty answer is retried rather than read as "no". */
 export function checkHasAnswers(output: unknown): boolean {
-  return z.object({ answers: z.record(z.string(), z.unknown()) }).safeParse(output).success;
+  return zodAnyAnswers.safeParse(output).success;
 }

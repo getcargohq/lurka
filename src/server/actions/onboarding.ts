@@ -1,7 +1,7 @@
 'use server';
 
 import { normalizeError } from '../../lib/errors';
-import { workspaceNameBody } from '../../lib/validators';
+import { zodWorkspaceNameInput } from '../../lib/validators';
 import type {
   ChosenWorkspace,
   CreatedWorkspace,
@@ -46,7 +46,7 @@ export async function chooseWorkspace(workspaceUuid: string): Promise<ChosenWork
 
 /** A new Cargo workspace on Cargo's normal plan, as in Olna, for someone without one. */
 export async function createWorkspace(name: unknown): Promise<CreatedWorkspace> {
-  const parsed = parseActionInput(workspaceNameBody, name);
+  const parsed = parseActionInput(zodWorkspaceNameInput, name);
   if (parsed.outcome === 'notParsed')
     return { outcome: 'refused', message: parsed.failure.message };
   const current = await getCurrent();

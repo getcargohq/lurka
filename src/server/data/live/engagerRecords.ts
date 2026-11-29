@@ -2,10 +2,15 @@ import 'server-only';
 import type { Api } from '@cargo-ai/api';
 import { z } from 'zod';
 import { checkIsBuyer } from '../../../lib/buyerRule';
+import { parseJSON } from '../../../lib/json';
 import { workspaceConfig } from '../../../lib/lurkaConfig';
 import { notChecked } from '../../../lib/promoter';
-import { roleDefinitions } from '../../../lib/roles';
-import { engagerRowPostBody } from '../../../lib/validators';
+import {
+  zodEngagerEngagements,
+  zodEngagerRow,
+  zodEngagerRowPost,
+  zodRecordIDs
+} from '../../../lib/validators';
 import type { EngagerSource, JudgedPerson, PostAnalysis, ReadKey } from '../../../types';
 import { engagerModelSlug, engagerTable } from './engagerColumns';
 
@@ -85,56 +90,9 @@ export async function writeEngagers(
   }
 }
 
-const zodText = z
-  .union([z.string(), z.number().transform(String)])
-  .nullable()
-  .catch('')
-  .transform((value) => (value === null ? '' : value));
-const zodNumber = z.coerce.number().catch(0);
-const zodFlag = z
-  .union([
-    z.boolean(),
-    z.literal('true').transform(() => true),
-    z.literal('false').transform(() => false)
-  ])
-  .catch(false);
-const zodEngagements = z.array(
-  z.object({
-    kind: z.enum(['repost', 'reply', 'quote']),
-    postID: z.string().catch(''),
-    text: z.string().catch(''),
-    at: z.string().catch('')
-  })
-);
-
-const zodRow = z.object({
-  handle: zodText,
-  name: zodText,
-  bio: zodText,
-  title: zodText,
-  company: zodText,
-  company_domain: zodText,
-  company_source: zodText,
-  website: zodText,
-  profile_image_url: zodText,
-  followers_count: zodNumber,
-  role: z.enum(roleDefinitions.map((definition) => definition.role)).catch('unrelated'),
-  buyer_score: zodNumber,
-  genuine_interest: zodNumber,
-  set_aside: zodFlag,
-  set_aside_reason: zodText,
-  engagements: zodText,
-  email: zodText,
-  email_status: z
-    .enum(['notLooked', 'notEligible', 'pending', 'found', 'notFound'])
-    .catch('notLooked'),
-  phone: zodText.catch(''),
-  phone_status: z.enum(['notLooked', 'found', 'notFound']).catch('notLooked')
-});
-
 /** A model row back into a person: the model is where a signed-in read lives. */
 export function parseEngagerRow(row: unknown): JudgedPerson {
-  const raw = zodRow.parse(row);
+  const raw = zodEngagerRow.parse(row);
   const judgement = {
     role: raw.role,
     roleConfidence: 0,
@@ -142,7 +100,7 @@ export function parseEngagerRow(row: unknown): JudgedPerson {
     genuineInterest: raw.genuine_interest
   };
   const promoter = { ...notChecked, isSetAside: raw.set_aside, reason: raw.set_aside_reason };
-  const engagements = zodEngagements.catch([]).parse(parseJSON(raw.engagements));
+  const engagements = zodEngagerEngagements.catch([]).parse(parseJSON(raw.engagements));
   const source =
     raw.company_source === 'bio' || raw.company_source === 'website' ? raw.company_source : null;
   return {
@@ -231,7 +189,7 @@ export async function getReadsEngagers(
   );
   const byPost = new Map<string, JudgedPerson[]>();
   for (const row of answers.flat()) {
-    const postID = engagerRowPostBody.parse(row).post_id;
+    const postID = zodEngagerRowPost.parse(row).post_id;
     const people = byPost.get(postID);
     if (people !== undefined) people.push(parseEngagerRow(row));
     else byPost.set(postID, [parseEngagerRow(row)]);
@@ -261,21 +219,11 @@ function waitFor(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-function parseJSON(text: string): unknown {
-  try {
-    return JSON.parse(text) as unknown;
-  } catch {
-    return null;
-  }
-}
-
-const zodIDs = z.array(z.object({ id: z.union([z.string(), z.number().transform(String)]) }));
-
 async function findRowIDs(api: Api, where: string): Promise<string[]> {
   const { rows } = await api.storage.query.execute({
     query: `SELECT id FROM ${engagerTable} WHERE ${where} LIMIT 10000`
   });
-  return zodIDs.parse(rows).map((row) => row.id);
+  return zodRecordIDs.parse(rows).map((row) => row.id);
 }
 
 function chunk<Item>(items: Item[]): Item[][] {

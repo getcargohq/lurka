@@ -1,6 +1,6 @@
 'use server';
 
-import { sellsToBody } from '../../lib/validators';
+import { zodSellsToInput } from '../../lib/validators';
 import type { ServerActionResult } from '../../types';
 import { setDefaultSellsTo } from '../data/workspaceData';
 import { describeActionError } from './describeActionError';
@@ -8,7 +8,7 @@ import { parseActionInput } from './parseActionInput';
 
 /** Saves what the user sells, and to whom; empty goes back to a guess from each post. */
 export async function saveSellsTo(input: unknown): Promise<ServerActionResult<string>> {
-  const parsed = parseActionInput(sellsToBody, input);
+  const parsed = parseActionInput(zodSellsToInput, input);
   if (parsed.outcome === 'notParsed') return parsed.failure;
   try {
     await setDefaultSellsTo(parsed.input);

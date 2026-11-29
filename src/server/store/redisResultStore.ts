@@ -1,5 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
+import { zodRedisReply } from '../../lib/validators';
 import type { RedisStoreOptions, ResultStore } from './resultStore.types';
 
 /**
@@ -130,8 +131,6 @@ redis.call('SET', KEYS[1], cjson.encode(running))
 return 1
 `;
 
-const replySchema = z.union([z.object({ result: z.unknown() }), z.object({ error: z.string() })]);
-
 export class ResultStoreError extends Error {
   constructor(message: string) {
     super(message);
@@ -164,7 +163,7 @@ export function createRedisResultStore(options: RedisStoreOptions): ResultStore 
         signal: AbortSignal.timeout(timeout)
       });
       const body = await response.text();
-      const parsed = replySchema.safeParse(parseJson(body));
+      const parsed = zodRedisReply.safeParse(parseJson(body));
       if (parsed.success === false) {
         throw new Error(`HTTP ${response.status}: ${body.slice(0, 200)}`);
       }

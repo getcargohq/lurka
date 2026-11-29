@@ -1,7 +1,7 @@
 import 'server-only';
 import type { Api } from '@cargo-ai/api';
 import { z } from 'zod';
-import { engagerPostRowBody } from '../../../lib/validators';
+import { zodEngagerPostRow } from '../../../lib/validators';
 import type { ReadPost } from '../../../types';
 import { engagerTable } from './engagerColumns';
 
@@ -22,7 +22,7 @@ export async function getModelReadPosts(api: Api): Promise<ReadPost[]> {
     .catch([])
     .parse(rows)
     .flatMap((row) => {
-      const parsed = engagerPostRowBody.safeParse(row);
+      const parsed = zodEngagerPostRow.safeParse(row);
       return parsed.success === true && parsed.data.judged_at !== ''
         ? [toReadPost(parsed.data)]
         : [];
@@ -36,7 +36,7 @@ export async function getModelReadPosts(api: Api): Promise<ReadPost[]> {
   });
 }
 
-function toReadPost(row: z.infer<typeof engagerPostRowBody>): ReadPost {
+function toReadPost(row: z.infer<typeof zodEngagerPostRow>): ReadPost {
   return {
     post: {
       postID: row.post_id,

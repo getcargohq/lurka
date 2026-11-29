@@ -16,7 +16,8 @@ import {
   loadResourcesCollecting,
   removeResources
 } from '@cargo-ai/cdk/deploy';
-import { type DeployOutcome, deployVariables } from '../../src/lib/stateDeploy';
+import { deployVariables } from '../../src/lib/stateDeploy';
+import type { DeployOutcome } from '../../src/types';
 
 function getVariable(name: string): string {
   const value = process.env[name];

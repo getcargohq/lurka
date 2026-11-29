@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { keptAnswerBody } from '../lib/validators';
+import { zodKeptAnswer } from '../lib/validators';
 import type { CheckEngine, KeptAnswer } from '../types';
 
 /** A kept answer is reused for a day: after that, people have engaged since. */
@@ -21,7 +21,7 @@ export async function getKeptAnswer(
   sellsTo: string | null
 ): Promise<KeptAnswer | null> {
   try {
-    const parsed = keptAnswerBody.safeParse(
+    const parsed = zodKeptAnswer.safeParse(
       JSON.parse(await readFile(getKeptFile(folder, engine, postID), 'utf8'))
     );
     if (parsed.success === false) return null;

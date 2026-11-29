@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import type {
   JevQuestion,
   PromoterCandidate,
@@ -8,6 +7,7 @@ import type {
 } from '../types';
 import { parseYesProbability } from './jev';
 import { promoterConfig } from './lurkaConfig';
+import { zodPromoterOutput } from './validators';
 import { normalizeHandle } from './xParsing';
 
 export const notChecked: PromoterCheck = {
@@ -89,22 +89,6 @@ export function buildPromoterQuestions(): JevQuestion[] {
     }
   ];
 }
-
-const zodPromoterOutput = z
-  .object({
-    answers: z
-      .object({
-        launchPromoter: z.unknown(),
-        promoCount: z
-          .object({
-            score: z.number().catch(-1),
-            legend: z.record(z.string(), z.string()).catch({})
-          })
-          .catch({ score: -1, legend: {} })
-      })
-      .catch({ launchPromoter: undefined, promoCount: { score: -1, legend: {} } })
-  })
-  .catch({ answers: { launchPromoter: undefined, promoCount: { score: -1, legend: {} } } });
 
 /**
  * The verdict: set aside at launchPromoter 0.5 or more, at 0.4 or more for a large account, or

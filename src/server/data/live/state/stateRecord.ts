@@ -1,6 +1,6 @@
 import 'server-only';
 import type { Api } from '@cargo-ai/api';
-import { z } from 'zod';
+import { zodStateContents, zodStateRecord } from '../../../../lib/validators';
 import type { StateRecord, StoredState } from '../../../../types';
 import { getAppMetaStore } from '../appMetaStore';
 
@@ -8,8 +8,6 @@ const stateRecordKey = 'project';
 
 /** A resource only Lurka declares, which marks a state as a Lurka one. */
 const stateMarker = 'model:lurka_engagers';
-
-const zodStateRecord = z.object({ stateUuid: z.string().min(1), version: z.string().catch('') });
 
 export async function getStateRecord(api: Api): Promise<StateRecord | null> {
   const parsed = zodStateRecord.safeParse(await getAppMetaStore(api).get(stateRecordKey));
@@ -21,7 +19,7 @@ export function writeStateRecord(api: Api, record: StateRecord): Promise<void> {
 }
 
 function checkHasStateMarker(contents: Record<string, unknown>): boolean {
-  const parsed = z.object({ resources: z.record(z.string(), z.unknown()) }).safeParse(contents);
+  const parsed = zodStateContents.safeParse(contents);
   return parsed.success === true && stateMarker in parsed.data.resources;
 }
 

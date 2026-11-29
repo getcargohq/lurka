@@ -1,46 +1,6 @@
 import { z } from 'zod';
 import type { XPost, XUser, XWrittenPost } from '../types';
-
-const zodText = z.union([z.string(), z.number().transform(String)]).catch('');
-const zodCount = z.coerce.number().pipe(z.number().nonnegative()).catch(0);
-
-const zodUser = z.object({
-  user_id: zodText,
-  handle: zodText,
-  name: zodText,
-  bio: zodText,
-  location: zodText,
-  followers_count: zodCount,
-  following_count: zodCount,
-  tweet_count: zodCount,
-  verified: z.boolean().catch(false),
-  created_at: zodText,
-  profile_image_url: zodText,
-  website: zodText
-});
-
-const emptyUser = zodUser.parse({});
-
-const zodPost = z.object({
-  tweet_id: zodText,
-  text: zodText,
-  created_at: zodText,
-  like_count: zodCount,
-  retweet_count: zodCount,
-  reply_count: zodCount,
-  quote_count: zodCount,
-  view_count: zodCount,
-  is_retweet: z.boolean().catch(false),
-  author: zodUser.catch(emptyUser),
-  quoted_tweet: z
-    .object({ tweet_id: zodText, text: zodText, author: zodUser.catch(emptyUser) })
-    .catch({ tweet_id: '', text: '', author: emptyUser }),
-  retweeted_tweet: z
-    .object({ text: zodText, author: zodUser.catch(emptyUser) })
-    .catch({ text: '', author: emptyUser })
-});
-
-const emptyPost = zodPost.parse({});
+import { emptyXPost, emptyXUser, zodXPost, zodXUser } from './validators';
 
 /** A list action's output: an array of items, anything else as none. */
 export function parseRecords(value: unknown): unknown[] {
@@ -54,12 +14,12 @@ export function normalizeHandle(handle: string): string {
 
 /** The user fields the `x` connector returns, on a reposter or on a post's `author`. */
 export function parseXUser(value: unknown): XUser {
-  return toUser(zodUser.catch(emptyUser).parse(value));
+  return toUser(zodXUser.catch(emptyXUser).parse(value));
 }
 
 /** `getPostDetails`, or the post itself as the first item of `getPostComments`. */
 export function parseXPost(value: unknown): XPost {
-  const raw = zodPost.catch(emptyPost).parse(value);
+  const raw = zodXPost.catch(emptyXPost).parse(value);
   return {
     postID: raw.tweet_id,
     text: raw.text,
@@ -75,7 +35,7 @@ export function parseXPost(value: unknown): XPost {
 
 /** One item of `getPostComments`, `getQuoteTweets` or `getUserPosts`. */
 export function parseWrittenPost(value: unknown): XWrittenPost {
-  const raw = zodPost.catch(emptyPost).parse(value);
+  const raw = zodXPost.catch(emptyXPost).parse(value);
   return {
     postID: raw.tweet_id,
     text: raw.text,
@@ -99,7 +59,7 @@ export function findPostInComments(comments: unknown[], postID: string): XPost |
   return found !== undefined ? found : null;
 }
 
-function toUser(raw: z.infer<typeof zodUser>): XUser {
+function toUser(raw: z.infer<typeof zodXUser>): XUser {
   return {
     userID: raw.user_id,
     handle: raw.handle.replace(/^@/, ''),

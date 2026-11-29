@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import type { XPost } from '../types';
 import { genericICP } from './jev';
-import { sellsToLimit } from './validators';
+import { parseJSON } from './json';
+import { sellsToConfig } from './lurkaConfig';
+import { zodActionAnswer, zodSellsTo } from './validators';
 
 /** The model the inference runs on, through the `openAi.instruct` connector action. */
 const sellsToModel = 'gpt-5-mini';
@@ -38,25 +40,15 @@ export function buildSellsToRequest(post: XPost): Record<string, unknown> {
   };
 }
 
-const zodSellsTo = z.object({ sellsTo: z.string() });
-
 /**
  * The line out of `runContext.action`, whose `answer` is the JSON object or its text.
  * Anything unusable falls back to the generic line, so sorting never waits on it.
  */
 export function parseSellsTo(action: unknown): string {
-  const { answer } = z.object({ answer: z.unknown() }).catch({ answer: undefined }).parse(action);
+  const { answer } = zodActionAnswer.parse(action);
   const text = z.string().safeParse(answer);
   const parsed = zodSellsTo.safeParse(text.success === true ? parseJSON(text.data) : answer);
   if (parsed.success === false) return genericICP;
   const cleaned = parsed.data.sellsTo.replace(/\s+/g, ' ').trim().replace(/\.$/, '');
-  return cleaned !== '' ? cleaned.slice(0, sellsToLimit) : genericICP;
-}
-
-function parseJSON(text: string): unknown {
-  try {
-    return JSON.parse(text) as unknown;
-  } catch {
-    return null;
-  }
+  return cleaned !== '' ? cleaned.slice(0, sellsToConfig.maxLength) : genericICP;
 }

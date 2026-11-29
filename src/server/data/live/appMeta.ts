@@ -1,7 +1,11 @@
 import 'server-only';
 import type { Api } from '@cargo-ai/api';
-import { z } from 'zod';
-import { deletedPostsBody } from '../../../lib/validators';
+import {
+  zodDeletedPosts,
+  zodReadPost,
+  zodStoredPosts,
+  zodStoredSellsTo
+} from '../../../lib/validators';
 import type { DeletedPost, ReadPost } from '../../../types';
 import { getAppMetaStore } from './appMetaStore';
 
@@ -11,31 +15,8 @@ const postsKey = 'posts';
 /** The posts list keeps the latest ones only. */
 export const postsLimit = 50;
 
-const zodReadPost = z.object({
-  post: z.object({
-    postID: z.string(),
-    text: z.string(),
-    createdAt: z.string(),
-    viewCount: z.number(),
-    replyCount: z.number().catch(0),
-    repostCount: z.number().catch(0),
-    quoteCount: z.number().catch(0),
-    authorHandle: z.string(),
-    authorName: z.string(),
-    authorImageURL: z.string().catch('')
-  }),
-  buyerCount: z.number(),
-  peopleCount: z.number(),
-  engagedCount: z.number().catch(0),
-  sellsTo: z.string(),
-  judgedAt: z.string()
-});
-
 export async function getReadPosts(api: Api): Promise<ReadPost[]> {
-  const stored = z
-    .object({ posts: z.array(z.unknown()) })
-    .catch({ posts: [] })
-    .parse(await getAppMetaStore(api).get(postsKey));
+  const stored = zodStoredPosts.parse(await getAppMetaStore(api).get(postsKey));
   return stored.posts.flatMap((value) => {
     const parsed = zodReadPost.safeParse(value);
     return parsed.success === true ? [parsed.data] : [];
@@ -67,7 +48,7 @@ export async function forgetReadPost(api: Api, postID: string): Promise<void> {
 const deletedPostsKey = 'deletedPosts';
 
 export async function getDeletedPosts(api: Api): Promise<DeletedPost[]> {
-  return deletedPostsBody.parse(await getAppMetaStore(api).get(deletedPostsKey)).posts;
+  return zodDeletedPosts.parse(await getAppMetaStore(api).get(deletedPostsKey)).posts;
 }
 
 export async function rememberDeletedPost(api: Api, postID: string): Promise<void> {
@@ -80,10 +61,7 @@ export async function rememberDeletedPost(api: Api, postID: string): Promise<voi
 const sellsToKey = 'sellsTo';
 
 export async function getDefaultSellsTo(api: Api): Promise<string> {
-  return z
-    .object({ sellsTo: z.string() })
-    .catch({ sellsTo: '' })
-    .parse(await getAppMetaStore(api).get(sellsToKey)).sellsTo;
+  return zodStoredSellsTo.parse(await getAppMetaStore(api).get(sellsToKey)).sellsTo;
 }
 
 export async function saveDefaultSellsTo(api: Api, sellsTo: string): Promise<void> {

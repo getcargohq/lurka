@@ -2,7 +2,7 @@
 
 import { parsePostID } from '../../lib/postURL';
 import { appPostsPath, buildAppPostPath, buildResultPath } from '../../lib/routes';
-import { postURLBody, sellsToBody } from '../../lib/validators';
+import { zodPostURLInput, zodSellsToInput } from '../../lib/validators';
 import type { ServerActionResult } from '../../types';
 import { getFixtureAnalysis } from '../data/fixtures';
 import { startPublicRead } from '../data/publicResults';
@@ -17,7 +17,7 @@ const notAPostMessage = 'That is not a link to a post on X. Paste one like x.com
 const fixtureBoardMessage = 'Test fixtures have seven posts and read no other.';
 
 function getPostID(input: unknown): ServerActionResult<string> {
-  const parsed = parseActionInput(postURLBody, input);
+  const parsed = parseActionInput(zodPostURLInput, input);
   if (parsed.outcome === 'notParsed') return parsed.failure;
   const postID = parsePostID(parsed.input);
   if (postID === null) return { isOk: false, message: notAPostMessage };
@@ -66,7 +66,7 @@ export async function unlockPost(
 ): Promise<ServerActionResult<string>> {
   const postID = getPostID(postIDInput);
   if (postID.isOk === false) return postID;
-  const parsedSellsTo = parseActionInput(sellsToBody, sellsTo);
+  const parsedSellsTo = parseActionInput(zodSellsToInput, sellsTo);
   if (parsedSellsTo.outcome === 'notParsed') return parsedSellsTo.failure;
   try {
     await startWorkspaceRead(postID.data, parsedSellsTo.input !== '' ? parsedSellsTo.input : null);

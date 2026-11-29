@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { buildAppPostPath, chooseSignInPath } from '@/lib/routes';
-import { sellsToBody } from '@/lib/validators';
+import { zodSellsToInput } from '@/lib/validators';
 import { getViewer } from '@/server/data/viewer';
 import { isTestFixtures } from '@/server/fixturesMode';
 
@@ -10,7 +10,7 @@ import { isTestFixtures } from '@/server/fixturesMode';
  */
 export async function GET(request: NextRequest, { params }: RouteContext<'/p/[postId]/sort'>) {
   const { postId } = await params;
-  const parsed = sellsToBody.safeParse(request.nextUrl.searchParams.get('sellsTo'));
+  const parsed = zodSellsToInput.safeParse(request.nextUrl.searchParams.get('sellsTo'));
   const appPath = buildAppPostPath(postId);
   const target =
     parsed.success === true && parsed.data !== ''

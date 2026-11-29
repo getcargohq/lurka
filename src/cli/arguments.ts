@@ -1,6 +1,5 @@
-import { peopleConfig } from '../lib/lurkaConfig';
+import { peopleConfig, sellsToConfig } from '../lib/lurkaConfig';
 import { parsePostID } from '../lib/postURL';
-import { sellsToLimit } from '../lib/validators';
 import type { CheckRequest, ParsedCommand, ParsedCount } from '../types';
 
 export const defaultTopCount = 20;
@@ -139,8 +138,8 @@ function applyFlag(
 function applySellsTo(request: Partial<CheckRequest>, value: string | undefined): string | null {
   const sellsTo = value !== undefined ? value.trim() : '';
   if (sellsTo === '') return '--sells-to takes who you sell to, in plain words.';
-  if (sellsTo.length > sellsToLimit) {
-    return `Keep --sells-to under ${sellsToLimit} characters.`;
+  if (sellsTo.length > sellsToConfig.maxLength) {
+    return `Keep --sells-to under ${sellsToConfig.maxLength} characters.`;
   }
   request.sellsTo = sellsTo;
   return null;

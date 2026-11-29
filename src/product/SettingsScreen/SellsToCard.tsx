@@ -6,7 +6,7 @@ import { Textarea } from '@cargo-ai/ui/primitives/textarea';
 import { useRouter } from 'next/navigation';
 import { useId, useState, useTransition } from 'react';
 import { toast } from 'sonner';
-import { sellsToLimit } from '@/lib/validators';
+import { sellsToConfig } from '@/lib/lurkaConfig';
 import { saveSellsTo } from '@/server/actions/settings';
 
 /**
@@ -52,14 +52,14 @@ export const SellsToCard = ({ sellsTo, isFixtures }: { sellsTo: string; isFixtur
           id={inputID}
           value={value}
           onChange={(event) => setValue(event.target.value)}
-          maxLength={sellsToLimit}
+          maxLength={sellsToConfig.maxLength}
           rows={2}
           placeholder="A tool for B2B sales teams to find who to call this week"
           disabled={isFixtures === true}
         />
         <div className="flex items-center justify-between gap-3">
           <span className="text-xs text-muted-foreground tabular-nums">
-            {value.length} / {sellsToLimit}
+            {value.length} / {sellsToConfig.maxLength}
           </span>
           <Button type="submit" size="sm" disabled={isChanged === false || isPending === true}>
             {isPending === true ? <Spinner /> : null}
