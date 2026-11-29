@@ -32,6 +32,7 @@ import { Crowd } from '@/product/Crowd';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import { TiltCard } from '@/product/TiltCard';
 import type { Leaderboard, PostSummary } from '@/types';
+import { AgentSection } from './AgentSection';
 import { PasteBox } from './PasteBox';
 import { SectionTag } from './SectionTag';
 
@@ -89,6 +90,7 @@ export const Landing = ({ featured, others, weeklyCheckCount, board, now }: Land
     <HowItWorks />
     {featured !== null ? <ShareCardSection summary={featured} /> : null}
     <BoardTeaser board={board} />
+    <AgentSection />
     <PrivacyPanel />
     <Questions />
   </>

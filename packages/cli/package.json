@@ -1,0 +1,34 @@
+{
+  "name": "@cargo-ai/lurka",
+  "version": "0.1.0",
+  "description": "See who could buy among the people who engaged with a post on X, from your coding agent.",
+  "homepage": "https://lurka.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getcargohq/lurka.git",
+    "directory": "packages/cli"
+  },
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "lurka": "dist/lurka.js"
+  },
+  "exports": {
+    ".": "./dist/lurka.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "lurka",
+    "x",
+    "buyers",
+    "cli",
+    "coding-agent"
+  ]
+}

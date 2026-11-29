@@ -1,0 +1,203 @@
+import { join } from 'node:path';
+import { buildBoard, getPostPeople } from '../lib/board';
+import { buildPeopleCSV } from '../lib/csv';
+import { normalizeError } from '../lib/errors';
+import { formatCount, pluralize, summarizePostText } from '../lib/format';
+import type {
+  BoardPerson,
+  CheckEngine,
+  CheckRequest,
+  CliEnvironment,
+  KeptAnswer,
+  PostAnalysis
+} from '../types';
+import { buildJSONAnswer, buildMarkdownAnswer } from './answerFormat';
+import { signedOutMessage } from './cargoAccess';
+import { buildCostLine, buildEmailCostLine } from './costLine';
+import { findWarmestEmails } from './emails';
+import { getKeptAnswer, keepAnswer } from './keptAnswers';
+import { createProgressPrinter } from './progress';
+import { defaultLurkaURL, findShareLink } from './shareLink';
+
+function getBuyers(analysis: PostAnalysis, engine: CheckEngine): BoardPerson[] {
+  return getPostPeople(buildBoard([analysis], engine.getNow()), analysis.post.postID);
+}
+
+/** Without --yes: the post and what sorting it costs, and nothing spent on sorting. */
+async function printCost(
+  request: CheckRequest,
+  engine: CheckEngine,
+  kept: KeptAnswer | null,
+  environment: CliEnvironment
+): Promise<void> {
+  const { writeOut } = environment.output;
+  if (kept !== null) {
+    writeOut(`${buildEmailCostLine(request.emailCount, kept.keptAt)}\n`);
+    return;
+  }
+  environment.output.writeError('Reading the post and everyone who engaged.\n');
+  const preview = await engine.preview(request.postID, request.sortCap);
+  writeOut(`Post by @${preview.post.authorHandle}: ${summarizePostText(preview.post.text, 100)}\n`);
+  writeOut(`${buildCostLine(preview, request.emailCount)}\n`);
+}
+
+/** The read itself, or the answer kept from a check a moment ago. */
+async function getAnalysis(
+  request: CheckRequest,
+  engine: CheckEngine,
+  kept: KeptAnswer | null,
+  environment: CliEnvironment
+): Promise<PostAnalysis> {
+  if (kept !== null) return kept.analysis;
+  return engine.check(request.postID, {
+    sellsTo: request.sellsTo,
+    sortCap: request.sortCap,
+    sortMilliseconds:
+      request.timeLimitMinutes !== null
+        ? request.timeLimitMinutes * 60_000
+        : Number.POSITIVE_INFINITY,
+    shouldCheckPromoters: request.shouldCheckPromoters,
+    onProgress: createProgressPrinter(environment.output.writeError)
+  });
+}
+
+async function lookUpEmails(
+  request: CheckRequest,
+  engine: CheckEngine,
+  analysis: PostAnalysis,
+  environment: CliEnvironment
+): Promise<{ analysis: PostAnalysis; note: string }> {
+  const warmest = getBuyers(analysis, engine)
+    .filter((person) => person.emailStatus !== 'found')
+    .slice(0, request.emailCount)
+    .map((person) => person.handle);
+  if (warmest.length === 0) return { analysis, note: '' };
+  environment.output.writeError(
+    `Looking up work emails for ${pluralize(warmest.length, 'person', 'people')}, about a minute and a half each, a few at once.\n`
+  );
+  const found = await findWarmestEmails(engine, analysis, warmest, (handle, email) =>
+    environment.output.writeError(`@${handle}: ${email !== '' ? email : 'no work email found'}\n`)
+  );
+  const foundCount = found.people.filter(
+    (person) => warmest.includes(person.handle) === true && person.emailStatus === 'found'
+  ).length;
+  return {
+    analysis: found,
+    note: `Work emails: found ${formatCount(foundCount)} of ${formatCount(warmest.length)} looked up.`
+  };
+}
+
+async function save(
+  engine: CheckEngine,
+  analysis: PostAnalysis
+): Promise<{ isSaved: boolean; note: string }> {
+  try {
+    const outcome = await engine.save(analysis);
+    if (outcome.outcome === 'skipped') return { isSaved: false, note: outcome.message };
+    return {
+      isSaved: true,
+      note: `Saved ${pluralize(outcome.rowCount, 'person', 'people')} to the Lurka people list in your workspace.`
+    };
+  } catch (error) {
+    return { isSaved: false, note: `Not saved: ${normalizeError(error)}` };
+  }
+}
+
+async function findLink(engine: CheckEngine, postID: string, environment: CliEnvironment) {
+  if (engine.kind === 'fixtures') return '';
+  const base = environment.variables.LURKA_URL;
+  const link = await findShareLink(
+    postID,
+    base !== undefined && base !== '' ? base : defaultLurkaURL,
+    environment.fetchURL
+  );
+  return link !== null ? `Public answer to share: ${link}` : '';
+}
+
+/** With --yes: sort, look up emails when asked, save, and print the answer. */
+async function runConfirmed(
+  request: CheckRequest,
+  engine: CheckEngine,
+  kept: KeptAnswer | null,
+  environment: CliEnvironment
+): Promise<void> {
+  const read = await getAnalysis(request, engine, kept, environment);
+  const keptAt = kept !== null ? kept.keptAt : new Date().toISOString();
+  await keepAnswer(environment.keptFolder, engine, { keptAt, isSaved: false, analysis: read });
+  const emails =
+    request.emailCount > 0
+      ? await lookUpEmails(request, engine, read, environment)
+      : { analysis: read, note: '' };
+  const { analysis } = emails;
+  const wasSaved = kept !== null && kept.isSaved === true;
+  const saved =
+    request.shouldSave === true && wasSaved === false
+      ? await save(engine, analysis)
+      : { isSaved: wasSaved, note: '' };
+  await keepAnswer(environment.keptFolder, engine, { keptAt, isSaved: saved.isSaved, analysis });
+  const link = await findLink(engine, request.postID, environment);
+  const notes = [emails.note, saved.note, link].filter((note) => note !== '');
+  const people = getBuyers(analysis, engine);
+  printAnswer(request, analysis, people, notes, environment);
+  if (request.format === 'markdown' && people.length > request.topCount) {
+    await environment.output.writeFile(
+      join(environment.workingFolder, getCSVName(request.postID)),
+      `${buildPeopleCSV(people, request.postID)}\n`
+    );
+  }
+}
+
+function getCSVName(postID: string): string {
+  return `lurka-${postID}.csv`;
+}
+
+function printAnswer(
+  request: CheckRequest,
+  analysis: PostAnalysis,
+  people: BoardPerson[],
+  notes: string[],
+  environment: CliEnvironment
+): void {
+  const { writeOut } = environment.output;
+  if (request.format === 'json') {
+    writeOut(buildJSONAnswer(analysis, people, notes));
+    return;
+  }
+  if (request.format === 'csv') {
+    writeOut(`${buildPeopleCSV(people, request.postID)}\n`);
+    return;
+  }
+  writeOut(
+    buildMarkdownAnswer({
+      analysis,
+      people,
+      topCount: request.topCount,
+      csvPath: getCSVName(request.postID),
+      notes
+    })
+  );
+}
+
+/** `lurka check`: answers the exit code, 0 when it did what was asked. */
+export async function runCheck(
+  request: CheckRequest,
+  environment: CliEnvironment
+): Promise<number> {
+  try {
+    const engine = await environment.openEngine();
+    if (engine === null) {
+      environment.output.writeError(`${signedOutMessage}\n`);
+      return 1;
+    }
+    const kept =
+      request.emailCount > 0 && request.isFresh === false
+        ? await getKeptAnswer(environment.keptFolder, engine, request.postID, request.sellsTo)
+        : null;
+    if (request.isConfirmed === false) await printCost(request, engine, kept, environment);
+    else await runConfirmed(request, engine, kept, environment);
+    return 0;
+  } catch (error) {
+    environment.output.writeError(`${normalizeError(error)}\n`);
+    return 1;
+  }
+}

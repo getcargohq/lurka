@@ -1,0 +1,37 @@
+import { peopleConfig } from '../lib/lurkaConfig';
+import { defaultEmailCount, defaultTopCount } from './arguments';
+
+export const generalHelp = `lurka: who could buy among the people who engaged with a post on X.
+
+Usage:
+  lurka check <post link or id> [options]
+
+Run "lurka check --help" for the options. Guide for coding agents: https://lurka.ai/skill.md
+`;
+
+export const checkHelp = `lurka check <post link or id> [options]
+
+Reads the post and everyone who reposted, replied or quoted it, sorts them for what you sell,
+and prints who could buy, warmest first. It runs on your own Cargo account and credits.
+
+Without --yes it only reads who engaged and prints what sorting them costs, then stops.
+
+Options:
+  --yes, -y              Sort everyone and print the answer (spends credits).
+  --sells-to "<text>"    Who you sell to, in plain words. Default: inferred from your profile.
+  --no-save              Do not write the people to your workspace's Lurka people list.
+  --emails[=<n>]         Look up work emails for the n warmest buyers (default ${defaultEmailCount}),
+                         about 1 to 4 credits each. Reuses the answer of a check made today.
+  --no-promoter-check    Skip the check that sets aside accounts paid to promote launches.
+  --top <n>              Buyers in the table (default ${defaultTopCount}). The rest go to lurka-<post id>.csv.
+  --max-people <n>       Sort at most n people, writers first (default and most ${peopleConfig.workspaceSortCap}).
+  --time-limit <min>     Stop starting new people after this many minutes. Default: no limit.
+  --fresh                Read the post again even when an answer from today was kept.
+  --json                 Print the answer as JSON.
+  --csv                  Print every buyer as CSV.
+  --help, -h             Show this help.
+  --version, -v          Show the version.
+
+Account: CARGO_API_TOKEN (and CARGO_WORKSPACE_UUID), else the session of "npx cargo-ai login".
+Progress goes to stderr; the answer goes to stdout.
+`;

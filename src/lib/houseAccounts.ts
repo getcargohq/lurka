@@ -1,4 +1,4 @@
-import type { XUser } from '../types';
+import type { Engager, XUser } from '../types';
 
 /**
  * The author's own accounts: theirs and every @handle their bio names, such as the company they
@@ -12,4 +12,10 @@ export function getHouseHandles(author: XUser): Set<string> {
 
 export function isHouseAccount(houseHandles: Set<string>, handle: string): boolean {
   return houseHandles.has(handle.toLowerCase());
+}
+
+/** Everyone in the crowd but the author's own accounts: the people a read sorts and counts. */
+export function removeHouseAccounts(people: Engager[], author: XUser): Engager[] {
+  const houseHandles = getHouseHandles(author);
+  return people.filter((engager) => isHouseAccount(houseHandles, engager.user.handle) === false);
 }

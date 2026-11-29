@@ -1,7 +1,7 @@
 import { checkIsBuyer, checkIsPromoterCandidate } from '../../lib/buyerRule';
 import { extractCompany, getTitle } from '../../lib/company';
 import { createLimiter, mapWithConcurrency } from '../../lib/concurrency';
-import { getHouseHandles, isHouseAccount } from '../../lib/houseAccounts';
+import { removeHouseAccounts } from '../../lib/houseAccounts';
 import { describePost } from '../../lib/jev';
 import { judgeConfig, promoterConfig } from '../../lib/lurkaConfig';
 import { notChecked } from '../../lib/promoter';
@@ -54,10 +54,7 @@ export async function analyzePost(
   });
   const { post } = engagement;
   progress.stage = 'sorting';
-  const houseHandles = getHouseHandles(post.author);
-  const everyone = engagement.people.filter(
-    (engager) => isHouseAccount(houseHandles, engager.user.handle) === false
-  );
+  const everyone = removeHouseAccounts(engagement.people, post.author);
   const crowd = everyone.slice(0, options.sortCap);
   progress.peopleCount = crowd.length;
   report();
@@ -84,7 +81,7 @@ export async function analyzePost(
       if (dependencies.getNow().getTime() >= sortUntil) return null;
       const judgement = await judgePerson(dependencies, engager, sellsTo, postDescription);
       progress.sortedCount += 1;
-      if (checkIsPromoterCandidate(judgement) === false) {
+      if (options.shouldCheckPromoters === false || checkIsPromoterCandidate(judgement) === false) {
         return Promise.resolve(settle(engager, judgement, notChecked));
       }
       progress.candidateCount += 1;

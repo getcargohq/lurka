@@ -123,7 +123,8 @@ async function analyze(
   isDetailsBroken: boolean,
   onProgress?: (progress: ReadProgress) => void,
   sortCap = 500,
-  sortMilliseconds = 480_000
+  sortMilliseconds = 480_000,
+  shouldCheckPromoters = true
 ) {
   const { runner, calls } = buildRunner({
     isDetailsBroken,
@@ -137,7 +138,14 @@ async function analyze(
       getNow: () => new Date('2026-11-21T00:00:00.000Z')
     },
     postID,
-    { sellsTo: null, shouldParaphrase: true, sortCap, sortMilliseconds, onProgress }
+    {
+      sellsTo: null,
+      shouldParaphrase: true,
+      sortCap,
+      sortMilliseconds,
+      shouldCheckPromoters,
+      onProgress
+    }
   );
   return { analysis, calls };
 }
@@ -179,6 +187,14 @@ describe('reading a post end to end, against a fake Cargo', () => {
       'promo'
     ]);
     expect(checked).toHaveLength(4);
+  });
+
+  it('skips the promoter check when asked, so nobody is set aside as a promoter', async () => {
+    const { analysis, calls } = await analyze(false, undefined, 500, 480_000, false);
+    expect(calls.filter((call) => call.action === 'x.getUserPosts')).toHaveLength(0);
+    const promo = analysis.people.find((person) => person.handle === 'promo');
+    expect(promo !== undefined ? promo.isBuyer : false).toBe(true);
+    expect(analysis.breakdown.couldBuy).toBe(2);
   });
 
   it('writes a paraphrase for the public rows, never their words or name', async () => {
