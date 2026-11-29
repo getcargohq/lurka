@@ -53,7 +53,7 @@ test.describe('public pages', () => {
     ).toBeVisible();
     const share = page.getByRole('link', { name: 'Share the number' }).first();
     const intent = new URL(String(await share.getAttribute('href')));
-    expect(intent.searchParams.get('text')).toContain('276,632 views. 20 could buy.');
+    expect(intent.searchParams.get('text')).toContain('276,632 views on @aureeaubert’s post. 20 could buy.');
     expect(intent.searchParams.get('url')).toContain(launchPath);
   });
 
