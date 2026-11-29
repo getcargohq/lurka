@@ -41,7 +41,7 @@ export const PublicAnswer = ({
   return (
     <>
       <section className="mx-auto grid max-w-6xl items-start gap-6 px-4.5 pt-1 pb-32 md:grid-cols-2 md:gap-10 md:px-8 md:pt-6 md:pb-12">
-        <div className="flex min-w-0 flex-col gap-3.5 md:gap-5">
+        <div className="flex min-w-0 flex-col gap-3.5 md:sticky md:top-8 md:gap-5">
           <UnlockLink
             href={unlockHref}
             className="hidden h-7.5 w-fit items-center gap-2 rounded-full border bg-card py-0.5 pr-3 pl-0.5 text-xs font-medium md:inline-flex"
