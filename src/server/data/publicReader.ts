@@ -28,6 +28,7 @@ export function getPublicReader(): PublicReader | undefined {
       sellsTo: null,
       shouldParaphrase: true,
       sortCap: peopleConfig.publicSortCap,
+      sortMilliseconds: peopleConfig.sortMilliseconds,
       ...hooks
     });
 }

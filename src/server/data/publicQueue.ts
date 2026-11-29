@@ -98,6 +98,9 @@ async function runAndPassOn(
   }
 }
 
+export const diedTwiceMessage =
+  'This post was too big to read here. Sign in with Cargo to check it in your own workspace.';
+
 /**
  * Called on every status poll of a public post: puts back in line a waiting post the list lost
  * or a read whose instance died, then moves the line.
@@ -107,6 +110,20 @@ export async function pollPublicQueue(postID: string): Promise<void> {
   const stored = await store.read<StoredPublicRun>(publicKey(postID));
   const plan = planPublicRead(stored, Date.now());
   if (plan === 'answered' || stored === null || stored.status === 'failed') return;
+  // A read whose instance died gets one more try: a post that kills it twice would otherwise
+  // spend the hosted workspace's credits on every poll, forever.
+  if (plan === 'start' && stored.status === 'running') {
+    const mayRetry = await store.claim(`public-retry:${postID}`, publicConfig.staleRetries);
+    if (mayRetry === false) {
+      await store.write<StoredPublicRun>(publicKey(postID), {
+        status: 'failed',
+        reason: 'failed',
+        message: diedTwiceMessage,
+        failedAt: new Date().toISOString()
+      });
+      return;
+    }
+  }
   if (plan === 'start') await joinPublicQueue(postID);
   if (plan === 'queued' && (await getPublicQueuePlace(postID)) === null) {
     await store.enqueue(publicQueueKey, postID);

@@ -238,6 +238,7 @@ export async function startWorkspaceRead(
               sellsTo: wanted !== '' ? wanted : null,
               shouldParaphrase: false,
               sortCap: peopleConfig.workspaceSortCap,
+              sortMilliseconds: peopleConfig.sortMilliseconds,
               onProgress: writeProgress,
               onPost: (post) => {
                 running.post = post;

@@ -152,6 +152,21 @@ describe('the public read queue', () => {
     });
   });
 
+  it('gives a read that died one more try, then answers it as failed instead of spending again', async () => {
+    const { startPublicRead, pollPublicResult } = await load();
+    await startPublicRead(posts[0]);
+    pending.length = 0;
+
+    vi.setSystemTime(noon + 16 * 60 * 1000);
+    expect((await pollPublicResult(posts[0])).outcome).toBe('running');
+    pending.length = 0;
+
+    vi.setSystemTime(noon + 32 * 60 * 1000);
+    const result = await pollPublicResult(posts[0]);
+    expect(result.outcome).toBe('failed');
+    expect(pending).toHaveLength(0);
+  });
+
   it('caps a visitor’s new posts, but not the reply bot’s', async () => {
     vi.stubEnv('PUBLIC_VISITOR_DAILY_CAP', '1');
     const { startPublicRead } = await load();

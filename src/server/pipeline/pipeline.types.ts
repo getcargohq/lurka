@@ -33,6 +33,12 @@ export type AnalyzeOptions = {
   shouldParaphrase: boolean;
   /** The most people this read sorts, writers first: `peopleConfig.publicSortCap` or `workspaceSortCap`. */
   sortCap: number;
+  /**
+   * How long sorting may run, from the start of the read. A request on Vercel lives 800 s at
+   * most, so a huge post stops starting new people here and is answered from those sorted,
+   * which the answer calls a sample. `peopleConfig.sortMilliseconds`.
+   */
+  sortMilliseconds: number;
   /** Told as the read moves on, for the reading screen. */
   onProgress?: (progress: ReadProgress) => void;
   /** Told once the post itself is read, before anyone is sorted. */

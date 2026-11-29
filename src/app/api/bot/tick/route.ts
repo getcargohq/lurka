@@ -8,7 +8,7 @@ import { getShareURL } from '@/server/publicLinks';
 import { getResultStore } from '@/server/store/resultStore';
 
 // The reads a tick starts run after its response, within this route's duration.
-export const maxDuration = 300;
+export const maxDuration = 800;
 
 function isCron(request: Request): boolean {
   const secret = process.env.CRON_SECRET;

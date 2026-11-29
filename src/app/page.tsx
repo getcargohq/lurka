@@ -1,3 +1,6 @@
+/** A check started here runs in this request: Vercel's longest, for the biggest posts. */
+export const maxDuration = 800;
+
 import { Landing } from '@/product/Landing';
 import { PublicFrame } from '@/product/PublicFrame';
 import {

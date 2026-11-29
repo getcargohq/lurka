@@ -16,6 +16,12 @@ export const peopleConfig = {
    */
   publicSortCap: 500,
   workspaceSortCap: 2000,
+  /**
+   * How long a read keeps starting to sort people. Vercel ends a request after 800 s; reading the
+   * lists takes up to a minute and the paraphrases and late promoter checks need the rest. A
+   * 10M-view post sorted 174 people in 300 s on 2026-11-29, so a huge post ends as a sample.
+   */
+  sortMilliseconds: 480_000,
   /** What sorting one person costs, measured on a 500-person read on 2026-11-28 (10.74 credits). */
   creditsPerSortedPerson: 0.022,
   /** X's counts lag what its lists return, so lists ask for a little more than the count. */
@@ -125,6 +131,8 @@ export const publicConfig = {
   crowdSize: 120,
   /** A read that said nothing for this long died with its instance and can start again. */
   staleRunMilliseconds: 15 * 60 * 1000,
+  /** How many times a read that died is started again before it is answered as failed. */
+  staleRetries: 1,
   /**
    * Finished public reads the index keeps, newest first: the landing's recent answers and the
    * week's leaderboard come from it.

@@ -1,3 +1,6 @@
+/** A check started here runs in this request: Vercel's longest, for the biggest posts. */
+export const maxDuration = 800;
+
 import type { Metadata } from 'next';
 import { leaderboardPath } from '@/lib/routes';
 import { LeaderboardTable } from '@/product/LeaderboardTable';

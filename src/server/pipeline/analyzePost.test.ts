@@ -122,7 +122,8 @@ function buildRunner(options: { isDetailsBroken: boolean; buyerScores: Record<st
 async function analyze(
   isDetailsBroken: boolean,
   onProgress?: (progress: ReadProgress) => void,
-  sortCap = 500
+  sortCap = 500,
+  sortMilliseconds = 480_000
 ) {
   const { runner, calls } = buildRunner({
     isDetailsBroken,
@@ -136,12 +137,19 @@ async function analyze(
       getNow: () => new Date('2026-11-21T00:00:00.000Z')
     },
     postID,
-    { sellsTo: null, shouldParaphrase: true, sortCap, onProgress }
+    { sellsTo: null, shouldParaphrase: true, sortCap, sortMilliseconds, onProgress }
   );
   return { analysis, calls };
 }
 
 describe('reading a post end to end, against a fake Cargo', () => {
+  it('stops sorting at the time budget and still counts everyone who engaged', async () => {
+    const { analysis } = await analyze(false, undefined, 500, 0);
+
+    expect(analysis.people).toHaveLength(0);
+    expect(analysis.counts.engaged).toBeGreaterThan(0);
+  });
+
   it('reads the post from the comments when getPostDetails fails', async () => {
     const { analysis, calls } = await analyze(true);
     expect(analysis.post.viewCount).toBe(1000);

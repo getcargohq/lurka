@@ -8,7 +8,7 @@ import { requireReadyViewer } from '@/server/guard';
 export const metadata: Metadata = { title: 'Post' };
 
 // Unlocking a post reads it and looks up emails after the response: up to a few minutes.
-export const maxDuration = 300;
+export const maxDuration = 800;
 
 type PostRouteProps = {
   params: Promise<{ postId: string }>;

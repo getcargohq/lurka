@@ -11,7 +11,7 @@ import { isTestFixtures } from '@/server/fixturesMode';
 import { getFrameAccount } from '@/server/frameAccount';
 import { getShareURL } from '@/server/publicLinks';
 
-export const maxDuration = 300;
+export const maxDuration = 800;
 
 type ResultRouteProps = {
   params: Promise<{ postId: string }>;

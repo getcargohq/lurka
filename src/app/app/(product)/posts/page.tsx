@@ -9,7 +9,7 @@ import { requireReadyViewer } from '@/server/guard';
 
 export const metadata: Metadata = { title: 'Posts' };
 
-export const maxDuration = 300;
+export const maxDuration = 800;
 
 export default async function PostsRoute() {
   await requireReadyViewer();

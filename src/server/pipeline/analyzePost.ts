@@ -46,6 +46,7 @@ export async function analyzePost(
     if (options.onProgress !== undefined) options.onProgress({ ...progress });
   };
   report();
+  const sortUntil = dependencies.getNow().getTime() + options.sortMilliseconds;
   // The post shows as soon as it is read: the three lists after it take up to a minute.
   const engagement = await fetchEngagement(dependencies, postID, (read) => {
     if (options.onPost !== undefined) options.onPost(buildPostCard(read));
@@ -79,7 +80,8 @@ export async function analyzePost(
   const pending = await mapWithConcurrency(
     crowd,
     judgeConfig.concurrency,
-    async (engager): Promise<Promise<JudgedPerson>> => {
+    async (engager): Promise<Promise<JudgedPerson> | null> => {
+      if (dependencies.getNow().getTime() >= sortUntil) return null;
       const judgement = await judgePerson(dependencies, engager, sellsTo, postDescription);
       progress.sortedCount += 1;
       if (checkIsPromoterCandidate(judgement) === false) {
@@ -97,7 +99,9 @@ export async function analyzePost(
   );
   progress.stage = 'checking';
   report();
-  const people = await Promise.all(pending);
+  const people = await Promise.all(
+    pending.filter((person): person is Promise<JudgedPerson> => person !== null)
+  );
   progress.stage = 'answer';
   report();
   const paraphrases =
