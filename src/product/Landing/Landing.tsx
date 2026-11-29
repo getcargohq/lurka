@@ -24,20 +24,18 @@ type LandingProps = {
   /** Posts checked publicly in the last seven days. */
   /** This week's board: its top three show on the page. */
   board: Leaderboard;
-  now: number;
 };
 
 /** The public home page: the paste box, a real answer as proof, recent answers, and the FAQ. */
-export const Landing = ({ featured, others, board, now }: LandingProps) => (
+export const Landing = ({ featured, others, board }: LandingProps) => (
   <>
     <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-4 pb-14 md:grid-cols-2 md:gap-14 md:px-8 md:pt-12 md:pb-20">
       <div className="flex min-w-0 flex-col gap-5 md:gap-6">
         <h1 className="text-4xl leading-tight font-semibold tracking-tighter text-balance md:text-5xl">
-          Find <span className="text-buyer-text">buyers</span> lurking in your audience.
+          Find <span className="text-buyer-text">buyers</span> engaged with your X posts.
         </h1>
         <p className="max-w-md text-base leading-relaxed text-pretty text-secondary-foreground md:text-lg">
-          Paste a post on X. Lurka reads everyone who replied, reposted or quoted it and tells you
-          how many could buy from you. About a minute, free, no sign-up.
+          Paste a post. See how many of the people who engaged could buy. Free, no sign-up.
         </p>
         <PasteBox />
         {featured !== null ? (
@@ -45,19 +43,18 @@ export const Landing = ({ featured, others, board, now }: LandingProps) => (
             href={buildResultPath(featured.post.postID)}
             className="inline-flex w-fit items-center gap-1.5 rounded-sm text-sm font-medium underline-offset-4 hover:underline"
           >
-            No post handy? See a real answer
+            See a real answer
             <ArrowRightIcon className="size-3.5" aria-hidden="true" />
           </Link>
         ) : null}
         <HeroProof board={board} />
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+        <div className="text-xs text-muted-foreground">
           <SortedByTypeSafe />
-          <span>Nobody is named until you sign in</span>
         </div>
       </div>
       {featured !== null ? (
         <TiltCard className="min-w-0">
-          <ProofCard summary={featured} now={now} />
+          <ProofCard summary={featured} />
         </TiltCard>
       ) : (
         <TiltCard className="min-w-0">
@@ -65,7 +62,7 @@ export const Landing = ({ featured, others, board, now }: LandingProps) => (
         </TiltCard>
       )}
     </section>
-    {others.length > 0 ? <RecentReads summaries={others} now={now} /> : null}
+    {others.length > 0 ? <RecentReads summaries={others} /> : null}
     <HowItWorks />
     {featured !== null ? <ShareCardSection summary={featured} /> : null}
     <BoardTeaser board={board} />

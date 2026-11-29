@@ -31,8 +31,7 @@ export const FirstAnswerCard = () => (
       ))}
     </div>
     <p className="text-sm leading-relaxed text-muted-foreground">
-      No post has been checked here yet. Paste yours: it becomes the first answer, and the top of
-      this week’s leaderboard.
+      Paste the first post. It tops this week’s leaderboard.
     </p>
   </div>
 );

@@ -31,7 +31,7 @@ export const BoardTeaser = ({ board }: { board: Leaderboard }) => {
         </Link>
       </div>
       <p className="mt-2 max-w-xl text-pretty text-secondary-foreground">
-        The posts that reached the most people who could buy. It starts over every Monday.
+        Posts that reached the most buyers. Resets every Monday.
       </p>
       <ol className="mt-5 overflow-hidden rounded-2xl border bg-card">
         {shown.map((entry) => (

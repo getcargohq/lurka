@@ -1,4 +1,4 @@
-# Lurka: find buyers lurking in your audience
+# Lurka: find buyers engaged with your X posts
 
 > Paste any post on X and see who among the people who engaged (replies, reposts, quotes; likes
 > are private on X) could actually buy from you. Creators, bots and paid promoters are set

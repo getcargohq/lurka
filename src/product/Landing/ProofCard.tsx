@@ -1,6 +1,6 @@
 import { ArrowRightIcon } from 'lucide-react';
 import Link from 'next/link';
-import { describeReadAge, formatCompact, formatCount, summarizePostText } from '@/lib/format';
+import { formatCompact, formatCount, summarizePostText } from '@/lib/format';
 import { buildResultPath } from '@/lib/routes';
 import { BlurredBuyerRow } from '@/product/BlurredBuyerRow';
 import { Crowd } from '@/product/Crowd';
@@ -8,7 +8,7 @@ import { PersonAvatar } from '@/product/PersonAvatar';
 import type { PostSummary } from '@/types';
 
 /** A real public answer: the views, the number who could buy, the crowd, and blurred rows. */
-export const ProofCard = ({ summary, now }: { summary: PostSummary; now: number }) => {
+export const ProofCard = ({ summary }: { summary: PostSummary }) => {
   const { post, breakdown, counts } = summary;
   return (
     <Link
@@ -57,8 +57,7 @@ export const ProofCard = ({ summary, now }: { summary: PostSummary; now: number 
           <BlurredBuyerRow key={preview.said} preview={preview} index={index} isOnDark />
         ))}
       </ul>
-      <span className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>{describeReadAge(summary.judgedAt, now)} on Lurka</span>
+      <span className="flex items-center justify-end text-xs">
         <span className="inline-flex items-center gap-1 font-medium text-foreground">
           See the answer
           <ArrowRightIcon

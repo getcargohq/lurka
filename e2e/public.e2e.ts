@@ -24,7 +24,7 @@ test.describe('public pages', () => {
   }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Find buyers lurking in your audience.'
+      'Find buyers engaged with your X posts.'
     );
     await expect(page.getByText('Your number goes here.')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Checked recently' })).toHaveCount(0);
@@ -47,6 +47,7 @@ test.describe('public pages', () => {
     await expect(page.getByText('Checking possible buyers for paid promotion')).toBeVisible();
     await waitForAnswer(page, 20, 121);
     await expect(page.getByRole('heading', { name: 'The 20 who could buy' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'See who they are' }).first()).toBeInViewport();
     await expect(page.getByText('Asked how to version plays without breaking them')).toBeVisible();
     await expect(
       page.getByText('+ 14 more, with who they are and how to reach them')
@@ -169,7 +170,7 @@ test.describe('on a phone', () => {
     );
     expect(readingOverflow, 'the reading screen').toBeLessThanOrEqual(0);
     await page.goto(launchPath);
-    await expect(page.getByRole('link', { name: 'See who they are, free' }).last()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'See who they are' }).last()).toBeInViewport();
     await expect(page.getByRole('link', { name: 'Share the number' }).last()).toBeVisible();
   });
 });

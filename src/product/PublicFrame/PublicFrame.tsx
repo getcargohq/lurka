@@ -110,7 +110,9 @@ export const PublicFrame = ({ account, children, footer = 'full' }: PublicFrameP
                   className="border-l pl-3 text-xs"
                 />
               </span>
-              <p className="text-sm text-muted-foreground">Find buyers lurking in your audience.</p>
+              <p className="text-sm text-muted-foreground">
+                Find buyers engaged with your X posts.
+              </p>
             </div>
             {footerColumns.map((column) => (
               <div key={column.title} className="flex flex-col gap-3">

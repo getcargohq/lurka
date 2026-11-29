@@ -9,7 +9,7 @@ async function signIn(page: Page, returnTo: string) {
 test.describe('signed in on test fixtures', () => {
   test('See who they are signs in and opens the post', async ({ page }) => {
     await page.goto(`/p/${launchID}`);
-    await page.getByRole('link', { name: 'See who they are, free' }).first().click();
+    await page.getByRole('link', { name: 'See who they are' }).first().click();
     await expect(page).toHaveURL(`/app/posts/${launchID}`);
     await expect(page.getByRole('tab', { name: /All 20/ })).toBeVisible();
     await expect(page.getByText('maya@northfold.io')).toBeVisible();

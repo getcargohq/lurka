@@ -7,7 +7,7 @@ import { ThemeToaster } from '@/product/ThemeToaster';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'Lurka: find buyers lurking in your audience', template: '%s · Lurka' },
+  title: { default: 'Lurka: find buyers engaged with your X posts', template: '%s · Lurka' },
   description:
     'Paste any post on X and see who among the people who engaged could actually buy from you. Sorted by TypeSafe, powered by Cargo.',
   icons: { icon: '/favicon.svg' },

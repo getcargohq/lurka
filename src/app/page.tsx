@@ -15,7 +15,7 @@ export default async function HomeRoute() {
   ]);
   return (
     <PublicFrame account={account}>
-      <Landing featured={recent.featured} others={recent.others} board={board} now={now} />
+      <Landing featured={recent.featured} others={recent.others} board={board} />
     </PublicFrame>
   );
 }

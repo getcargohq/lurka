@@ -1,6 +1,5 @@
 import { CargoMark } from '@cargo-ai/ui/components/cargo-mark';
 import { Button } from '@cargo-ai/ui/primitives/button';
-import { ChevronRightIcon } from 'lucide-react';
 import { formatCount } from '@/lib/format';
 import { buildShareText } from '@/lib/share';
 import { describeSample, describeSellsTo } from '@/lib/summary';
@@ -27,7 +26,8 @@ type PublicAnswerProps = {
 
 /**
  * The public answer: how many engaged and how many could buy, the crowd, and the buyers as
- * blurred rows with a paraphrase of what they said. Names wait for sign-in.
+ * blurred rows with a paraphrase of what they said. Signing in to see who they are is the main
+ * action, beside the number on a computer and pinned to the bottom on a phone.
  */
 export const PublicAnswer = ({
   summary,
@@ -43,16 +43,6 @@ export const PublicAnswer = ({
     <>
       <section className="mx-auto grid max-w-6xl items-start gap-6 px-4.5 pt-1 pb-32 md:grid-cols-2 md:gap-10 md:px-8 md:pt-6 md:pb-12">
         <div className="flex min-w-0 flex-col gap-3.5 md:sticky md:top-8 md:gap-5">
-          <UnlockLink
-            href={unlockHref}
-            className="hidden h-7.5 w-fit items-center gap-2 rounded-full border bg-card py-0.5 pr-3 pl-0.5 text-xs font-medium md:inline-flex"
-          >
-            <span className="inline-flex h-6.5 items-center rounded-full bg-foreground px-2.5 text-background">
-              @{post.authorHandle}?
-            </span>
-            Is this your post? See who they are, free
-            <ChevronRightIcon className="size-3.5 text-faint" aria-hidden="true" />
-          </UnlockLink>
           <PostCard post={post} now={now} isShort className="hidden md:flex" />
           <span className="flex items-center gap-2 text-xs text-muted-foreground md:hidden">
             <PersonAvatar
@@ -91,7 +81,13 @@ export const PublicAnswer = ({
           {describeSample(counts) !== null ? (
             <p className="text-xs text-muted-foreground">{describeSample(counts)}</p>
           ) : null}
-          <ShareActions shareURL={shareURL} shareText={shareText} className="hidden md:flex" />
+          <div className="hidden flex-col items-start gap-3 md:flex">
+            <Button asChild size="lg">
+              <UnlockLink href={unlockHref}>See who they are</UnlockLink>
+            </Button>
+            <SignInNote />
+            <ShareActions shareURL={shareURL} shareText={shareText} isSecondary />
+          </div>
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <TiltCard className="min-w-0">
@@ -143,19 +139,24 @@ export const PublicAnswer = ({
                   + {formatCount(hidden)} more, with who they are and how to reach them
                 </span>
               ) : null}
-              <Button asChild size="lg" className="hidden w-full md:inline-flex">
-                <UnlockLink href={unlockHref}>See who they are, free</UnlockLink>
-              </Button>
-              <SignInNote />
+              <span className="md:hidden">
+                <SignInNote />
+              </span>
             </div>
           </section>
         </div>
       </section>
       <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col gap-2 border-t bg-background px-4.5 pt-3 pb-6 md:hidden">
         <Button asChild size="lg" className="w-full">
-          <UnlockLink href={unlockHref}>See who they are, free</UnlockLink>
+          <UnlockLink href={unlockHref}>See who they are</UnlockLink>
         </Button>
-        <ShareActions shareURL={shareURL} shareText={shareText} hasCopy={false} isSecondary />
+        <ShareActions
+          shareURL={shareURL}
+          shareText={shareText}
+          hasCopy={false}
+          isSecondary
+          isFullWidth
+        />
       </div>
     </>
   );
@@ -184,23 +185,24 @@ const Figure = ({
   </div>
 );
 
-/** What "Share the number" posts on X above the link: the number first, then the invitation. */
-/** One click with Cargo, said as plainly as the button. */
+/** Sign-in with Cargo, free, and the terms it agrees to. */
 const SignInNote = () => (
-  <span className="inline-flex flex-wrap items-center justify-center gap-1 text-xs text-muted-foreground">
-    One click with your
+  <span className="inline-flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+    Free with
     <span className="inline-flex items-center gap-1 font-semibold text-foreground">
       <CargoMark className="h-3.5 w-auto" />
-      Cargo
+      Cargo.
     </span>
-    account, or create one free. Nothing is posted. By continuing you agree to Cargo's{' '}
-    <a href="/terms" className="underline underline-offset-2 hover:text-foreground">
-      Terms
-    </a>{' '}
-    and{' '}
-    <a href="/privacy" className="underline underline-offset-2 hover:text-foreground">
-      Privacy Policy
-    </a>
-    .
+    <span>
+      You agree to Cargo's{' '}
+      <a href="/terms" className="underline underline-offset-2 hover:text-foreground">
+        Terms
+      </a>{' '}
+      and{' '}
+      <a href="/privacy" className="underline underline-offset-2 hover:text-foreground">
+        Privacy Policy
+      </a>
+      .
+    </span>
   </span>
 );

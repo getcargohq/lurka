@@ -28,8 +28,7 @@ export const PrivacyPanel = () => (
           Nobody hears from you
         </h2>
         <p className="max-w-md text-base leading-relaxed text-pretty text-secondary-foreground">
-          Lurka never posts, likes or sends a message, and the public answer shows counts, never
-          names.
+          Lurka never posts, likes or messages anyone.
         </p>
       </div>
       <ul className="flex flex-col divide-y">

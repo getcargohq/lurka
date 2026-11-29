@@ -46,7 +46,7 @@ export const HowItWorks = () => (
       <Step
         number={1}
         title="Everyone who did something"
-        description="Every reply, repost and quote on the post. Likes are private on X, so they are left out."
+        description="Every reply, repost and quote. Likes are private on X."
       >
         <span className="flex w-full flex-col gap-2.5" aria-hidden="true">
           {engagementKinds.map((kind) => (
@@ -81,8 +81,8 @@ export const HowItWorks = () => (
         title="Sorted one by one"
         description={
           <>
-            <TypeSafeName /> reads each profile for role and fit with what you sell. Paid promoters
-            and bots are set aside.
+            <TypeSafeName /> scores each profile against what you sell. Bots and paid promoters are
+            set aside.
           </>
         }
       >
@@ -118,7 +118,7 @@ export const HowItWorks = () => (
       <Step
         number={3}
         title="Then you see who they are"
-        description="The public answer shows counts. Sign in with Cargo, free, to see the names and how to reach each one."
+        description="Sign in free to see names and how to reach each one."
       >
         <span className="flex w-full flex-col gap-2" aria-hidden="true">
           <span className="flex items-center gap-2.5 rounded-lg border border-buyer bg-buyer-subtle px-2.5 py-2">

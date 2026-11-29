@@ -1,12 +1,12 @@
 import { ArrowRightIcon, HistoryIcon } from 'lucide-react';
 import Link from 'next/link';
-import { describeReadAge, formatCount } from '@/lib/format';
+import { formatCount } from '@/lib/format';
 import { buildResultPath, leaderboardPath } from '@/lib/routes';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import type { PostSummary } from '@/types';
 import { SectionTag } from './SectionTag';
 
-export const RecentReads = ({ summaries, now }: { summaries: PostSummary[]; now: number }) => (
+export const RecentReads = ({ summaries }: { summaries: PostSummary[] }) => (
   <section
     aria-labelledby="recent-heading"
     className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-16 md:px-8"
@@ -32,14 +32,14 @@ export const RecentReads = ({ summaries, now }: { summaries: PostSummary[]; now:
     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {summaries.map((summary) => (
         <li key={summary.post.postID}>
-          <RecentRead summary={summary} now={now} />
+          <RecentRead summary={summary} />
         </li>
       ))}
     </ul>
   </section>
 );
 
-const RecentRead = ({ summary, now }: { summary: PostSummary; now: number }) => {
+const RecentRead = ({ summary }: { summary: PostSummary }) => {
   const { post, breakdown, counts } = summary;
   return (
     <Link
@@ -55,7 +55,6 @@ const RecentRead = ({ summary, now }: { summary: PostSummary; now: number }) => 
           isInk
         />
         <b className="truncate font-semibold text-foreground">@{post.authorHandle}</b>
-        <span className="ml-auto shrink-0">{describeReadAge(summary.judgedAt, now)}</span>
       </span>
       <span className="line-clamp-2 text-sm leading-relaxed text-secondary-foreground">
         {post.text}

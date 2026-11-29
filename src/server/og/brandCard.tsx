@@ -33,7 +33,7 @@ export const BrandCard = () => (
     >
       <span>Find </span>
       <span style={{ color: colors.buyerText }}>buyers </span>
-      <span>lurking in your audience.</span>
+      <span>engaged with your X posts.</span>
     </div>
     <span style={{ fontSize: 30, color: colors.secondary }}>
       Paste a post on X. See how many of the people who engaged could buy.

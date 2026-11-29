@@ -3,7 +3,7 @@
 [![cargo-ai cli](https://img.shields.io/npm/v/@cargo-ai/cli?label=cargo-ai%20cli&color=black)](https://www.npmjs.com/package/@cargo-ai/cli)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
-**Find buyers lurking in your audience.** Paste a post on X and see how many of the people who engaged with it could actually buy from you.
+**Find buyers engaged with your X posts.** Paste a post on X and see how many of the people who engaged with it could actually buy from you.
 
 [lurka.ai](https://lurka.ai) · [This week's leaderboard](https://lurka.ai/leaderboard) · Sorted by TypeSafe · Powered by [Cargo](https://getcargo.ai)
 

@@ -21,8 +21,7 @@ export const ShareCardSection = ({ summary }: { summary: PostSummary }) => (
           Post your number
         </h2>
         <p className="max-w-md text-pretty text-secondary-foreground">
-          Every answer comes with a card made for X: how many could buy, out of everyone who
-          engaged. People see it in their feed and check their own post.
+          Every answer comes with a card made for X.
         </p>
         <Link
           href={buildResultPath(summary.post.postID)}

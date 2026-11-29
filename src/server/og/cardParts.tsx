@@ -64,7 +64,7 @@ export const Footer = () => (
         Lurka
       </span>
       <span style={{ color: colors.secondary, fontSize: 19 }}>
-        Find buyers lurking in your audience.
+        Find buyers engaged with your X posts.
       </span>
     </div>
   </div>

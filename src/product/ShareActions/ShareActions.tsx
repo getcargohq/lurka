@@ -15,8 +15,10 @@ type ShareActionsProps = {
   /** What the post on X says above the link. */
   shareText: string;
   hasCopy?: boolean;
-  /** On a phone the share button sits under the main one, outlined and full width. */
+  /** Outlined, under the page's main action. */
   isSecondary?: boolean;
+  /** On a phone the share button spans the bar under the main one. */
+  isFullWidth?: boolean;
   className?: string;
 };
 
@@ -26,6 +28,7 @@ export const ShareActions = ({
   shareText,
   hasCopy = true,
   isSecondary = false,
+  isFullWidth = false,
   className
 }: ShareActionsProps) => {
   const [hasCopied, setHasCopied] = useState(false);
@@ -47,7 +50,7 @@ export const ShareActions = ({
         asChild
         size="lg"
         variant={isSecondary === true ? 'outline' : 'default'}
-        className={isSecondary === true ? 'w-full' : undefined}
+        className={isFullWidth === true ? 'w-full' : undefined}
       >
         <a
           href={intent}

@@ -52,8 +52,8 @@ export const AgentSection = () => (
         Ask your agent <span className="text-buyer-text">who could buy</span>
       </h2>
       <p className="max-w-md text-pretty text-secondary-foreground">
-        One line in your coding agent. It shows what sorting costs, waits for your yes, then lists
-        the buyers warmest first, with what each one said. It runs on your own Cargo account.
+        One line in your coding agent. It shows the cost, waits for your yes, then lists buyers
+        warmest first.
       </p>
       <div className="flex min-w-0 flex-col gap-3 rounded-2xl border bg-card p-2 shadow-sm">
         <div className="flex items-start gap-3 rounded-xl bg-background px-3.5 py-3">
