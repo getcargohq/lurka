@@ -1,6 +1,7 @@
 export * from './actions';
 export * from './analysis';
 export * from './board';
+export * from './bot';
 export * from './leaderboard';
 export * from './session';
 export * from './state';

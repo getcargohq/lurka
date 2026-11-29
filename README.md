@@ -95,6 +95,26 @@ In Redis, `claim` and `prepend` run as Lua scripts (`EVAL`), which Redis runs on
 
 A standard Next.js app. On Vercel, set the variables above in Production. Reads run after the response with `after()` and can take a few minutes, so the routes that start them ask for 300 seconds (Fluid compute). Add a KV (Upstash for Redis) store to the project, which sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`; without one, every page that uses the store fails with an error naming them (see [Storage](#storage)). Keep deployment protection off the production domain, since Cargo fetches `/auth/client.json`.
 
+### The reply bot
+
+Anyone can reply to a post on X mentioning the bot account ("@lurka who could buy?"), and the bot answers in that thread with the counts and the link: "41 of 2,300 people who engaged could buy. See the breakdown: https://lurka.example/p/<id>". Replies carry counts only, never a name or a handle.
+
+Vercel cron calls `/api/bot/tick` every minute (`vercel.json`; running it every minute needs a paid Vercel plan). Each tick reads new mentions with X API v2 (`GET /2/users/:id/mentions`), starts a public read for each one the limits let through, and posts the answer (`POST /2/tweets`) once the read is done. The post asked about is a post link in the mention, else the post it replies to. A read that fails gets one short reply; a post that cannot be read (private or deleted) gets none; a reply still waiting after 30 minutes is dropped.
+
+The limits live in `botConfig` (`src/lib/lurkaConfig.ts`): each mention is weighed once; one author gets three answers per UTC day; a post gets one answer per UTC hour; 150 replies per UTC day in all; mentions older than 30 minutes, the bot's own posts, replies in the bot's threads, accounts younger than 30 days and accounts under 20 followers are ignored. Bot reads still count against `PUBLIC_DAILY_POST_CAP`, but not against the visitor cap.
+
+| Variable | What it is |
+| --- | --- |
+| `LURKA_BOT_ENABLED` | `true` turns the bot on. Anything else and the tick does nothing. |
+| `CRON_SECRET` | Vercel sends it as `Authorization: Bearer …` with each cron call; any other caller is refused. |
+| `X_BOT_CONSUMER_KEY`, `X_BOT_CONSUMER_SECRET` | The X app's API key and secret. |
+| `X_BOT_ACCESS_TOKEN`, `X_BOT_ACCESS_SECRET` | The bot account's access token and secret, with read and write permission (OAuth 1.0a user context). |
+| `X_BOT_USER_ID`, `X_BOT_HANDLE` | The bot account's numeric id and handle. |
+| `LURKA_BOT_DAILY_REPLIES` | Optional. Replies per UTC day, default 150. |
+| `LURKA_BOT_AUTHOR_DAILY_REPLIES`, `LURKA_BOT_MIN_ACCOUNT_DAYS`, `LURKA_BOT_MIN_FOLLOWERS` | Optional. Default 3, 30 and 20. |
+
+The X API plan must allow reading the mentions timeline and posting, at one mentions call per minute plus one post per reply. Its state lives in the result store: `bot:since-id` (the newest mention read), `bot:pending` (mentions waiting for their read), and `claims:bot:*` buckets for the caps and for answering each mention once.
+
 ## Cargo project
 
 `cargo/` declares one model, `lurka_engagers`, in a `🔒 Lurka` folder. The app deploys it itself: picking a workspace deploys it the first time, and a newer version updates it in the background. `npm run cargo:check` validates it offline.

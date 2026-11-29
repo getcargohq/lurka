@@ -153,6 +153,9 @@ export type ReadProgress = {
 
 export type ReadFailure = 'notReadable' | 'refused' | 'failed';
 
+/** Who asked for a public read: a visitor, under their own daily cap, or the reply bot. */
+export type PublicReadSource = 'visitor' | 'bot';
+
 export type PublicResult =
   | { outcome: 'done'; summary: PostSummary }
   | { outcome: 'running'; startedAt: string; post: PostCard | null; progress: ReadProgress | null }
