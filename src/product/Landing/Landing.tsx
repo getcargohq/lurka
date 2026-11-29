@@ -80,7 +80,9 @@ export const Landing = ({ featured, others, weeklyCheckCount, board, now }: Land
           <ProofCard summary={featured} now={now} />
         </TiltCard>
       ) : (
-        <FirstAnswerCard />
+        <TiltCard className="min-w-0">
+          <FirstAnswerCard />
+        </TiltCard>
       )}
     </section>
     {others.length > 0 ? <RecentReads summaries={others} now={now} /> : null}
