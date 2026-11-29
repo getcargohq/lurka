@@ -15,6 +15,7 @@
 - **Sign in with Cargo to see who they are.** Every post you check becomes a small board in your own Cargo workspace: people warmest first, the companies they name, and how to reach them (a reply or DM on X, a work email or phone number when one is found).
 - **A share card made for X**, and a weekly leaderboard of the posts that reached the most buyers.
 - **A reply bot.** Reply `@lurka_ai who could buy?` under any post and the answer comes back in the thread.
+- **A command for coding agents.** `npx lurka check <post>` runs the same check from Claude Code, Cursor or Codex, on your own Cargo account. See [Use it in your coding agent](#use-it-in-your-coding-agent).
 
 Lurka never posts, likes or messages anyone for you.
 
@@ -73,6 +74,21 @@ flowchart LR
 
 A public check takes about a minute and costs about 0.022 credits per person sorted. A huge post stops sorting after 8 minutes and answers from a sample, which the page says. Every call and threshold: [docs/pipeline.md](docs/pipeline.md).
 
+## Use it in your coding agent
+
+Paste this into Claude Code, Cursor or Codex:
+
+> Follow lurka.ai/skill.md to see who could buy from my last post on X.
+
+The agent reads [the skill](public/skill.md) and runs one command, which runs the same pipeline as the app, in your own Cargo workspace and on its credits:
+
+```bash
+npx lurka check https://x.com/name/status/123          # reads who engaged, prints the cost, spends nothing on sorting
+npx lurka check https://x.com/name/status/123 --yes    # sorts everyone and prints who could buy, warmest first
+```
+
+It signs in with `CARGO_API_TOKEN` or the session of `npx cargo-ai login`. Every option, the output and the packaging: [docs/cli.md](docs/cli.md).
+
 ## Deploy
 
 Lurka runs on Vercel.
@@ -94,7 +110,8 @@ Checks run after the response with `after()`; the routes that start them ask for
 | `src/lib` | Pure logic and every threshold (`lurkaConfig.ts`) |
 | `cargo/` | The `lurka_engagers` model the app deploys into each user's workspace |
 | `docs/` | The pipeline, storage and reply bot in detail |
-| `public/llms.txt`, `skill/` | How an agent runs the same pipeline with the Cargo CLI |
+| `src/cli`, `packages/` | The `lurka` command and the two npm packages it ships in ([docs/cli.md](docs/cli.md)) |
+| `public/skill.md`, `skill/`, `public/llms.txt` | What a coding agent reads to run the command |
 
 ## Checks
 

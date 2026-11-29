@@ -133,6 +133,18 @@ test.describe('public pages', () => {
     }
   });
 
+  test('the command line asks whether a post was answered in public, and reads its skill', async ({
+    request
+  }) => {
+    const answered = await request.get(`${launchPath}/answer.json`);
+    expect(await answered.json()).toEqual({ isAnswered: true });
+    const unread = await request.get('/p/1234567890123/answer.json');
+    expect(await unread.json()).toEqual({ isAnswered: false });
+    const skill = await request.get('/skill.md');
+    expect(skill.status()).toBe(200);
+    expect(await skill.text()).toContain('npx -y lurka check <post link> --yes');
+  });
+
   test('the test sign-in only answers on test fixtures', async ({ request }) => {
     const response = await request.get('/test/sign-in?returnTo=/', { maxRedirects: 0 });
     expect(response.status()).toBe(307);

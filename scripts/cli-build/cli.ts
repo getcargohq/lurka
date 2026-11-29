@@ -9,15 +9,18 @@ import { cliVersion } from '../../src/cli/version';
  */
 
 const root = join(import.meta.dirname, '../..');
-const packageFolder = join(root, 'packages/cli');
-const outputFile = join(packageFolder, 'dist/lurka.js');
+const outputFile = join(root, 'packages/cli/dist/lurka.js');
 
-const packageVersion = JSON.parse(
-  readFileSync(join(packageFolder, 'package.json'), 'utf8')
-).version;
-if (packageVersion !== cliVersion) {
+function getPackage(folder: string) {
+  return JSON.parse(readFileSync(join(root, folder, 'package.json'), 'utf8'));
+}
+
+const command = getPackage('packages/cli');
+const alias = getPackage('packages/lurka');
+const versions = [command.version, alias.version, alias.dependencies['@cargo-ai/lurka']];
+if (versions.some((version) => version !== cliVersion) === true) {
   throw new Error(
-    `packages/cli/package.json says ${packageVersion} but src/cli/version.ts says ${cliVersion}.`
+    `Versions differ: src/cli/version.ts says ${cliVersion}, packages/cli ${versions[0]}, packages/lurka ${versions[1]} depending on ${versions[2]}.`
   );
 }
 
