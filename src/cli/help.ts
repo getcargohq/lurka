@@ -4,12 +4,12 @@ import { defaultEmailCount, defaultTopCount } from './arguments';
 export const generalHelp = `lurka: who could buy among the people who engaged with a post on X.
 
 Usage:
-  lurka check <post link or id> [options]
+  npx lurka-ai check <post link or id> [options]
 
-Run "lurka check --help" for the options. Guide for coding agents: https://lurka.ai/skill.md
+Run "npx lurka-ai check --help" for the options. Guide for coding agents: https://lurka.ai/skill.md
 `;
 
-export const checkHelp = `lurka check <post link or id> [options]
+export const checkHelp = `npx lurka-ai check <post link or id> [options]
 
 Reads the post and everyone who reposted, replied or quoted it, sorts them for what you sell,
 and prints who could buy, warmest first. It runs on your own Cargo account and credits.

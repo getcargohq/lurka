@@ -1,6 +1,6 @@
 ---
 name: lurka
-description: "See who could buy among the people who engaged with a post on X (reposts, replies, quotes), warmest first, with one command: npx lurka check <post>. Sets aside creators, bots and paid promoters. Triggers: \"who could buy from my last post\", \"find the buyers in this X post\", \"who engaged with our launch\", \"was this launch worth it\", \"check a competitor's launch\". Runs on the user's own Cargo account and credits, and asks before spending."
+description: "See who could buy among the people who engaged with a post on X (reposts, replies, quotes), warmest first, with one command: npx lurka-ai check <post>. Sets aside creators, bots and paid promoters. Triggers: \"who could buy from my last post\", \"find the buyers in this X post\", \"who engaged with our launch\", \"was this launch worth it\", \"check a competitor's launch\". Runs on the user's own Cargo account and credits, and asks before spending."
 ---
 
 # Lurka: who could buy from a post on X
@@ -75,4 +75,4 @@ Useful options:
 - Never spend credits without the user's yes on the cost line.
 - Do not paste people's contact details anywhere but the chat with the user.
 
-`npx lurka check --help` lists every option.
+`npx lurka-ai check --help` lists every option.

@@ -1,7 +1,7 @@
 {
-  "name": "lurka",
+  "name": "lurka-ai",
   "version": "0.1.0",
-  "description": "See who could buy among the people who engaged with a post on X. The short name for @cargo-ai/lurka.",
+  "description": "See who could buy among the people who engaged with a post on X. The short name for @cargo-ai/lurka: npx lurka-ai check <post>.",
   "homepage": "https://lurka.ai",
   "repository": {
     "type": "git",

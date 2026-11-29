@@ -70,7 +70,10 @@ export function parseCommand(argv: string[]): ParsedCommand {
   if (command !== 'check') {
     return isHelp === true
       ? { outcome: 'help', topic: 'general' }
-      : { outcome: 'notParsed', message: `Unknown command "${command}". Try: lurka check <post>` };
+      : {
+          outcome: 'notParsed',
+          message: `Unknown command "${command}". Try: npx lurka-ai check <post>`
+        };
   }
   if (isHelp === true) return { outcome: 'help', topic: 'check' };
   return parseCheck(rest);
@@ -102,7 +105,7 @@ function parseCheck(tokens: string[]): ParsedCommand {
   }
   if (options.failure !== null) return { outcome: 'notParsed', message: options.failure };
   if (positional.length === 0) {
-    return { outcome: 'notParsed', message: 'Pass the post: lurka check <post link or id>' };
+    return { outcome: 'notParsed', message: 'Pass the post: npx lurka-ai check <post link or id>' };
   }
   if (positional.length > 1) {
     return { outcome: 'notParsed', message: 'Pass one post at a time.' };
@@ -132,7 +135,7 @@ function applyFlag(
     return applyCount(request, 'sortCap', flag, value, peopleConfig.workspaceSortCap);
   } else if (flag === '--time-limit') {
     return applyCount(request, 'timeLimitMinutes', flag, value, 120);
-  } else return `Unknown option "${flag}". See: lurka check --help`;
+  } else return `Unknown option "${flag}". See: npx lurka-ai check --help`;
   return null;
 }
 

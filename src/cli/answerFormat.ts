@@ -12,7 +12,7 @@ const saidLimit = 100;
 export function buildNextPrompts(postID: string): string[] {
   return [
     'Draft a reply to each of the 5 warmest in my voice, and show me before anything is sent.',
-    `Find work emails for the 5 warmest (about 1 to 4 credits each): lurka check ${postID} --emails --yes`,
+    `Find work emails for the 5 warmest (about 1 to 4 credits each): npx lurka-ai check ${postID} --emails --yes`,
     'Check a competitor’s launch post the same way and tell me who could buy from it.'
   ];
 }

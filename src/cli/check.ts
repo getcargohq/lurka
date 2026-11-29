@@ -178,7 +178,7 @@ function printAnswer(
   );
 }
 
-/** `lurka check`: answers the exit code, 0 when it did what was asked. */
+/** `npx lurka-ai check`: answers the exit code, 0 when it did what was asked. */
 export async function runCheck(
   request: CheckRequest,
   environment: CliEnvironment

@@ -8,5 +8,5 @@
 
 ## For coding agents
 
-- [Skill](https://lurka.ai/skill.md): run `npx lurka check <post>` to see who could buy from a
+- [Skill](https://lurka.ai/skill.md): run `npx lurka-ai check <post>` to see who could buy from a
   post, on the user's own Cargo account and credits. It prints the cost first and waits for a yes.

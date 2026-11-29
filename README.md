@@ -15,7 +15,7 @@
 - **Sign in with Cargo to see who they are.** Every post you check becomes a small board in your own Cargo workspace: people warmest first, the companies they name, and how to reach them (a reply or DM on X, a work email or phone number when one is found).
 - **A share card made for X**, and a weekly leaderboard of the posts that reached the most buyers.
 - **A reply bot.** Reply `@lurka_ai who could buy?` under any post and the answer comes back in the thread.
-- **A command for coding agents.** `npx lurka check <post>` runs the same check from Claude Code, Cursor or Codex, on your own Cargo account. See [Use it in your coding agent](#use-it-in-your-coding-agent).
+- **A command for coding agents.** `npx lurka-ai check <post>` runs the same check from Claude Code, Cursor or Codex, on your own Cargo account. See [Use it in your coding agent](#use-it-in-your-coding-agent).
 
 Lurka never posts, likes or messages anyone for you.
 
@@ -83,8 +83,8 @@ Paste this into Claude Code, Cursor or Codex:
 The agent reads [the skill](public/skill.md) and runs one command, which runs the same pipeline as the app, in your own Cargo workspace and on its credits:
 
 ```bash
-npx lurka check https://x.com/name/status/123          # reads who engaged, prints the cost, spends nothing on sorting
-npx lurka check https://x.com/name/status/123 --yes    # sorts everyone and prints who could buy, warmest first
+npx lurka-ai check https://x.com/name/status/123          # reads who engaged, prints the cost, spends nothing on sorting
+npx lurka-ai check https://x.com/name/status/123 --yes    # sorts everyone and prints who could buy, warmest first
 ```
 
 It signs in with `CARGO_API_TOKEN` or the session of `npx cargo-ai login`. Every option, the output and the packaging: [docs/cli.md](docs/cli.md).

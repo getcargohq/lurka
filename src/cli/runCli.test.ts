@@ -58,7 +58,7 @@ async function run(
 
 const launchLink = `https://x.com/sample/status/${launchPostID}`;
 
-describe('lurka check over the test fixtures', () => {
+describe('npx lurka-ai check over the test fixtures', () => {
   it('without --yes prints the post and the cost, and sorts nobody', async () => {
     const result = await run(['check', launchLink]);
     expect(result.exitCode).toBe(0);

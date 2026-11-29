@@ -113,7 +113,7 @@ module, the one Next.js uses on the server.
 | Package | Folder | What it is |
 | --- | --- | --- |
 | `@cargo-ai/lurka` | `packages/cli` | The command, `bin: lurka` |
-| `lurka` | `packages/lurka` | The short name: depends on `@cargo-ai/lurka` at the same version and runs it, as `cargo-ai` does for `@cargo-ai/cli` |
+| `lurka-ai` | `packages/lurka` | The short name: depends on `@cargo-ai/lurka` at the same version and runs it, as `cargo-ai` does for `@cargo-ai/cli` |
 
 The version lives in `packages/cli/package.json`, `packages/lurka/package.json` (its own and its
 dependency) and `src/cli/version.ts`; the build refuses to run when the first and last differ.

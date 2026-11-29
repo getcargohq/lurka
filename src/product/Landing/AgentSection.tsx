@@ -80,7 +80,7 @@ export const AgentSection = () => (
       </div>
       <div className="flex flex-col items-start gap-2">
         <span className="text-xs text-muted-foreground">Or run it yourself</span>
-        <InstallCommand command="npx lurka check <post link>" />
+        <InstallCommand command="npx lurka-ai check <post link>" />
       </div>
     </div>
     <TiltCard className="min-w-0 md:col-span-3">
@@ -107,7 +107,7 @@ export const AgentSection = () => (
             <span className="text-secondary-foreground">
               Runs{' '}
               <span className="rounded-md bg-foreground/10 px-1.5 py-0.5 font-mono text-xs text-foreground">
-                npx lurka check
+                npx lurka-ai check
               </span>{' '}
               on your post: 121 people engaged. Sorting them costs about 2.7 credits. Go on?
             </span>
