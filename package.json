@@ -22,7 +22,7 @@
     "cli:build": "node --import tsx scripts/cli-build/cli.ts"
   },
   "dependencies": {
-    "@cargo-ai/api": "^1.0.137",
+    "@cargo-ai/api": "^1.0.147",
     "@cargo-ai/auth": "^1.0.4",
     "@cargo-ai/cdk": "1.0.150",
     "@cargo-ai/ui": "^1.0.2",

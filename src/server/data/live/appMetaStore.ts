@@ -23,8 +23,8 @@ const localWrites: { queue: Promise<void> } = { queue: Promise.resolve() };
 export function getAppMetaStore(api: Api): AppMetaStore {
   if (getLocalSignInToken() === undefined) {
     return {
-      get: (key) => api.oauth.meta.get(key),
-      set: (key, value) => api.oauth.meta.set({ key, value })
+      get: (key) => api.workspaceManagement.meta.get(key),
+      set: (key, value) => api.workspaceManagement.meta.set({ key, value })
     };
   }
   return {
