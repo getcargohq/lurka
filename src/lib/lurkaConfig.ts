@@ -24,6 +24,11 @@ export const peopleConfig = {
   sortMilliseconds: 480_000,
   /** What sorting one person costs, measured on a 500-person read on 2026-11-28 (10.74 credits). */
   creditsPerSortedPerson: 0.022,
+  /**
+   * The top of the range a check shows before spending: a 117-person post cost 5.8 credits on
+   * 2026-11-29, because more of a small crowd needs the paid promoter check, and X retries add up.
+   */
+  creditsPerSortedPersonHigh: 0.05,
   /** X's counts lag what its lists return, so lists ask for a little more than the count. */
   listMargin: 1.3,
   listExtra: 20,

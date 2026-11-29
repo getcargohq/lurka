@@ -26,7 +26,7 @@ npx -y lurka check <post link>
 This reads the post and who engaged (it costs next to nothing) and prints a line like:
 
 ```
-74 people engaged. Sorting them costs about 1.6 credits. Run with --yes to go on.
+74 people engaged. Sorting them costs about 1.6 to 3.7 credits. Run with --yes to go on.
 ```
 
 Show that line to the user and **wait for their yes**. Never add `--yes` on your own.

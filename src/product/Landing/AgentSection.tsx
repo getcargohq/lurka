@@ -109,7 +109,7 @@ export const AgentSection = () => (
               <span className="rounded-md bg-foreground/10 px-1.5 py-0.5 font-mono text-xs text-foreground">
                 npx lurka-ai check
               </span>{' '}
-              on your post: 121 people engaged. Sorting them costs about 2.7 credits. Go on?
+              on your post: 121 people engaged. Sorting them costs about 2.7 to 6.1 credits. Go on?
             </span>
           </Turn>
           <Turn speaker="You">

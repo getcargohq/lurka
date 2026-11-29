@@ -24,13 +24,13 @@ function buildPreview(engagedCount: number, sortedCount: number): PostPreview {
 describe('buildCostLine', () => {
   it('prices sorting everyone at the measured cost per person', () => {
     expect(buildCostLine(buildPreview(74, 74), 0)).toBe(
-      '74 people engaged. Sorting them costs about 1.6 credits. Run with --yes to go on.'
+      '74 people engaged. Sorting them costs about 1.6 to 3.7 credits. Run with --yes to go on.'
     );
   });
 
   it('says when only the most engaged are sorted, priced for those', () => {
     expect(buildCostLine(buildPreview(2400, 2000), 0)).toBe(
-      '2,400 people engaged. Sorting the 2,000 most engaged costs about 44 credits. Run with --yes to go on.'
+      '2,400 people engaged. Sorting the 2,000 most engaged costs about 44 to 100 credits. Run with --yes to go on.'
     );
   });
 

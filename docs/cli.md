@@ -38,7 +38,7 @@ Without `--yes`, the post and one line, and nothing is spent on sorting:
 
 ```
 Post by @launcher: We shipped the thing.
-74 people engaged. Sorting them costs about 1.6 credits. Run with --yes to go on.
+74 people engaged. Sorting them costs about 1.6 to 3.7 credits. Run with --yes to go on.
 ```
 
 Reading who engaged costs next to nothing (0.02 credits per 100 people). The estimate is

@@ -64,7 +64,7 @@ describe('npx lurka-ai check over the test fixtures', () => {
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain('Post by @aureeaubert:');
     expect(result.stdout).toContain(
-      '121 people engaged. Sorting them costs about 2.7 credits. Run with --yes to go on.'
+      '121 people engaged. Sorting them costs about 2.7 to 6.1 credits. Run with --yes to go on.'
     );
     expect(result.stdout).not.toContain('could buy');
     expect(result.files.size).toBe(0);

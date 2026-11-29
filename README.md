@@ -72,7 +72,7 @@ flowchart LR
 3. **Check.** Likely buyers get a paid promoter check on their recent posts; anyone boosting several launches a week is set aside.
 4. **Answer.** A buyer scores at least 0.7 and is not set aside. Public answers get a paraphrase of what the top buyers said, never their words or names.
 
-A public check takes about a minute and costs about 0.022 credits per person sorted. A huge post stops sorting after 8 minutes and answers from a sample, which the page says. Every call and threshold: [docs/pipeline.md](docs/pipeline.md).
+A public check takes about a minute and costs about 0.022 to 0.05 credits per person sorted. A huge post stops sorting after 8 minutes and answers from a sample, which the page says. Every call and threshold: [docs/pipeline.md](docs/pipeline.md).
 
 ## Use it in your coding agent
 

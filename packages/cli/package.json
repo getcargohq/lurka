@@ -1,6 +1,6 @@
 {
   "name": "@cargo-ai/lurka",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "See who could buy among the people who engaged with a post on X, from your coding agent.",
   "homepage": "https://lurka.ai",
   "repository": {
