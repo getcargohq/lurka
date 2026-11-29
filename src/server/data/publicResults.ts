@@ -10,6 +10,7 @@ import type {
   PostAnalysis,
   PostCard,
   PostSummary,
+  PublicReadSource,
   PublicResult,
   ReadProgress,
   StoredPublicRun
@@ -139,12 +140,19 @@ export async function getWeeklyCheckCount(): Promise<number> {
   return counts.reduce((sum, count) => sum + count, 0);
 }
 
+async function claimVisitorRead(day: string): Promise<boolean> {
+  return getResultStore().claim(`visitor:${await getVisitorKey(day)}`, getVisitorDailyCap());
+}
+
 /**
  * Starts reading a post in the hosted workspace, after the response, so the page can show the
  * read as it goes. Each post is read once and cached; a new post counts against the daily cap
- * and the visitor's own cap.
+ * and, for a visitor, their own cap. The reply bot has its own caps, so it skips the visitor's.
  */
-export async function startPublicRead(postID: string): Promise<PublicStart> {
+export async function startPublicRead(
+  postID: string,
+  source: PublicReadSource = 'visitor'
+): Promise<PublicStart> {
   const store = getResultStore();
   const key = publicKey(postID);
   const plan = planRead(await store.read<StoredPublicRun>(key), Date.now());
@@ -153,7 +161,7 @@ export async function startPublicRead(postID: string): Promise<PublicStart> {
   const read = getPublicReader();
   if (read === undefined) return { outcome: 'refused', message: hostedReaderOffMessage };
   const day = new Date().toISOString().slice(0, 10);
-  if ((await store.claim(`visitor:${await getVisitorKey(day)}`, getVisitorDailyCap())) === false) {
+  if (source === 'visitor' && (await claimVisitorRead(day)) === false) {
     return { outcome: 'refused', message: visitorCapMessage };
   }
   if ((await store.claim(dailyBucket(day), getPublicDailyCap())) === false) {

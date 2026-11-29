@@ -124,3 +124,23 @@ export const publicConfig = {
   /** Below this many ranked posts the leaderboard keeps open spots, so it never looks broken. */
   leaderboardOpenSpots: 3
 } as const;
+
+export const botConfig = {
+  /** Replies the bot posts per UTC day, unless LURKA_BOT_DAILY_REPLIES says. */
+  dailyReplies: 150,
+  /** Mentions answered for one author per UTC day, unless LURKA_BOT_AUTHOR_DAILY_REPLIES says. */
+  authorDailyReplies: 3,
+  /** Accounts younger than this are ignored, unless LURKA_BOT_MIN_ACCOUNT_DAYS says. */
+  minAccountAgeDays: 30,
+  /** Accounts with fewer followers are ignored, unless LURKA_BOT_MIN_FOLLOWERS says. */
+  minFollowers: 20,
+  /** A waiting reply is dropped after this long: an answer that late reads as spam. */
+  pendingLifetimeMilliseconds: 30 * 60 * 1000,
+  /** Older mentions are ignored, so a first tick or a long pause never answers a backlog. */
+  mentionLifetimeMilliseconds: 30 * 60 * 1000,
+  /** Mentions read per page (X allows 5 to 100), and pages read per tick at most. */
+  mentionsPerPage: 100,
+  mentionPages: 3,
+  /** X's limit for a post. */
+  replyLimit: 280
+} as const;

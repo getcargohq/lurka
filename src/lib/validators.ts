@@ -26,3 +26,64 @@ export const contactBody = z.object({
 
 /** The loop steps a browser reports itself: the clicks that leave the page. */
 export const loopClickBody = z.object({ event: z.enum(['shareClicked', 'unlockClicked']) });
+const xReferenceSchema = z.object({
+  type: z.string(),
+  id: z.string()
+});
+
+const xTweetSchema = z.object({
+  id: z.string(),
+  text: z.string().catch(''),
+  author_id: z.string().catch(''),
+  created_at: z.string().catch(''),
+  referenced_tweets: z.array(xReferenceSchema).catch([]),
+  entities: z
+    .object({ urls: z.array(z.object({ expanded_url: z.string().catch('') })).catch([]) })
+    .catch({ urls: [] })
+});
+
+const xUserSchema = z.object({
+  id: z.string(),
+  created_at: z.string().catch(''),
+  public_metrics: z.object({ followers_count: z.number().catch(0) }).catch({ followers_count: 0 })
+});
+
+/** `GET /2/users/:id/mentions`, with the referenced posts and authors expanded. */
+export const xMentionsBody = z.object({
+  data: z.array(xTweetSchema).catch([]),
+  includes: z
+    .object({
+      users: z.array(xUserSchema).catch([]),
+      tweets: z.array(xTweetSchema).catch([])
+    })
+    .catch({ users: [], tweets: [] }),
+  meta: z
+    .object({
+      newest_id: z.string().optional(),
+      next_token: z.string().optional()
+    })
+    .catch({})
+});
+
+/** `POST /2/tweets`. */
+export const xPostedBody = z.object({
+  data: z.object({ id: z.string() })
+});
+
+/** The reply bot's waiting replies, as kept in the result store. */
+export const pendingRepliesBody = z
+  .array(
+    z.object({
+      mentionID: z.string(),
+      postID: z.string(),
+      authorID: z.string(),
+      at: z.string()
+    })
+  )
+  .catch([]);
+
+/** The newest mention the bot has read, as kept in the result store. */
+export const sinceIDBody = z.string().nullable().catch(null);
+
+/** An X handle without the @, as the bot account's is set. */
+export const xHandleBody = z.string().regex(/^\w{1,15}$/);
