@@ -1,0 +1,27 @@
+{
+  "name": "lurka",
+  "version": "0.1.0",
+  "description": "See who could buy among the people who engaged with a post on X. The short name for @cargo-ai/lurka.",
+  "homepage": "https://lurka.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getcargohq/lurka.git",
+    "directory": "packages/lurka"
+  },
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "lurka": "bin/lurka.js"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@cargo-ai/lurka": "0.1.0"
+  }
+}

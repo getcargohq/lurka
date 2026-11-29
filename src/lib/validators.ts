@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { PostAnalysis } from '../types';
 
 export const sellsToLimit = 160;
 
@@ -88,3 +89,17 @@ export const sinceIDBody = z.string().nullable().catch(null);
 
 /** An X handle without the @, as the bot account's is set. */
 export const xHandleBody = z.string().regex(/^\w{1,15}$/);
+
+/** What `/p/<postID>/answer.json` answers: whether the public answer is finished. */
+export const publicAnswerStatusBody = z.object({ isAnswered: z.boolean() });
+
+const keptAnalysisShape = z
+  .object({ post: z.object({ postID: z.string() }).loose(), people: z.array(z.unknown()) })
+  .loose();
+
+/** An answer `lurka check` kept on this machine. It wrote the file itself, from a PostAnalysis. */
+export const keptAnswerBody = z.object({
+  keptAt: z.string(),
+  isSaved: z.boolean(),
+  analysis: z.custom<PostAnalysis>((value) => keptAnalysisShape.safeParse(value).success === true)
+});

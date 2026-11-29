@@ -39,6 +39,8 @@ export type AnalyzeOptions = {
    * which the answer calls a sample. `peopleConfig.sortMilliseconds`.
    */
   sortMilliseconds: number;
+  /** False skips the paid promoter check on likely buyers: nobody is set aside as a promoter. */
+  shouldCheckPromoters?: boolean;
   /** Told as the read moves on, for the reading screen. */
   onProgress?: (progress: ReadProgress) => void;
   /** Told once the post itself is read, before anyone is sorted. */

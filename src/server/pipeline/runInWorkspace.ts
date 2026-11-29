@@ -7,7 +7,16 @@ import { analyzePost } from './analyzePost';
 import { createCargoActionRunner } from './cargoActionRunner';
 import { type ContactAnswer, type ContactKind, findEmail, findPhone } from './findContact';
 import { findEmails } from './findEmails';
-import type { AnalyzeOptions } from './pipeline.types';
+import type { AnalyzeOptions, PipelineDependencies } from './pipeline.types';
+
+/** What the pipeline runs on, as the Cargo user behind `api`. */
+export function buildPipelineDependencies(api: Api): PipelineDependencies {
+  return {
+    runner: createCargoActionRunner(api),
+    waitForX: createPacer(peopleConfig.xCallsPerSecond).wait,
+    getNow: () => new Date()
+  };
+}
 
 /** The whole read of a post, as the Cargo user behind `api`. */
 export function runPipeline(
@@ -15,15 +24,7 @@ export function runPipeline(
   postID: string,
   options: AnalyzeOptions
 ): Promise<PostAnalysis> {
-  return analyzePost(
-    {
-      runner: createCargoActionRunner(api),
-      waitForX: createPacer(peopleConfig.xCallsPerSecond).wait,
-      getNow: () => new Date()
-    },
-    postID,
-    options
-  );
+  return analyzePost(buildPipelineDependencies(api), postID, options);
 }
 
 /** The buyers' work emails, in the workspace behind `api`, each answer told as it lands. */
