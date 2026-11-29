@@ -8,6 +8,7 @@ import { getFixtureAnalysis } from '../data/fixtures';
 import { startPublicRead } from '../data/publicResults';
 import { deleteWorkspacePost, getPostBusyMessage, startWorkspaceRead } from '../data/workspaceData';
 import { isTestFixtures } from '../fixturesMode';
+import { recordLoopEvent } from '../loopStats';
 import { describeActionError } from './describeActionError';
 import { parseActionInput } from './parseActionInput';
 
@@ -30,6 +31,7 @@ export async function checkPost(input: unknown): Promise<ServerActionResult<stri
   try {
     const started = await startPublicRead(postID.data);
     if (started.outcome === 'refused') return { isOk: false, message: started.message };
+    await recordLoopEvent('checked');
     return {
       isOk: true,
       data: buildResultPath(postID.data)
@@ -68,6 +70,7 @@ export async function unlockPost(
   if (parsedSellsTo.outcome === 'notParsed') return parsedSellsTo.failure;
   try {
     await startWorkspaceRead(postID.data, parsedSellsTo.input !== '' ? parsedSellsTo.input : null);
+    await recordLoopEvent('unlocked');
     return { isOk: true, data: buildAppPostPath(postID.data) };
   } catch (error) {
     return { isOk: false, message: describeActionError(error) };

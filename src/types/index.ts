@@ -4,6 +4,7 @@ export * from './board';
 export * from './leaderboard';
 export * from './session';
 export * from './state';
+export * from './stats';
 export * from './store';
 export * from './theme';
 export * from './x';

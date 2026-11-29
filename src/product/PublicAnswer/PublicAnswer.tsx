@@ -2,6 +2,7 @@ import { CargoMark } from '@cargo-ai/ui/components/cargo-mark';
 import { Button } from '@cargo-ai/ui/primitives/button';
 import { ChevronRightIcon } from 'lucide-react';
 import { formatCount } from '@/lib/format';
+import { buildShareText } from '@/lib/share';
 import { describeSample, describeSellsTo } from '@/lib/summary';
 import { BlurredBuyerRow } from '@/product/BlurredBuyerRow';
 import { SortedByTypeSafe } from '@/product/Brand';
@@ -11,6 +12,7 @@ import { PostCard } from '@/product/PostCard';
 import { ShareActions } from '@/product/ShareActions';
 import type { PostSummary } from '@/types';
 import { SellsToChange } from './SellsToChange';
+import { UnlockLink } from './UnlockLink';
 
 type PublicAnswerProps = {
   summary: PostSummary;
@@ -40,7 +42,7 @@ export const PublicAnswer = ({
     <>
       <section className="mx-auto grid max-w-6xl items-start gap-6 px-4.5 pt-1 pb-32 md:grid-cols-2 md:gap-10 md:px-8 md:pt-6 md:pb-12">
         <div className="flex min-w-0 flex-col gap-3.5 md:gap-5">
-          <a
+          <UnlockLink
             href={unlockHref}
             className="hidden h-7.5 w-fit items-center gap-2 rounded-full border bg-card py-0.5 pr-3 pl-0.5 text-xs font-medium md:inline-flex"
           >
@@ -49,7 +51,7 @@ export const PublicAnswer = ({
             </span>
             Is this your post? See who they are, free
             <ChevronRightIcon className="size-3.5 text-faint" aria-hidden="true" />
-          </a>
+          </UnlockLink>
           <PostCard post={post} now={now} isShort className="hidden md:flex" />
           <span className="flex items-center gap-2 text-xs text-muted-foreground md:hidden">
             <PersonAvatar name={post.authorName} seed={post.authorHandle} size="sm" isInk />
@@ -133,7 +135,7 @@ export const PublicAnswer = ({
                 </span>
               ) : null}
               <Button asChild size="lg" className="hidden w-full md:inline-flex">
-                <a href={unlockHref}>See who they are, free</a>
+                <UnlockLink href={unlockHref}>See who they are, free</UnlockLink>
               </Button>
               <SignInNote />
             </div>
@@ -142,7 +144,7 @@ export const PublicAnswer = ({
       </section>
       <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col gap-2 border-t bg-background px-4.5 pt-3 pb-6 md:hidden">
         <Button asChild size="lg" className="w-full">
-          <a href={unlockHref}>See who they are, free</a>
+          <UnlockLink href={unlockHref}>See who they are, free</UnlockLink>
         </Button>
         <ShareActions shareURL={shareURL} shareText={shareText} hasCopy={false} isSecondary />
       </div>
@@ -174,15 +176,6 @@ const Figure = ({
 );
 
 /** What "Share the number" posts on X above the link: the number first, then the invitation. */
-export function buildShareText(summary: PostSummary): string {
-  const buyers = `${formatCount(summary.breakdown.couldBuy)} could buy.`;
-  const headline =
-    summary.post.viewCount > 0
-      ? `${formatCount(summary.post.viewCount)} views. ${buyers}`
-      : `${formatCount(summary.counts.engaged)} engaged. ${buyers}`;
-  return `${headline}\n\nLurka read everyone who engaged with this post on X. Find the buyers lurking in yours:`;
-}
-
 /** One click with Cargo, said as plainly as the button. */
 export const SignInNote = () => (
   <span className="inline-flex flex-wrap items-center justify-center gap-1 text-xs text-muted-foreground">

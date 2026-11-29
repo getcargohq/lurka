@@ -23,3 +23,6 @@ export const contactBody = z.object({
   handle: z.string().regex(/^\w{1,15}$/, 'That is not an X handle.'),
   kind: z.enum(['email', 'phone'], 'Ask for an email or a phone.')
 });
+
+/** The loop steps a browser reports itself: the clicks that leave the page. */
+export const loopClickBody = z.object({ event: z.enum(['shareClicked', 'unlockClicked']) });

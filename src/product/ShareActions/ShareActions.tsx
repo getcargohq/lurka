@@ -5,6 +5,7 @@ import { Button } from '@cargo-ai/ui/primitives/button';
 import { CheckIcon, CopyIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { countClick } from '@/lib/countClick';
 import { normalizeError } from '@/lib/errors';
 import { copyFeedbackDuration } from '@/lib/timing';
 import { XLogo } from '@/product/Brand';
@@ -48,7 +49,12 @@ export const ShareActions = ({
         variant={isSecondary === true ? 'outline' : 'default'}
         className={isSecondary === true ? 'w-full' : undefined}
       >
-        <a href={intent} target="_blank" rel="noreferrer">
+        <a
+          href={intent}
+          target="_blank"
+          rel="noreferrer"
+          onClick={() => countClick('shareClicked')}
+        >
           <XLogo className={isSecondary === true ? undefined : 'text-primary-foreground'} />
           Share the number
         </a>

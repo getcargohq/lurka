@@ -9,6 +9,7 @@ import { buildStateSession, getCurrent } from '../cargo/current';
 import { selectWorkspace } from '../cargo/selection';
 import { isWorkspaceMember, searchUserWorkspaces } from '../cargo/workspaces';
 import { deployState, isStateDeployed } from '../data/live/state/deployState';
+import { recordLoopEvent } from '../loopStats';
 import { parseActionInput } from './parseActionInput';
 
 type ListedWorkspaces =
@@ -45,6 +46,7 @@ export async function chooseWorkspace(workspaceUuid: string): Promise<ChosenWork
   const session = buildStateSession(current.accessToken, workspaceUuid);
   if ((await isWorkspaceMember(session.api)) === false) return { outcome: 'refused' };
   await selectWorkspace(workspaceUuid);
+  await recordLoopEvent('workspaceChosen');
   return { outcome: 'chosen', isDeployed: await isStateDeployed(session.api) };
 }
 
