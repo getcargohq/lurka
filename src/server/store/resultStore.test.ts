@@ -59,7 +59,7 @@ describe('choosing the result store', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const store = createResultStore(choice);
-    await expect(store.read('public:1')).rejects.toThrow('Lurka needs Redis in production');
+    await expect(store.get('public:1')).rejects.toThrow('Lurka needs Redis in production');
     await expect(store.claim('public:2026-11-27', 5)).rejects.toThrow('KV_REST_API_URL');
   });
 

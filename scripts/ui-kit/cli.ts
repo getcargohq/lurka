@@ -3,8 +3,8 @@ import { join, relative } from 'node:path';
 import { checkSource, checkStylesheet, readKitColorNames } from './checkUiKit';
 import type { Violation } from './checkUiKit.types';
 
-const projectRoot = join(import.meta.dirname, '..', '..');
-const sourceRoot = join(projectRoot, 'src');
+const repositoryRoot = join(import.meta.dirname, '..', '..');
+const sourceRoot = join(repositoryRoot, 'src');
 const skippedPaths = [/^src\/server\//, /\.test\.ts$/];
 
 function listFiles(directory: string): string[] {
@@ -15,12 +15,12 @@ function listFiles(directory: string): string[] {
 }
 
 const kitColorNames = readKitColorNames(
-  readFileSync(join(projectRoot, 'node_modules/@cargo-ai/ui/build/styles.css'), 'utf8'),
+  readFileSync(join(repositoryRoot, 'node_modules/@cargo-ai/ui/build/styles.css'), 'utf8'),
   readFileSync(join(sourceRoot, 'app/globals.css'), 'utf8')
 );
 
 const violations: Violation[] = listFiles(sourceRoot).flatMap((path) => {
-  const fileName = relative(projectRoot, path);
+  const fileName = relative(repositoryRoot, path);
   if (skippedPaths.some((pattern) => pattern.test(fileName))) return [];
   if (fileName.endsWith('.css')) return checkStylesheet(fileName, readFileSync(path, 'utf8'));
   if (!/\.tsx?$/.test(fileName)) return [];

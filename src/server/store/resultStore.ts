@@ -45,8 +45,8 @@ function createRefusingStore(message: string): ResultStore {
     throw new ResultStoreError(message);
   };
   return {
-    read: refuse,
-    readMany: refuse,
+    get: refuse,
+    getMany: refuse,
     write: refuse,
     remove: refuse,
     claim: refuse,

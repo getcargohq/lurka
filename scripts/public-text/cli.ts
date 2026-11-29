@@ -4,13 +4,13 @@ import { join } from 'node:path';
 import { checkText } from './checkPublicText';
 import type { TextToCheck } from './checkPublicText.types';
 
-const projectRoot = join(import.meta.dirname, '..', '..');
+const repositoryRoot = join(import.meta.dirname, '..', '..');
 const checkedFilePattern = /\.(md|mdx|ts|tsx|mts|json|ya?ml|example)$/;
 const skippedFilePatterns = [/^package-lock\.json$/, /^scripts\/public-text\//];
 const commitSeparator = '\u001e';
 
 function runGit(argumentsList: string[]): string {
-  return execFileSync('git', argumentsList, { cwd: projectRoot, encoding: 'utf8' });
+  return execFileSync('git', argumentsList, { cwd: repositoryRoot, encoding: 'utf8' });
 }
 
 function listTrackedFiles(): TextToCheck[] {
@@ -20,11 +20,11 @@ function listTrackedFiles(): TextToCheck[] {
       .filter((path) => checkedFilePattern.test(path))
       .filter((path) => !skippedFilePatterns.some((pattern) => pattern.test(path)))
       // A file deleted in the working tree is still tracked until the deletion is committed.
-      .filter((path) => existsSync(join(projectRoot, path)))
+      .filter((path) => existsSync(join(repositoryRoot, path)))
       .map((path) => ({
         source: path,
         kind: 'file' as const,
-        text: readFileSync(join(projectRoot, path), 'utf8')
+        text: readFileSync(join(repositoryRoot, path), 'utf8')
       }))
   );
 }

@@ -34,7 +34,7 @@ export async function joinPublicQueue(postID: string): Promise<number> {
 
 /** A post's place in line from 1, or null when it is not waiting. */
 export async function getPublicQueuePlace(postID: string): Promise<number | null> {
-  const queue = parseQueue(await getResultStore().read(publicQueueKey));
+  const queue = parseQueue(await getResultStore().get(publicQueueKey));
   const index = queue.indexOf(postID);
   return index !== -1 ? index + 1 : null;
 }
@@ -64,7 +64,7 @@ export async function drainPublicQueue(): Promise<void> {
     now
   });
   if (postID === null) return;
-  const plan = planPublicRead(await store.read<StoredPublicRun>(publicKey(postID)), now);
+  const plan = planPublicRead(await store.get<StoredPublicRun>(publicKey(postID)), now);
   if (plan === 'answered' || plan === 'running') {
     await store.release(publicRunningKey, postID);
     await drainPublicQueue();
@@ -107,7 +107,7 @@ const diedTwiceMessage =
  */
 export async function pollPublicQueue(postID: string): Promise<void> {
   const store = getResultStore();
-  const stored = await store.read<StoredPublicRun>(publicKey(postID));
+  const stored = await store.get<StoredPublicRun>(publicKey(postID));
   const plan = planPublicRead(stored, Date.now());
   if (plan === 'answered' || stored === null || stored.status === 'failed') return;
   // A read whose instance died gets one more try: a post that kills it twice would otherwise

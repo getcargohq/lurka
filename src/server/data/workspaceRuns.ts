@@ -27,7 +27,7 @@ export async function getWorkspaceRuns(
   keys: string[]
 ): Promise<(WorkspaceRunState | null)[]> {
   if (keys.length === 0) return [];
-  const values = await store.readMany<unknown>(keys);
+  const values = await store.getMany<unknown>(keys);
   return values.map(parseWorkspaceRun);
 }
 
@@ -35,7 +35,7 @@ export async function getWorkspaceRun(
   store: ResultStore,
   key: string
 ): Promise<WorkspaceRunState | null> {
-  return parseWorkspaceRun(await store.read<unknown>(key));
+  return parseWorkspaceRun(await store.get<unknown>(key));
 }
 
 function getAge(at: string, now: number): number {

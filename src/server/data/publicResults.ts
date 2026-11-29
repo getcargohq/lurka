@@ -43,13 +43,13 @@ export const visitorCapMessage =
 
 /** The sorted people of a public read, so signing in unlocks them without reading again. */
 export async function getPublicAnalysis(postID: string): Promise<PostAnalysis | null> {
-  const analysis = await getResultStore().read<PostAnalysis>(publicPeopleKey(postID));
+  const analysis = await getResultStore().get<PostAnalysis>(publicPeopleKey(postID));
   return analysis !== null ? withEngagedCount(analysis) : null;
 }
 
 /** The public answer for a post: not read yet, waiting in line, reading, could not read, or the counts. */
 export async function getPublicResult(postID: string): Promise<PublicResult> {
-  const stored = await getResultStore().read<StoredPublicRun>(publicKey(postID));
+  const stored = await getResultStore().get<StoredPublicRun>(publicKey(postID));
   if (stored !== null && stored.status === 'queued') {
     return { outcome: 'queued', ...(await getPublicQueueLine(postID)) };
   }
@@ -73,7 +73,7 @@ export async function pollPublicResult(postID: string): Promise<PublicResult> {
  */
 async function ensureIndexed(postID: string): Promise<void> {
   const store = getResultStore();
-  const index = await store.read<string[]>(publicIndexKey);
+  const index = await store.get<string[]>(publicIndexKey);
   if (index !== null && index.includes(postID) === true) return;
   await store.prepend(publicIndexKey, postID, publicConfig.indexCap);
 }
@@ -89,12 +89,12 @@ async function getIndexedSummaries(limit: number): Promise<PostSummary[]> {
   // Live reads: the page renders per request, never from a snapshot taken at build time.
   await connection();
   const store = getResultStore();
-  const index = await store.read<string[]>(publicIndexKey);
+  const index = await store.get<string[]>(publicIndexKey);
   if (index === null) return [];
   const postIDs = index.slice(0, publicConfig.indexCap);
   const key = postIDs.join(',');
   if (key !== indexedCache.key) {
-    const results = await store.readMany<StoredPublicRun>(postIDs.map(publicKey));
+    const results = await store.getMany<StoredPublicRun>(postIDs.map(publicKey));
     indexedCache.summaries = results.flatMap((result) =>
       result !== null && result.status === 'done' ? [withEngagedCount(result.result)] : []
     );
@@ -140,7 +140,7 @@ export async function startPublicRead(
   source: PublicReadSource = 'visitor'
 ): Promise<PublicStart> {
   const store = getResultStore();
-  const plan = planPublicRead(await store.read<StoredPublicRun>(publicKey(postID)), Date.now());
+  const plan = planPublicRead(await store.get<StoredPublicRun>(publicKey(postID)), Date.now());
   if (plan === 'answered') return { outcome: 'answered' };
   if (plan === 'running') return { outcome: 'started' };
   if (plan === 'queued') {

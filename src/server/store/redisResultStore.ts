@@ -210,8 +210,8 @@ export function createRedisResultStore(options: RedisStoreOptions): ResultStore 
   };
 
   return {
-    read: async <Value>(key: string) => (await getValue(key)) as Value | null,
-    readMany: async <Value>(keys: string[]) => {
+    get: async <Value>(key: string) => (await getValue(key)) as Value | null,
+    getMany: async <Value>(keys: string[]) => {
       const batches = Array.from({ length: Math.ceil(keys.length / keysPerBatch) }, (_, index) =>
         keys.slice(index * keysPerBatch, (index + 1) * keysPerBatch)
       );
