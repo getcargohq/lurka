@@ -54,6 +54,11 @@ describe('which launches are worth reading', () => {
     ['giveaway', buildLaunch({ text: 'Launching today! Giveaway: follow & RT to win.' })],
     ['crypto', buildLaunch({ text: 'Our memecoin is live on Solana.' })],
     ['crypto', buildLaunch({ cashtagCount: 1 })],
+    [
+      'crypto',
+      buildLaunch({ text: 'Our perpetuals exchange just launched, trade with leverage.' })
+    ],
+    ['notProduct', buildLaunch({ text: 'Slides from my magazine feature are now live.' })],
     ['tagSpam', buildLaunch({ hashtagCount: 8 })],
     ['tagSpam', buildLaunch({ mentionCount: 6 })],
     ['lowEngagement', buildLaunch({ replyCount: 2 })],

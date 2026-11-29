@@ -69,6 +69,7 @@ function getSkipReason(
   if (candidate.cashtagCount > 0 || autopostConfig.cryptoPattern.test(candidate.text) === true) {
     return 'crypto';
   }
+  if (autopostConfig.notProductPattern.test(candidate.text) === true) return 'notProduct';
   if (
     candidate.hashtagCount > autopostConfig.maxHashtags ||
     candidate.mentionCount > autopostConfig.maxMentions

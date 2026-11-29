@@ -238,9 +238,10 @@ export const autopostConfig = {
     'launching today',
     'we just launched',
     'just launched',
-    'is live',
-    'now live',
-    'Product Hunt'
+    'we launched',
+    'is now live',
+    'live on Product Hunt',
+    'launched on Product Hunt'
   ],
   /** Results per search page (X allows 10 to 100), and pages per day at most. */
   searchPageSize: 100,
@@ -262,7 +263,10 @@ export const autopostConfig = {
   giveawayPattern:
     /\b(giveaway|give away|airdrop|whitelist|tag \d+ friends|follow (and|&|\+) (rt|retweet|repost)|rt to win|to enter)\b/i,
   cryptoPattern:
-    /\b(crypto|web3|nft|memecoin|meme coin|presale|pre-sale|token sale|tge|solana|ethereum|bitcoin|defi|degen)\b|pump\.fun/i,
+    /\b(crypto|web3|nft|memecoin|meme coin|presale|pre-sale|token sale|tokenomics|tge|solana|ethereum|bitcoin|defi|degen|perps?|perpetuals?|prop firm|funded traders?|leverage|futures|staking|on-?chain|dex)\b|pump\.fun/i,
+  /** A launch that is not a product: a feature in the press, a show, music or merch. */
+  notProductPattern:
+    /\b(magazine|interview|podcast|episode|album|mixtape|music video|livestream|live stream|merch|tour dates|tickets)\b/i,
   /** A launch waits this long for its read before it is dropped. */
   pendingLifetimeMilliseconds: 30 * 60 * 60 * 1000,
   /** Reads the digest lists at most. */

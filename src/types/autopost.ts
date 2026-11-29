@@ -61,6 +61,7 @@ export type LaunchSkip =
   | 'botAccount'
   | 'giveaway'
   | 'crypto'
+  | 'notProduct'
   | 'tagSpam'
   | 'sameAuthor'
   | 'alreadySeen';
