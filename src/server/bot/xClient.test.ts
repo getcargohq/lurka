@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createXBotClient } from './xClient';
 
-vi.mock('server-only', () => ({}));
-
 const credentials = {
   consumerKey: 'consumer-key',
   consumerSecret: 'consumer-secret',

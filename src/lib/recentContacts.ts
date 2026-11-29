@@ -4,7 +4,7 @@ import { workspaceConfig } from './lurkaConfig';
 export function buildRecentContact(
   workspaceUuid: string,
   handle: string,
-  kind: RecentContact['kind'],
+  kind: ContactKind,
   value: string,
   now: number
 ): RecentContact {

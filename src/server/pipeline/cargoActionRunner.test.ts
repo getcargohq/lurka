@@ -3,8 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { actionConfig } from '../../lib/lurkaConfig';
 import { createCargoActionRunner } from './cargoActionRunner';
 
-vi.mock('server-only', () => ({}));
-
 const finished = {
   run: { status: 'success', errorMessage: null, executions: [{ creditsUsedCount: 0.02 }] },
   runContext: { action: { ok: true } }

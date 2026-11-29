@@ -1,8 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getAuthorPhoto, getLargerPhotoURL } from './authorPhoto';
 
-vi.mock('server-only', () => ({}));
-
 const photoURL = 'https://pbs.twimg.com/profile_images/1/sample_normal.jpg';
 
 describe('the author photo on a share card', () => {

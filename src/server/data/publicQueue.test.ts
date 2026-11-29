@@ -9,7 +9,6 @@ import type { PublicStart } from '../../types';
 const pending: (() => Promise<void>)[] = [];
 const request = { address: '203.0.113.1' };
 
-vi.mock('server-only', () => ({}));
 vi.mock('next/server', () => ({
   after: (callback: () => Promise<void>) => {
     pending.push(callback);

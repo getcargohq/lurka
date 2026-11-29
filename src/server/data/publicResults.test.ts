@@ -3,7 +3,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
 // Outside a request, Next's request APIs throw: the visitor's address is a fixed header, and
 // the read that runs after the response is not run at all.
 vi.mock('next/headers', () => ({
