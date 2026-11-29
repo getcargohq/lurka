@@ -21,7 +21,7 @@ export const claimLifetimeSeconds = 8 * 24 * 60 * 60;
 const defaultTimeoutMilliseconds = 4000;
 
 /** Keys per MGET, so one answer stays well under Upstash's response size limit. */
-const readManyBatch = 50;
+const keysPerBatch = 50;
 
 /**
  * Takes one slot of the bucket at KEYS[1] when fewer than ARGV[1] are taken. The bucket gets
@@ -223,8 +223,8 @@ export function createRedisResultStore(options: RedisStoreOptions): ResultStore 
   return {
     read: async <Value>(key: string) => (await getValue(key)) as Value | null,
     readMany: async <Value>(keys: string[]) => {
-      const batches = Array.from({ length: Math.ceil(keys.length / readManyBatch) }, (_, index) =>
-        keys.slice(index * readManyBatch, (index + 1) * readManyBatch)
+      const batches = Array.from({ length: Math.ceil(keys.length / keysPerBatch) }, (_, index) =>
+        keys.slice(index * keysPerBatch, (index + 1) * keysPerBatch)
       );
       return (await Promise.all(batches.map(getValues))).flat() as (Value | null)[];
     },
