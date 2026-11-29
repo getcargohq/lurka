@@ -253,6 +253,19 @@ describe('the board', () => {
       ])
     );
   });
+  it('names a post whose rows the workspace does not return yet, so the page checks again', async () => {
+    const workspace = createFakeWorkspace({ isLagging: false, emails: {} });
+    const saved = buildAnalysis('100', [buildPerson('asker')]);
+    const notYetVisible = buildAnalysis('300', [buildPerson('newcomer')]);
+    seedRead(workspace, saved);
+    workspace.meta.set('posts', { posts: [buildEntry(notYetVisible), buildEntry(saved)] });
+    const { context, reads } = await openInstance(workspace);
+
+    const board = await reads.getWorkspaceBoard(context);
+
+    expect(board.savingPostIDs).toEqual(['300']);
+    expect(board.people.map((person) => person.handle)).toEqual(['asker']);
+  });
 });
 
 describe('a post busy finding emails', () => {

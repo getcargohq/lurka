@@ -149,7 +149,13 @@ export async function getWorkspaceResult(
 export async function getWorkspaceBoard(context: WorkspaceContext): Promise<Board> {
   const loaded = await loadReads(context, await context.getReadPosts());
   const analyses = loaded.flatMap((read) => (read.analysis !== null ? [read.analysis] : []));
-  return buildBoard(analyses, context.getNow());
+  const savingPostIDs = loaded
+    .filter(
+      (read) =>
+        read.entry.peopleCount > 0 && (read.analysis === null || read.analysis.people.length === 0)
+    )
+    .map((read) => read.entry.post.postID);
+  return { ...buildBoard(analyses, context.getNow()), savingPostIDs };
 }
 
 const readingMessage = 'This post is still being read. Try again when it is done.';
