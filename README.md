@@ -7,7 +7,7 @@
 
 [lurka.ai](https://lurka.ai) · [This week's leaderboard](https://lurka.ai/leaderboard) · Sorted by TypeSafe · Powered by [Cargo](https://getcargo.ai)
 
-![Lurka's home page: the paste box on the left, a real answer on the right with 29 of 118 people who engaged marked as could buy](docs/landing.png)
+![Lurka's home page: the paste box on the left, a real answer on the right with 34 of 4,753 people who engaged marked as could buy](docs/landing.png)
 
 ## What it does
 

@@ -12,5 +12,5 @@ export function buildShareText(summary: PostSummary): string {
     summary.post.viewCount > 0
       ? `${formatCount(summary.post.viewCount)} views on ${author}’s post. ${buyers}`
       : `${formatCount(summary.counts.engaged)} people engaged with ${author}’s post. ${buyers}`;
-  return `${headline}\n\nLurka read everyone who engaged. Find the buyers lurking in yours:`;
+  return `${headline}\n\nLurka read everyone who engaged. Find buyers engaged with your posts:`;
 }
