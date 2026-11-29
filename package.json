@@ -17,7 +17,8 @@
     "cargo:types": "cd cargo && npx -y @cargo-ai/cli@1.0.154 project types",
     "cargo:check": "cd cargo && npx -y @cargo-ai/cli@1.0.154 project check && tsc --noEmit -p tsconfig.json",
     "ci": "npm run lint && npm run type-check && npm test && npm run cargo:check && npm run build && npm run test:e2e",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "x-bot:auth": "node --import tsx scripts/x-bot-auth/cli.ts"
   },
   "dependencies": {
     "@cargo-ai/api": "^1.0.137",
