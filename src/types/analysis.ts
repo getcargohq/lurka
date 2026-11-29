@@ -157,6 +157,7 @@ export type PublicResult =
   | { outcome: 'done'; summary: PostSummary }
   | { outcome: 'running'; startedAt: string; post: PostCard | null; progress: ReadProgress | null }
   | { outcome: 'failed'; reason: ReadFailure; message: string }
+  | { outcome: 'queued'; place: number; isBudgetSpent: boolean }
   | { outcome: 'notRead' };
 
 export type WorkspaceResult =

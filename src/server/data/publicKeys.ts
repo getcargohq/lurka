@@ -1,0 +1,23 @@
+/** Where public reads live in the result store. */
+
+export const publicKey = (postID: string) => `public:${postID}`;
+
+/** The sorted people behind a public answer: kept on the server, never sent to a browser. */
+export const publicPeopleKey = (postID: string) => `public-people:${postID}`;
+
+/** The claim bucket of reads started on a UTC day: the day's budget, and the landing's count. */
+export const dailyBucket = (day: string) => `public:${day}`;
+
+/** Every finished public read, newest first: the landing and the leaderboard list from it. */
+export const publicIndexKey = 'public-index';
+
+/** The posts waiting for a slot, first in line first. */
+export const publicQueueKey = 'public-queue';
+
+/** The posts being read now, each with when it started. */
+export const publicRunningKey = 'public-running';
+
+/** `2026-12-03`: the UTC day of `now`, as the daily buckets name it. */
+export function getUTCDay(now: number): string {
+  return new Date(now).toISOString().slice(0, 10);
+}

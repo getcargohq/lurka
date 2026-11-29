@@ -1,76 +1,50 @@
 import 'server-only';
-import { after, connection } from 'next/server';
+import { connection } from 'next/server';
 import { pickRecent, rankPosts } from '../../lib/leaderboard';
-import { peopleConfig, publicConfig } from '../../lib/lurkaConfig';
-import { planRead, toPublicResult } from '../../lib/reading';
-import { toSummary, withEngagedCount } from '../../lib/summary';
-import { throttleLatest } from '../../lib/throttle';
+import { publicConfig } from '../../lib/lurkaConfig';
+import { planPublicRead, toPublicResult } from '../../lib/reading';
+import { withEngagedCount } from '../../lib/summary';
 import type {
   Leaderboard,
   PostAnalysis,
-  PostCard,
   PostSummary,
+  PublicReadSource,
   PublicResult,
-  ReadProgress,
   StoredPublicRun
 } from '../../types';
-import { buildHostedApi } from '../cargo/hosted';
-import { getPublicDailyCap, getVisitorDailyCap } from '../cargo/settings';
-import { isTestFixtures } from '../fixturesMode';
-import { PostNotReadableError } from '../pipeline/pipeline.types';
-import { runPipeline } from '../pipeline/runInWorkspace';
+import { getVisitorDailyCap } from '../cargo/settings';
 import { getResultStore } from '../store/resultStore';
 import { getVisitorKey } from '../visitor';
-import { getPublicFixture, runFixtureRead } from './fixtures';
-import { describeRunError } from './runState';
+import {
+  dailyBucket,
+  getUTCDay,
+  publicIndexKey,
+  publicKey,
+  publicPeopleKey,
+  publicQueueKey
+} from './publicKeys';
+import {
+  drainPublicQueue,
+  getPublicQueueLine,
+  getPublicQueuePlace,
+  joinPublicQueue,
+  pollPublicQueue
+} from './publicQueue';
+import { getPublicReader } from './publicReader';
+
+export { getPublicQueuePlace };
 
 export type PublicStart =
   | { outcome: 'started' }
   | { outcome: 'answered' }
+  | { outcome: 'queued'; place: number }
   | { outcome: 'refused'; message: string };
 
 export const hostedReaderOffMessage =
   'Public checks are off on this server. Sign in with Cargo to check the post in your own workspace.';
 
-export const dailyCapMessage =
-  'Today’s free checks are used up. Sign in with Cargo to check it in your own workspace, or come back tomorrow.';
-
 export const visitorCapMessage =
   'You have used today’s free checks. Sign in with Cargo to check more posts in your own workspace.';
-
-/** How often a running read writes its progress. */
-const progressGapMilliseconds = 1000;
-
-const publicKey = (postID: string) => `public:${postID}`;
-
-/** The sorted people behind a public answer: kept on the server, never sent to a browser. */
-const publicPeopleKey = (postID: string) => `public-people:${postID}`;
-
-const dailyBucket = (day: string) => `public:${day}`;
-
-/** Every finished public read, newest first: the landing and the leaderboard list from it. */
-export const publicIndexKey = 'public-index';
-
-type PublicReader = (
-  postID: string,
-  hooks: { onProgress: (progress: ReadProgress) => void; onPost: (post: PostCard) => void }
-) => Promise<PostAnalysis>;
-
-/** Who reads a post for a public answer: the hosted workspace, the test fixtures, or nobody. */
-function getPublicReader(): PublicReader | undefined {
-  if (isTestFixtures() === true) {
-    return (postID, hooks) => runFixtureRead(getPublicFixture(postID), hooks);
-  }
-  const api = buildHostedApi();
-  if (api === undefined) return undefined;
-  return (postID, hooks) =>
-    runPipeline(api, postID, {
-      sellsTo: null,
-      shouldParaphrase: true,
-      sortCap: peopleConfig.publicSortCap,
-      ...hooks
-    });
-}
 
 /** The sorted people of a public read, so signing in unlocks them without reading again. */
 export async function getPublicAnalysis(postID: string): Promise<PostAnalysis | null> {
@@ -78,11 +52,24 @@ export async function getPublicAnalysis(postID: string): Promise<PostAnalysis | 
   return analysis !== null ? withEngagedCount(analysis) : null;
 }
 
-/** The public answer for a post: not read yet, reading, could not read, or the counts. */
+/** The public answer for a post: not read yet, waiting in line, reading, could not read, or the counts. */
 export async function getPublicResult(postID: string): Promise<PublicResult> {
-  const result = toPublicResult(await getResultStore().read<StoredPublicRun>(publicKey(postID)));
+  const stored = await getResultStore().read<StoredPublicRun>(publicKey(postID));
+  if (stored !== null && stored.status === 'queued') {
+    return { outcome: 'queued', ...(await getPublicQueueLine(postID)) };
+  }
+  const result = toPublicResult(stored);
   if (result.outcome === 'done') await ensureIndexed(postID);
   return result;
+}
+
+/**
+ * The answer a status poll shows. A post waiting or being read first moves the line, so polls
+ * are what start queued reads, and a read whose instance died goes back in line.
+ */
+export async function pollPublicResult(postID: string): Promise<PublicResult> {
+  await pollPublicQueue(postID);
+  return getPublicResult(postID);
 }
 
 /**
@@ -106,9 +93,11 @@ async function getIndexedSummaries(limit: number): Promise<PostSummary[]> {
   const results = await Promise.all(
     index
       .slice(0, limit)
-      .map(async (postID) => toPublicResult(await store.read<StoredPublicRun>(publicKey(postID))))
+      .map(async (postID) => await store.read<StoredPublicRun>(publicKey(postID)))
   );
-  return results.flatMap((result) => (result.outcome === 'done' ? [result.summary] : []));
+  return results.flatMap((result) =>
+    result !== null && result.status === 'done' ? [withEngagedCount(result.result)] : []
+  );
 }
 
 /** The landing's proof: the read with the most people who could buy among the latest, and the rest. */
@@ -132,76 +121,40 @@ export async function getWeeklyLeaderboard(now: number): Promise<Leaderboard> {
 export async function getWeeklyCheckCount(): Promise<number> {
   await connection();
   const store = getResultStore();
-  const days = Array.from({ length: 7 }, (_, index) =>
-    new Date(Date.now() - index * 86_400_000).toISOString().slice(0, 10)
-  );
+  const days = Array.from({ length: 7 }, (_, index) => getUTCDay(Date.now() - index * 86_400_000));
   const counts = await Promise.all(days.map((day) => store.count(dailyBucket(day))));
   return counts.reduce((sum, count) => sum + count, 0);
 }
 
 /**
- * Starts reading a post in the hosted workspace, after the response, so the page can show the
- * read as it goes. Each post is read once and cached; a new post counts against the daily cap
- * and the visitor's own cap.
+ * Asks for a public read of a post. Each post is read once and kept. A new post never meets a
+ * refusal for being one too many: it joins the line, starts when one of the hosted workspace's
+ * slots and the day's read budget allow, and its page shows its place meanwhile. A visitor
+ * still has a daily cap of new posts; the reply bot (`source: 'bot'`) has none.
  */
-export async function startPublicRead(postID: string): Promise<PublicStart> {
+export async function startPublicRead(
+  postID: string,
+  source: PublicReadSource = 'visitor'
+): Promise<PublicStart> {
   const store = getResultStore();
-  const key = publicKey(postID);
-  const plan = planRead(await store.read<StoredPublicRun>(key), Date.now());
+  const plan = planPublicRead(await store.read<StoredPublicRun>(publicKey(postID)), Date.now());
   if (plan === 'answered') return { outcome: 'answered' };
   if (plan === 'running') return { outcome: 'started' };
-  const read = getPublicReader();
-  if (read === undefined) return { outcome: 'refused', message: hostedReaderOffMessage };
-  const day = new Date().toISOString().slice(0, 10);
-  if ((await store.claim(`visitor:${await getVisitorKey(day)}`, getVisitorDailyCap())) === false) {
-    return { outcome: 'refused', message: visitorCapMessage };
+  if (plan === 'queued') {
+    return { outcome: 'queued', place: await store.enqueue(publicQueueKey, postID) };
   }
-  if ((await store.claim(dailyBucket(day), getPublicDailyCap())) === false) {
-    return { outcome: 'refused', message: dailyCapMessage };
+  if (getPublicReader() === undefined) {
+    return { outcome: 'refused', message: hostedReaderOffMessage };
   }
-  const startedAt = new Date().toISOString();
-  const running: { post: PostCard | null; isFinished: boolean } = { post: null, isFinished: false };
-  await store.write<StoredPublicRun>(key, {
-    status: 'running',
-    startedAt,
-    post: null,
-    progress: null
-  });
-  // A progress write still waiting must never land on top of the finished answer.
-  const writeProgress = throttleLatest((progress: ReadProgress) => {
-    if (running.isFinished === true) return;
-    void store.write<StoredPublicRun>(key, {
-      status: 'running',
-      startedAt,
-      post: running.post,
-      progress
-    });
-  }, progressGapMilliseconds);
-  after(async () => {
-    try {
-      const analysis = await read(postID, {
-        onProgress: writeProgress,
-        onPost: (post) => {
-          running.post = post;
-        }
-      });
-      running.isFinished = true;
-      console.info(
-        `Read ${postID} publicly: ${analysis.counts.people} people, ${analysis.breakdown.couldBuy} could buy, ${analysis.creditsUsed} credits.`
-      );
-      await store.write<PostAnalysis>(publicPeopleKey(postID), analysis);
-      // The public record is counts and paraphrases only: a public page never names anyone.
-      await store.write<StoredPublicRun>(key, { status: 'done', result: toSummary(analysis) });
-      await store.prepend(publicIndexKey, postID, publicConfig.indexCap);
-    } catch (error) {
-      running.isFinished = true;
-      await store.write<StoredPublicRun>(key, {
-        status: 'failed',
-        reason: error instanceof PostNotReadableError ? 'notReadable' : 'failed',
-        message: describeRunError(error),
-        failedAt: new Date().toISOString()
-      });
+  if (source === 'visitor') {
+    const day = getUTCDay(Date.now());
+    const visitor = `visitor:${await getVisitorKey(day)}`;
+    if ((await store.claim(visitor, getVisitorDailyCap())) === false) {
+      return { outcome: 'refused', message: visitorCapMessage };
     }
-  });
-  return { outcome: 'started' };
+  }
+  await joinPublicQueue(postID);
+  await drainPublicQueue();
+  const place = await getPublicQueuePlace(postID);
+  return place !== null ? { outcome: 'queued', place } : { outcome: 'started' };
 }

@@ -1,7 +1,7 @@
 import { Button } from '@cargo-ai/ui/primitives/button';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { formatCount } from '@/lib/format';
+import { formatCount, formatOrdinal } from '@/lib/format';
 import { homePath } from '@/lib/routes';
 import type { PostSummary } from '@/types';
 import { CheckAgainButton } from './CheckAgainButton';
@@ -81,6 +81,40 @@ export const NoBuyersState = ({
     </StateCard>
   );
 };
+
+export const queuedMessage = 'It starts on its own; keep this tab open or come back to this link.';
+
+export const budgetSpentMessage =
+  'Today’s free checks are spent; yours is saved and starts after midnight UTC. Sign in to check it now in your own workspace.';
+
+/**
+ * The post waits for a free slot, or for tomorrow's budget: its place in line, and the way to
+ * check it now in the visitor's own workspace.
+ */
+export const QueuedState = ({
+  place,
+  isBudgetSpent,
+  unlockHref
+}: {
+  place: number;
+  isBudgetSpent: boolean;
+  unlockHref: string;
+}) => (
+  <StateCard
+    title={
+      <>
+        You are <span className="tabular-nums">{formatOrdinal(place)}</span>
+      </>
+    }
+    accent="in line."
+    isAboutBuyers={false}
+    text={isBudgetSpent === true ? budgetSpentMessage : queuedMessage}
+  >
+    <Button asChild variant={isBudgetSpent === true ? 'default' : 'outline'} size="lg">
+      <Link href={unlockHref}>Check it in your own workspace</Link>
+    </Button>
+  </StateCard>
+);
 
 /** X would not give the post, or the read failed: nothing was spent, try again or another. */
 export const NotReadState = ({ postID, message }: { postID: string; message: string }) => (

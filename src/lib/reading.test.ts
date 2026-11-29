@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeFeedItem, getReadingSteps, planRead } from './reading';
+import { describeFeedItem, getReadingSteps, planPublicRead, planRead } from './reading';
 import { buildPerson } from './testFixtures';
 
 describe('a read in progress', () => {
@@ -13,6 +13,14 @@ describe('a read in progress', () => {
     expect(planRead({ status: 'failed', reason: 'failed', message: '', failedAt: '' }, now)).toBe(
       'start'
     );
+  });
+
+  it('leaves a public post waiting in line where it is', () => {
+    const now = Date.parse('2026-11-28T12:00:00.000Z');
+    expect(planPublicRead({ status: 'queued', queuedAt: '2026-11-27T12:00:00.000Z' }, now)).toBe(
+      'queued'
+    );
+    expect(planPublicRead(null, now)).toBe('start');
   });
 
   it('marks the steps done, now and next', () => {

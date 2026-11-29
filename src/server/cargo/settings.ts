@@ -43,9 +43,20 @@ export function getHostedWorkspaceUuid(): string | undefined {
   return getOptional('CARGO_WORKSPACE_UUID');
 }
 
-/** `PUBLIC_DAILY_POST_CAP`: new posts the hosted workspace reads per UTC day. */
-export function getPublicDailyCap(): number {
-  return getCount('PUBLIC_DAILY_POST_CAP', publicConfig.dailyPostCap);
+/**
+ * `PUBLIC_DAILY_READ_BUDGET`, or its older name `PUBLIC_DAILY_POST_CAP`: new posts the hosted
+ * workspace starts reading per UTC day.
+ */
+export function getDailyReadBudget(): number {
+  return getCount(
+    'PUBLIC_DAILY_READ_BUDGET',
+    getCount('PUBLIC_DAILY_POST_CAP', publicConfig.dailyReadBudget)
+  );
+}
+
+/** `PUBLIC_CONCURRENT_READS`: public reads the hosted workspace runs at once, at least one. */
+export function getConcurrentReads(): number {
+  return Math.max(1, getCount('PUBLIC_CONCURRENT_READS', publicConfig.concurrentReads));
 }
 
 /** `PUBLIC_VISITOR_DAILY_CAP`: new posts one visitor can have read per UTC day. */

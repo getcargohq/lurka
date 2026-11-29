@@ -55,7 +55,10 @@ function createRefusingStore(message: string): ResultStore {
     remove: refuse,
     claim: refuse,
     count: refuse,
-    prepend: refuse
+    prepend: refuse,
+    enqueue: refuse,
+    startNext: refuse,
+    release: refuse
   };
 }
 

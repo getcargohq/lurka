@@ -20,7 +20,8 @@ Copy `.env.example` to `.env.local` and fill it in:
 | `AUTH_SESSION_SECRET` | `openssl rand -hex 32`. Seals the session cookie; changing it signs everyone out. |
 | `CARGO_API_TOKEN` | A token for the hosted workspace that reads posts for public answers. Never used for anyone signed in. |
 | `CARGO_WORKSPACE_UUID` | Optional: the hosted workspace, when the token reaches more than one. |
-| `PUBLIC_DAILY_POST_CAP` | New posts the hosted workspace reads per UTC day. Default 50. |
+| `PUBLIC_DAILY_READ_BUDGET` | New posts the hosted workspace starts reading per UTC day. Past it, posts wait in line for the next day. Default 600. `PUBLIC_DAILY_POST_CAP` is read when it is unset. |
+| `PUBLIC_CONCURRENT_READS` | Public reads the hosted workspace runs at once; the rest wait in line and the page shows their place. Default 6. |
 | `PUBLIC_VISITOR_DAILY_CAP` | New posts one visitor can have read per UTC day. Default 5. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Redis over the Upstash REST API, required in production. Set by Vercel when a KV (Upstash for Redis) store is added to the project. |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | The same, under the names the Upstash integration and console give. Set one pair. |

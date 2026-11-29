@@ -100,8 +100,21 @@ export const warmthConfig = {
 } as const;
 
 export const publicConfig = {
-  /** New posts the hosted workspace reads per UTC day, unless PUBLIC_DAILY_POST_CAP says. */
-  dailyPostCap: 50,
+  /**
+   * New posts the hosted workspace starts reading per UTC day, unless PUBLIC_DAILY_READ_BUDGET
+   * (or its older name PUBLIC_DAILY_POST_CAP) says. Past it, posts wait in line for the next day.
+   */
+  dailyReadBudget: 600,
+  /**
+   * Public reads the hosted workspace runs at once, unless PUBLIC_CONCURRENT_READS says. X takes
+   * 10 calls a second and a read lasts one to three minutes; the rest wait in line.
+   */
+  concurrentReads: 6,
+  /**
+   * A read that finishes this soon after its request began starts the next one in line in the
+   * same request. Later, the next status poll does it, so a chain never outlasts the request.
+   */
+  chainWithinMilliseconds: 2 * 60 * 1000,
   /** New posts one visitor can start per UTC day, unless PUBLIC_VISITOR_DAILY_CAP says. */
   visitorDailyCap: 5,
   /** Buyer rows a public answer shows, blurred. */
@@ -114,7 +127,7 @@ export const publicConfig = {
   staleRunMilliseconds: 15 * 60 * 1000,
   /**
    * Finished public reads the index keeps, newest first: the landing's recent answers and the
-   * week's leaderboard come from it. A week at the default daily cap is 350 reads.
+   * week's leaderboard come from it.
    */
   indexCap: 400,
   /** Answers the landing shows under the paste box, the featured one included. */

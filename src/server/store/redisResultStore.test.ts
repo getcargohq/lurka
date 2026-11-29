@@ -127,6 +127,69 @@ describe('the Redis result store', () => {
     expect(await store.read('public-index')).toEqual(['1']);
   });
 
+  it('puts each id in line once and says its place, even when many join at once', async () => {
+    const { upstash, store } = setUp(getJitter);
+    const ids = Array.from({ length: 10 }, (_, index) => String(index));
+    const places = await Promise.all(ids.map((id) => store.enqueue('public-queue', id)));
+
+    expect([...places].sort((left, right) => left - right)).toEqual(
+      ids.map((_, index) => index + 1)
+    );
+    expect(await store.enqueue('public-queue', '3')).toBe(places[3]);
+    expect(await store.read<string[]>('public-queue')).toHaveLength(10);
+    expect(upstash.lifetimes.size).toBe(0);
+  });
+
+  it('starts no more reads at once than the slots, and no more in a day than the budget', async () => {
+    const { upstash, store } = setUp(getJitter);
+    const lane = { queue: 'public-queue', running: 'public-running', budget: 'public:2026-12-03' };
+    const limits = { concurrency: 3, budgetCap: 4, staleBefore: 0, now: 1_764_720_000_000 };
+    for (const id of ['a', 'b', 'c', 'd', 'e']) await store.enqueue('public-queue', id);
+    const started = await Promise.all(
+      Array.from({ length: 6 }, () => store.startNext(lane, limits))
+    );
+
+    expect(started.filter((id) => id !== null)).toHaveLength(3);
+    expect(await store.read('public-queue')).toEqual(['d', 'e']);
+    expect(upstash.lifetimes.get('claims:public:2026-12-03')).toBe(claimLifetimeSeconds);
+
+    await store.release('public-running', 'a');
+    await store.release('public-running', 'b');
+    expect(await store.startNext(lane, limits)).toBe('d');
+    expect(await store.startNext(lane, limits)).toBeNull();
+    expect(await store.count('public:2026-12-03')).toBe(4);
+    expect(await store.read('public-queue')).toEqual(['e']);
+    expect(await store.read('public-running')).toEqual({ c: limits.now, d: limits.now });
+  });
+
+  it('drops a running entry past the stale line, so a dead instance never keeps its slot', async () => {
+    const { store } = setUp();
+    const lane = { queue: 'public-queue', running: 'public-running', budget: 'public:2026-12-03' };
+    await store.enqueue('public-queue', 'a');
+    await store.enqueue('public-queue', 'b');
+    await store.startNext(lane, { concurrency: 1, budgetCap: 9, staleBefore: 0, now: 1000 });
+
+    expect(
+      await store.startNext(lane, { concurrency: 1, budgetCap: 9, staleBefore: 1001, now: 2000 })
+    ).toBe('b');
+    expect(await store.read('public-running')).toEqual({ b: 2000 });
+  });
+
+  it('skips a queued id that is already running, and writes an empty line as a list', async () => {
+    const { upstash, store } = setUp();
+    const lane = { queue: 'public-queue', running: 'public-running', budget: 'public:2026-12-03' };
+    await store.enqueue('public-queue', 'a');
+    await store.startNext(lane, { concurrency: 5, budgetCap: 9, staleBefore: 0, now: 1000 });
+    await store.enqueue('public-queue', 'a');
+
+    expect(
+      await store.startNext(lane, { concurrency: 5, budgetCap: 9, staleBefore: 0, now: 2000 })
+    ).toBeNull();
+    expect(upstash.values.get('public-queue')).toBe('[]');
+    expect(await store.read('public-running')).toEqual({ a: 1000 });
+    expect(await store.count('public:2026-12-03')).toBe(1);
+  });
+
   it('sends the bearer token and fails on a refused one', async () => {
     const upstash = createFakeUpstash({ token });
     const store = createRedisResultStore({
