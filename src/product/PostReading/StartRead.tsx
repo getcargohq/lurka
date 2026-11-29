@@ -6,7 +6,7 @@ import { checkPost } from '@/server/actions/posts';
 
 /**
  * A shared link to a post nobody has checked yet starts its read on the first visit, so the
- * link works on its own. A refusal (the daily cap) is said in place of the reading screen.
+ * link works on its own. A refusal (the visitor's daily cap) is said in place of the reading screen.
  */
 export const StartRead = ({ postID }: { postID: string }) => {
   const router = useRouter();

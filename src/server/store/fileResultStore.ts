@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
+import { addToQueue, parseQueue, parseRunning, removeRunning, takeNext } from './queueLane';
 import type { ResultStore } from './resultStore.types';
 
 export function getCacheFolder(): string {
@@ -38,7 +39,15 @@ export function createFileResultStore(folder: string = getCacheFolder()): Result
   const queues = {
     fileWrites: Promise.resolve(),
     claims: Promise.resolve(true),
-    lists: Promise.resolve()
+    lists: Promise.resolve(),
+    queues: Promise.resolve<unknown>(null)
+  };
+
+  // One queue change at a time, so two requests never take the same slot or place.
+  const changeQueue = <Result>(change: () => Promise<Result>): Promise<Result> => {
+    const next = queues.queues.then(change);
+    queues.queues = next.catch(() => null);
+    return next;
   };
 
   const writeValue = (key: string, value: unknown): Promise<void> => {
@@ -96,6 +105,31 @@ export function createFileResultStore(folder: string = getCacheFolder()): Result
         await writeValue(key, [id, ...list.filter((entry) => entry !== id)].slice(0, cap));
       });
       return queues.lists;
-    }
+    },
+    enqueue: (key, id) =>
+      changeQueue(async () => {
+        const added = addToQueue(parseQueue(await getValue(key)), id);
+        await writeValue(key, added.queue);
+        return added.place;
+      }),
+    startNext: (lane, limits) =>
+      changeQueue(async () => {
+        const next = takeNext(
+          {
+            queue: parseQueue(await getValue(lane.queue)),
+            running: parseRunning(await getValue(lane.running)),
+            used: await countUses(lane.budget)
+          },
+          limits
+        );
+        await writeValue(lane.queue, next.queue);
+        await writeValue(lane.running, next.running);
+        if (next.startedID !== null) await writeValue(`claims:${lane.budget}`, next.used);
+        return next.startedID;
+      }),
+    release: (key, id) =>
+      changeQueue(async () => {
+        await writeValue(key, removeRunning(parseRunning(await getValue(key)), id));
+      })
   };
 }

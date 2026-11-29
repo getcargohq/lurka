@@ -3,7 +3,7 @@ import { normalizeError } from '@/lib/errors';
 import { getBotSettings } from '@/server/bot/botSettings';
 import { runBotTick } from '@/server/bot/tick';
 import { createXBotClient } from '@/server/bot/xClient';
-import { getPublicResult, startPublicRead } from '@/server/data/publicResults';
+import { pollPublicResult, startPublicRead } from '@/server/data/publicResults';
 import { getShareURL } from '@/server/publicLinks';
 import { getResultStore } from '@/server/store/resultStore';
 
@@ -37,7 +37,8 @@ export async function GET(request: Request) {
       account: settings.account,
       limits: settings.limits,
       startRead: (postID) => startPublicRead(postID, 'bot'),
-      getResult: getPublicResult,
+      // Polling moves the line: a read the bot queued starts without anyone on its page.
+      getResult: pollPublicResult,
       getAnswerURL: getShareURL,
       now: Date.now()
     });

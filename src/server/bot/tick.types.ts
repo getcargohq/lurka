@@ -7,7 +7,9 @@ export type BotTickDependencies = {
   store: ResultStore;
   account: BotAccount;
   limits: BotLimits;
-  startRead: (postID: string) => Promise<{ outcome: 'started' | 'answered' | 'refused' }>;
+  startRead: (
+    postID: string
+  ) => Promise<{ outcome: 'started' | 'answered' | 'queued' | 'refused' }>;
   getResult: (postID: string) => Promise<PublicResult>;
   getAnswerURL: (postID: string) => string;
   now: number;

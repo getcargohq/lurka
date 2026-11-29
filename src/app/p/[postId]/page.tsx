@@ -3,9 +3,9 @@ import { formatCount } from '@/lib/format';
 import { buildAppPostPath, buildResultPath, chooseSignInPath } from '@/lib/routes';
 import { AutoRefresh } from '@/product/AutoRefresh';
 import { PostReading, StartRead } from '@/product/PostReading';
-import { NoBuyersState, NotReadState, PublicAnswer } from '@/product/PublicAnswer';
+import { NoBuyersState, NotReadState, PublicAnswer, QueuedState } from '@/product/PublicAnswer';
 import { PublicFrame } from '@/product/PublicFrame';
-import { getPublicResult } from '@/server/data/publicResults';
+import { getPublicResult, pollPublicResult } from '@/server/data/publicResults';
 import { getViewer } from '@/server/data/viewer';
 import { isTestFixtures } from '@/server/fixturesMode';
 import { getFrameAccount } from '@/server/frameAccount';
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: ResultRouteProps): Promise<Me
 export default async function ResultRoute({ params }: ResultRouteProps) {
   const { postId } = await params;
   const [result, account, viewer] = await Promise.all([
-    getPublicResult(postId),
+    pollPublicResult(postId),
     getFrameAccount(buildResultPath(postId)),
     getViewer()
   ]);
@@ -66,6 +66,18 @@ export default async function ResultRoute({ params }: ResultRouteProps) {
     return (
       <PublicFrame account={account} footer="note">
         <NotReadState postID={postId} message={result.message} />
+      </PublicFrame>
+    );
+  }
+  if (result.outcome === 'queued') {
+    return (
+      <PublicFrame account={account} footer="note">
+        <AutoRefresh everyMilliseconds={1500} />
+        <QueuedState
+          place={result.place}
+          isBudgetSpent={result.isBudgetSpent}
+          unlockHref={unlockHref}
+        />
       </PublicFrame>
     );
   }

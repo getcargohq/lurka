@@ -71,8 +71,12 @@ function createReads(store: ResultStore) {
       });
       return { outcome: 'started' as const };
     },
-    getResult: async (postID: string) =>
-      toPublicResult(await store.read<StoredPublicRun>(`public:${postID}`)),
+    getResult: async (postID: string) => {
+      const stored = await store.read<StoredPublicRun>(`public:${postID}`);
+      return stored !== null && stored.status === 'queued'
+        ? { outcome: 'queued' as const, place: 1, isBudgetSpent: false }
+        : toPublicResult(stored);
+    },
     finish: (postID: string, couldBuy: number, engaged: number) =>
       store.write<StoredPublicRun>(`public:${postID}`, {
         status: 'done',

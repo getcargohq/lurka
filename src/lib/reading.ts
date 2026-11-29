@@ -1,6 +1,7 @@
 import type {
   FeedItem,
   JudgedPerson,
+  PostSummary,
   PublicResult,
   ReadProgress,
   StoredPublicRun,
@@ -104,7 +105,17 @@ export function planRead(
   return isStale === true ? 'start' : 'running';
 }
 
-export function toPublicResult(run: StoredPublicRun | null): PublicResult {
+/** As `planRead`, for a public read, which may also be waiting in line. */
+export function planPublicRead(
+  existing: StoredPublicRun | null,
+  now: number
+): 'answered' | 'running' | 'queued' | 'start' {
+  if (existing !== null && existing.status === 'queued') return 'queued';
+  return planRead(existing, now);
+}
+
+/** The answer of a public read that is not waiting in line; the line is read from the queue. */
+export function toPublicResult(run: StoredRun<PostSummary> | null): PublicResult {
   if (run === null) return { outcome: 'notRead' };
   if (run.status === 'running') {
     return { outcome: 'running', startedAt: run.startedAt, post: run.post, progress: run.progress };

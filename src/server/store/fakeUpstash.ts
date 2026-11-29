@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { claimScript, prependScript } from './redisResultStore';
+import { addToQueue, parseQueue, parseRunning, removeRunning, takeNext } from './queueLane';
+import {
+  claimScript,
+  enqueueScript,
+  prependScript,
+  releaseScript,
+  startNextScript
+} from './redisResultStore';
 
 type FakeUpstashOptions = {
   token: string;
@@ -12,7 +19,7 @@ type FakeAnswer = { status: number; body: unknown };
 /**
  * An in-memory stand-in for the Upstash REST API, for tests: one JSON command array per POST,
  * answered `{ result }` or `{ error }`. Each command runs whole before the next, as Redis runs
- * them, and the two Lua scripts the store sends run as their JavaScript equivalents.
+ * them, and the Lua scripts the store sends run as their JavaScript equivalents.
  */
 export function createFakeUpstash(options: FakeUpstashOptions) {
   const values = new Map<string, string>();
@@ -49,6 +56,50 @@ export function createFakeUpstash(options: FakeUpstashOptions) {
     return kept.length;
   };
 
+  const getJson = (key: string): unknown => {
+    const stored = values.get(key);
+    return stored !== undefined ? parseJson(stored) : null;
+  };
+
+  const setJson = (key: string, value: unknown) => {
+    values.set(key, JSON.stringify(value));
+    lifetimes.delete(key);
+  };
+
+  const runEnqueue = (key: string, id: string): number => {
+    const added = addToQueue(parseQueue(getJson(key)), id);
+    setJson(key, added.queue);
+    return added.place;
+  };
+
+  const runStartNext = (keys: string[], limits: number[]): string | null => {
+    const [queueKey, runningKey, budgetKey] = keys;
+    const [concurrency, budgetCap, staleBefore, now, lifetime] = limits;
+    const stored = values.get(budgetKey);
+    const next = takeNext(
+      {
+        queue: parseQueue(getJson(queueKey)),
+        running: parseRunning(getJson(runningKey)),
+        used: stored !== undefined ? Number(stored) : 0
+      },
+      { concurrency, budgetCap, staleBefore, now }
+    );
+    setJson(queueKey, next.queue);
+    setJson(runningKey, next.running);
+    if (next.startedID !== null) {
+      values.set(budgetKey, String(next.used));
+      if (lifetimes.has(budgetKey) === false) lifetimes.set(budgetKey, lifetime);
+    }
+    return next.startedID;
+  };
+
+  const runRelease = (key: string, id: string): number => {
+    const running = parseRunning(getJson(key));
+    if (id in running === false) return 0;
+    setJson(key, removeRunning(running, id));
+    return 1;
+  };
+
   const run = (command: string[]): FakeAnswer => {
     const [name, ...args] = command;
     if (name === 'GET') {
@@ -73,6 +124,18 @@ export function createFakeUpstash(options: FakeUpstashOptions) {
     }
     if (name === 'EVAL' && args[0] === prependScript && args[1] === '1') {
       return { status: 200, body: { result: runPrepend(args[2], args[3], Number(args[4])) } };
+    }
+    if (name === 'EVAL' && args[0] === enqueueScript && args[1] === '1') {
+      return { status: 200, body: { result: runEnqueue(args[2], args[3]) } };
+    }
+    if (name === 'EVAL' && args[0] === startNextScript && args[1] === '3') {
+      return {
+        status: 200,
+        body: { result: runStartNext(args.slice(2, 5), args.slice(5).map(Number)) }
+      };
+    }
+    if (name === 'EVAL' && args[0] === releaseScript && args[1] === '1') {
+      return { status: 200, body: { result: runRelease(args[2], args[3]) } };
     }
     return { status: 400, body: { error: `ERR unknown command or script '${name}'` } };
   };

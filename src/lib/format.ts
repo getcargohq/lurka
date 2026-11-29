@@ -54,6 +54,15 @@ export function formatPercent(share: number): string {
   return `${Math.round(share * 100)}%`;
 }
 
+/** `1st`, `2nd`, `3rd`, `4th`, `11th`, `22nd`: a place in line. */
+export function formatOrdinal(place: number): string {
+  const lastTwo = place % 100;
+  if (lastTwo >= 11 && lastTwo <= 13) return `${formatCount(place)}th`;
+  const suffixes: Record<number, string> = { 1: 'st', 2: 'nd', 3: 'rd' };
+  const suffix = suffixes[place % 10];
+  return `${formatCount(place)}${suffix !== undefined ? suffix : 'th'}`;
+}
+
 export function pluralize(count: number, singular: string, plural: string): string {
   return `${formatCount(count)} ${count === 1 ? singular : plural}`;
 }

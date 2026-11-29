@@ -1,0 +1,81 @@
+import 'server-only';
+import { peopleConfig, publicConfig } from '../../lib/lurkaConfig';
+import { toSummary } from '../../lib/summary';
+import { throttleLatest } from '../../lib/throttle';
+import type { PostAnalysis, PostCard, ReadProgress, StoredPublicRun } from '../../types';
+import { buildHostedApi } from '../cargo/hosted';
+import { isTestFixtures } from '../fixturesMode';
+import { PostNotReadableError } from '../pipeline/pipeline.types';
+import { runPipeline } from '../pipeline/runInWorkspace';
+import { getResultStore } from '../store/resultStore';
+import { getPublicFixture, runFixtureRead } from './fixtures';
+import { publicIndexKey, publicKey, publicPeopleKey } from './publicKeys';
+import type { PublicReader } from './publicReader.types';
+import { describeRunError } from './runState';
+
+/** How often a running read writes its progress. */
+const progressGapMilliseconds = 1000;
+
+/** Who reads a post for a public answer: the hosted workspace, the test fixtures, or nobody. */
+export function getPublicReader(): PublicReader | undefined {
+  if (isTestFixtures() === true) {
+    return (postID, hooks) => runFixtureRead(getPublicFixture(postID), hooks);
+  }
+  const api = buildHostedApi();
+  if (api === undefined) return undefined;
+  return (postID, hooks) =>
+    runPipeline(api, postID, {
+      sellsTo: null,
+      shouldParaphrase: true,
+      sortCap: peopleConfig.publicSortCap,
+      ...hooks
+    });
+}
+
+/**
+ * Reads a post whose `running` record started at `startedAt`, and writes its progress, then
+ * its answer or why it failed.
+ */
+export async function runPublicRead(
+  read: PublicReader,
+  postID: string,
+  startedAt: string
+): Promise<void> {
+  const store = getResultStore();
+  const key = publicKey(postID);
+  const running: { post: PostCard | null; isFinished: boolean } = { post: null, isFinished: false };
+  // A progress write still waiting must never land on top of the finished answer.
+  const writeProgress = throttleLatest((progress: ReadProgress) => {
+    if (running.isFinished === true) return;
+    void store.write<StoredPublicRun>(key, {
+      status: 'running',
+      startedAt,
+      post: running.post,
+      progress
+    });
+  }, progressGapMilliseconds);
+  try {
+    const analysis = await read(postID, {
+      onProgress: writeProgress,
+      onPost: (post) => {
+        running.post = post;
+      }
+    });
+    running.isFinished = true;
+    console.info(
+      `Read ${postID} publicly: ${analysis.counts.people} people, ${analysis.breakdown.couldBuy} could buy, ${analysis.creditsUsed} credits.`
+    );
+    await store.write<PostAnalysis>(publicPeopleKey(postID), analysis);
+    // The public record is counts and paraphrases only: a public page never names anyone.
+    await store.write<StoredPublicRun>(key, { status: 'done', result: toSummary(analysis) });
+    await store.prepend(publicIndexKey, postID, publicConfig.indexCap);
+  } catch (error) {
+    running.isFinished = true;
+    await store.write<StoredPublicRun>(key, {
+      status: 'failed',
+      reason: error instanceof PostNotReadableError ? 'notReadable' : 'failed',
+      message: describeRunError(error),
+      failedAt: new Date().toISOString()
+    });
+  }
+}

@@ -15,4 +15,33 @@ export type ResultStore = {
    * keeps the newest `cap`. The list is read back with `read<string[]>(key)`.
    */
   prepend: (key: string, id: string, cap: number) => Promise<void>;
+  /**
+   * Puts `id` last in the JSON list at `key` unless it is there already, and says its place
+   * from 1. The list is read back with `read<string[]>(key)`.
+   */
+  enqueue: (key: string, id: string) => Promise<number>;
+  /**
+   * Moves the head of `lane.queue` into the JSON map of running ids at `lane.running` when a
+   * slot and the budget allow, and says which id it started, or null. Entries of the map that
+   * started before `limits.staleBefore` are dropped first, so a dead instance never keeps a
+   * slot; ids already running are skipped. A start counts one use of the claim bucket
+   * `lane.budget`, which must have counted fewer than `limits.budgetCap`.
+   */
+  startNext: (lane: QueueLane, limits: QueueLimits) => Promise<string | null>;
+  /** Takes `id` out of the JSON map of running ids at `key`, freeing its slot. */
+  release: (key: string, id: string) => Promise<void>;
+};
+
+/** The keys one queue works with. `budget` is a claim bucket, as `claim` takes it. */
+export type QueueLane = { queue: string; running: string; budget: string };
+
+/** What `startNext` reads and writes: the waiting ids, the running ones with their start times. */
+export type QueueState = { queue: string[]; running: Record<string, number>; used: number };
+
+/** Times are epoch milliseconds. */
+export type QueueLimits = {
+  concurrency: number;
+  budgetCap: number;
+  staleBefore: number;
+  now: number;
 };
