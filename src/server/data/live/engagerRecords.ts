@@ -177,7 +177,7 @@ export function parseEngagerRow(row: unknown): JudgedPerson {
   };
 }
 
-export function quoteText(text: string): string {
+function quoteText(text: string): string {
   return `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 }
 

@@ -156,7 +156,7 @@ const PersonRow = ({ person, postID, isSelected, onOpen, now }: PersonRowProps) 
 };
 
 /** A work email when one was found, else a DM on X, the main way to reach someone. */
-export const ReachThem = ({ person }: { person: BoardPerson }) => {
+const ReachThem = ({ person }: { person: BoardPerson }) => {
   if (person.emailStatus === 'found') {
     return (
       <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-xs text-secondary-foreground">

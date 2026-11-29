@@ -14,7 +14,7 @@ type CreditCounts = {
  * Cargo's credits left: the plan's credits plus the bought ones, minus what the plan used,
  * summed in hundredths so float rounding never shows 4.92999. Never below zero.
  */
-export function countCreditsLeft(subscription: CreditCounts): number {
+function countCreditsLeft(subscription: CreditCounts): number {
   const hundredths =
     Math.round(subscription.subscriptionAvailableCreditsCount * 100) +
     Math.round(subscription.additionalAvailableCreditsCount * 100) -

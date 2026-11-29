@@ -98,7 +98,7 @@ async function runAndPassOn(
   }
 }
 
-export const diedTwiceMessage =
+const diedTwiceMessage =
   'This post was too big to read here. Sign in with Cargo to check it in your own workspace.';
 
 /**

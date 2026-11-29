@@ -2,7 +2,7 @@ import type { EngagementKind } from '../types';
 import { warmthConfig } from './lurkaConfig';
 
 /** One engagement as warmth counts it: what it was, when, and whether it showed interest. */
-export type WarmthEngagement = {
+type WarmthEngagement = {
   kind: EngagementKind;
   at: string;
   hasInterest: boolean;

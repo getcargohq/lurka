@@ -6,10 +6,7 @@ import type { CheckEngine, JudgedPerson, PostAnalysis } from '../types';
  * but only those named: each lookup costs credits, so the command looks up a few at a time.
  * People found before keep their email.
  */
-export function markWarmestForEmails(
-  people: JudgedPerson[],
-  warmestHandles: string[]
-): JudgedPerson[] {
+function markWarmestForEmails(people: JudgedPerson[], warmestHandles: string[]): JudgedPerson[] {
   const marked = markEmailLookups(people);
   return people.map((person, index) => {
     const markedPerson = marked[index];

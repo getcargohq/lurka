@@ -5,7 +5,7 @@ import type { ReadProgress } from '../types';
 const progressGapMilliseconds = 3000;
 
 /** One line about where a read is, for stderr while the user waits. */
-export function describeProgress(progress: ReadProgress): string {
+function describeProgress(progress: ReadProgress): string {
   if (progress.stage === 'collecting') return 'Reading the post and everyone who engaged.';
   if (progress.stage === 'sorting') {
     return `Sorted ${formatCount(progress.sortedCount)} of ${formatCount(progress.peopleCount)} people, ${formatCount(progress.buyerCount)} could buy so far.`;

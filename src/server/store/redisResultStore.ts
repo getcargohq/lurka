@@ -7,7 +7,7 @@ export type RedisConnection = {
   token: string;
 };
 
-export type RedisStoreOptions = RedisConnection & {
+type RedisStoreOptions = RedisConnection & {
   fetch?: typeof fetch;
   timeoutMilliseconds?: number;
 };

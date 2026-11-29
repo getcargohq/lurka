@@ -10,7 +10,7 @@ export const fixtureSignedInCookie = 'lurka-test-signed-in';
  * Who is looking: signed out, signed in but with no workspace ready yet, or ready. On test fixtures
  * data "signing in" is a cookie, so the unlocked list can be seen without Cargo.
  */
-export type Viewer =
+type Viewer =
   | { outcome: 'signedOut'; isFixtures: boolean }
   | { outcome: 'needsWorkspace'; firstName: string }
   | { outcome: 'ready'; firstName: string; isFixtures: boolean };

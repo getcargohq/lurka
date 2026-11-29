@@ -9,7 +9,7 @@ const apiURL = 'https://api.x.com/2';
 const timeoutMilliseconds = 10_000;
 
 /** X's mentions page, read into the fields the bot's rules need. */
-export function parseMentionsPage(json: unknown): MentionsPage {
+function parseMentionsPage(json: unknown): MentionsPage {
   const body = xMentionsBody.parse(json);
   const users = new Map(body.includes.users.map((user) => [user.id, user]));
   const tweets = new Map(body.includes.tweets.map((tweet) => [tweet.id, tweet]));

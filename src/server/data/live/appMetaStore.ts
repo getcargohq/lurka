@@ -10,7 +10,7 @@ import { getCacheFolder } from '../../store/fileResultStore';
  * it as the OAuth app's meta, which only an OAuth sign-in may use, so local sign-in keeps it in
  * a file of the cache folder instead: its token reaches one workspace.
  */
-export type AppMetaStore = {
+type AppMetaStore = {
   get: (key: string) => Promise<unknown>;
   set: (key: string, value: unknown) => Promise<void>;
 };

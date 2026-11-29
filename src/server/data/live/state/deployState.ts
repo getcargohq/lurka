@@ -1,7 +1,6 @@
 import 'server-only';
 import type { Api } from '@cargo-ai/api';
 import type { DeployOutcome } from '../../../../lib/stateDeploy';
-import { engagerModelSlug } from '../engagerColumns';
 import { runDeploy } from './runDeploy';
 import { ensureState, getStateRecord, writeStateRecord } from './stateRecord';
 
@@ -27,13 +26,6 @@ export async function isStateCurrent(session: StateSession): Promise<boolean> {
 export async function isStateDeployed(api: Api): Promise<boolean> {
   const record = await getStateRecord(api);
   return record !== null && record.version !== '';
-}
-
-/** Whether pages must wait for an update: the model they write is not deployed yet. */
-export async function isStateMissingModels(session: StateSession): Promise<boolean> {
-  if ((await isStateCurrent(session)) === true) return false;
-  const { models } = await session.api.storage.model.all();
-  return models.some((model) => model.slug === engagerModelSlug) === false;
 }
 
 /** Deploys under way, by workspace: pages opened together share one. */

@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { actionConfig } from '../../lib/lurkaConfig';
 import type { ActionRunner } from './pipeline.types';
 
-export const missingXConnectorMessage =
+const missingXConnectorMessage =
   'This workspace has no X connector yet. Connect X in Cargo, then check the post again.';
 
 /** Integrations that cannot run without a connector of the workspace's own. */

@@ -48,7 +48,7 @@ export const feedLabels: Record<FeedItem['verdict'], string> = {
   other: 'Not a fit'
 };
 
-export type ReadingStep = {
+type ReadingStep = {
   label: string;
   state: 'done' | 'now' | 'next';
   note: string;

@@ -43,7 +43,7 @@ export async function getReadPosts(api: Api): Promise<ReadPost[]> {
 }
 
 /** Puts a post first in the list, replacing an earlier read of the same post. */
-export function addReadPost(posts: ReadPost[], added: ReadPost): ReadPost[] {
+function addReadPost(posts: ReadPost[], added: ReadPost): ReadPost[] {
   return [added, ...posts.filter((entry) => entry.post.postID !== added.post.postID)].slice(
     0,
     postsLimit

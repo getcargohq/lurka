@@ -1,6 +1,6 @@
 export const homePath = '/';
 
-export const onboardingPath = '/app/onboarding';
+const onboardingPath = '/app/onboarding';
 
 export const leaderboardPath = '/leaderboard';
 

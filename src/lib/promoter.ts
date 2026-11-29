@@ -21,7 +21,7 @@ type PromoterCandidate = {
 };
 
 /** What the check knows from someone's recent posts before Jev reads them. */
-export type RecentActivity = {
+type RecentActivity = {
   originals: XWrittenPost[];
   reposts: XWrittenPost[];
   launchesBoostedThisWeek: number;

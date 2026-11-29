@@ -4,7 +4,7 @@ import { genericICP } from './jev';
 import { sellsToLimit } from './validators';
 
 /** The model the inference runs on, through the `openAi.instruct` connector action. */
-export const sellsToModel = 'gpt-5-mini';
+const sellsToModel = 'gpt-5-mini';
 
 const systemPrompt = [
   'You read an X post and the profile of the account that posted it, and say in one short line who that company sells to.',
@@ -14,7 +14,7 @@ const systemPrompt = [
   'Return JSON with a single "sellsTo" field.'
 ].join(' ');
 
-export const sellsToSchema = {
+const sellsToSchema = {
   type: 'object',
   properties: { sellsTo: { type: 'string' } },
   required: ['sellsTo'],

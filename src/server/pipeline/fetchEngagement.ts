@@ -9,7 +9,7 @@ import {
 import type { PostEngagement, XPost } from '../../types';
 import { type PipelineDependencies, PostNotReadableError } from './pipeline.types';
 
-export const postNotReadableMessage =
+const postNotReadableMessage =
   'X did not return that post. Deleted, private and protected posts cannot be read.';
 
 /**

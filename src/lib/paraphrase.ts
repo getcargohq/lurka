@@ -3,7 +3,7 @@ import type { EngagementKind, JudgedPerson, Role } from '../types';
 import { getRoleGroupLabel } from './roles';
 
 /** The model paraphrases run on, through the `openAi.instruct` connector action. */
-export const paraphraseModel = 'gpt-5-mini';
+const paraphraseModel = 'gpt-5-mini';
 
 const systemPrompt = [
   'You summarise what people wrote under a post on X, for a public page that must not identify them.',

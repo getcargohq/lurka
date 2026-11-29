@@ -8,7 +8,7 @@ import { AccountCard } from './AccountCard';
 import { SellsToCard } from './SellsToCard';
 import { WorkspaceCard } from './WorkspaceCard';
 
-export type SettingsTab = 'you' | 'workspace';
+type SettingsTab = 'you' | 'workspace';
 
 /**
  * Settings, split by whose they are, laid out as in Olna: You (the Cargo account you signed

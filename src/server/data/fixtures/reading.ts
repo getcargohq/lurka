@@ -2,7 +2,7 @@ import type { FeedItem, PostAnalysis, PostCard, ReadProgress } from '../../../ty
 import { PostNotReadableError } from '../../pipeline/pipeline.types';
 
 /** How long a fixture read takes: long enough for the suite to see every step. */
-export const fixtureReadMilliseconds = 6_000;
+const fixtureReadMilliseconds = 6_000;
 
 const progressGapMilliseconds = 250;
 

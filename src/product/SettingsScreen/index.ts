@@ -1,1 +1,1 @@
-export { SettingsScreen, type SettingsTab } from './SettingsScreen';
+export { SettingsScreen } from './SettingsScreen';

@@ -1,10 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import {
-  isStateDeployed,
-  isStateMissingModels,
-  type StateSession
-} from '../data/live/state/deployState';
+import { isStateDeployed, type StateSession } from '../data/live/state/deployState';
 import { isTestFixtures } from '../fixturesMode';
 import { getCargoAccessToken } from './auth';
 import { buildCargoApi } from './client';
@@ -52,11 +48,4 @@ export const isWorkspaceSetUp = cache(async (): Promise<boolean> => {
   if (current.outcome === 'fixtures') return true;
   if (current.outcome !== 'picked') return false;
   return isStateDeployed(current.session.api);
-});
-
-/** Whether pages must wait for the workspace to update before they can read it. */
-export const isWorkspaceUpdating = cache(async (): Promise<boolean> => {
-  const current = await getCurrent();
-  if (current.outcome !== 'picked') return false;
-  return isStateMissingModels(current.session);
 });

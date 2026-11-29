@@ -61,7 +61,7 @@ const cookieAttributes = 'Path=/; HttpOnly; SameSite=Lax';
  * Whether the request was made to this machine: Next.js builds the request URL from the
  * server's own address, so the Host and X-Forwarded-Host a tunnel would send are checked too.
  */
-export function isLocalRequest(requestURL: string, headers: Headers): boolean {
+function isLocalRequest(requestURL: string, headers: Headers): boolean {
   const hosts = [headers.get('host'), headers.get('x-forwarded-host')].filter(
     (host): host is string => host !== null
   );

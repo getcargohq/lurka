@@ -186,7 +186,7 @@ const Figure = ({
 
 /** What "Share the number" posts on X above the link: the number first, then the invitation. */
 /** One click with Cargo, said as plainly as the button. */
-export const SignInNote = () => (
+const SignInNote = () => (
   <span className="inline-flex flex-wrap items-center justify-center gap-1 text-xs text-muted-foreground">
     One click with your
     <span className="inline-flex items-center gap-1 font-semibold text-foreground">
