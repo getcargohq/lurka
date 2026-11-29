@@ -214,3 +214,59 @@ export const botConfig = {
   /** X's limit for a post. */
   replyLimit: 280
 } as const;
+
+export const autopostConfig = {
+  /**
+   * Launches read per UTC day, unless LURKA_AUTOPOST_DAILY_READS says. Each public read costs
+   * about 11 to 25 hosted credits, so the default spends at most about 125 a day. Counted apart
+   * from the visitor cap; the reads still join the public line and its daily budget.
+   */
+  dailyReads: 5,
+  /** Quote posts per UTC day, unless LURKA_AUTOPOST_DAILY_POSTS says. */
+  dailyPosts: 3,
+  /** The UTC hour from which the day's search runs, unless LURKA_AUTOPOST_DISCOVER_HOUR says. */
+  discoverHourUTC: 14,
+  /** The UTC hour from which the day's quote posts go out, unless LURKA_AUTOPOST_POST_HOUR says. */
+  postHourUTC: 16,
+  /** The UTC hour of the optional digest, unless LURKA_AUTOPOST_DIGEST_HOUR says. */
+  digestHourUTC: 9,
+  /** Launches posted between these ages, so their engagement has settled but is still news. */
+  minAgeHours: 24,
+  maxAgeHours: 48,
+  /** What recent search looks for: launch phrases, in English, never a repost or a reply. */
+  searchPhrases: [
+    'launching today',
+    'we just launched',
+    'just launched',
+    'is live',
+    'now live',
+    'Product Hunt'
+  ],
+  /** Results per search page (X allows 10 to 100), and pages per day at most. */
+  searchPageSize: 100,
+  searchPages: 2,
+  /** How replies, reposts and quotes weigh in a launch's rank: people who wrote something count more. */
+  weights: { reply: 2, repost: 1, quote: 3 },
+  /** A launch needs this weighted score, and at least this many replies, to be read. */
+  minScore: 40,
+  minReplies: 5,
+  /** Authors with fewer followers, or younger accounts, are skipped. */
+  minFollowers: 500,
+  minAccountAgeDays: 90,
+  /** More cashtags, hashtags or mentions than this reads as a shill or a giveaway. */
+  maxHashtags: 4,
+  maxMentions: 4,
+  /** A handle or bio that says it is a bot. */
+  botHandlePattern: /^bot|_bot|bot\d*$/i,
+  botBioPattern: /\b(a bot|bot account|automated account|auto-?posts?|automated posts?)\b/i,
+  giveawayPattern:
+    /\b(giveaway|give away|airdrop|whitelist|tag \d+ friends|follow (and|&|\+) (rt|retweet|repost)|rt to win|to enter)\b/i,
+  cryptoPattern:
+    /\b(crypto|web3|nft|memecoin|meme coin|presale|pre-sale|token sale|tge|solana|ethereum|bitcoin|defi|degen)\b|pump\.fun/i,
+  /** A launch waits this long for its read before it is dropped. */
+  pendingLifetimeMilliseconds: 30 * 60 * 60 * 1000,
+  /** Reads the digest lists at most. */
+  digestSize: 3,
+  /** X's limit for a post. */
+  postLimit: 280
+} as const;

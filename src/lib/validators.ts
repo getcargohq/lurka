@@ -84,6 +84,55 @@ export const zodPendingReplies = z
   )
   .catch([]);
 
+const zodXSearchCount = z.number().nonnegative().catch(0);
+
+const zodXSearchPost = z.object({
+  id: z.string(),
+  text: z.string().catch(''),
+  author_id: z.string().catch(''),
+  created_at: z.string().catch(''),
+  public_metrics: z
+    .object({
+      reply_count: zodXSearchCount,
+      retweet_count: zodXSearchCount,
+      quote_count: zodXSearchCount,
+      like_count: zodXSearchCount
+    })
+    .catch({ reply_count: 0, retweet_count: 0, quote_count: 0, like_count: 0 }),
+  entities: z
+    .object({
+      cashtags: z.array(z.unknown()).catch([]),
+      hashtags: z.array(z.unknown()).catch([]),
+      mentions: z.array(z.unknown()).catch([])
+    })
+    .catch({ cashtags: [], hashtags: [], mentions: [] })
+});
+
+const zodXSearchUser = z.object({
+  id: z.string(),
+  username: z.string().catch(''),
+  description: z.string().catch(''),
+  created_at: z.string().catch(''),
+  public_metrics: z
+    .object({ followers_count: zodXSearchCount, following_count: zodXSearchCount })
+    .catch({ followers_count: 0, following_count: 0 })
+});
+
+/** `GET /2/tweets/search/recent`, with its authors expanded. */
+export const zodXSearch = z.object({
+  data: z.array(zodXSearchPost).catch([]),
+  includes: z.object({ users: z.array(zodXSearchUser).catch([]) }).catch({ users: [] }),
+  meta: z.object({ next_token: z.string().optional() }).catch({})
+});
+
+/** Autopost's picked launches waiting for their reads, as kept in the result store. */
+export const zodAutopostPending = z
+  .array(z.object({ postID: z.string(), day: z.string(), pickedAt: z.string() }))
+  .catch([]);
+
+/** Post ids autopost keeps in a list, as kept in the result store. */
+export const zodPostIDList = z.array(z.string()).catch([]);
+
 /** The newest mention the bot has read, as kept in the result store. */
 export const zodSinceID = z.string().nullable().catch(null);
 

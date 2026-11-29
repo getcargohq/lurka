@@ -2,7 +2,8 @@ import { botConfig } from '../../lib/lurkaConfig';
 import { zodXHandle } from '../../lib/validators';
 import type { BotSettings } from '../../types';
 
-const requiredNames = [
+/** Every X credential the bot account signs with, reply bot and autopost alike. */
+export const botCredentialNames = [
   'X_BOT_CONSUMER_KEY',
   'X_BOT_CONSUMER_SECRET',
   'X_BOT_ACCESS_TOKEN',
@@ -11,12 +12,12 @@ const requiredNames = [
   'X_BOT_HANDLE'
 ];
 
-function getSetting(environment: Record<string, string | undefined>, name: string): string {
+export function getSetting(environment: Record<string, string | undefined>, name: string): string {
   const value = environment[name];
   return value !== undefined ? value.trim() : '';
 }
 
-function getCount(
+export function getCount(
   environment: Record<string, string | undefined>,
   name: string,
   fallback: number
@@ -33,7 +34,7 @@ export function getBotSettings(
   environment: Record<string, string | undefined> = process.env
 ): BotSettings {
   if (getSetting(environment, 'LURKA_BOT_ENABLED') !== 'true') return { outcome: 'off' };
-  const missing = requiredNames.filter((name) => getSetting(environment, name) === '');
+  const missing = botCredentialNames.filter((name) => getSetting(environment, name) === '');
   if (missing.length > 0) return { outcome: 'missing', names: missing };
   const handle = getSetting(environment, 'X_BOT_HANDLE').replace(/^@/, '');
   if (zodXHandle.safeParse(handle).success === false) {

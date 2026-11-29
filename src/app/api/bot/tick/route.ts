@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 import { normalizeError } from '@/lib/errors';
+import { getAutopostSettings } from '@/server/autopost/autopostSettings';
+import { runAutopostTick } from '@/server/autopost/autopostTick';
+import { createAutopostXClient } from '@/server/autopost/autopostXClient';
 import { getBotSettings } from '@/server/bot/botSettings';
 import { runBotTick } from '@/server/bot/tick';
 import { createXBotClient } from '@/server/bot/xClient';
@@ -16,19 +19,13 @@ function isCron(request: Request): boolean {
   return request.headers.get('authorization') === `Bearer ${secret.trim()}`;
 }
 
-/**
- * The reply bot, called every minute by Vercel cron: answers "@lurka who could buy?" under a
- * post with its counts and the link. Does nothing unless LURKA_BOT_ENABLED is `true`.
- */
-export async function GET(request: Request) {
-  if (isCron(request) === false) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+/** The reply bot: answers "@lurka who could buy?" under a post with its counts and the link. */
+async function tickReplyBot(): Promise<{ body: unknown; isFailed: boolean }> {
   const settings = getBotSettings();
-  if (settings.outcome === 'off') return NextResponse.json({ outcome: 'off' });
+  if (settings.outcome === 'off') return { body: { outcome: 'off' }, isFailed: false };
   if (settings.outcome === 'missing') {
     console.error(`The reply bot is on but missing ${settings.names.join(', ')}.`);
-    return NextResponse.json({ outcome: 'missing', names: settings.names }, { status: 500 });
+    return { body: { outcome: 'missing', names: settings.names }, isFailed: true };
   }
   try {
     const report = await runBotTick({
@@ -42,9 +39,54 @@ export async function GET(request: Request) {
       getAnswerURL: getShareURL,
       now: Date.now()
     });
-    return NextResponse.json(report);
+    return { body: report, isFailed: false };
   } catch (error) {
     console.error(`The reply bot tick failed: ${normalizeError(error)}`);
-    return NextResponse.json({ outcome: 'failed' }, { status: 500 });
+    return { body: { outcome: 'failed' }, isFailed: true };
   }
+}
+
+/** Autopost: reads a few recent launches a day and quotes the ones with buyers. */
+async function tickAutopost(): Promise<{ body: unknown; isFailed: boolean }> {
+  const settings = getAutopostSettings();
+  if (settings.outcome === 'off') return { body: { outcome: 'off' }, isFailed: false };
+  if (settings.outcome === 'missing') {
+    console.error(`Autopost is on but missing ${settings.names.join(', ')}.`);
+    return { body: { outcome: 'missing', names: settings.names }, isFailed: true };
+  }
+  try {
+    const report = await runAutopostTick({
+      client: createAutopostXClient(settings.credentials),
+      store: getResultStore(),
+      account: settings.account,
+      limits: settings.limits,
+      isDryRun: settings.isDryRun,
+      startRead: (postID) => startPublicRead(postID, 'bot'),
+      getResult: pollPublicResult,
+      getAnswerURL: getShareURL,
+      log: (line) => console.log(line),
+      now: Date.now()
+    });
+    return { body: report, isFailed: false };
+  } catch (error) {
+    console.error(`The autopost tick failed: ${normalizeError(error)}`);
+    return { body: { outcome: 'failed' }, isFailed: true };
+  }
+}
+
+/**
+ * The bot account's minute, called every minute by Vercel cron: the reply bot, then autopost.
+ * Each does nothing unless its flag (LURKA_BOT_ENABLED, LURKA_AUTOPOST_ENABLED) is `true`.
+ */
+export async function GET(request: Request) {
+  if (isCron(request) === false) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  const reply = await tickReplyBot();
+  const autopost = await tickAutopost();
+  const isFailed = reply.isFailed === true || autopost.isFailed === true;
+  return NextResponse.json(
+    { reply: reply.body, autopost: autopost.body },
+    { status: isFailed === true ? 500 : 200 }
+  );
 }

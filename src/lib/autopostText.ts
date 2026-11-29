@@ -1,0 +1,93 @@
+import type { AutopostPending, AutopostStep, PostSummary, PublicResult } from '../types';
+import { formatCount, pluralize } from './format';
+import { autopostConfig } from './lurkaConfig';
+
+const dayMilliseconds = 24 * 60 * 60 * 1000;
+
+/**
+ * Ways to say one read, written from its numbers only. They rotate, so two posts in a row never
+ * read the same. None names or tags anyone: the quoted post shows whose launch it is.
+ */
+const quoteTemplates: ((engaged: number, couldBuy: number) => string)[] = [
+  (engaged, couldBuy) =>
+    `${pluralize(engaged, 'person', 'people')} engaged with this launch. ${formatCount(couldBuy)} could buy.`,
+  (engaged, couldBuy) =>
+    `${formatCount(couldBuy)} of the ${pluralize(engaged, 'person', 'people')} who engaged with this launch could buy.`,
+  (engaged, couldBuy) =>
+    `This launch drew ${pluralize(engaged, 'person', 'people')}. ${couldBuy === 1 ? '1 of them looks like a buyer' : `${formatCount(couldBuy)} of them look like buyers`}.`,
+  (engaged, couldBuy) =>
+    `Everyone who engaged with this launch, read: ${pluralize(engaged, 'person', 'people')}, ${formatCount(couldBuy)} who could buy.`
+];
+
+const digestHeaders = [
+  'Yesterday’s launches, read:',
+  'Launches read yesterday, and who could buy:',
+  'Who could buy among yesterday’s launches:'
+];
+
+/** Days since 1970, so the rotation moves on each UTC day. */
+function getDayNumber(day: string): number {
+  const time = Date.parse(`${day}T00:00:00.000Z`);
+  return Number.isFinite(time) === true ? Math.floor(time / dayMilliseconds) : 0;
+}
+
+/** Which template the nth post of a day uses: the next one along, starting somewhere new each day. */
+export function getTemplateIndex(day: string, postIndex: number, templateCount: number): number {
+  return (getDayNumber(day) + postIndex) % templateCount;
+}
+
+/** A post only goes out when it fits and tags nobody. */
+export function isPostable(text: string): boolean {
+  return text.length <= autopostConfig.postLimit && text.includes('@') === false;
+}
+
+/** The quote post for one finished read: its counts and the link to the answer. */
+export function buildQuoteText(
+  summary: PostSummary,
+  answerURL: string,
+  day: string,
+  postIndex: number
+): string {
+  const template = quoteTemplates[getTemplateIndex(day, postIndex, quoteTemplates.length)];
+  return `${template(summary.counts.engaged, summary.breakdown.couldBuy)} ${answerURL}`;
+}
+
+/** The digest on our own timeline: yesterday's reads with buyers, most buyers first. */
+export function buildDigestText(
+  reads: { summary: PostSummary; answerURL: string }[],
+  day: string
+): string | null {
+  const lines = reads
+    .filter((read) => read.summary.breakdown.couldBuy > 0)
+    .sort((left, right) => right.summary.breakdown.couldBuy - left.summary.breakdown.couldBuy)
+    .slice(0, autopostConfig.digestSize)
+    .map(
+      (read) =>
+        `${formatCount(read.summary.breakdown.couldBuy)} of ${formatCount(read.summary.counts.engaged)} could buy: ${read.answerURL}`
+    );
+  if (lines.length === 0) return null;
+  const header = digestHeaders[getTemplateIndex(day, 0, digestHeaders.length)];
+  return `${header}\n\n${lines.join('\n')}`;
+}
+
+/**
+ * What a picked launch does now: post a finished read with buyers, drop one with none or that
+ * failed, drop one that waited too long, or wait.
+ */
+export function getAutopostStep(
+  pending: AutopostPending,
+  result: PublicResult,
+  text: (summary: PostSummary) => string,
+  now: number
+): AutopostStep {
+  if (result.outcome === 'done') {
+    if (result.summary.breakdown.couldBuy <= 0) return { outcome: 'drop' };
+    return { outcome: 'post', text: text(result.summary) };
+  }
+  if (result.outcome === 'failed') return { outcome: 'drop' };
+  const waited = now - Date.parse(pending.pickedAt);
+  if (Number.isFinite(waited) === false || waited > autopostConfig.pendingLifetimeMilliseconds) {
+    return { outcome: 'drop' };
+  }
+  return { outcome: 'wait' };
+}

@@ -54,7 +54,14 @@ Locally, results are kept as files under `.cache/`; nothing else to set up. The 
 | `LURKA_LOCAL_SIGN_IN` | Development only: sign in as the token's workspace. Ignored in production and on any host but this machine. | `false` |
 | `CARGO_API_URL`, `CARGO_AUTH_ISSUER` | Cargo's API and OAuth server. | `https://api.getcargo.io` |
 
-The reply bot has its own variables: see [docs/reply-bot.md](docs/reply-bot.md).
+| `LURKA_AUTOPOST_ENABLED` | Autopost: reads a few recent launches a day and quote posts the ones with buyers from the bot account. | `false` |
+| `LURKA_AUTOPOST_DRY_RUN` | Autopost logs what it would read and post, and spends nothing, unless this is `false`. | `true` |
+| `LURKA_AUTOPOST_DAILY_READS` | Launches autopost reads per UTC day, about 11 to 25 hosted credits each. Apart from the visitor cap. | 5 |
+| `LURKA_AUTOPOST_DAILY_POSTS` | Autopost quote posts per UTC day, one per hour at most. | 3 |
+| `LURKA_AUTOPOST_DISCOVER_HOUR`, `LURKA_AUTOPOST_POST_HOUR` | UTC hours from which autopost searches, then posts. | 14, 16 |
+| `LURKA_AUTOPOST_DIGEST`, `LURKA_AUTOPOST_DIGEST_HOUR` | `true` adds one daily post listing yesterday's reads with buyers, at that UTC hour. | `false`, 9 |
+
+The reply bot and autopost share the bot account's variables: see [docs/reply-bot.md](docs/reply-bot.md) and [docs/autopost.md](docs/autopost.md).
 
 ## How it works
 
@@ -106,10 +113,10 @@ Checks run after the response with `after()`; the routes that start them ask for
 | --- | --- |
 | `src/app` | Routes: `/`, `/p/[postId]` and its share card, `/leaderboard`, `/stats/[key]`, the signed-in app under `/app`, the bot's `/api/bot/tick` |
 | `src/product` | One folder per screen or component, built on `@cargo-ai/ui` |
-| `src/server` | Sign-in, server actions, the pipeline, public and workspace data, the result store, share images, the reply bot |
+| `src/server` | Sign-in, server actions, the pipeline, public and workspace data, the result store, share images, the reply bot and autopost |
 | `src/lib` | Pure logic and every threshold (`lurkaConfig.ts`) |
 | `cargo/` | The `lurka_engagers` model the app deploys into each user's workspace |
-| `docs/` | The pipeline, storage and reply bot in detail |
+| `docs/` | The pipeline, storage, reply bot and autopost in detail |
 | `src/cli`, `packages/` | The `lurka` command and the two npm packages it ships in ([docs/cli.md](docs/cli.md)) |
 | `public/skill.md`, `skill/`, `public/llms.txt` | What a coding agent reads to run the command |
 

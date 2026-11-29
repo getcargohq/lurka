@@ -47,7 +47,8 @@ function parseMentionsPage(json: unknown): MentionsPage {
   };
 }
 
-async function getFailure(response: Response): Promise<Error> {
+/** X's error answer, short enough to log; it never holds a credential. */
+export async function getXFailure(response: Response): Promise<Error> {
   const text = await response.text();
   return new Error(`X answered HTTP ${response.status}: ${text.slice(0, 300)}`);
 }
@@ -84,7 +85,7 @@ export function createXBotClient(
         cache: 'no-store',
         signal: AbortSignal.timeout(timeoutMilliseconds)
       });
-      if (response.ok === false) throw await getFailure(response);
+      if (response.ok === false) throw await getXFailure(response);
       return parseMentionsPage(await response.json());
     },
     postReply: async (request) => {
@@ -103,7 +104,7 @@ export function createXBotClient(
         cache: 'no-store',
         signal: AbortSignal.timeout(timeoutMilliseconds)
       });
-      if (response.ok === false) throw await getFailure(response);
+      if (response.ok === false) throw await getXFailure(response);
       return { postID: zodXPosted.parse(await response.json()).data.id };
     }
   };

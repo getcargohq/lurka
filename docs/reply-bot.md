@@ -19,3 +19,5 @@ The limits live in `botConfig` (`src/lib/lurkaConfig.ts`): each mention is weigh
 The X API plan must allow reading the mentions timeline and posting, at one mentions call per minute plus one post per reply. Its state lives in the result store (see [storage.md](storage.md)): `bot:since-id` (the newest mention read), `bot:pending` (mentions waiting for their read), and `claims:bot:*` buckets for the caps and for answering each mention once.
 
 The bot account is @lurka_ai. It stays off until `LURKA_BOT_ENABLED=true` and every `X_BOT_` variable is set; a tick that finds one missing logs which.
+
+The same tick also runs autopost, which quote posts a few recent launches a day from the bot account: see [autopost.md](autopost.md). The tick answers `{ reply, autopost }`, one report for each.

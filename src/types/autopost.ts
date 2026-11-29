@@ -1,0 +1,131 @@
+import type { BotAccount, BotCredentials } from './bot';
+
+/** The author of a launch post, as X's recent search expands it. */
+export type LaunchAuthor = {
+  userID: string;
+  handle: string;
+  description: string;
+  createdAt: string;
+  followersCount: number;
+  followingCount: number;
+};
+
+/** A post from X's recent search that may be a launch worth reading. */
+export type LaunchCandidate = {
+  postID: string;
+  text: string;
+  createdAt: string;
+  replyCount: number;
+  repostCount: number;
+  quoteCount: number;
+  likeCount: number;
+  cashtagCount: number;
+  hashtagCount: number;
+  mentionCount: number;
+  /** Null when X did not expand the author. */
+  author: LaunchAuthor | null;
+};
+
+export type LaunchSearchRequest = {
+  query: string;
+  startTime: string;
+  endTime: string;
+  nextToken: string | null;
+};
+
+export type LaunchSearchPage = {
+  candidates: LaunchCandidate[];
+  /** The next page, null on the last one. */
+  nextToken: string | null;
+};
+
+export type QuotePostRequest = {
+  text: string;
+  /** Null for a post on our own timeline that quotes nothing. */
+  quotePostID: string | null;
+};
+
+/** The X calls autopost makes, behind a port so tests use a fake. */
+export type AutopostXClient = {
+  searchRecent: (request: LaunchSearchRequest) => Promise<LaunchSearchPage>;
+  post: (request: QuotePostRequest) => Promise<{ postID: string }>;
+};
+
+export type LaunchSkip =
+  | 'ownPost'
+  | 'outsideWindow'
+  | 'unknownAuthor'
+  | 'youngAccount'
+  | 'fewFollowers'
+  | 'lowEngagement'
+  | 'botAccount'
+  | 'giveaway'
+  | 'crypto'
+  | 'tagSpam'
+  | 'sameAuthor'
+  | 'alreadySeen';
+
+export type LaunchVerdict = { outcome: 'kept' } | { outcome: 'skipped'; reason: LaunchSkip };
+
+export type AutopostLimits = {
+  dailyReads: number;
+  dailyPosts: number;
+  discoverHourUTC: number;
+  postHourUTC: number;
+  digestHourUTC: number;
+  isDigestEnabled: boolean;
+};
+
+export type AutopostSettings =
+  | { outcome: 'off' }
+  | { outcome: 'missing'; names: string[] }
+  | {
+      outcome: 'on';
+      isDryRun: boolean;
+      credentials: BotCredentials;
+      account: BotAccount;
+      limits: AutopostLimits;
+    };
+
+/** A launch whose read was started, waiting to be quoted once it finishes. */
+export type AutopostPending = {
+  postID: string;
+  /** The UTC day it was picked. */
+  day: string;
+  pickedAt: string;
+};
+
+export type AutopostDiscovery = {
+  searched: number;
+  picked: string[];
+  skipped: Partial<Record<LaunchSkip, number>>;
+  readsStarted: number;
+};
+
+export type AutopostTickCounts = {
+  isDryRun: boolean;
+  discovery: AutopostDiscovery | null;
+  /** Why the day's search failed this hour, null when it did not run or worked. */
+  discoveryFailure: string | null;
+  posted: number;
+  dropped: number;
+  isDigestPosted: boolean;
+  /** What a dry run would have posted. */
+  wouldPost: string[];
+};
+
+export type AutopostTickReport = { outcome: 'busy' } | ({ outcome: 'ticked' } & AutopostTickCounts);
+
+/** What a pending launch turns into on this tick. */
+export type AutopostStep =
+  | { outcome: 'wait' }
+  | { outcome: 'drop' }
+  | { outcome: 'post'; text: string };
+
+/** What one quote post attempt did with its launch. */
+export type AutopostPostOutcome = 'posted' | 'kept' | 'dropped';
+
+/** The day's search: the launches found, or why X refused. */
+export type LaunchSearchOutcome =
+  | { outcome: 'found'; candidates: LaunchCandidate[] }
+  | { outcome: 'failed'; failure: string };

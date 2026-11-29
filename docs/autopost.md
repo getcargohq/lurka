@@ -1,0 +1,45 @@
+# Autopost
+
+Once a day the bot account reads a few launches posted on X a day or two earlier, and quote posts the ones with buyers on its own timeline: "1,240 people engaged with this launch. 37 could buy. https://lurka.ai/p/<id>". It runs inside the reply bot's minute cron (`/api/bot/tick`), with the same X credentials, and is off unless `LURKA_AUTOPOST_ENABLED=true`.
+
+## What it does
+
+1. **Search**, once per UTC day from `LURKA_AUTOPOST_DISCOVER_HOUR` (14 UTC). X API v2 recent search (`GET /2/tweets/search/recent`, two pages of 100 at most) looks for launch phrases ("launching today", "we just launched", "just launched", "is live", "now live", "Product Hunt") in English, never a repost or a reply, posted between 48 and 24 hours ago.
+2. **Rank and filter.** Each post scores replies x2, reposts x1 and quotes x3, and needs a score of 40 and 5 replies. Skipped: the bot's own posts, authors under 500 followers or younger than 90 days, handles or bios that say bot, giveaway wording, crypto wording or any cashtag, more than 4 hashtags or mentions, and posts already read. Each author appears once, with their best post.
+3. **Read** the top `LURKA_AUTOPOST_DAILY_READS` (5) through the public read pipeline, the same one the board and the reply bot use. A read costs about 11 to 25 hosted credits, so the default ceiling is about 125 credits a day. The cap is counted on its own (`claims:autopost:reads:<day>`), never against the visitor cap; the reads still join the public line and count against `PUBLIC_DAILY_READ_BUDGET`. Each post is read once (`claims:autopost:read:<postID>`).
+4. **Post**, from `LURKA_AUTOPOST_POST_HOUR` (16 UTC): each tick polls the picked reads, and quotes at most one finished read, at most one per UTC hour and `LURKA_AUTOPOST_DAILY_POSTS` (3) per day. A read with no buyers, a failed read, or one still waiting after 30 hours is dropped.
+5. **Digest**, optional (`LURKA_AUTOPOST_DIGEST=true`): one post a day at `LURKA_AUTOPOST_DIGEST_HOUR` (9 UTC) on the bot's timeline, listing the previous day's reads with buyers (three at most) and their links. It quotes nothing.
+
+## What it never does
+
+X's automation rules allow automated posts on our own timeline and automated quote posts for informational purposes; they forbid automated replies and mentions to people who did not ask, and duplicative posts. So:
+
+- It never replies under a launch and never @mentions anyone. A post containing `@` is refused before it is sent; the quoted post shows whose launch it is.
+- Post text is templated from the read's numbers only. No language model writes it.
+- Four wordings rotate so two posts in a row never read the same, and each day starts on a different one.
+- It never posts about trending topics, and quotes three launches a day at most.
+
+## Safety
+
+- **Dry run is the default.** With `LURKA_AUTOPOST_ENABLED=true` alone it searches once a day and logs which launches it would read and what it would post. It starts no read, spends no credit and posts nothing. `LURKA_AUTOPOST_DRY_RUN=false` makes it live.
+- **Idempotent.** Each tick claims its minute; the day's search claims its day; a post claims the hour's slot, the day's cap and its own `autopost:posted:live:<postID>` marker before it is sent, so a retry or an overlapping tick never posts a launch twice.
+- **A refused search** (an X plan without recent search answers 403, a rate limit answers 429) is logged and tried again the next hour, never every minute.
+
+## Variables
+
+| Variable | What it is | Default |
+| --- | --- | --- |
+| `LURKA_AUTOPOST_ENABLED` | `true` turns autopost on. | off |
+| `LURKA_AUTOPOST_DRY_RUN` | `false` lets it read and post; anything else logs only. | dry |
+| `LURKA_AUTOPOST_DAILY_READS` | Launches read per UTC day. | 5 |
+| `LURKA_AUTOPOST_DAILY_POSTS` | Quote posts per UTC day. | 3 |
+| `LURKA_AUTOPOST_DISCOVER_HOUR` | UTC hour from which the day's search runs. | 14 |
+| `LURKA_AUTOPOST_POST_HOUR` | UTC hour from which quote posts go out. | 16 |
+| `LURKA_AUTOPOST_DIGEST` | `true` adds the daily digest. | off |
+| `LURKA_AUTOPOST_DIGEST_HOUR` | UTC hour of the digest. | 9 |
+
+It also needs `CRON_SECRET` and every `X_BOT_` variable from [reply-bot.md](reply-bot.md). The X plan must allow recent search and posting. The other thresholds live in `autopostConfig` (`src/lib/lurkaConfig.ts`).
+
+## Keys
+
+`autopost:pending` (picked launches waiting for their reads), `autopost:day:<day>` (the launches read that day, for the digest), and `claims:autopost:*` buckets for the caps and the once-per-post markers. See [storage.md](storage.md).

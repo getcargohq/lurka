@@ -1,6 +1,7 @@
 export * from './actions';
 export * from './agents';
 export * from './analysis';
+export * from './autopost';
 export * from './board';
 export * from './bot';
 export * from './cli';
