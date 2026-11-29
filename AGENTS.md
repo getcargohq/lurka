@@ -16,7 +16,7 @@ Lurka is a Next.js app that finds who could buy among the people who engaged wit
 
 1. Read the files you are about to change and their neighbours. Match the patterns already there instead of adding a competing one.
 2. Search for logic like the one you need (`src/lib`, `src/server`). Reuse or extend it.
-3. Decide where each new piece belongs: logic in the action or module, types in `src/types.ts` or a `*.types.ts` file, schemas in `src/lib/validators.ts`, shared code in `src/lib/common.ts`.
+3. Decide where each new piece belongs: logic in the action or module, types in `src/types` or a `*.types.ts` file, schemas in `src/lib/validators.ts`, pure shared helpers in `src/lib`, one subject per file.
 4. For Next.js APIs, read the guide in `node_modules/next/dist/docs/` first. This Next.js version differs from what you were trained on (see the block at the top of this file).
 
 ## Commands
@@ -62,5 +62,5 @@ Use npm. When a check fails, re-run only that check while you fix it, then run `
 
 - Sign-in: `src/proxy.ts` mounts Sign in with Cargo from `@cargo-ai/auth`. `src/server/cargo` reads the person's token and picked workspace, and builds Cargo clients.
 - The pipeline: `src/server/pipeline` (Cargo calls behind the `ActionRunner` port), with its pure parts in `src/lib`.
-- Data: `src/server/data/publicResults.ts` (hosted workspace, counts only), `src/server/data/workspaceData.ts` (signed in), `src/server/data/demo` (fixtures).
+- Data: `src/server/data/publicResults.ts` (hosted workspace, counts only), `src/server/data/workspaceData.ts` (signed in), `src/server/data/fixtures` (test fixtures).
 - Cargo resources: `cargo/infra`, tested in `cargo/tests`.

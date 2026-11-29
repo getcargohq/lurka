@@ -23,8 +23,16 @@ const rules = {
     'Use const: a value that changes is computed by a function or held in one object.',
   typeofGuard: 'Validate unknown data with a zod schema instead of a typeof guard.',
   derivedType: 'Name the type instead of carving it out of another with Pick or Omit.',
-  readName: 'Name a function that returns a value getXxx or parseXxx, never readXxx.'
+  readName: 'Name a function that returns a value getXxx or parseXxx, never readXxx.',
+  ofName: 'Name a function that returns a value getXxx, never xxxOf.',
+  conditionalSpread:
+    'Write the field with a ternary, or push with an if, instead of spreading a conditional.',
+  typeOutsideTypes:
+    'Declare types in src/types or a *.types.ts file; a component file declares only its Props.',
+  schemaOutsideValidators: 'Declare zod schemas in src/lib/validators.ts.'
 };
+
+const schemaBuilders = ['object', 'union', 'discriminatedUnion', 'enum', 'record'];
 
 export function checkCodeStyle(fileName: string, sourceText: string): CodeStyleViolation[] {
   const sourceFile = ts.createSourceFile(
@@ -88,6 +96,39 @@ export function checkCodeStyle(fileName: string, sourceText: string): CodeStyleV
     ) {
       report(node, 'readName');
     }
+    if (
+      (ts.isFunctionDeclaration(node) || ts.isVariableDeclaration(node)) &&
+      node.name !== undefined &&
+      ts.isIdentifier(node.name) &&
+      /^[a-z]\w*Of$/.test(node.name.text)
+    ) {
+      report(node, 'ofName');
+    }
+    if (
+      (ts.isSpreadElement(node) || ts.isSpreadAssignment(node)) &&
+      ts.isConditionalExpression(unwrapParentheses(node.expression))
+    ) {
+      report(node, 'conditionalSpread');
+    }
+    if (
+      (ts.isTypeAliasDeclaration(node) ||
+        ts.isInterfaceDeclaration(node) ||
+        ts.isEnumDeclaration(node)) &&
+      isTypesFile(fileName) === false &&
+      (fileName.endsWith('.tsx') === false || node.name.text.endsWith('Props') === false)
+    ) {
+      report(node, 'typeOutsideTypes');
+    }
+    if (
+      ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      ts.isIdentifier(node.expression.expression) &&
+      node.expression.expression.text === 'z' &&
+      schemaBuilders.includes(node.expression.name.text) === true &&
+      isSchemaFile(fileName) === false
+    ) {
+      report(node, 'schemaOutsideValidators');
+    }
     if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.ExclamationToken) {
       report(node, 'negation');
     }
@@ -141,4 +182,14 @@ function isInConditionPosition(node: ts.Node): boolean {
   }
   if (ts.isConditionalExpression(parent)) return parent.condition === child;
   return false;
+}
+
+function isTypesFile(fileName: string): boolean {
+  return fileName.startsWith('src/types/') === true || fileName.endsWith('.types.ts') === true;
+}
+
+/** Test doubles parse what their fakes are sent, so they keep their own schemas. */
+function isSchemaFile(fileName: string): boolean {
+  const baseName = fileName.slice(fileName.lastIndexOf('/') + 1);
+  return fileName === 'src/lib/validators.ts' || baseName.startsWith('fake') === true;
 }

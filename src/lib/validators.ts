@@ -418,3 +418,6 @@ export const zodDeployOutcome = z.discriminatedUnion('isDeployed', [
   }),
   z.object({ isDeployed: z.literal(false), error: z.string() })
 ]);
+
+/** A JSON map the store keeps; anything else reads as empty. */
+export const zodStoredMap = z.record(z.string(), z.unknown()).catch({});

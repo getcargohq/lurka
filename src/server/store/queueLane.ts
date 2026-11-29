@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { zodStoredMap } from '../../lib/validators';
 import type { QueueLimits, QueueState } from './resultStore.types';
 
 /**
@@ -17,7 +18,7 @@ export function parseQueue(value: unknown): string[] {
 
 /** A stored map of running ids; anything that is not a map reads as empty, and only numbers are kept. */
 export function parseRunning(value: unknown): Record<string, number> {
-  const parsed = z.record(z.string(), z.unknown()).catch({}).parse(value);
+  const parsed = zodStoredMap.parse(value);
   return Object.fromEntries(
     Object.entries(parsed).flatMap(([id, startedAt]) =>
       z.number().safeParse(startedAt).success === true ? [[id, Number(startedAt)]] : []
