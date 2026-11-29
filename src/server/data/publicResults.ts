@@ -83,21 +83,34 @@ async function ensureIndexed(postID: string): Promise<void> {
   await store.prepend(publicIndexKey, postID, publicConfig.indexCap);
 }
 
+/**
+ * The landing and the leaderboard read every indexed answer; within an instance they share one
+ * read for a few seconds, so a busy page costs the store one call per key batch, not per view.
+ */
+const indexCacheMilliseconds = 15_000;
+
+const indexedCache: { summaries: PostSummary[] | null; at: number } = { summaries: null, at: 0 };
+
 /** The finished public reads in the index, newest first, `limit` at most. Counts only. */
 async function getIndexedSummaries(limit: number): Promise<PostSummary[]> {
   // Live reads: the page renders per request, never from a snapshot taken at build time.
   await connection();
+  const now = Date.now();
+  if (indexedCache.summaries !== null && now - indexedCache.at < indexCacheMilliseconds) {
+    return indexedCache.summaries.slice(0, limit);
+  }
   const store = getResultStore();
   const index = await store.read<string[]>(publicIndexKey);
   if (index === null) return [];
-  const results = await Promise.all(
-    index
-      .slice(0, limit)
-      .map(async (postID) => await store.read<StoredPublicRun>(publicKey(postID)))
+  const results = await store.readMany<StoredPublicRun>(
+    index.slice(0, publicConfig.indexCap).map(publicKey)
   );
-  return results.flatMap((result) =>
+  const summaries = results.flatMap((result) =>
     result !== null && result.status === 'done' ? [withEngagedCount(result.result)] : []
   );
+  indexedCache.summaries = summaries;
+  indexedCache.at = now;
+  return summaries.slice(0, limit);
 }
 
 /** The landing's proof: the read with the most people who could buy among the latest, and the rest. */

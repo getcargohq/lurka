@@ -20,6 +20,9 @@ export const claimLifetimeSeconds = 8 * 24 * 60 * 60;
 
 const defaultTimeoutMilliseconds = 4000;
 
+/** Keys per MGET, so one answer stays well under Upstash's response size limit. */
+const readManyBatch = 50;
+
 /**
  * Takes one slot of the bucket at KEYS[1] when fewer than ARGV[1] are taken. The bucket gets
  * its lifetime (ARGV[2] seconds) the first time, so a busy bucket still expires on schedule.
@@ -202,8 +205,29 @@ export function createRedisResultStore(options: RedisStoreOptions): ResultStore 
     return value;
   };
 
+  const getValues = async (keys: string[]): Promise<unknown[]> => {
+    if (keys.length === 0) return [];
+    const label = `${keys.length} keys from ${keys[0]}`;
+    const raw = z.array(z.string().nullable()).safeParse(await call(['MGET', ...keys], label));
+    if (raw.success === false) throw getLoggedError(`Redis MGET ${label} answered a non-list.`);
+    return raw.data.map((entry, index) => {
+      if (entry === null) return null;
+      const value = parseJson(entry);
+      if (value === undefined) {
+        throw getLoggedError(`Redis MGET ${keys[index]} held a value that is not JSON.`);
+      }
+      return value;
+    });
+  };
+
   return {
     read: async <Value>(key: string) => (await getValue(key)) as Value | null,
+    readMany: async <Value>(keys: string[]) => {
+      const batches = Array.from({ length: Math.ceil(keys.length / readManyBatch) }, (_, index) =>
+        keys.slice(index * readManyBatch, (index + 1) * readManyBatch)
+      );
+      return (await Promise.all(batches.map(getValues))).flat() as (Value | null)[];
+    },
     write: async (key, value) => {
       await call(['SET', key, JSON.stringify(value)], key);
     },

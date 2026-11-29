@@ -4,6 +4,8 @@
  */
 export type ResultStore = {
   read: <Value>(key: string) => Promise<Value | null>;
+  /** Several values in one round trip, in the order of `keys`; a missing key is null. */
+  readMany: <Value>(keys: string[]) => Promise<(Value | null)[]>;
   write: <Value>(key: string, value: Value) => Promise<void>;
   remove: (key: string) => Promise<void>;
   /** Counts one more use of `bucket` and says whether it stayed within `cap`. */

@@ -102,6 +102,17 @@ export function createFakeUpstash(options: FakeUpstashOptions) {
 
   const run = (command: string[]): FakeAnswer => {
     const [name, ...args] = command;
+    if (name === 'MGET') {
+      return {
+        status: 200,
+        body: {
+          result: args.map((key) => {
+            const stored = values.get(key);
+            return stored !== undefined ? stored : null;
+          })
+        }
+      };
+    }
     if (name === 'GET') {
       const stored = values.get(args[0]);
       return { status: 200, body: { result: stored !== undefined ? stored : null } };

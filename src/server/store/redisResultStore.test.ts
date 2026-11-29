@@ -39,6 +39,24 @@ describe('the Redis result store', () => {
     await store.remove('public:1');
   });
 
+  it('reads many keys in order, in batches of fifty, with null for missing ones', async () => {
+    const { upstash, store } = setUp();
+    const keys = Array.from({ length: 120 }, (_, index) => `public:${index}`);
+    await Promise.all(
+      keys.filter((_, index) => index % 2 === 0).map((key) => store.write(key, { key }))
+    );
+    upstash.commands.length = 0;
+
+    const values = await store.readMany<{ key: string }>(keys);
+
+    expect(values).toHaveLength(120);
+    expect(values[0]).toEqual({ key: 'public:0' });
+    expect(values[1]).toBeNull();
+    expect(values[118]).toEqual({ key: 'public:118' });
+    expect(upstash.commands.map((command) => command.length - 1)).toEqual([50, 50, 20]);
+    expect(await store.readMany([])).toEqual([]);
+  });
+
   it('keeps strings, numbers, booleans and nested lists exactly', async () => {
     const { store } = setUp();
     const values = [
