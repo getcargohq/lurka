@@ -42,7 +42,6 @@ export function buildBoard(analyses: PostAnalysis[], now: number): Board {
     people,
     companies,
     withoutCompanyCount: people.filter((person) => person.company === null).length,
-    savingPostIDs: [],
     stats: {
       couldBuy: people.length,
       cameBack: people.filter((person) => person.postIDs.length >= 2).length,

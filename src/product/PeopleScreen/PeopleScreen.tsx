@@ -9,12 +9,11 @@ import {
   SelectValue
 } from '@cargo-ai/ui/primitives/select';
 import { Tabs, TabsList, TabsTrigger } from '@cargo-ai/ui/primitives/tabs';
-import { DownloadIcon, Loader2Icon } from 'lucide-react';
+import { DownloadIcon } from 'lucide-react';
 import { useState } from 'react';
 import { checkHasSaidSomething, checkMatchesSearch } from '@/lib/board';
 import { formatCount, summarizePostText } from '@/lib/format';
 import { appPostsPath, buildPeoplePath, parsePeopleView } from '@/lib/routes';
-import { AutoRefresh } from '@/product/AutoRefresh';
 import { CompanyList } from '@/product/CompanyList';
 import { PageFrame } from '@/product/PageFrame';
 import { PeopleTable } from '@/product/PeopleTable';
@@ -23,9 +22,6 @@ import { SearchField } from '@/product/SearchField';
 import { StatsCard } from '@/product/StatsCard';
 import { WarmestCards } from '@/product/WarmestCards';
 import type { Board, PeopleView, ReadPost } from '@/types';
-
-/** How often the page checks again while a new post's people are still being saved. */
-const savingRefreshMilliseconds = 4000;
 
 type PeopleScreenProps = {
   board: Board;
@@ -55,10 +51,6 @@ export const PeopleScreen = ({
   const [query, setQuery] = useState(initialQuery);
   const [handle, setHandle] = useState<string | null>(initialHandle);
   const [postID, setPostID] = useState<string | null>(initialPostID);
-  const isSaving =
-    postID !== null
-      ? board.savingPostIDs.includes(postID) === true
-      : board.savingPostIDs.length > 0;
   const postCount = posts.length;
 
   const update = (
@@ -163,15 +155,6 @@ export const PeopleScreen = ({
           />
         </div>
       </div>
-      {isSaving === true ? (
-        <p className="flex items-center gap-2 rounded-xl border bg-card px-4 py-3 text-sm text-secondary-foreground">
-          <Loader2Icon className="size-4 shrink-0 animate-spin" aria-hidden="true" />
-          {postID !== null
-            ? 'Saving this post’s people to your workspace. They show here in under a minute.'
-            : 'Saving the people of a new post to your workspace. They show here in under a minute.'}
-          <AutoRefresh everyMilliseconds={savingRefreshMilliseconds} />
-        </p>
-      ) : null}
       {view === 'company' ? (
         <CompanyList
           companies={companies}

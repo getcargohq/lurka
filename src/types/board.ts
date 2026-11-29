@@ -77,11 +77,6 @@ export type Board = {
   /** People who name no company: they stay in the other tabs only. */
   withoutCompanyCount: number;
   stats: PeopleStats;
-  /**
-   * Posts in the list whose people the workspace does not return yet: Cargo shows new rows
-   * 20 to 60 seconds after they are written, so the page says so and checks again.
-   */
-  savingPostIDs: string[];
 };
 
 /** One engagement as warmth counts it: what it was, when, and whether it showed interest. */
