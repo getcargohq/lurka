@@ -19,7 +19,11 @@ const post = {
 type Call = { action: string; data: Record<string, unknown> };
 
 /** Shaped as the CLI returned them on 2026-11-27 and 2026-11-28. */
-function buildRunner(options: { isDetailsBroken: boolean; buyerScores: Record<string, number> }) {
+function buildRunner(options: {
+  isDetailsBroken: boolean;
+  isQuotesBroken: boolean;
+  buyerScores: Record<string, number>;
+}) {
   const calls: Call[] = [];
   const rateLimited = { userPosts: 0 };
   const runner: ActionRunner = {
@@ -60,6 +64,9 @@ function buildRunner(options: { isDetailsBroken: boolean; buyerScores: Record<st
         ];
       }
       if (actionSlug === 'getQuoteTweets') {
+        if (options.isQuotesBroken === true) {
+          throw new Error('x.getQuoteTweets gave no answer in 120 s.');
+        }
         return [
           {
             tweet_id: 'q1',
@@ -124,10 +131,12 @@ async function analyze(
   onProgress?: (progress: ReadProgress) => void,
   sortCap = 500,
   sortMilliseconds = 480_000,
-  shouldCheckPromoters = true
+  shouldCheckPromoters = true,
+  isQuotesBroken = false
 ) {
   const { runner, calls } = buildRunner({
     isDetailsBroken,
+    isQuotesBroken,
     buyerScores: { ada: 0.92, promo: 0.8, cy: 0.55 }
   });
   const analysis = await analyzePost(
@@ -151,6 +160,13 @@ async function analyze(
 }
 
 describe('reading a post end to end, against a fake Cargo', () => {
+  it('goes on without the quotes when X will not give them', async () => {
+    const { analysis } = await analyze(false, undefined, 500, 480_000, true, true);
+
+    expect(analysis.counts.engaged).toBeGreaterThan(0);
+    expect(analysis.people.some((person) => person.handle === 'ada')).toBe(true);
+  });
+
   it('stops sorting at the time budget and still counts everyone who engaged', async () => {
     const { analysis } = await analyze(false, undefined, 500, 0);
 

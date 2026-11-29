@@ -24,11 +24,21 @@ export async function fetchEngagement(
 ): Promise<PostEngagement> {
   const post = await fetchPost(dependencies, postID);
   onPost(post);
-  const [rawReposters, rawReplies, rawQuotes] = await Promise.all([
+  // One list X will not give (on 2026-11-29 quotes hung twice in a row) should not sink the
+  // check: it goes on with the lists that answered, and fails only when none did.
+  const lists = await Promise.allSettled([
     fetchList(dependencies, 'getRetweeters', postID, post.repostCount),
     fetchList(dependencies, 'getPostComments', postID, post.replyCount),
     fetchList(dependencies, 'getQuoteTweets', postID, post.quoteCount)
   ]);
+  const failed = lists.flatMap((list) => (list.status === 'rejected' ? [list.reason] : []));
+  if (failed.length === lists.length) throw failed[0];
+  for (const reason of failed) {
+    console.warn(`A list of people who engaged was skipped: ${String(reason)}`);
+  }
+  const [rawReposters, rawReplies, rawQuotes] = lists.map((list) =>
+    list.status === 'fulfilled' ? list.value : []
+  );
   const reposters = rawReposters.map(parseXUser).filter((user) => user.handle !== '');
   const replies = keepReplies(rawReplies.map(parseWrittenPost), post);
   const quotes = keepQuotes(rawQuotes.map(parseWrittenPost), post.postID);
