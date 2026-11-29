@@ -7,6 +7,11 @@ describe('the post a mention asks about', () => {
     expect(getTargetPostID(buildMention())).toBe('1000');
   });
 
+  it('asks about the thread’s first post when the mention sits under a reply', () => {
+    const mention = buildMention({ repliedToID: '1500', conversationID: '1000' });
+    expect(getTargetPostID(mention)).toBe('1000');
+  });
+
   it('is a linked post when the mention carries an X or Twitter status link', () => {
     const mention = buildMention({
       repliedToID: null,

@@ -36,6 +36,7 @@ const xTweetSchema = z.object({
   text: z.string().catch(''),
   author_id: z.string().catch(''),
   created_at: z.string().catch(''),
+  conversation_id: z.string().catch(''),
   referenced_tweets: z.array(xReferenceSchema).catch([]),
   entities: z
     .object({ urls: z.array(z.object({ expanded_url: z.string().catch('') })).catch([]) })

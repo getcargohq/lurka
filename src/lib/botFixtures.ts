@@ -15,7 +15,7 @@ export const botNow = Date.parse('2026-11-28T15:00:00.000Z');
 
 /** A mention a minute old, replying to post 1000 by an established account. */
 export function buildMention(overrides: Partial<BotMention> = {}): BotMention {
-  return {
+  const mention = {
     mentionID: '5001',
     text: '@lurka who could buy?',
     authorID: '42',
@@ -24,8 +24,17 @@ export function buildMention(overrides: Partial<BotMention> = {}): BotMention {
     repliedTo: { postID: '1000', authorID: '7', text: 'We just shipped our new pricing page.' },
     linkURLs: [],
     author: { userID: '42', createdAt: '2024-01-01T00:00:00.000Z', followersCount: 300 },
+    conversationID: '',
     ...overrides
   };
+  // A reply's thread starts at the post it replies to, unless a test says otherwise.
+  const conversationID =
+    mention.conversationID !== undefined && mention.conversationID !== ''
+      ? mention.conversationID
+      : mention.repliedToID !== null && mention.repliedToID !== undefined
+        ? mention.repliedToID
+        : mention.mentionID;
+  return { ...mention, conversationID } as BotMention;
 }
 
 export function buildBotSummary(couldBuy: number, engaged: number): PostSummary {

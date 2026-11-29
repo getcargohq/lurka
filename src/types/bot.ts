@@ -20,6 +20,8 @@ export type BotMention = {
   createdAt: string;
   /** Null when the mention replies to nothing. */
   repliedToID: string | null;
+  /** The thread's first post; the mention's own id when it starts a thread. */
+  conversationID: string;
   /** Null when X did not expand it: deleted, protected, or no reply at all. */
   repliedTo: RepliedToPost | null;
   /** Links in the mention, expanded from X's short links. */

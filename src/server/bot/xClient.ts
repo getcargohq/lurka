@@ -24,6 +24,7 @@ export function parseMentionsPage(json: unknown): MentionsPage {
       authorID: tweet.author_id,
       createdAt: tweet.created_at,
       repliedToID,
+      conversationID: tweet.conversation_id,
       repliedTo:
         repliedTo !== undefined
           ? { postID: repliedTo.id, authorID: repliedTo.author_id, text: repliedTo.text }
