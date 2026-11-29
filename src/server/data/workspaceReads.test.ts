@@ -150,7 +150,7 @@ describe('a signed-in read', () => {
   });
 
   it('shows a read just saved before the model returns its rows', async () => {
-    const workspace = createFakeWorkspace({ isLagging: true, emails: {} });
+    const workspace = createFakeWorkspace({ isLagging: true, isRefreshStuck: true, emails: {} });
     const { context, reads, writes, finishBackground } = await openInstance(workspace);
     // No company domain: nobody to look an email up for, so the save ends with the rows.
     const people = [buildPerson('asker')];
@@ -199,6 +199,7 @@ describe('a signed-in read', () => {
 describe('looking up a contact', () => {
   it('shows the email at once, before the model returns it, and keeps it out of the store', async () => {
     const workspace = createFakeWorkspace({
+      isRefreshStuck: true,
       isLagging: true,
       emails: { Ada: 'asker@acme.example' }
     });
@@ -252,6 +253,19 @@ describe('the board', () => {
         ['builder', 1]
       ])
     );
+  });
+});
+
+describe('saving rows to the model', () => {
+  it('asks Cargo to merge them, so a query on any instance sees them right away', async () => {
+    const workspace = createFakeWorkspace({ isLagging: true, emails: {} });
+    const { writeEngagers } = await import('./live/engagerRecords');
+    const analysis = buildAnalysis('400', [buildPerson('asker'), buildPerson('builder')]);
+
+    await writeEngagers(workspace.api, analysis, 'app');
+
+    expect(workspace.refreshes).toHaveLength(1);
+    expect(workspace.records.every((record) => record.isVisible === true)).toBe(true);
   });
 });
 

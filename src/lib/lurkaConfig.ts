@@ -132,7 +132,13 @@ export const workspaceConfig = {
   /** ...and at most this many times: two minutes, twice Cargo's usual lag. */
   rowWaitAttempts: 12,
   /** Rows one query asks for at most; the board splits its reads across queries past this. */
-  rowsPerQuery: 10_000
+  rowsPerQuery: 10_000,
+  /**
+   * After writing rows the app asks Cargo to merge them into the model (`model.refresh`), so
+   * queries see them in seconds. The merge usually takes 2 to 11 s (56 s at p90); past this the
+   * app goes on, and the rows still show a little later.
+   */
+  modelRefreshMilliseconds: 60_000
 } as const;
 
 export const warmthConfig = {

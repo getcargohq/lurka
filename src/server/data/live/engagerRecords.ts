@@ -88,6 +88,7 @@ export async function writeEngagers(
   for (const batch of batches) {
     await api.storage.record.createBulk({ modelUuid, records: batch.map((data) => ({ data })) });
   }
+  await refreshEngagers(api, modelUuid);
 }
 
 /** A model row back into a person: the model is where a signed-in read lives. */
@@ -245,6 +246,7 @@ export async function updateEngagerContact(
   for (const batch of chunk(ids)) {
     await api.storage.record.updateBulk({ modelUuid, records: batch.map((id) => ({ id, data })) });
   }
+  await refreshEngagers(api, modelUuid);
 }
 
 /** Removes every read of a post from the model. */
@@ -255,5 +257,31 @@ export async function removePostEngagers(api: Api, postID: string): Promise<void
   ]);
   for (const batch of chunk(ids)) {
     await api.storage.record.removeBulk({ modelUuid, ids: batch });
+  }
+  await refreshEngagers(api, modelUuid);
+}
+
+/**
+ * Asks Cargo to merge what was just written into the model, so the next query sees it. Cargo
+ * stages writes and merges them only when someone reads, and a query never waits for that
+ * merge, so without this a new read stays invisible to queries for 20 to 60 seconds. The write
+ * already happened: a refresh that fails or runs long is logged and the app goes on.
+ */
+async function refreshEngagers(api: Api, modelUuid: string): Promise<void> {
+  const timer = { handle: setTimeout(() => undefined, 0) };
+  const timedOut = new Promise<'timedOut'>((resolve) => {
+    timer.handle = setTimeout(() => resolve('timedOut'), workspaceConfig.modelRefreshMilliseconds);
+  });
+  try {
+    const outcome = await Promise.race([api.storage.model.refresh(modelUuid), timedOut]);
+    if (outcome === 'timedOut') {
+      console.warn(
+        `The Lurka model took over ${workspaceConfig.modelRefreshMilliseconds} ms to refresh.`
+      );
+    }
+  } catch (error) {
+    console.warn(`Could not refresh the Lurka model: ${String(error)}`);
+  } finally {
+    clearTimeout(timer.handle);
   }
 }
