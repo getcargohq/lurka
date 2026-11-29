@@ -38,7 +38,7 @@ export const PostReading = ({ post, progress, now, isInApp = false }: PostReadin
       aria-busy="true"
       className={cn(
         'grid items-center gap-8 md:grid-cols-2 md:gap-12',
-        isInApp === true ? 'py-2' : 'mx-auto max-w-5xl px-4.5 pt-4 pb-14 md:px-8 md:pt-6'
+        isInApp === true ? 'py-2' : 'mx-auto max-w-6xl px-4.5 pt-4 pb-14 md:px-8 md:pt-6'
       )}
     >
       <div className="flex min-w-0 flex-col gap-5.5">

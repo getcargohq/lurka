@@ -2,7 +2,7 @@ import { PoweredByCargo } from '@cargo-ai/ui/components/powered-by-cargo';
 import { Button } from '@cargo-ai/ui/primitives/button';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { appPostsPath, homePath, leaderboardPath } from '@/lib/routes';
+import { appPostsPath, cargoDocsURL, cargoSiteURL, homePath, leaderboardPath } from '@/lib/routes';
 import { LurkaMark } from '@/product/Brand';
 import { ThemeToggle } from '@/product/ThemeToggle';
 import type { FrameAccount } from '@/types';
@@ -33,8 +33,8 @@ const footerColumns = [
   {
     title: 'Cargo',
     links: [
-      { href: 'https://getcargo.io', label: 'getcargo.io' },
-      { href: 'https://docs.getcargo.io', label: 'Docs' }
+      { href: cargoSiteURL, label: 'getcargo.ai' },
+      { href: cargoDocsURL, label: 'Docs' }
     ]
   }
 ];
@@ -51,7 +51,11 @@ export const PublicFrame = ({ account, children, footer = 'full' }: PublicFrameP
           <LurkaMark size="sm" />
           Lurka
         </Link>
-        <PoweredByCargo variant="plain" className="hidden border-l pl-3 text-xs md:inline-flex" />
+        <PoweredByCargo
+          href={cargoSiteURL}
+          variant="plain"
+          className="hidden border-l pl-3 text-xs md:inline-flex"
+        />
       </div>
       <nav aria-label="Main" className="hidden items-center gap-1 text-sm md:flex">
         {navigation.map((entry) => (
@@ -93,7 +97,11 @@ export const PublicFrame = ({ account, children, footer = 'full' }: PublicFrameP
                   <LurkaMark size="sm" />
                   Lurka
                 </Link>
-                <PoweredByCargo variant="plain" className="border-l pl-3 text-xs" />
+                <PoweredByCargo
+                  href={cargoSiteURL}
+                  variant="plain"
+                  className="border-l pl-3 text-xs"
+                />
               </span>
               <p className="text-sm text-muted-foreground">Find buyers lurking in your audience.</p>
             </div>

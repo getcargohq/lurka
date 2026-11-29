@@ -32,7 +32,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { setThemeMode, useTheme } from '@/client/useTheme';
-import { appPostsPath, appSettingsPath, homePath } from '@/lib/routes';
+import { appPostsPath, appSettingsPath, cargoSiteURL, homePath } from '@/lib/routes';
 import { LurkaMark, XLogo } from '@/product/Brand';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import type { ShellAccount } from '@/types';
@@ -131,7 +131,7 @@ export const AppSidebar = ({ account, signOutHref }: AppSidebarProps) => (
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <PoweredByCargo variant="plain" className="px-2" />
+      <PoweredByCargo href={cargoSiteURL} variant="plain" className="px-2" />
     </SidebarFooter>
   </Sidebar>
 );

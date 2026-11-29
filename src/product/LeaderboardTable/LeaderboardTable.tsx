@@ -26,9 +26,9 @@ import type { Leaderboard, RankedPost } from '@/types';
 export const LeaderboardTable = ({ board }: { board: Leaderboard }) => {
   const openSpots = Math.max(0, publicConfig.leaderboardOpenSpots - board.posts.length);
   return (
-    <section className="mx-auto flex max-w-5xl flex-col gap-7 px-4 pt-6 pb-16 md:px-8 md:pt-10">
+    <section className="mx-auto flex max-w-6xl flex-col gap-7 px-4 pt-6 pb-16 md:px-8 md:pt-10">
       <div className="flex flex-col gap-3">
-        <h1 className="text-4xl leading-none font-semibold tracking-tighter text-balance md:text-6xl">
+        <h1 className="text-4xl leading-tight font-semibold tracking-tighter text-balance md:text-5xl">
           The posts that reached <span className="text-buyer-text">the most buyers</span>
         </h1>
         <p className="max-w-xl text-base leading-relaxed text-pretty text-secondary-foreground md:text-lg">

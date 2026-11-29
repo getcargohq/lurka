@@ -62,18 +62,10 @@ export const Landing = ({ featured, others, weeklyCheckCount, board, now }: Land
             <ArrowRightIcon className="size-3.5" aria-hidden="true" />
           </Link>
         ) : null}
+        <HeroProof board={board} weeklyCheckCount={weeklyCheckCount} />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
           <SortedByTypeSafe />
           <span>Nobody is named until you sign in</span>
-          {weeklyCheckCount > 0 ? (
-            <Link
-              href={leaderboardPath}
-              className="rounded-sm font-medium text-foreground underline-offset-4 hover:underline"
-            >
-              <span className="tabular-nums">{formatCount(weeklyCheckCount)}</span>{' '}
-              {weeklyCheckCount === 1 ? 'post' : 'posts'} checked this week
-            </Link>
-          ) : null}
         </div>
       </div>
       {featured !== null ? <ProofCard summary={featured} now={now} /> : <FirstAnswerCard />}
@@ -86,6 +78,57 @@ export const Landing = ({ featured, others, weeklyCheckCount, board, now }: Land
     <Questions />
   </>
 );
+
+/** Authors whose faces stand for this week's checks under the paste box. */
+const heroProofFaces = 5;
+
+/**
+ * Proof under the paste box: the faces of this week's checked posts and what was found in them,
+ * linking to the board. Nothing shows before the week's first post with a buyer.
+ */
+const HeroProof = ({
+  board,
+  weeklyCheckCount
+}: {
+  board: Leaderboard;
+  weeklyCheckCount: number;
+}) => {
+  if (board.posts.length === 0) return null;
+  const buyers = board.posts.reduce((sum, entry) => sum + entry.couldBuy, 0);
+  const engaged = board.posts.reduce((sum, entry) => sum + entry.engaged, 0);
+  const posts = Math.max(weeklyCheckCount, board.posts.length);
+  return (
+    <Link
+      href={leaderboardPath}
+      className="group flex w-fit items-center gap-3 rounded-full border bg-card py-1.5 pr-4 pl-1.5 shadow-sm"
+    >
+      <span className="flex -space-x-2">
+        {board.posts.slice(0, heroProofFaces).map((entry) => (
+          <PersonAvatar
+            key={entry.post.postID}
+            name={entry.post.authorName !== '' ? entry.post.authorName : entry.post.authorHandle}
+            seed={entry.post.authorHandle}
+            picture={entry.post.authorImageURL}
+            size="sm"
+            isInk
+            className="ring-2 ring-card"
+          />
+        ))}
+      </span>
+      <span className="text-sm text-secondary-foreground">
+        <b className="font-semibold text-buyer-text tabular-nums">{formatCount(buyers)}</b>{' '}
+        {buyers === 1 ? 'buyer' : 'buyers'} found among{' '}
+        <b className="font-semibold text-foreground tabular-nums">{formatCount(engaged)}</b> people,
+        in <span className="tabular-nums">{formatCount(posts)}</span>{' '}
+        {posts === 1 ? 'post' : 'posts'} this week
+      </span>
+      <ArrowRightIcon
+        className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+        aria-hidden="true"
+      />
+    </Link>
+  );
+};
 
 /**
  * What people post: the answer's own card for X, so the reward is visible before anyone pastes

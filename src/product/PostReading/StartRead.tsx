@@ -26,7 +26,7 @@ export const StartRead = ({ postID }: { postID: string }) => {
   }, [postID, router]);
   if (error === null) return null;
   return (
-    <p role="alert" className="mx-auto max-w-5xl px-4.5 pb-4 text-sm text-destructive md:px-8">
+    <p role="alert" className="mx-auto max-w-6xl px-4.5 pb-4 text-sm text-destructive md:px-8">
       {error}
     </p>
   );

@@ -66,3 +66,9 @@ export function parsePeopleView(value: string): PeopleView {
   if (value === 'said' || value === 'company') return value;
   return 'warmest';
 }
+
+/** Cargo's own site, where "Powered by Cargo" and the footer point. */
+export const cargoSiteURL = 'https://getcargo.ai';
+
+/** Cargo's documentation. */
+export const cargoDocsURL = 'https://docs.getcargo.ai';

@@ -86,6 +86,11 @@ const dotColors = {
   unread: colors.setAside
 };
 
+/** Twelve dots of this size fill the legend's width under them, so the panel has no gap. */
+const crowdDot = 30;
+const crowdGap = 9;
+const crowdWidth = 12 * crowdDot + 11 * crowdGap;
+
 /** The crowd as twelve dots a row: Satori has no grid, so rows of flex. */
 const CrowdDots = ({ summary }: { summary: PostSummary }) => {
   const dots = buildCrowd(summary.breakdown);
@@ -93,15 +98,20 @@ const CrowdDots = ({ summary }: { summary: PostSummary }) => {
     dots.slice(row * 12, row * 12 + 12)
   );
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: crowdGap }}>
       {rows.map((row, rowIndex) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: rows of dots have no identity beyond their place
-        <div key={rowIndex} style={{ display: 'flex', gap: 8 }}>
+        <div key={rowIndex} style={{ display: 'flex', gap: crowdGap }}>
           {row.map((dot, index) => (
             <div
               // biome-ignore lint/suspicious/noArrayIndexKey: a dot has no identity beyond its place
               key={index}
-              style={{ width: 26, height: 26, borderRadius: 999, background: dotColors[dot] }}
+              style={{
+                width: crowdDot,
+                height: crowdDot,
+                borderRadius: 999,
+                background: dotColors[dot]
+              }}
             />
           ))}
         </div>
@@ -219,7 +229,15 @@ const ShareCard = ({ summary, photo }: { summary: PostSummary; photo: string }) 
         }}
       >
         <CrowdDots summary={summary} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 18, fontSize: 18 }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 18,
+            fontSize: 18,
+            width: crowdWidth
+          }}
+        >
           <span style={{ display: 'flex', alignItems: 'center', gap: 8, color: colors.light }}>
             <div style={{ width: 12, height: 12, borderRadius: 999, background: colors.buyer }} />
             Could buy

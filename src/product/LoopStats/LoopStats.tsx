@@ -12,7 +12,7 @@ import type { LoopDay } from '@/types';
 
 /** The share loop per UTC day: each step's count, and how many checks led to a share or an unlock. */
 export const LoopStats = ({ days }: { days: LoopDay[] }) => (
-  <section className="mx-auto flex max-w-5xl flex-col gap-6 px-4 pt-6 pb-16 md:px-8 md:pt-10">
+  <section className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-6 pb-16 md:px-8 md:pt-10">
     <div className="flex flex-col gap-2">
       <h1 className="text-3xl font-semibold tracking-tight">The loop</h1>
       <p className="text-sm text-secondary-foreground">

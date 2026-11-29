@@ -86,7 +86,9 @@ test.describe('public pages', () => {
     await expect(page.getByText('Your number goes here.')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Checked recently' })).toBeVisible();
     await expect(page.getByRole('link', { name: /Never ship/ })).toBeVisible();
-    await expect(page.getByRole('link', { name: '2 posts checked this week' })).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: /found among .* in 2 posts this week/ })
+    ).toBeVisible();
     await proof.click();
     await expect(page).toHaveURL(`/p/${hotTakeID}`);
   });
