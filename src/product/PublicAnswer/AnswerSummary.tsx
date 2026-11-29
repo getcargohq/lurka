@@ -1,5 +1,5 @@
-import { formatCount } from '@/lib/format';
-import { describeSampleBrief, describeSellsTo } from '@/lib/summary';
+import { formatCompact, formatCount } from '@/lib/format';
+import { describeSampleBrief } from '@/lib/summary';
 import { SortedByTypeSafe } from '@/product/Brand';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import { PostCard } from '@/product/PostCard';
@@ -45,8 +45,8 @@ export const AnswerSummary = ({
           isInk
         />
         <span>
-          @{post.authorHandle} · <span className="tabular-nums">{formatCount(post.viewCount)}</span>{' '}
-          views
+          @{post.authorHandle} ·{' '}
+          <span className="tabular-nums">{formatCompact(post.viewCount)}</span> views
         </span>
       </span>
       <div className="flex flex-col gap-4">
@@ -64,10 +64,8 @@ export const AnswerSummary = ({
           </span>
         </h1>
         <div className="flex flex-col gap-1 text-sm text-muted-foreground">
-          <p className="hidden md:block">
-            Buyers for{' '}
-            <b className="font-medium text-foreground">{describeSellsTo(summary.sellsTo)}</b>{' '}
-            <SellsToChange sellsTo={summary.sellsTo} action={sortHref} />
+          <p className="hidden md:flex">
+            <SellsToChange sellsTo={summary.sellsTo} action={sortHref} isInline />
           </p>
           <p>
             <SortedByTypeSafe />

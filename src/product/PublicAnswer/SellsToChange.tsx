@@ -4,8 +4,10 @@ import { Button } from '@cargo-ai/ui/primitives/button';
 import { Input } from '@cargo-ai/ui/primitives/input';
 import { Label } from '@cargo-ai/ui/primitives/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@cargo-ai/ui/primitives/popover';
+import { PencilIcon } from 'lucide-react';
 import { useId } from 'react';
 import { sellsToConfig } from '@/lib/lurkaConfig';
+import { describeSellsTo } from '@/lib/summary';
 
 type SellsToChangeProps = {
   sellsTo: string;
@@ -13,6 +15,8 @@ type SellsToChangeProps = {
   action: string;
   label?: string;
   isButton?: boolean;
+  /** The whole "Buyers for ..." line is the control, with a pencil, instead of a Change link. */
+  isInline?: boolean;
 };
 
 /**
@@ -23,13 +27,27 @@ export const SellsToChange = ({
   sellsTo,
   action,
   label = 'Change',
-  isButton = false
+  isButton = false,
+  isInline = false
 }: SellsToChangeProps) => {
   const inputID = useId();
   return (
     <Popover>
       <PopoverTrigger asChild>
-        {isButton === true ? (
+        {isInline === true ? (
+          <Button
+            variant="link"
+            className="h-auto max-w-full gap-1.5 px-0 font-normal text-muted-foreground no-underline hover:text-foreground hover:no-underline"
+          >
+            <span className="min-w-0 truncate">
+              Buyers for <b className="font-medium text-foreground">{describeSellsTo(sellsTo)}</b>
+            </span>
+            <span className="flex shrink-0" aria-hidden="true">
+              <PencilIcon className="size-3.5" />
+            </span>
+            <span className="sr-only">{label}</span>
+          </Button>
+        ) : isButton === true ? (
           <Button variant="outline" size="lg">
             {label}
           </Button>
