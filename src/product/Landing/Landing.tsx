@@ -8,6 +8,7 @@ import {
   ArrowRightIcon,
   CircleHelpIcon,
   EyeOffIcon,
+  HistoryIcon,
   LockIcon,
   MailIcon,
   MessageCircleIcon,
@@ -368,10 +369,16 @@ const RecentReads = ({ summaries, now }: { summaries: PostSummary[]; now: number
     aria-labelledby="recent-heading"
     className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-16 md:px-8"
   >
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      <h2 id="recent-heading" className="text-2xl font-semibold tracking-tight">
-        Checked recently
-      </h2>
+    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+      <div className="flex flex-col gap-3">
+        <SectionTag icon={HistoryIcon}>Recent</SectionTag>
+        <h2
+          id="recent-heading"
+          className="text-3xl font-semibold tracking-tight text-balance md:text-4xl"
+        >
+          Checked recently
+        </h2>
+      </div>
       <Link
         href={leaderboardPath}
         className="inline-flex items-center gap-1 rounded-sm text-sm font-medium underline-offset-4 hover:underline"
