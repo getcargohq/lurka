@@ -7,7 +7,7 @@ import {
   prependScript,
   releaseScript,
   startNextScript
-} from './redisResultStore';
+} from './redisScripts';
 
 /**
  * An in-memory stand-in for the Upstash REST API, for tests: one JSON command array per POST,
