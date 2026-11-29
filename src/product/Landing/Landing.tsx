@@ -14,7 +14,11 @@ import {
   MessageSquareOffIcon,
   PhoneIcon,
   QuoteIcon,
-  Repeat2Icon
+  Repeat2Icon,
+  Share2Icon,
+  ShieldCheckIcon,
+  TrophyIcon,
+  WorkflowIcon
 } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -27,6 +31,7 @@ import { Crowd } from '@/product/Crowd';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import type { Leaderboard, PostSummary } from '@/types';
 import { PasteBox } from './PasteBox';
+import { SectionTag } from './SectionTag';
 
 type LandingProps = {
   /** The latest public read with the most people who could buy, or null before the first. */
@@ -138,7 +143,11 @@ const ShareCardSection = ({ summary }: { summary: PostSummary }) => (
   <section aria-labelledby="share-heading" className="mx-auto max-w-6xl px-4 pb-16 md:px-8">
     <div className="grid items-center gap-8 rounded-3xl border bg-card p-6 md:grid-cols-5 md:gap-12 md:p-10">
       <div className="flex min-w-0 flex-col gap-4 md:col-span-2">
-        <h2 id="share-heading" className="text-3xl font-semibold tracking-tight text-balance">
+        <SectionTag icon={Share2Icon}>Share</SectionTag>
+        <h2
+          id="share-heading"
+          className="text-3xl font-semibold tracking-tight text-balance md:text-4xl"
+        >
           Post your number
         </h2>
         <p className="max-w-md text-pretty text-secondary-foreground">
@@ -173,9 +182,15 @@ const BoardTeaser = ({ board }: { board: Leaderboard }) => {
   return (
     <section aria-labelledby="board-heading" className="mx-auto max-w-6xl px-4 pb-16 md:px-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="board-heading" className="text-3xl font-semibold tracking-tight text-balance">
-          This week's board
-        </h2>
+        <div className="flex flex-col gap-3">
+          <SectionTag icon={TrophyIcon}>Leaderboard</SectionTag>
+          <h2
+            id="board-heading"
+            className="text-3xl font-semibold tracking-tight text-balance md:text-4xl"
+          >
+            This week's board
+          </h2>
+        </div>
         <Link
           href={leaderboardPath}
           className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium underline-offset-4 hover:underline"
@@ -429,9 +444,15 @@ const HowItWorks = () => (
     aria-labelledby="how-heading"
     className="mx-auto flex max-w-6xl scroll-mt-6 flex-col gap-7 px-4 pt-14 pb-16 md:px-8"
   >
-    <h2 id="how-heading" className="max-w-xl text-3xl font-semibold tracking-tight text-balance">
-      From a link to the people who could buy
-    </h2>
+    <div className="flex flex-col gap-3">
+      <SectionTag icon={WorkflowIcon}>How it works</SectionTag>
+      <h2
+        id="how-heading"
+        className="max-w-xl text-3xl font-semibold tracking-tight text-balance md:text-4xl"
+      >
+        From a link to the people who could buy
+      </h2>
+    </div>
     <ol className="grid w-full gap-8 md:grid-cols-3 md:gap-6">
       <Step
         number={1}
@@ -579,7 +600,10 @@ const PrivacyPanel = () => (
   <section className="mx-auto max-w-6xl px-4 pb-16 md:px-8">
     <div className="grid gap-8 rounded-3xl border bg-card p-6 md:grid-cols-2 md:gap-12 md:p-10">
       <div className="flex flex-col gap-3">
-        <h2 className="text-3xl font-semibold tracking-tight">Nobody hears from you</h2>
+        <SectionTag icon={ShieldCheckIcon}>Privacy</SectionTag>
+        <h2 className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">
+          Nobody hears from you
+        </h2>
         <p className="max-w-md text-base leading-relaxed text-pretty text-secondary-foreground">
           Lurka never posts, likes or sends a message, and the public answer shows counts, never
           names.
@@ -638,13 +662,10 @@ const Questions = () => (
     className="mx-auto grid max-w-6xl scroll-mt-6 items-start gap-8 px-4 pt-8 pb-20 md:grid-cols-5 md:gap-12 md:px-8"
   >
     <div className="flex flex-col gap-4 md:sticky md:top-24 md:col-span-2">
-      <span className="inline-flex h-7 w-fit items-center gap-1.5 rounded-full border bg-card px-3 text-xs font-medium text-muted-foreground shadow-sm">
-        <CircleHelpIcon className="size-3.5 text-foreground" aria-hidden="true" />
-        FAQ
-      </span>
+      <SectionTag icon={CircleHelpIcon}>FAQ</SectionTag>
       <h2
         id="faq-heading"
-        className="text-4xl leading-tight font-semibold tracking-tighter text-balance md:text-5xl"
+        className="text-3xl font-semibold tracking-tight text-balance md:text-4xl"
       >
         What people ask first
       </h2>
