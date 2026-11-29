@@ -30,6 +30,7 @@ import { BlurredBuyerRow } from '@/product/BlurredBuyerRow';
 import { SortedByTypeSafe, TypeSafeName, XLogo } from '@/product/Brand';
 import { Crowd } from '@/product/Crowd';
 import { PersonAvatar } from '@/product/PersonAvatar';
+import { TiltCard } from '@/product/TiltCard';
 import type { Leaderboard, PostSummary } from '@/types';
 import { PasteBox } from './PasteBox';
 import { SectionTag } from './SectionTag';
@@ -74,7 +75,13 @@ export const Landing = ({ featured, others, weeklyCheckCount, board, now }: Land
           <span>Nobody is named until you sign in</span>
         </div>
       </div>
-      {featured !== null ? <ProofCard summary={featured} now={now} /> : <FirstAnswerCard />}
+      {featured !== null ? (
+        <TiltCard>
+          <ProofCard summary={featured} now={now} />
+        </TiltCard>
+      ) : (
+        <FirstAnswerCard />
+      )}
     </section>
     {others.length > 0 ? <RecentReads summaries={others} now={now} /> : null}
     <HowItWorks />
@@ -269,7 +276,7 @@ const ProofCard = ({ summary, now }: { summary: PostSummary; now: number }) => {
   return (
     <Link
       href={buildResultPath(post.postID)}
-      className="group dark flex min-w-0 flex-col gap-5 rounded-3xl bg-background p-5 text-foreground shadow-lg ring-1 ring-edge transition-transform duration-300 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground md:p-7 dark:bg-card"
+      className="group dark flex min-w-0 flex-col gap-5 rounded-3xl bg-background p-5 text-foreground shadow-lg ring-1 ring-edge focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground md:p-7 dark:bg-card"
       aria-label={`@${post.authorHandle}'s post: ${formatCount(breakdown.couldBuy)} of ${formatCount(counts.engaged)} people could buy. See the answer`}
     >
       <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
