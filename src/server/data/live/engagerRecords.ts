@@ -2,9 +2,11 @@ import 'server-only';
 import type { Api } from '@cargo-ai/api';
 import { z } from 'zod';
 import { checkIsBuyer } from '../../../lib/buyerRule';
+import { workspaceConfig } from '../../../lib/lurkaConfig';
 import { notChecked } from '../../../lib/promoter';
 import { roleDefinitions } from '../../../lib/roles';
-import type { EngagerSource, JudgedPerson, PostAnalysis } from '../../../types';
+import { engagerRowPostBody } from '../../../lib/validators';
+import type { EngagerSource, JudgedPerson, PostAnalysis, ReadKey } from '../../../types';
 import { engagerModelSlug, engagerTable } from './engagerColumns';
 
 const bulkSize = 500;
@@ -130,7 +132,7 @@ const zodRow = z.object({
   phone_status: z.enum(['notLooked', 'found', 'notFound']).catch('notLooked')
 });
 
-/** A model row back into a person, for a read the result store no longer holds. */
+/** A model row back into a person: the model is where a signed-in read lives. */
 export function parseEngagerRow(row: unknown): JudgedPerson {
   const raw = zodRow.parse(row);
   const judgement = {
@@ -168,8 +170,8 @@ export function parseEngagerRow(row: unknown): JudgedPerson {
     promoter,
     isBuyer: checkIsBuyer(judgement, promoter),
     email: raw.email,
-    // A lookup still pending when the store was lost will not answer any more.
-    emailStatus: raw.email_status === 'pending' ? 'notFound' : raw.email_status,
+    // Still pending: whether a lookup is alive to answer it is the store's to say (settlePendingEmails).
+    emailStatus: raw.email_status,
     phone: raw.phone,
     phoneStatus: raw.phone_status
   };
@@ -179,16 +181,84 @@ export function quoteText(text: string): string {
   return `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 }
 
-/** The latest read of a post, from the model. Cargo reads lag writes by up to a minute. */
-export async function getEngagers(
+function buildReadCondition(read: ReadKey): string {
+  return `(post_id = ${quoteText(read.postID)} AND judged_at = TIMESTAMP(${quoteText(read.judgedAt)}))`;
+}
+
+/**
+ * Splits reads into groups whose rows fit one query's LIMIT, so no read comes back cut short.
+ * A read bigger than the limit alone gets a query of its own.
+ */
+export function groupReadsForQueries<Read extends { peopleCount: number }>(
+  reads: Read[],
+  rowLimit: number
+): Read[][] {
+  return reads.reduce<{ groups: Read[][]; rows: number }>(
+    (state, read) => {
+      const last = state.groups[state.groups.length - 1];
+      if (last !== undefined && state.rows + read.peopleCount <= rowLimit) {
+        last.push(read);
+        return { groups: state.groups, rows: state.rows + read.peopleCount };
+      }
+      return { groups: [...state.groups, [read]], rows: read.peopleCount };
+    },
+    { groups: [], rows: 0 }
+  ).groups;
+}
+
+/**
+ * The people of several reads, from the model, by post: one query for all of them unless their
+ * rows pass `workspaceConfig.rowsPerQuery`. Cargo reads lag writes by up to a minute.
+ */
+export async function getReadsEngagers(
   api: Api,
-  postID: string,
-  judgedAt: string
-): Promise<JudgedPerson[]> {
-  const { rows } = await api.storage.query.execute({
-    query: `SELECT * FROM ${engagerTable} WHERE post_id = ${quoteText(postID)} AND judged_at = TIMESTAMP(${quoteText(judgedAt)}) LIMIT 1000`
-  });
-  return z.array(z.unknown()).catch([]).parse(rows).map(parseEngagerRow);
+  reads: (ReadKey & { peopleCount: number })[]
+): Promise<Map<string, JudgedPerson[]>> {
+  const limit = workspaceConfig.rowsPerQuery;
+  const groups = groupReadsForQueries(reads, limit);
+  const answers = await Promise.all(
+    groups.map(async (group) => {
+      const where = group.map(buildReadCondition).join(' OR ');
+      const rowLimit = Math.max(
+        limit,
+        group.reduce((sum, read) => sum + read.peopleCount, 0)
+      );
+      const { rows } = await api.storage.query.execute({
+        query: `SELECT * FROM ${engagerTable} WHERE ${where} LIMIT ${rowLimit}`
+      });
+      return z.array(z.unknown()).catch([]).parse(rows);
+    })
+  );
+  const byPost = new Map<string, JudgedPerson[]>();
+  for (const row of answers.flat()) {
+    const postID = engagerRowPostBody.parse(row).post_id;
+    const people = byPost.get(postID);
+    if (people !== undefined) people.push(parseEngagerRow(row));
+    else byPost.set(postID, [parseEngagerRow(row)]);
+  }
+  return byPost;
+}
+
+/**
+ * Waits until a query returns every row of a read just written, so the rows can be updated:
+ * an update finds its rows with a query, and a query lags the write. Says whether they came.
+ */
+export async function waitForReadRows(
+  api: Api,
+  read: ReadKey,
+  rowCount: number,
+  attemptsLeft: number = workspaceConfig.rowWaitAttempts,
+  wait: (milliseconds: number) => Promise<void> = waitFor
+): Promise<boolean> {
+  const ids = await findRowIDs(api, buildReadCondition(read));
+  if (ids.length >= rowCount) return true;
+  if (attemptsLeft <= 1) return false;
+  await wait(workspaceConfig.rowWaitMilliseconds);
+  return waitForReadRows(api, read, rowCount, attemptsLeft - 1, wait);
+}
+
+function waitFor(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
 function parseJSON(text: string): unknown {

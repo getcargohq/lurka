@@ -104,6 +104,27 @@ export const emailConfig = {
   ]
 } as const;
 
+export const workspaceConfig = {
+  /**
+   * Cargo reads lag writes by 20 to 60 seconds: the rows and contacts the app just wrote are
+   * shown from memory for this long, and a read just saved still counts as answered.
+   */
+  recentWriteMilliseconds: 120_000,
+  /** A signed-in read that failed says why for this long; after that it can simply start again. */
+  failureMilliseconds: 10 * 60 * 1000,
+  /**
+   * Work email lookups that answered nothing for this long died with their instance. Each takes
+   * about 90 s and gives up at 240 s, so a live one always answers sooner.
+   */
+  emailLookupStaleMilliseconds: 5 * 60 * 1000,
+  /** A save waits for its rows to come back from a query before updating them, this often... */
+  rowWaitMilliseconds: 10_000,
+  /** ...and at most this many times: two minutes, twice Cargo's usual lag. */
+  rowWaitAttempts: 12,
+  /** Rows one query asks for at most; the board splits its reads across queries past this. */
+  rowsPerQuery: 10_000
+} as const;
+
 export const warmthConfig = {
   /** Points per engagement: writing something counts more than a repost. */
   weights: { reply: 3, quote: 3, repost: 1 },

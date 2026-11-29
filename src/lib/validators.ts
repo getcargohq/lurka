@@ -147,3 +147,31 @@ export const engagerPostRowBody = z.object({
 export const deletedPostsBody = z
   .object({ posts: z.array(z.object({ postID: z.string(), deletedAt: z.string() })) })
   .catch({ posts: [] });
+
+/** What a signed-in read's store key says it is; anything else is a value from an older Lurka. */
+export const workspaceRunStatusBody = z.object({ status: z.enum(['running', 'failed', 'saved']) });
+
+export const savedWorkspaceReadBody = z.object({
+  status: z.literal('saved'),
+  judgedAt: z.string(),
+  updatedAt: z.string(),
+  isFindingEmails: z.boolean()
+});
+
+/** The post an engagers row belongs to, to group one query's rows by read. */
+export const engagerRowPostBody = z
+  .object({ post_id: z.union([z.string(), z.number().transform(String)]) })
+  .catch({ post_id: '' });
+
+/** The contacts a browser found in the last minutes, as its cookie carries them. */
+export const recentContactsBody = z
+  .array(
+    z.object({
+      workspaceUuid: z.string(),
+      handle: z.string(),
+      kind: z.enum(['email', 'phone']),
+      value: z.string(),
+      expiresAt: z.number()
+    })
+  )
+  .catch([]);

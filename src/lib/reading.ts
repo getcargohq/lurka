@@ -4,6 +4,7 @@ import type {
   PostSummary,
   PublicResult,
   ReadProgress,
+  RunningRead,
   StoredPublicRun,
   StoredRun
 } from '../types';
@@ -101,8 +102,12 @@ export function planRead(
   if (existing === null) return 'start';
   if (existing.status === 'done') return 'answered';
   if (existing.status === 'failed') return 'start';
-  const isStale = now - new Date(existing.startedAt).getTime() > publicConfig.staleRunMilliseconds;
-  return isStale === true ? 'start' : 'running';
+  return checkIsRunStale(existing, now) === true ? 'start' : 'running';
+}
+
+/** Whether a read said nothing for so long that it died with its instance. */
+export function checkIsRunStale(run: RunningRead, now: number): boolean {
+  return now - new Date(run.startedAt).getTime() > publicConfig.staleRunMilliseconds;
 }
 
 /** As `planRead`, for a public read, which may also be waiting in line. */

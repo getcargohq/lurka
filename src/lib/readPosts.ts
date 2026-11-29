@@ -46,6 +46,13 @@ function interleaveNewestFirst(appPosts: ReadPost[], modelPosts: ReadPost[]): Re
   return merged;
 }
 
+/** A lookup still pending once no lookup is alive for its read will not answer any more. */
+export function settlePendingEmails(people: JudgedPerson[]): JudgedPerson[] {
+  return people.map((person) =>
+    person.emailStatus === 'pending' ? { ...person, emailStatus: 'notFound' } : person
+  );
+}
+
 /** A finished read rebuilt from a posts list entry and the model rows of that read. */
 export function buildAnalysisFromRead(
   entry: ReadPost,

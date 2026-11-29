@@ -190,3 +190,21 @@ export type ReadPost = {
   sellsTo: string;
   judgedAt: string;
 };
+
+/** One read of a post: its people are the model rows of this post with this `judged_at`. */
+export type ReadKey = {
+  postID: string;
+  judgedAt: string;
+};
+
+/**
+ * An email or phone the app just found and wrote to the model, shown until Cargo's reads
+ * return it: they lag writes by up to a minute. An empty value is a lookup that found nothing.
+ */
+export type RecentContact = {
+  workspaceUuid: string;
+  handle: string;
+  kind: 'email' | 'phone';
+  value: string;
+  expiresAt: number;
+};
