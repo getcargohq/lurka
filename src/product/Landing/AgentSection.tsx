@@ -1,12 +1,21 @@
-import { TerminalIcon } from 'lucide-react';
+import { InstallCommand } from '@cargo-ai/ui/components/install-command';
+import { SparklesIcon, TerminalIcon, UserRoundIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { AgentLogo } from '@/product/AgentLogo';
+import { LurkaMark } from '@/product/Brand';
 import { CopyButton } from '@/product/CopyButton';
 import { TiltCard } from '@/product/TiltCard';
+import type { AgentName } from '@/types';
 import { SectionTag } from './SectionTag';
 
 const agentPrompt = 'Follow lurka.ai/skill.md to see who could buy from my last post on X.';
 
-const agents = ['Claude Code', 'Cursor', 'Codex'];
+const agents: { name: AgentName; label: string }[] = [
+  { name: 'claude', label: 'Claude Code' },
+  { name: 'cursor', label: 'Cursor' },
+  { name: 'codex', label: 'Codex' },
+  { name: 'grok', label: 'Grok Bot' }
+];
 
 /** A made-up session: roles and companies only, never anyone's name. */
 const sampleBuyers = [
@@ -46,24 +55,32 @@ export const AgentSection = () => (
         One line in your coding agent. It shows what sorting costs, waits for your yes, then lists
         the buyers warmest first, with what each one said. It runs on your own Cargo account.
       </p>
-      <ul className="flex flex-wrap gap-2" aria-label="Works in">
-        {agents.map((agent) => (
-          <li
-            key={agent}
-            className="rounded-full border bg-card px-3 py-1 text-xs font-medium text-secondary-foreground"
-          >
-            {agent}
-          </li>
-        ))}
-      </ul>
-      <div className="flex min-w-0 flex-col gap-3 rounded-2xl border bg-card p-4">
-        <p className="font-mono text-sm leading-relaxed text-pretty">{agentPrompt}</p>
-        <div className="flex flex-wrap items-center gap-3">
-          <CopyButton text={agentPrompt} label="Copy the prompt" isPrimary />
-          <span className="text-xs text-muted-foreground">
-            or <span className="font-mono text-foreground">npx lurka check &lt;post&gt;</span>
-          </span>
+      <div className="flex min-w-0 flex-col gap-3 rounded-2xl border bg-card p-2 shadow-sm">
+        <div className="flex items-start gap-3 rounded-xl bg-background px-3.5 py-3">
+          <SparklesIcon className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden="true" />
+          <p className="min-w-0 flex-1 text-sm leading-relaxed text-pretty">
+            Follow <span className="font-semibold">lurka.ai/skill.md</span> to see who could buy
+            from my last post on X.
+          </p>
         </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-1.5 pb-1">
+          <ul className="flex flex-wrap items-center gap-3" aria-label="Works in">
+            {agents.map((agent) => (
+              <li
+                key={agent.name}
+                className="flex items-center gap-1.5 text-xs font-medium text-secondary-foreground"
+              >
+                <AgentLogo name={agent.name} />
+                {agent.label}
+              </li>
+            ))}
+          </ul>
+          <CopyButton text={agentPrompt} label="Copy the prompt" isPrimary />
+        </div>
+      </div>
+      <div className="flex flex-col gap-2">
+        <span className="text-xs text-muted-foreground">Or run it yourself</span>
+        <InstallCommand command="npx lurka check <post link>" />
       </div>
     </div>
     <TiltCard className="min-w-0 md:col-span-3">
@@ -76,7 +93,9 @@ export const AgentSection = () => (
           <span className="size-2.5 rounded-full bg-foreground/20" />
           <span className="size-2.5 rounded-full bg-foreground/20" />
           <span className="size-2.5 rounded-full bg-foreground/20" />
-          <span className="ml-2 text-xs text-muted-foreground">Claude Code, Cursor or Codex</span>
+          <span className="ml-2 text-xs text-muted-foreground">
+            Claude Code, Cursor, Codex or Grok Bot
+          </span>
         </div>
         <ol className="flex flex-col gap-4 p-5 md:p-6">
           <Turn speaker="You">
@@ -134,14 +153,15 @@ export const AgentSection = () => (
 /** One message of the sample conversation: who speaks, then what they said. */
 const Turn = ({ speaker, children }: { speaker: 'You' | 'Agent'; children: ReactNode }) => (
   <li className="flex gap-3">
-    <span
-      className={
-        speaker === 'You'
-          ? 'w-12 shrink-0 pt-2 text-xs font-medium text-muted-foreground'
-          : 'w-12 shrink-0 pt-0.5 text-xs font-medium text-buyer'
-      }
-    >
-      {speaker}
+    <span className="flex w-14 shrink-0 flex-col items-center gap-1 pt-0.5">
+      {speaker === 'You' ? (
+        <span className="flex size-7 items-center justify-center rounded-full bg-foreground/10">
+          <UserRoundIcon className="size-4 text-secondary-foreground" aria-hidden="true" />
+        </span>
+      ) : (
+        <LurkaMark size="sm" className="size-7" />
+      )}
+      <span className="text-xs text-muted-foreground">{speaker}</span>
     </span>
     <span className="flex min-w-0 flex-1 flex-col gap-2.5">{children}</span>
   </li>
