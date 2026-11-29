@@ -49,9 +49,9 @@ export const AnswerSummary = ({
           views
         </span>
       </span>
-      <div className="flex flex-col gap-4 md:items-center md:text-center">
-        <h1 className="flex flex-col gap-2 md:items-center">
-          <span className="flex flex-wrap items-baseline gap-x-3 md:justify-center">
+      <div className="flex flex-col gap-4">
+        <h1 className="flex flex-col gap-2">
+          <span className="flex flex-wrap items-baseline gap-x-3">
             <span className="text-7xl leading-none font-semibold tracking-tight text-buyer-text tabular-nums md:text-8xl">
               {formatCount(breakdown.couldBuy)}
             </span>{' '}
@@ -76,7 +76,7 @@ export const AnswerSummary = ({
         </div>
       </div>
       <div className="hidden flex-col gap-5 md:flex">
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col gap-3">
           <UnlockButton href={unlockHref} couldBuy={breakdown.couldBuy} />
           <SignInNote />
         </div>
