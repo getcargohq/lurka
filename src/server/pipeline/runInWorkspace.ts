@@ -2,12 +2,12 @@ import 'server-only';
 import type { Api } from '@cargo-ai/api';
 import { createPacer } from '../../lib/concurrency';
 import { peopleConfig } from '../../lib/lurkaConfig';
-import type { JudgedPerson, PostAnalysis } from '../../types';
+import type { ContactKind, JudgedPerson, PostAnalysis } from '../../types';
 import { analyzePost } from './analyzePost';
 import { createCargoActionRunner } from './cargoActionRunner';
-import { type ContactAnswer, type ContactKind, findEmail, findPhone } from './findContact';
+import { findEmail, findPhone } from './findContact';
 import { findEmails } from './findEmails';
-import type { AnalyzeOptions, PipelineDependencies } from './pipeline.types';
+import type { AnalyzeOptions, ContactAnswer, PipelineDependencies } from './pipeline.types';
 
 /** What the pipeline runs on, as the Cargo user behind `api`. */
 export function buildPipelineDependencies(api: Api): PipelineDependencies {

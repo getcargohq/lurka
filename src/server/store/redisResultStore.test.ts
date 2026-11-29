@@ -27,15 +27,15 @@ describe('the Redis result store', () => {
     const run = { status: 'done', result: { people: 3, names: ['Ada', 'Lin'], ratio: 0.5 } };
     await store.write('public:1', run);
 
-    expect(await store.read('public:1')).toEqual(run);
+    expect(await store.get('public:1')).toEqual(run);
     expect(upstash.values.get('public:1')).toBe(JSON.stringify(run));
-    expect(await store.read('public:2')).toBeNull();
+    expect(await store.get('public:2')).toBeNull();
 
     await store.write('public:1', { status: 'failed' });
-    expect(await store.read('public:1')).toEqual({ status: 'failed' });
+    expect(await store.get('public:1')).toEqual({ status: 'failed' });
 
     await store.remove('public:1');
-    expect(await store.read('public:1')).toBeNull();
+    expect(await store.get('public:1')).toBeNull();
     await store.remove('public:1');
   });
 
@@ -47,14 +47,14 @@ describe('the Redis result store', () => {
     );
     upstash.commands.length = 0;
 
-    const values = await store.readMany<{ key: string }>(keys);
+    const values = await store.getMany<{ key: string }>(keys);
 
     expect(values).toHaveLength(120);
     expect(values[0]).toEqual({ key: 'public:0' });
     expect(values[1]).toBeNull();
     expect(values[118]).toEqual({ key: 'public:118' });
     expect(upstash.commands.map((command) => command.length - 1)).toEqual([50, 50, 20]);
-    expect(await store.readMany([])).toEqual([]);
+    expect(await store.getMany([])).toEqual([]);
   });
 
   it('keeps strings, numbers, booleans and nested lists exactly', async () => {
@@ -70,7 +70,7 @@ describe('the Redis result store', () => {
     ];
     await Promise.all(values.map((value, index) => store.write(`value:${index}`, value)));
 
-    expect(await Promise.all(values.map((_, index) => store.read(`value:${index}`)))).toEqual(
+    expect(await Promise.all(values.map((_, index) => store.get(`value:${index}`)))).toEqual(
       values
     );
   });
@@ -115,7 +115,7 @@ describe('the Redis result store', () => {
   it('keeps a list newest first, each id once, capped, even when updated all at once', async () => {
     const { store } = setUp(getJitter);
     await Promise.all(['1', '2', '3', '4'].map((id) => store.prepend('public-index', id, 3)));
-    const afterBurst = await store.read<string[]>('public-index');
+    const afterBurst = await store.get<string[]>('public-index');
 
     expect(afterBurst).toHaveLength(3);
     expect(new Set(afterBurst).size).toBe(3);
@@ -124,7 +124,7 @@ describe('the Redis result store', () => {
     await store.prepend('public-index', '8', 3);
     await store.prepend('public-index', '7', 3);
     await store.prepend('public-index', '8', 3);
-    expect(await store.read('public-index')).toEqual(['8', '7', '9']);
+    expect(await store.get('public-index')).toEqual(['8', '7', '9']);
   });
 
   it('loses no id when many are prepended at once below the cap', async () => {
@@ -132,7 +132,7 @@ describe('the Redis result store', () => {
     const ids = Array.from({ length: 30 }, (_, index) => String(index));
     await Promise.all(ids.map((id) => store.prepend('public-index', id, 400)));
 
-    expect([...((await store.read<string[]>('public-index')) as string[])].sort()).toEqual(
+    expect([...((await store.get<string[]>('public-index')) as string[])].sort()).toEqual(
       [...ids].sort()
     );
   });
@@ -142,7 +142,7 @@ describe('the Redis result store', () => {
     await store.write('public-index', { not: 'a list' });
     await store.prepend('public-index', '1', 3);
 
-    expect(await store.read('public-index')).toEqual(['1']);
+    expect(await store.get('public-index')).toEqual(['1']);
   });
 
   it('puts each id in line once and says its place, even when many join at once', async () => {
@@ -154,7 +154,7 @@ describe('the Redis result store', () => {
       ids.map((_, index) => index + 1)
     );
     expect(await store.enqueue('public-queue', '3')).toBe(places[3]);
-    expect(await store.read<string[]>('public-queue')).toHaveLength(10);
+    expect(await store.get<string[]>('public-queue')).toHaveLength(10);
     expect(upstash.lifetimes.size).toBe(0);
   });
 
@@ -168,7 +168,7 @@ describe('the Redis result store', () => {
     );
 
     expect(started.filter((id) => id !== null)).toHaveLength(3);
-    expect(await store.read('public-queue')).toEqual(['d', 'e']);
+    expect(await store.get('public-queue')).toEqual(['d', 'e']);
     expect(upstash.lifetimes.get('claims:public:2026-12-03')).toBe(claimLifetimeSeconds);
 
     await store.release('public-running', 'a');
@@ -176,8 +176,8 @@ describe('the Redis result store', () => {
     expect(await store.startNext(lane, limits)).toBe('d');
     expect(await store.startNext(lane, limits)).toBeNull();
     expect(await store.count('public:2026-12-03')).toBe(4);
-    expect(await store.read('public-queue')).toEqual(['e']);
-    expect(await store.read('public-running')).toEqual({ c: limits.now, d: limits.now });
+    expect(await store.get('public-queue')).toEqual(['e']);
+    expect(await store.get('public-running')).toEqual({ c: limits.now, d: limits.now });
   });
 
   it('drops a running entry past the stale line, so a dead instance never keeps its slot', async () => {
@@ -190,7 +190,7 @@ describe('the Redis result store', () => {
     expect(
       await store.startNext(lane, { concurrency: 1, budgetCap: 9, staleBefore: 1001, now: 2000 })
     ).toBe('b');
-    expect(await store.read('public-running')).toEqual({ b: 2000 });
+    expect(await store.get('public-running')).toEqual({ b: 2000 });
   });
 
   it('skips a queued id that is already running, and writes an empty line as a list', async () => {
@@ -204,7 +204,7 @@ describe('the Redis result store', () => {
       await store.startNext(lane, { concurrency: 5, budgetCap: 9, staleBefore: 0, now: 2000 })
     ).toBeNull();
     expect(upstash.values.get('public-queue')).toBe('[]');
-    expect(await store.read('public-running')).toEqual({ a: 1000 });
+    expect(await store.get('public-running')).toEqual({ a: 1000 });
     expect(await store.count('public:2026-12-03')).toBe(1);
   });
 
@@ -217,7 +217,7 @@ describe('the Redis result store', () => {
     });
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    await expect(store.read('public:1')).rejects.toThrow('Redis GET public:1 failed: HTTP 401');
+    await expect(store.get('public:1')).rejects.toThrow('Redis GET public:1 failed: HTTP 401');
   });
 
   it('throws and logs a Redis error instead of answering as if empty', async () => {
@@ -226,7 +226,7 @@ describe('the Redis result store', () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     upstash.failNextCalls({ status: 500, body: { error: 'ERR max requests limit exceeded' } });
 
-    await expect(store.read('public:1')).rejects.toBeInstanceOf(ResultStoreError);
+    await expect(store.get('public:1')).rejects.toBeInstanceOf(ResultStoreError);
     await expect(store.claim('public:2026-11-27', 5)).rejects.toThrow(
       'Redis EVAL claims:public:2026-11-27 failed: HTTP 500: ERR max requests limit exceeded'
     );
@@ -243,7 +243,7 @@ describe('the Redis result store', () => {
     });
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    await expect(store.read('public:1')).rejects.toThrow(
+    await expect(store.get('public:1')).rejects.toThrow(
       'Redis GET public:1 failed: HTTP 502: <html>Bad gateway</html>'
     );
   });
@@ -253,7 +253,7 @@ describe('the Redis result store', () => {
     upstash.values.set('public:1', 'not json');
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    await expect(store.read('public:1')).rejects.toThrow('held a value that is not JSON');
+    await expect(store.get('public:1')).rejects.toThrow('held a value that is not JSON');
   });
 
   it('gives up on a slow Redis after the timeout', async () => {
@@ -261,7 +261,7 @@ describe('the Redis result store', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const startedAt = Date.now();
 
-    await expect(store.read('public:1')).rejects.toThrow(
+    await expect(store.get('public:1')).rejects.toThrow(
       'Redis GET public:1 failed: no answer within 50 ms'
     );
     expect(Date.now() - startedAt).toBeLessThan(400);

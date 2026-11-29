@@ -5,7 +5,7 @@ import { throttleLatest } from '../../lib/throttle';
 import type { PostAnalysis, PostCard, ReadProgress, StoredPublicRun } from '../../types';
 import { buildHostedApi } from '../cargo/hosted';
 import { isTestFixtures } from '../fixturesMode';
-import { PostNotReadableError } from '../pipeline/pipeline.types';
+import { PostNotReadableError } from '../pipeline/postNotReadableError';
 import { runPipeline } from '../pipeline/runInWorkspace';
 import { getResultStore } from '../store/resultStore';
 import { getPublicFixture, runFixtureRead } from './fixtures';

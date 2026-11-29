@@ -1,4 +1,4 @@
-import type { Engagement, EngagementKind } from './x';
+import type { Engagement, EngagementKind, XPost, XWrittenPost } from './x';
 
 export type Role =
   | 'gtm'
@@ -48,6 +48,9 @@ export type Company = {
  * to look with, so Reach them says DM on X.
  */
 export type EmailStatus = 'notLooked' | 'notEligible' | 'pending' | 'found' | 'notFound';
+
+/** What a person's panel can look up for them. */
+export type ContactKind = 'email' | 'phone';
 
 /** A phone, looked up only when the user asks for it on someone's panel. */
 export type PhoneStatus = 'notLooked' | 'found' | 'notFound';
@@ -204,7 +207,73 @@ export type ReadKey = {
 export type RecentContact = {
   workspaceUuid: string;
   handle: string;
-  kind: 'email' | 'phone';
+  kind: ContactKind;
   value: string;
   expiresAt: number;
 };
+
+export type EmailLookup = { firstName: string; lastName: string; companyDomain: string };
+
+export type SummaryInput = {
+  post: XPost;
+  repostCount: number;
+  replyCount: number;
+  quoteCount: number;
+  people: JudgedPerson[];
+  /** Everyone who engaged, sorted or not. */
+  engagedCount: number;
+  paraphrases: string[];
+  sellsTo: string;
+  judgedAt: Date;
+};
+
+export type ReadingStep = {
+  label: string;
+  state: 'done' | 'now' | 'next';
+  note: string;
+};
+
+export type CrowdDot = 'buyer' | 'person' | 'setAside' | 'unread';
+
+export type RoleDefinition = {
+  role: Role;
+  /** The option Jev picks, exactly as asked. */
+  option: string;
+  description: string;
+  /** How the breakdown names the group. */
+  groupLabel: string;
+};
+
+export type PromoterCandidate = {
+  handle: string;
+  bio: string;
+  followersCount: number;
+};
+
+/** What the check knows from someone's recent posts before Jev reads them. */
+export type RecentActivity = {
+  originals: XWrittenPost[];
+  reposts: XWrittenPost[];
+  launchesBoostedThisWeek: number;
+};
+
+export type JevQuestion =
+  | {
+      type: 'choice';
+      id: string;
+      instructions: string;
+      options: { option: string; description: string }[];
+    }
+  | {
+      type: 'noul';
+      id: string;
+      instructions: string;
+      trueCriteria?: string;
+      falseCriteria?: string;
+    }
+  | {
+      type: 'score';
+      id: string;
+      instructions: string;
+      levels: string[];
+    };

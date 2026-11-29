@@ -13,7 +13,7 @@ const tones = [
 ];
 
 /** The favicon service Cargo's web app shows MCP servers with. */
-export function buildFaviconURL(domain: string): string {
+function buildFaviconURL(domain: string): string {
   return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
 }
 

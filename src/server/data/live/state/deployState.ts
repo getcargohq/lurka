@@ -1,17 +1,8 @@
 import 'server-only';
 import type { Api } from '@cargo-ai/api';
-import type { DeployOutcome } from '../../../../lib/stateDeploy';
-import { engagerModelSlug } from '../engagerColumns';
+import type { DeployOutcome, StateSession } from '../../../../types';
 import { runDeploy } from './runDeploy';
 import { ensureState, getStateRecord, writeStateRecord } from './stateRecord';
-
-export type StateSession = {
-  api: Api;
-  apiURL: string;
-  accessToken: string;
-  workspaceUuid: string;
-  appURL: string | undefined;
-};
 
 /** Computed from the project files when the app builds (next.config.ts). */
 const stateVersion =
@@ -27,13 +18,6 @@ export async function isStateCurrent(session: StateSession): Promise<boolean> {
 export async function isStateDeployed(api: Api): Promise<boolean> {
   const record = await getStateRecord(api);
   return record !== null && record.version !== '';
-}
-
-/** Whether pages must wait for an update: the model they write is not deployed yet. */
-export async function isStateMissingModels(session: StateSession): Promise<boolean> {
-  if ((await isStateCurrent(session)) === true) return false;
-  const { models } = await session.api.storage.model.all();
-  return models.some((model) => model.slug === engagerModelSlug) === false;
 }
 
 /** Deploys under way, by workspace: pages opened together share one. */

@@ -67,6 +67,7 @@ async function lookUpEmails(
   analysis: PostAnalysis,
   environment: CliEnvironment
 ): Promise<{ analysis: PostAnalysis; note: string }> {
+  if (request.emailCount <= 0) return { analysis, note: '' };
   const warmest = getBuyers(analysis, engine)
     .filter((person) => person.emailStatus !== 'found')
     .slice(0, request.emailCount)
@@ -85,6 +86,17 @@ async function lookUpEmails(
     analysis: found,
     note: `Work emails: found ${formatCount(foundCount)} of ${formatCount(warmest.length)} looked up.`
   };
+}
+
+/** Saves to the workspace with --save, unless this answer was saved already. */
+async function saveWhenAsked(
+  request: CheckRequest,
+  engine: CheckEngine,
+  analysis: PostAnalysis,
+  wasSaved: boolean
+): Promise<{ isSaved: boolean; note: string }> {
+  if (request.shouldSave === false || wasSaved === true) return { isSaved: wasSaved, note: '' };
+  return save(engine, analysis);
 }
 
 async function save(
@@ -124,16 +136,10 @@ async function runConfirmed(
   const read = await getAnalysis(request, engine, kept, environment);
   const keptAt = kept !== null ? kept.keptAt : new Date().toISOString();
   await keepAnswer(environment.keptFolder, engine, { keptAt, isSaved: false, analysis: read });
-  const emails =
-    request.emailCount > 0
-      ? await lookUpEmails(request, engine, read, environment)
-      : { analysis: read, note: '' };
+  const emails = await lookUpEmails(request, engine, read, environment);
   const { analysis } = emails;
   const wasSaved = kept !== null && kept.isSaved === true;
-  const saved =
-    request.shouldSave === true && wasSaved === false
-      ? await save(engine, analysis)
-      : { isSaved: wasSaved, note: '' };
+  const saved = await saveWhenAsked(request, engine, analysis, wasSaved);
   await keepAnswer(environment.keptFolder, engine, { keptAt, isSaved: saved.isSaved, analysis });
   const link = await findLink(engine, request.postID, environment);
   const notes = [emails.note, saved.note, link].filter((note) => note !== '');
@@ -178,6 +184,16 @@ function printAnswer(
   );
 }
 
+/** The answer this machine kept, reused only to look up emails without sorting again. */
+async function getReusableAnswer(
+  request: CheckRequest,
+  engine: CheckEngine,
+  environment: CliEnvironment
+): Promise<KeptAnswer | null> {
+  if (request.emailCount <= 0 || request.isFresh === true) return null;
+  return getKeptAnswer(environment.keptFolder, engine, request.postID, request.sellsTo);
+}
+
 /** `npx lurka-ai check`: answers the exit code, 0 when it did what was asked. */
 export async function runCheck(
   request: CheckRequest,
@@ -189,10 +205,7 @@ export async function runCheck(
       environment.output.writeError(`${signedOutMessage}\n`);
       return 1;
     }
-    const kept =
-      request.emailCount > 0 && request.isFresh === false
-        ? await getKeptAnswer(environment.keptFolder, engine, request.postID, request.sellsTo)
-        : null;
+    const kept = await getReusableAnswer(request, engine, environment);
     if (request.isConfirmed === false) await printCost(request, engine, kept, environment);
     else await runConfirmed(request, engine, kept, environment);
     return 0;

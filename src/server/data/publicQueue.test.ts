@@ -2,14 +2,13 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PublicStart } from './publicResults';
+import type { PublicStart } from '../../types';
 
 // Reads run in `after()`: the tests hold them, so a held read is a read still running, and one
 // never run is a read whose instance died.
 const pending: (() => Promise<void>)[] = [];
 const request = { address: '203.0.113.1' };
 
-vi.mock('server-only', () => ({}));
 vi.mock('next/server', () => ({
   after: (callback: () => Promise<void>) => {
     pending.push(callback);

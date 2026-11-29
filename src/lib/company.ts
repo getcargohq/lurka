@@ -2,7 +2,7 @@ import type { Company } from '../types';
 import { emailConfig } from './lurkaConfig';
 
 /** `https://www.acme.example/about` to `acme.example`. Empty when there is no usable domain. */
-export function getDomain(website: string): string {
+function getDomain(website: string): string {
   const trimmed = website.trim();
   if (trimmed === '') return '';
   const url = URL.parse(/^https?:\/\//i.test(trimmed) === true ? trimmed : `https://${trimmed}`);

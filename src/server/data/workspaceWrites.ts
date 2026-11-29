@@ -4,6 +4,7 @@ import { buildRecentContact } from '../../lib/recentContacts';
 import { rankBuyers } from '../../lib/summary';
 import { throttleLatest } from '../../lib/throttle';
 import type {
+  ContactKind,
   JudgedPerson,
   PostAnalysis,
   PostCard,
@@ -12,9 +13,8 @@ import type {
   RecentContact,
   StoredWorkspaceRun
 } from '../../types';
-import type { ContactKind } from '../pipeline/findContact';
 import { markEmailLookups } from '../pipeline/findEmails';
-import { PostNotReadableError } from '../pipeline/pipeline.types';
+import { PostNotReadableError } from '../pipeline/postNotReadableError';
 import { findContactInWorkspace, runEmailLookups, runPipeline } from '../pipeline/runInWorkspace';
 import { getDefaultSellsTo, rememberReadPost } from './live/appMeta';
 import { updateEngagerContact, waitForReadRows, writeEngagers } from './live/engagerRecords';

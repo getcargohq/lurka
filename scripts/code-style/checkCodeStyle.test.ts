@@ -58,11 +58,37 @@ describe('checkCodeStyle', () => {
       'type Parsed = z.infer<typeof schema>;'
     ].join('\n');
 
-    expect(checkCodeStyle('a.ts', sourceText).map((violation) => violation.rule)).toEqual([
-      'letDeclaration',
-      'typeofGuard',
-      'derivedType',
-      'readName'
+    expect(checkCodeStyle('src/types/a.ts', sourceText).map((violation) => violation.rule)).toEqual(
+      ['letDeclaration', 'typeofGuard', 'derivedType', 'readName']
+    );
+  });
+
+  it('rejects xxxOf names and conditional spreads', () => {
+    const sourceText = [
+      'const stateOf = (index: number) => index;',
+      'const row = { ...(isShown === true ? { label } : {}) };',
+      'const lines = [...(notes.length > 0 ? notes : [])];'
+    ].join('\n');
+
+    expect(findRules(sourceText)).toEqual(['ofName', 'conditionalSpread', 'conditionalSpread']);
+  });
+
+  it('keeps types in the types layer and schemas in validators.ts', () => {
+    const typeText = 'type Row = { id: string };';
+    const schemaText = "import { z } from 'zod';\nconst zodRow = z.object({ id: z.string() });";
+
+    expect(checkCodeStyle('src/lib/rows.ts', typeText).map((violation) => violation.rule)).toEqual([
+      'typeOutsideTypes'
     ]);
+    expect(checkCodeStyle('src/types/rows.ts', typeText)).toEqual([]);
+    expect(checkCodeStyle('src/lib/rows.types.ts', typeText)).toEqual([]);
+    expect(checkCodeStyle('src/product/Row/Row.tsx', 'type RowProps = { id: string };')).toEqual(
+      []
+    );
+    expect(checkCodeStyle('src/product/Row/Row.tsx', typeText)).toHaveLength(1);
+    expect(
+      checkCodeStyle('src/lib/rows.ts', schemaText).map((violation) => violation.rule)
+    ).toEqual(['schemaOutsideValidators']);
+    expect(checkCodeStyle('src/lib/validators.ts', schemaText)).toEqual([]);
   });
 });

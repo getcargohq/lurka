@@ -1,10 +1,10 @@
-import type { JudgedPerson, RecentContact } from '../types';
+import type { ContactKind, JudgedPerson, RecentContact } from '../types';
 import { workspaceConfig } from './lurkaConfig';
 
 export function buildRecentContact(
   workspaceUuid: string,
   handle: string,
-  kind: RecentContact['kind'],
+  kind: ContactKind,
   value: string,
   now: number
 ): RecentContact {
@@ -50,19 +50,19 @@ export function applyRecentContacts(
 ): JudgedPerson[] {
   if (contacts.length === 0) return people;
   const newestFirst = [...contacts].sort((left, right) => right.expiresAt - left.expiresAt);
-  const findLatest = (handle: string, kind: RecentContact['kind']) =>
+  const findLatest = (handle: string, kind: ContactKind) =>
     newestFirst.find((contact) => contact.handle === handle && contact.kind === kind);
   return people.map((person) => {
     const email = findLatest(person.handle, 'email');
     const phone = findLatest(person.handle, 'phone');
     return {
       ...person,
-      ...(email !== undefined
-        ? { email: email.value, emailStatus: email.value !== '' ? 'found' : 'notFound' }
-        : {}),
-      ...(phone !== undefined
-        ? { phone: phone.value, phoneStatus: phone.value !== '' ? 'found' : 'notFound' }
-        : {})
+      email: email !== undefined ? email.value : person.email,
+      emailStatus:
+        email !== undefined ? (email.value !== '' ? 'found' : 'notFound') : person.emailStatus,
+      phone: phone !== undefined ? phone.value : person.phone,
+      phoneStatus:
+        phone !== undefined ? (phone.value !== '' ? 'found' : 'notFound') : person.phoneStatus
     };
   });
 }

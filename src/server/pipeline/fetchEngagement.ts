@@ -7,9 +7,10 @@ import {
   parseXUser
 } from '../../lib/xParsing';
 import type { PostEngagement, XPost } from '../../types';
-import { type PipelineDependencies, PostNotReadableError } from './pipeline.types';
+import type { PipelineDependencies } from './pipeline.types';
+import { PostNotReadableError } from './postNotReadableError';
 
-export const postNotReadableMessage =
+const postNotReadableMessage =
   'X did not return that post. Deleted, private and protected posts cannot be read.';
 
 /**

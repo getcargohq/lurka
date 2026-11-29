@@ -1,6 +1,6 @@
 import 'server-only';
 import { botConfig } from '../../lib/lurkaConfig';
-import { xMentionsBody, xPostedBody } from '../../lib/validators';
+import { zodXMentions, zodXPosted } from '../../lib/validators';
 import type { BotCredentials, BotMention, BotXClient, MentionsPage } from '../../types';
 import { buildOAuthHeader } from './oauth';
 
@@ -9,8 +9,8 @@ const apiURL = 'https://api.x.com/2';
 const timeoutMilliseconds = 10_000;
 
 /** X's mentions page, read into the fields the bot's rules need. */
-export function parseMentionsPage(json: unknown): MentionsPage {
-  const body = xMentionsBody.parse(json);
+function parseMentionsPage(json: unknown): MentionsPage {
+  const body = zodXMentions.parse(json);
   const users = new Map(body.includes.users.map((user) => [user.id, user]));
   const tweets = new Map(body.includes.tweets.map((tweet) => [tweet.id, tweet]));
   const mentions = body.data.map((tweet): BotMention => {
@@ -104,7 +104,7 @@ export function createXBotClient(
         signal: AbortSignal.timeout(timeoutMilliseconds)
       });
       if (response.ok === false) throw await getFailure(response);
-      return { postID: xPostedBody.parse(await response.json()).data.id };
+      return { postID: zodXPosted.parse(await response.json()).data.id };
     }
   };
 }

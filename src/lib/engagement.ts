@@ -1,4 +1,12 @@
-import type { Engagement, EngagementKind, Engager, XPost, XUser, XWrittenPost } from '../types';
+import type {
+  Engagement,
+  EngagementKind,
+  EngagementSources,
+  Engager,
+  XPost,
+  XUser,
+  XWrittenPost
+} from '../types';
 import { peopleConfig } from './lurkaConfig';
 import { normalizeHandle } from './xParsing';
 
@@ -29,13 +37,6 @@ export function keepReplies(replies: XWrittenPost[], post: XPost): XWrittenPost[
 export function keepQuotes(quotes: XWrittenPost[], postID: string): XWrittenPost[] {
   return quotes.filter((quote) => quote.quotedPostID === postID && quote.author.handle !== '');
 }
-
-type EngagementSources = {
-  post: XPost;
-  reposters: XUser[];
-  replies: XWrittenPost[];
-  quotes: XWrittenPost[];
-};
 
 /**
  * One entry per person, by lowercased handle, with every way they engaged. The post's author

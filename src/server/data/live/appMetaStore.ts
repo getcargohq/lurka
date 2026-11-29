@@ -2,18 +2,9 @@ import 'server-only';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Api } from '@cargo-ai/api';
+import type { AppMetaStore } from '../../../types';
 import { getLocalSignInToken } from '../../cargo/localSignIn';
 import { getCacheFolder } from '../../store/fileResultStore';
-
-/**
- * What Lurka keeps per workspace: the state it deploys into and the posts read. Cargo keeps
- * it as the OAuth app's meta, which only an OAuth sign-in may use, so local sign-in keeps it in
- * a file of the cache folder instead: its token reaches one workspace.
- */
-export type AppMetaStore = {
-  get: (key: string) => Promise<unknown>;
-  set: (key: string, value: unknown) => Promise<void>;
-};
 
 function getLocalFile(): string {
   return join(getCacheFolder(), 'local-meta.json');

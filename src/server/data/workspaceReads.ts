@@ -152,7 +152,7 @@ export async function getWorkspaceBoard(context: WorkspaceContext): Promise<Boar
   return buildBoard(analyses, context.getNow());
 }
 
-export const readingMessage = 'This post is still being read. Try again when it is done.';
+const readingMessage = 'This post is still being read. Try again when it is done.';
 
 export const busyMessage =
   'Work emails are still being looked up for this post. Try again in a minute.';

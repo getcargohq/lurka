@@ -1,6 +1,5 @@
-import { peopleConfig } from '../lib/lurkaConfig';
+import { peopleConfig, sellsToConfig } from '../lib/lurkaConfig';
 import { parsePostID } from '../lib/postURL';
-import { sellsToLimit } from '../lib/validators';
 import type { CheckRequest, ParsedCommand, ParsedCount } from '../types';
 
 export const defaultTopCount = 20;
@@ -9,7 +8,7 @@ export const defaultEmailCount = 5;
 const notAPostMessage =
   'That is not a link to a post on X. Pass one like https://x.com/name/status/123, or the post id.';
 
-const flagsWithValue = new Set(['--sells-to', '--top', '--max-people', '--time-limit']);
+const flagsWithValue = ['--sells-to', '--top', '--max-people', '--time-limit'];
 
 /**
  * Splits `--flag=value` into the flag and its value, and keeps every other word as it is, so
@@ -94,7 +93,7 @@ function parseCheck(tokens: string[]): ParsedCommand {
       positional.push(token);
       continue;
     }
-    const takesValue = flagsWithValue.has(token);
+    const takesValue = flagsWithValue.includes(token);
     const value = takesValue === true ? tokens[cursor.index] : undefined;
     if (takesValue === true) cursor.index += 1;
     // A count is short; a post id is five digits or more, so `--emails <post>` keeps the post.
@@ -142,8 +141,8 @@ function applyFlag(
 function applySellsTo(request: Partial<CheckRequest>, value: string | undefined): string | null {
   const sellsTo = value !== undefined ? value.trim() : '';
   if (sellsTo === '') return '--sells-to takes who you sell to, in plain words.';
-  if (sellsTo.length > sellsToLimit) {
-    return `Keep --sells-to under ${sellsToLimit} characters.`;
+  if (sellsTo.length > sellsToConfig.maxLength) {
+    return `Keep --sells-to under ${sellsToConfig.maxLength} characters.`;
   }
   request.sellsTo = sellsTo;
   return null;

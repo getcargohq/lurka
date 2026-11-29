@@ -3,10 +3,10 @@ import { peopleConfig } from '../lib/lurkaConfig';
 import type { PostPreview } from '../types';
 
 /** `email_waterfall` costs about this much per lookup, depending on which provider finds it. */
-export const emailCreditsRange = { low: 1, high: 4 } as const;
+const emailCreditsRange = { low: 1, high: 4 } as const;
 
 /** What sorting this many people costs, from the cheapest to the dearest measured read. */
-export function estimateSortCredits(sortedCount: number): { low: number; high: number } {
+function estimateSortCredits(sortedCount: number): { low: number; high: number } {
   return {
     low: sortedCount * peopleConfig.creditsPerSortedPerson,
     high: sortedCount * peopleConfig.creditsPerSortedPersonHigh

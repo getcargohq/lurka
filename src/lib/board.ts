@@ -1,10 +1,10 @@
 import type {
+  Appearance,
   Board,
   BoardEngagement,
   BoardPerson,
   CompanyGroup,
   EmailStatus,
-  JudgedPerson,
   PhoneStatus,
   PostAnalysis,
   PostsStats,
@@ -15,8 +15,6 @@ import { judgeConfig } from './lurkaConfig';
 import { getRoleOption } from './roles';
 import { computeWarmth } from './warmth';
 import { normalizeHandle } from './xParsing';
-
-type Appearance = { analysis: PostAnalysis; person: JudgedPerson };
 
 /**
  * The signed-in board: everyone who could buy across the posts the user checked, one entry
@@ -113,7 +111,7 @@ export function getPostsStats(posts: ReadPost[]): PostsStats {
 }
 
 /** Why someone could buy, in three plain lines at most. */
-export function buildReasons(person: BoardPerson): string[] {
+function buildReasons(person: BoardPerson): string[] {
   const company = person.company;
   const asked = person.engagements.some(
     (engagement) => engagement.text.includes('?') === true && engagement.kind !== 'repost'

@@ -1,22 +1,22 @@
 import 'server-only';
-import type { Api } from '@cargo-ai/api';
 import { cookies } from 'next/headers';
 import { after } from 'next/server';
 import { cache } from 'react';
 import { workspaceConfig } from '../../lib/lurkaConfig';
 import type {
   Board,
-  Credits,
+  ContactKind,
   ReadPost,
   RecentContact,
+  Settings,
   ShellAccount,
+  WorkspaceAccess,
   WorkspaceResult
 } from '../../types';
 import { getCargoUser } from '../cargo/auth';
 import { getCurrent } from '../cargo/current';
 import { AccessRefusedError, WorkspaceNotPickedError } from '../cargo/errors';
 import { getSessionSecret } from '../cargo/settings';
-import type { ContactKind } from '../pipeline/findContact';
 import { getResultStore } from '../store/resultStore';
 import { fixtureNow, getFixtureAnalysis, getFixtureBoard, getFixtureReadPosts } from './fixtures';
 import { getDefaultSellsTo, saveDefaultSellsTo } from './live/appMeta';
@@ -40,9 +40,7 @@ import {
   startWorkspaceRead as startRead
 } from './workspaceWrites';
 
-type Workspace = { outcome: 'fixtures' } | { outcome: 'live'; api: Api; workspaceUuid: string };
-
-async function openWorkspace(): Promise<Workspace> {
+async function openWorkspace(): Promise<WorkspaceAccess> {
   const current = await getCurrent();
   if (current.outcome === 'fixtures') return { outcome: 'fixtures' };
   if (current.outcome === 'signedOut') throw new AccessRefusedError(401, 'Sign in to continue.');
@@ -124,7 +122,7 @@ export const getShellAccount = cache(async (): Promise<ShellAccount> => {
   const [posts, board] = await Promise.all([getReadPosts(), getBoard()]);
   if (workspace.outcome === 'fixtures') {
     return {
-      userName: 'Aurelien',
+      userName: 'Sam',
       workspaceName: 'Cargo',
       isFixtures: true,
       credits: {
@@ -187,15 +185,6 @@ export async function lookUpContact(handle: string, kind: ContactKind): Promise<
   }
   return lookup;
 }
-
-export type Settings = {
-  isFixtures: boolean;
-  userName: string;
-  email: string;
-  workspaceName: string;
-  credits: Credits | null;
-  sellsTo: string;
-};
 
 /** Settings: who is signed in, the workspace and its credits, and what the user sells. */
 export async function getSettings(): Promise<Settings> {

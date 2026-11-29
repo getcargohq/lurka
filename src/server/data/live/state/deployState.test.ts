@@ -1,10 +1,9 @@
 import type { Api } from '@cargo-ai/api';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-function buildSession(stored: Record<string, unknown>, modelSlugs: string[] = []) {
+function buildSession(stored: Record<string, unknown>) {
   const api = {
-    oauth: { meta: { get: async (key: string) => stored[key] } },
-    storage: { model: { all: async () => ({ models: modelSlugs.map((slug) => ({ slug })) }) } }
+    oauth: { meta: { get: async (key: string) => stored[key] } }
   } as unknown as Api;
   return {
     api,
@@ -36,14 +35,6 @@ describe('whether the workspace needs a deploy', () => {
     expect(
       await isStateCurrent(buildSession({ project: { stateUuid: 'state-1', version: 'old' } }))
     ).toBe(false);
-  });
-
-  it('waits only when an older version lacks the engagers model', async () => {
-    const { isStateMissingModels } = await loadStateModule();
-    const older = { project: { stateUuid: 'state-1', version: 'old' } };
-
-    expect(await isStateMissingModels(buildSession(older))).toBe(true);
-    expect(await isStateMissingModels(buildSession(older, ['lurka_engagers']))).toBe(false);
   });
 
   it('is not deployed before a first deploy finishes, and is at any version after', async () => {

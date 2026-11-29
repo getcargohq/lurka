@@ -4,34 +4,15 @@ import type {
   EmailStatus,
   EngagementKind,
   JudgedPerson,
-  PostAnalysis,
-  Role
+  PostAnalysis
 } from '../../../types';
-import { type FixturePost, fixtureNow, fixturePosts, launchPost } from './posts';
+import type { FixturePost, SamplePerson, SampleProfile } from './fixtures.types';
+import { fixtureNow, fixturePosts, launchPost } from './posts';
 
 /**
  * Sample people for the test fixtures, as in the mockups: every name, handle, bio and email is made up.
  * Only the launch post's counts are real.
  */
-
-type SampleEngagement = {
-  postID: string;
-  kind: EngagementKind;
-  text: string;
-  daysAgo: number;
-};
-
-type SamplePerson = {
-  name: string;
-  handle: string;
-  bio: string;
-  website: string;
-  role: Role;
-  followersCount: number;
-  email: string;
-  emailStatus: EmailStatus;
-  engagements: SampleEngagement[];
-};
 
 const [nov26, nov24, launch, nov18, nov14, nov11] = fixturePosts.map((post) => post.card.postID);
 
@@ -177,8 +158,6 @@ const named: SamplePerson[] = [
     engagements: [{ postID: launch, kind: 'repost', text: '', daysAgo: 6 }]
   }
 ];
-
-type SampleProfile = [name: string, handle: string, bio: string, website: string, role: Role];
 
 /** More sample people, to fill each post to its number of buyers. */
 const profiles: SampleProfile[] = [

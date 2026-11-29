@@ -68,3 +68,10 @@ export type PostEngagement = {
   quoteCount: number;
   people: Engager[];
 };
+
+export type EngagementSources = {
+  post: XPost;
+  reposters: XUser[];
+  replies: XWrittenPost[];
+  quotes: XWrittenPost[];
+};

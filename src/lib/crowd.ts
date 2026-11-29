@@ -1,7 +1,5 @@
-import type { Breakdown } from '../types';
+import type { Breakdown, CrowdDot } from '../types';
 import { publicConfig } from './lurkaConfig';
-
-export type CrowdDot = 'buyer' | 'person' | 'setAside' | 'unread';
 
 /**
  * The crowd: a fixed number of dots standing for everyone who engaged, filled in reading order

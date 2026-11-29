@@ -7,7 +7,7 @@ test.describe('theme', () => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/app/posts');
     await expect(page.locator('html')).not.toHaveClass(/dark/);
-    await page.getByRole('button', { name: /Aurelien/ }).click();
+    await page.getByRole('button', { name: /Sam/ }).click();
     await page.getByRole('menuitem', { name: 'Dark mode' }).click();
     await expect(page.locator('html')).toHaveClass(/dark/);
     await page.reload();
@@ -15,7 +15,7 @@ test.describe('theme', () => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveClass(/dark/);
     await page.goto('/app/posts');
-    await page.getByRole('button', { name: /Aurelien/ }).click();
+    await page.getByRole('button', { name: /Sam/ }).click();
     await page.getByRole('menuitem', { name: 'Light mode' }).click();
     await expect(page.locator('html')).not.toHaveClass(/dark/);
   });

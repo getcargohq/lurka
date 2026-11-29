@@ -10,11 +10,8 @@ import { appPostsPath } from '@/lib/routes';
 import { PageFrame } from '@/product/PageFrame';
 import { PeopleTable } from '@/product/PeopleTable';
 import { PersonPanel } from '@/product/PersonPanel';
-import type { BoardPerson, Breakdown, PostCard } from '@/types';
+import type { BoardPerson, Breakdown, PostCard, PostFilter, PostOrder } from '@/types';
 import { PostHeaderCard } from './PostHeaderCard';
-
-type PostFilter = 'all' | 'said' | 'email';
-type PostOrder = 'warmest' | 'latest';
 
 type PostScreenProps = {
   post: PostCard;

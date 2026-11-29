@@ -1,13 +1,8 @@
 import 'server-only';
 import { isTestFixtures } from '../fixturesMode';
 import { createFileResultStore } from './fileResultStore';
-import { createRedisResultStore, type RedisConnection, ResultStoreError } from './redisResultStore';
-import type { ResultStore } from './resultStore.types';
-
-type StoreChoice =
-  | { kind: 'redis'; connection: RedisConnection }
-  | { kind: 'file' }
-  | { kind: 'refused'; message: string };
+import { createRedisResultStore, ResultStoreError } from './redisResultStore';
+import type { ResultStore, StoreChoice } from './resultStore.types';
 
 const missingRedisMessage =
   'Lurka needs Redis in production: set KV_REST_API_URL and KV_REST_API_TOKEN (added by a Vercel KV or Upstash store) or UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN. Files are not kept on a serverless instance, so results would be lost and the daily caps not enforced.';
@@ -50,8 +45,8 @@ function createRefusingStore(message: string): ResultStore {
     throw new ResultStoreError(message);
   };
   return {
-    read: refuse,
-    readMany: refuse,
+    get: refuse,
+    getMany: refuse,
     write: refuse,
     remove: refuse,
     claim: refuse,

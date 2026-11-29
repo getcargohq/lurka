@@ -4,7 +4,7 @@ import 'server-only';
 const photoHost = 'pbs.twimg.com';
 const timeoutMilliseconds = 2500;
 const maxBytes = 512 * 1024;
-const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
 /** The 200 by 200 version of an X profile photo, sharp at the card's 48 pixels. */
 export function getLargerPhotoURL(url: string): string {
@@ -24,7 +24,7 @@ export async function getAuthorPhoto(url: string): Promise<string> {
     const response = await fetch(parsed, { signal: AbortSignal.timeout(timeoutMilliseconds) });
     const header = response.headers.get('content-type');
     const type = (header !== null ? header : '').split(';')[0];
-    if (response.ok === false || allowedTypes.has(type) === false) return '';
+    if (response.ok === false || allowedTypes.includes(type) === false) return '';
     const bytes = await response.arrayBuffer();
     if (bytes.byteLength > maxBytes) return '';
     return `data:${type};base64,${Buffer.from(bytes).toString('base64')}`;

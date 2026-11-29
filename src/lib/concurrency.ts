@@ -1,3 +1,5 @@
+import type { Limiter, Pacer, RetryOptions } from '../types';
+
 const wait = (milliseconds: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
 
@@ -21,11 +23,6 @@ export async function mapWithConcurrency<Item, Result>(
   return results;
 }
 
-type Pacer = {
-  /** Resolves when the next call may start. */
-  wait: () => Promise<void>;
-};
-
 /**
  * Spaces calls evenly at `perSecond`, the way Cargo spreads an integration's rate limit:
  * the `x` connector allows 10 a second.
@@ -46,8 +43,6 @@ export function createPacer(
     }
   };
 }
-
-type Limiter = <Result>(run: () => Promise<Result>) => Promise<Result>;
 
 /** Lets at most `limit` runs through at once; the rest wait their turn in order. */
 export function createLimiter(limit: number): Limiter {
@@ -72,14 +67,6 @@ export function createLimiter(limit: number): Limiter {
     }
   };
 }
-
-type RetryOptions<Result> = {
-  retries: number;
-  delayMilliseconds: number;
-  sleep?: (milliseconds: number) => Promise<void>;
-  /** A result that is no answer, such as X's `fallbackErrorMessage`, is retried like a failure. */
-  isAnswer?: (result: Result) => boolean;
-};
 
 /**
  * Runs again on a failure or a non-answer, waiting twice as long each time: rate limits

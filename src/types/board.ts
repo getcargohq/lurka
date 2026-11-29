@@ -1,4 +1,11 @@
-import type { Company, EmailStatus, PhoneStatus, Role } from './analysis';
+import type {
+  Company,
+  EmailStatus,
+  JudgedPerson,
+  PhoneStatus,
+  PostAnalysis,
+  Role
+} from './analysis';
 import type { EngagementKind } from './x';
 
 /** One thing a person did on one of the user's posts. */
@@ -71,3 +78,12 @@ export type Board = {
   withoutCompanyCount: number;
   stats: PeopleStats;
 };
+
+/** One engagement as warmth counts it: what it was, when, and whether it showed interest. */
+export type WarmthEngagement = {
+  kind: EngagementKind;
+  at: string;
+  hasInterest: boolean;
+};
+
+export type Appearance = { analysis: PostAnalysis; person: JudgedPerson };

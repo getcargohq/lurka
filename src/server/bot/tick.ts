@@ -2,7 +2,7 @@ import { getPendingStep } from '../../lib/botReply';
 import { checkMention } from '../../lib/botRules';
 import { normalizeError } from '../../lib/errors';
 import { botConfig } from '../../lib/lurkaConfig';
-import { pendingRepliesBody, sinceIDBody } from '../../lib/validators';
+import { zodPendingReplies, zodSinceID } from '../../lib/validators';
 import type {
   BotMention,
   BotTickCounts,
@@ -133,7 +133,7 @@ export async function runBotTick(dependencies: BotTickDependencies): Promise<Bot
   const { store, now } = dependencies;
   const minute = new Date(now).toISOString().slice(0, 16);
   if ((await store.claim(tickBucket(minute), 1)) === false) return { outcome: 'busy' };
-  const sinceID = sinceIDBody.parse(await store.read<unknown>(sinceIDKey));
+  const sinceID = zodSinceID.parse(await store.get<unknown>(sinceIDKey));
   const { mentions, newestID } = await getNewMentions(
     dependencies,
     sinceID,
@@ -141,7 +141,7 @@ export async function runBotTick(dependencies: BotTickDependencies): Promise<Bot
     botConfig.mentionPages
   );
   // The schema's fallback list is shared between calls, so it is copied before it grows.
-  const pending = [...pendingRepliesBody.parse(await store.read<unknown>(pendingKey))];
+  const pending = [...zodPendingReplies.parse(await store.get<unknown>(pendingKey))];
   const report: BotTickCounts = {
     mentionCount: mentions.length,
     accepted: 0,

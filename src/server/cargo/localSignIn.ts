@@ -14,12 +14,12 @@ import { workspaceCookie } from './workspaceCookie';
 
 export const localSessionCookie = 'lurka-local-session';
 
-const localHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
+const localHosts = ['localhost', '127.0.0.1', '[::1]'];
 
 export const localUser: CargoUser = { firstName: 'Local', name: 'Local sign-in', email: '' };
 
 function isLocalHost(url: string): boolean {
-  return URL.canParse(url) === true && localHosts.has(new URL(url).hostname) === true;
+  return URL.canParse(url) === true && localHosts.includes(new URL(url).hostname) === true;
 }
 
 /** The token local sign-in acts with, or undefined when it is off. */
@@ -61,7 +61,7 @@ const cookieAttributes = 'Path=/; HttpOnly; SameSite=Lax';
  * Whether the request was made to this machine: Next.js builds the request URL from the
  * server's own address, so the Host and X-Forwarded-Host a tunnel would send are checked too.
  */
-export function isLocalRequest(requestURL: string, headers: Headers): boolean {
+function isLocalRequest(requestURL: string, headers: Headers): boolean {
   const hosts = [headers.get('host'), headers.get('x-forwarded-host')].filter(
     (host): host is string => host !== null
   );

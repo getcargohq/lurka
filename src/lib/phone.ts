@@ -1,6 +1,6 @@
-import { z } from 'zod';
 import type { Company } from '../types';
 import { getPlainFullName } from './email';
+import { zodLinkedInProfile, zodPhonePlace, zodPhonePlaces } from './validators';
 
 /** What LinkedIn's profile search is asked: a plain full name and the company they work at. */
 export function buildProfileSearch(
@@ -17,7 +17,7 @@ export function buildProfileSearch(
 }
 
 /** Words that say what kind of company it is, not which one: "Acme, Inc." is Acme. */
-const legalWords = new Set([
+const legalWords = [
   'inc',
   'llc',
   'ltd',
@@ -31,11 +31,13 @@ const legalWords = new Set([
   'company',
   'plc',
   'ag'
-]);
+];
 
 function normalize(text: string): string {
   const words = text.toLowerCase().match(/[a-z0-9]+/g);
-  return (words !== null ? words : []).filter((word) => legalWords.has(word) === false).join('');
+  return (words !== null ? words : [])
+    .filter((word) => legalWords.includes(word) === false)
+    .join('');
 }
 
 /**
@@ -51,16 +53,9 @@ export function checkProfileMatchesCompany(profileCompany: string, company: Comp
   return [named, domainRoot].some((candidate) => candidate.length >= 3 && candidate === found);
 }
 
-const zodProfile = z.object({
-  action: z.object({
-    linkedin_profile_url: z.string().catch(''),
-    company_name: z.string().catch('')
-  })
-});
-
 /** The profile LinkedIn's search found, or null when it found none. */
 export function parseProfile(runContext: unknown): { url: string; companyName: string } | null {
-  const parsed = zodProfile.safeParse(runContext);
+  const parsed = zodLinkedInProfile.safeParse(runContext);
   if (parsed.success === false) return null;
   const { linkedin_profile_url: url, company_name: companyName } = parsed.data.action;
   return url.startsWith('https://') === true && url.includes('linkedin.com/in/') === true
@@ -72,17 +67,9 @@ const phonePattern = /\+?\d[\d\s().-]{6,}\d/;
 
 /** The phone `phone_waterfall` found, wherever the run put it, or empty when none. */
 export function parseWaterfallPhone(runContext: unknown): string {
-  const places = z
-    .object({
-      action: z.unknown().optional(),
-      end: z.unknown().optional(),
-      phone: z.unknown().optional()
-    })
-    .catch({ action: undefined, end: undefined, phone: undefined })
-    .parse(runContext);
-  const zodPlace = z.object({ phone: z.string() });
+  const places = zodPhonePlaces.parse(runContext);
   const structured = [places.action, places.end, { phone: places.phone }]
-    .map((place) => zodPlace.safeParse(place))
+    .map((place) => zodPhonePlace.safeParse(place))
     .filter((parsed) => parsed.success === true)
     .map((parsed) => parsed.data.phone.trim())
     .find((phone) => phonePattern.test(phone) === true);

@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import type { EngagementKind, JudgedPerson, Role } from '../types';
+import { parseJSON } from './json';
 import { getRoleGroupLabel } from './roles';
+import { zodActionAnswer, zodParaphrases } from './validators';
 
 /** The model paraphrases run on, through the `openAi.instruct` connector action. */
-export const paraphraseModel = 'gpt-5-mini';
+const paraphraseModel = 'gpt-5-mini';
 
 const systemPrompt = [
   'You summarise what people wrote under a post on X, for a public page that must not identify them.',
@@ -43,15 +45,11 @@ export function buildParaphraseRequest(texts: string[]) {
   };
 }
 
-const zodItems = z.object({
-  items: z.array(z.object({ index: z.number(), said: z.string() })).catch([])
-});
-
 /** The paraphrases out of `runContext.action.answer`, the JSON object or its text, by index. */
 export function parseParaphrases(action: unknown): string[] {
-  const { answer } = z.object({ answer: z.unknown() }).catch({ answer: undefined }).parse(action);
+  const { answer } = zodActionAnswer.parse(action);
   const value = z.string().safeParse(answer);
-  const parsed = zodItems.safeParse(value.success === true ? parseJSON(value.data) : answer);
+  const parsed = zodParaphrases.safeParse(value.success === true ? parseJSON(value.data) : answer);
   if (parsed.success === false) return [];
   const byIndex: string[] = [];
   for (const item of parsed.data.items) byIndex[item.index] = item.said.trim();
@@ -153,12 +151,4 @@ export function getPublicRole(title: string, role: Role): string {
 export function getPreviewEngagement(person: JudgedPerson) {
   const written = person.engagements.find((engagement) => engagement.text !== '');
   return written !== undefined ? written : person.engagements[0];
-}
-
-function parseJSON(text: string): unknown {
-  try {
-    return JSON.parse(text) as unknown;
-  } catch {
-    return null;
-  }
 }

@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { addRecentContact, keepLiveContacts } from '../../../lib/recentContacts';
-import { recentContactsBody } from '../../../lib/validators';
+import { zodRecentContacts } from '../../../lib/validators';
 import type { RecentContact } from '../../../types';
 
 /**
@@ -39,7 +39,7 @@ export function decodeRecentContacts(
     return [];
   }
   try {
-    const parsed = recentContactsBody.parse(
+    const parsed = zodRecentContacts.parse(
       JSON.parse(Buffer.from(payload, 'base64url').toString())
     );
     return keepLiveContacts(parsed, workspaceUuid, now);

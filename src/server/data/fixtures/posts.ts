@@ -1,4 +1,5 @@
-import type { Breakdown, PostCard } from '../../../types';
+import type { Breakdown } from '../../../types';
+import type { Counts, FixturePost } from './fixtures.types';
 
 /** The fixtures. clock, so ages and warmth read the same on every visit. */
 export const fixtureNow = Date.parse('2026-11-27T12:00:00.000Z');
@@ -9,15 +10,7 @@ export const launchPostID = '2123850834622742627';
 /** A tips post where nobody could buy, for the zero state. Made up. */
 export const zeroPostID = '2124466200000000001';
 
-export type FixturePost = {
-  card: PostCard;
-  breakdown: Breakdown;
-  sellsTo: string;
-};
-
 const sellsTo = 'GTM tools for B2B sales teams';
-
-type Counts = { views: number; replies: number; reposts: number; quotes: number };
 
 function buildPost(
   postID: string,

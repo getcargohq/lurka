@@ -3,6 +3,7 @@ import type {
   JudgedPerson,
   PostSummary,
   PublicResult,
+  ReadingStep,
   ReadProgress,
   RunningRead,
   StoredPublicRun,
@@ -48,18 +49,12 @@ export const feedLabels: Record<FeedItem['verdict'], string> = {
   other: 'Not a fit'
 };
 
-export type ReadingStep = {
-  label: string;
-  state: 'done' | 'now' | 'next';
-  note: string;
-};
-
 /** The four steps on the reading screen, from where the read is. */
 export function getReadingSteps(progress: ReadProgress | null): ReadingStep[] {
   const stage = progress !== null ? progress.stage : 'collecting';
   const order = ['collecting', 'sorting', 'checking', 'answer'];
   const at = order.indexOf(stage);
-  const stateOf = (index: number): ReadingStep['state'] => {
+  const getStepState = (index: number): ReadingStep['state'] => {
     if (index < at) return 'done';
     return index === at ? 'now' : 'next';
   };
@@ -68,23 +63,23 @@ export function getReadingSteps(progress: ReadProgress | null): ReadingStep[] {
     {
       label:
         at > 0 ? 'Collected replies, reposts and quotes' : 'Collecting replies, reposts and quotes',
-      state: stateOf(0),
+      state: getStepState(0),
       note: at > 0 ? `${people} people` : ''
     },
     {
       label: 'Sorting each person',
-      state: stateOf(1),
+      state: getStepState(1),
       note: progress !== null && at >= 1 ? `${progress.sortedCount} / ${people}` : ''
     },
     {
       label: 'Checking possible buyers for paid promotion',
-      state: stateOf(2),
+      state: getStepState(2),
       note:
         progress !== null && progress.candidateCount > 0
           ? `${progress.checkedCount} / ${progress.candidateCount}`
           : ''
     },
-    { label: 'Your answer', state: stateOf(3), note: '' }
+    { label: 'Your answer', state: getStepState(3), note: '' }
   ];
 }
 

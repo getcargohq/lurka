@@ -1,7 +1,7 @@
 import { cn } from '@cargo-ai/ui/lib/utils';
-import { buildCrowd, type CrowdDot } from '@/lib/crowd';
+import { buildCrowd } from '@/lib/crowd';
 import { formatCount } from '@/lib/format';
-import type { Breakdown } from '@/types';
+import type { Breakdown, CrowdDot } from '@/types';
 
 type CrowdProps = {
   breakdown: Breakdown;

@@ -1,22 +1,13 @@
 import 'server-only';
 import type { Api } from '@cargo-ai/api';
-import { z } from 'zod';
-import type { StateRecord } from '../../../../types';
+import { zodStateContents, zodStateRecord } from '../../../../lib/validators';
+import type { StateRecord, StoredState } from '../../../../types';
 import { getAppMetaStore } from '../appMetaStore';
 
 const stateRecordKey = 'project';
 
 /** A resource only Lurka declares, which marks a state as a Lurka one. */
 const stateMarker = 'model:lurka_engagers';
-
-type StoredState = {
-  uuid: string;
-  workspaceUuid: string;
-  contents: Record<string, unknown>;
-  updatedAt: string | Date;
-};
-
-const zodStateRecord = z.object({ stateUuid: z.string().min(1), version: z.string().catch('') });
 
 export async function getStateRecord(api: Api): Promise<StateRecord | null> {
   const parsed = zodStateRecord.safeParse(await getAppMetaStore(api).get(stateRecordKey));
@@ -28,7 +19,7 @@ export function writeStateRecord(api: Api, record: StateRecord): Promise<void> {
 }
 
 function checkHasStateMarker(contents: Record<string, unknown>): boolean {
-  const parsed = z.object({ resources: z.record(z.string(), z.unknown()) }).safeParse(contents);
+  const parsed = zodStateContents.safeParse(contents);
   return parsed.success === true && stateMarker in parsed.data.resources;
 }
 
@@ -49,14 +40,17 @@ export function findExistingState(states: StoredState[], workspaceUuid: string):
 export async function ensureState(api: Api, workspaceUuid: string): Promise<StateRecord> {
   const stored = await getStateRecord(api);
   if (stored !== null) return stored;
-  const { states } = await api.workspaceManagement.state.all();
-  const existing = findExistingState(states, workspaceUuid);
-  const stateUuid =
-    existing !== null
-      ? existing
-      : (await api.workspaceManagement.state.create({ gitProvider: 'github' })).state.uuid;
+  const stateUuid = await findOrCreateStateUuid(api, workspaceUuid);
   // Kept before deploying, so a deploy that fails partway continues in the same state.
   const record = { stateUuid, version: '' };
   await writeStateRecord(api, record);
   return record;
+}
+
+async function findOrCreateStateUuid(api: Api, workspaceUuid: string): Promise<string> {
+  const { states } = await api.workspaceManagement.state.all();
+  const existing = findExistingState(states, workspaceUuid);
+  if (existing !== null) return existing;
+  const { state } = await api.workspaceManagement.state.create({ gitProvider: 'github' });
+  return state.uuid;
 }

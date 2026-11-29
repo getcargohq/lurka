@@ -43,13 +43,6 @@ export function formatLongDate(date: string): string {
   });
 }
 
-/** `2026-11-20`, the date as written in files. */
-export function formatDate(date: string): string {
-  const parsed = new Date(date);
-  if (Number.isNaN(parsed.getTime()) === true) return '';
-  return parsed.toISOString().slice(0, 10);
-}
-
 export function formatPercent(share: number): string {
   return `${Math.round(share * 100)}%`;
 }
@@ -86,7 +79,7 @@ const hour = 60 * minute;
 const day = 24 * hour;
 
 /** "now", "5m", "16h", "3d", then the date: how long ago. */
-export function formatAge(date: string, now: number): string {
+function formatAge(date: string, now: number): string {
   const time = new Date(date).getTime();
   if (Number.isNaN(time) === true) return '';
   const elapsed = Math.max(0, now - time);

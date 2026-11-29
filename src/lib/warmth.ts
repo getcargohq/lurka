@@ -1,12 +1,5 @@
-import type { EngagementKind } from '../types';
+import type { WarmthEngagement } from '../types';
 import { warmthConfig } from './lurkaConfig';
-
-/** One engagement as warmth counts it: what it was, when, and whether it showed interest. */
-export type WarmthEngagement = {
-  kind: EngagementKind;
-  at: string;
-  hasInterest: boolean;
-};
 
 const dayMilliseconds = 24 * 60 * 60 * 1000;
 

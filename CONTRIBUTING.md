@@ -28,10 +28,10 @@ You need Node 22 or later and npm.
 git clone https://github.com/getcargohq/lurka
 cd lurka
 npm install
-npm run demo
+npm run dev
 ```
 
-The demo runs on sample data at http://localhost:3000 and sends nothing anywhere. That is enough for UI work and most logic changes. To run against a Cargo workspace, see [Run with your Cargo workspace](README.md#run-with-your-cargo-workspace) in the README.
+The app runs at http://localhost:3000. With `LURKA_TEST_FIXTURES=true` it plays back sample posts and sends nothing anywhere, which is enough for UI work and most logic changes. To run against a Cargo workspace, see [Run with your Cargo workspace](README.md#run-with-your-cargo-workspace) in the README.
 
 ## Making a change
 
@@ -71,6 +71,9 @@ The rules are Cargo's. Biome enforces formatting (single quotes, semicolons, no 
 - No `?.` and no `??`. Write the check: `organization.city !== undefined ? organization.city : unknownValue`.
 - Compare explicitly, never rely on truthiness, booleans included: `value !== undefined`, `value === null`, `isSaved === true`, `items.length > 0`. No `!` negation: `isSaved === false`.
 - A ternary picks a value, not a path. When each side calls something different, awaits, or more than two conditions chain, write a small function of `if`s that return early.
+- No conditional spreads: write the field with a ternary (`email: email !== undefined ? email.value : person.email`), or push with an `if`.
+- Types, interfaces and enums live in `src/types` or a `*.types.ts` file; a component file declares only its `Props`. Zod schemas (`z.object`, `z.union`, `z.enum`, `z.record`) live in `src/lib/validators.ts`, named `zod<Thing>`; test doubles (`fake*.ts`) keep their own.
+- A function that returns a value is `getXxx` or `parseXxx`, never `readXxx` or `xxxOf`.
 
 The rest is on you and on review:
 

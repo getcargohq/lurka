@@ -5,7 +5,7 @@ import { Input } from '@cargo-ai/ui/primitives/input';
 import { Label } from '@cargo-ai/ui/primitives/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@cargo-ai/ui/primitives/popover';
 import { useId } from 'react';
-import { sellsToLimit } from '@/lib/validators';
+import { sellsToConfig } from '@/lib/lurkaConfig';
 
 type SellsToChangeProps = {
   sellsTo: string;
@@ -46,7 +46,7 @@ export const SellsToChange = ({
             id={inputID}
             name="sellsTo"
             defaultValue={sellsTo}
-            maxLength={sellsToLimit}
+            maxLength={sellsToConfig.maxLength}
             required
           />
           <p className="text-xs text-muted-foreground">

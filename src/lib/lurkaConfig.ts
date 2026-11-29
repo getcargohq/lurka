@@ -109,6 +109,11 @@ export const emailConfig = {
   ]
 } as const;
 
+export const sellsToConfig = {
+  /** The longest "who they sell to" line a person may write, or inference may keep. */
+  maxLength: 160
+} as const;
+
 export const workspaceConfig = {
   /**
    * Cargo reads lag writes by 20 to 60 seconds: the rows and contacts the app just wrote are

@@ -9,7 +9,7 @@ import { formatCreditEstimate } from './costLine';
 const saidLimit = 100;
 
 /** The three things to ask next, for the agent to offer the user. */
-export function buildNextPrompts(postID: string): string[] {
+function buildNextPrompts(postID: string): string[] {
   return [
     'Draft a reply to each of the 5 warmest in my voice, and show me before anything is sent.',
     `Find work emails for the 5 warmest (about 1 to 4 credits each): npx lurka-ai check ${postID} --emails --yes`,
@@ -26,14 +26,14 @@ function describeEngagement(person: BoardPerson, postID: string): string {
 }
 
 /** What they wrote, quoted, or how they engaged when they wrote nothing. */
-export function describeWhatTheyDid(person: BoardPerson, postID: string): string {
+function describeWhatTheyDid(person: BoardPerson, postID: string): string {
   const said = getLatestSaid(person, postID);
   return said !== ''
     ? `"${summarizePostText(said, saidLimit)}"`
     : describeEngagement(person, postID);
 }
 
-export function describeRole(person: BoardPerson): string {
+function describeRole(person: BoardPerson): string {
   return person.title !== '' ? person.title : getRoleOption(person.role);
 }
 
@@ -95,26 +95,25 @@ export function buildMarkdownAnswer(input: MarkdownAnswerInput): string {
     '',
     buildPostURL(post.authorHandle, post.postID),
     '',
-    buildCountsLine(analysis),
-    ...(sample !== null ? [sample] : []),
-    '',
-    ...(shown.length > 0
-      ? buildTable(shown, post.postID)
-      : ['Nobody who engaged reads as a buyer for what you sell.']),
-    ...(people.length > shown.length && csvPath !== null
-      ? ['', `The other ${formatCount(people.length - shown.length)} are in ${csvPath}.`]
-      : []),
-    '',
-    describeOthers(analysis),
-    ...(notes.length > 0 ? ['', ...notes] : []),
-    '',
-    'Next, try:',
-    ...buildNextPrompts(post.postID).map((prompt) => `- ${prompt}`)
+    buildCountsLine(analysis)
   ];
+  if (sample !== null) lines.push(sample);
+  lines.push('');
+  if (shown.length > 0) {
+    lines.push(...buildTable(shown, post.postID));
+  } else {
+    lines.push('Nobody who engaged reads as a buyer for what you sell.');
+  }
+  if (people.length > shown.length && csvPath !== null) {
+    lines.push('', `The other ${formatCount(people.length - shown.length)} are in ${csvPath}.`);
+  }
+  lines.push('', describeOthers(analysis));
+  if (notes.length > 0) lines.push('', ...notes);
+  lines.push('', 'Next, try:', ...buildNextPrompts(post.postID).map((prompt) => `- ${prompt}`));
   return `${lines.join('\n').replace(/\n{3,}/g, '\n\n')}\n`;
 }
 
-export function toCliBuyer(person: BoardPerson, postID: string): CliBuyer {
+function toCliBuyer(person: BoardPerson, postID: string): CliBuyer {
   return {
     handle: person.handle,
     name: person.name,

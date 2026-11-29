@@ -1,1 +1,1 @@
-export { buildFaviconURL, CompanyMark } from './CompanyMark';
+export { CompanyMark } from './CompanyMark';

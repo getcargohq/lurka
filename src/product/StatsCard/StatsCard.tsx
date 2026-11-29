@@ -1,12 +1,6 @@
 import { cn } from '@cargo-ai/ui/lib/utils';
 import { SortedByTypeSafe } from '@/product/Brand';
-
-type Stat = {
-  label: string;
-  value: string;
-  /** The one figure about buyers, in pink. */
-  isBuyer?: boolean;
-};
+import type { Stat } from '@/types';
 
 /** A row of figures on one card, with the TypeSafe credit at its end. */
 export const StatsCard = ({ stats }: { stats: Stat[] }) => (

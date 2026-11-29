@@ -7,6 +7,7 @@ import type {
   PostCard,
   PostSummary,
   Role,
+  SummaryInput,
   XPost
 } from '../types';
 import { compareInOrder } from './compare';
@@ -94,19 +95,6 @@ export function buildPreviews(rankedBuyers: JudgedPerson[], paraphrases: string[
     };
   });
 }
-
-type SummaryInput = {
-  post: XPost;
-  repostCount: number;
-  replyCount: number;
-  quoteCount: number;
-  people: JudgedPerson[];
-  /** Everyone who engaged, sorted or not. */
-  engagedCount: number;
-  paraphrases: string[];
-  sellsTo: string;
-  judgedAt: Date;
-};
 
 export function buildSummary(input: SummaryInput): PostSummary {
   return {

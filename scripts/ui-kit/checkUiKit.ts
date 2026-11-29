@@ -1,21 +1,5 @@
 import ts from 'typescript';
-
-export type RuleName =
-  | 'arbitrary-value'
-  | 'palette-color'
-  | 'unknown-color'
-  | 'raw-color'
-  | 'raw-element'
-  | 'inline-style'
-  | 'app-stylesheet'
-  | 'local-primitives';
-
-export type Violation = {
-  fileName: string;
-  line: number;
-  rule: RuleName;
-  message: string;
-};
+import type { RuleName, Violation } from './checkUiKit.types';
 
 const paletteNames =
   'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose';

@@ -1,14 +1,6 @@
 import type { Api } from '@cargo-ai/api';
 import { z } from 'zod';
-
-type FakeRecord = { id: string; data: Record<string, unknown>; isVisible: boolean };
-
-type FakeWorkspaceOptions = {
-  /** Whether new writes stay out of query answers until `catchUp`, as Cargo's reads lag. */
-  isLagging: boolean;
-  /** The work email `email_waterfall` answers, by first name. */
-  emails: Record<string, string>;
-};
+import type { FakeRecord, FakeWorkspaceOptions } from './fakeWorkspace.types';
 
 const whereReadPattern = /post_id = '([^']*)' AND judged_at = TIMESTAMP\('([^']*)'\)/g;
 

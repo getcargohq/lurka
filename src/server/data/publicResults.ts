@@ -10,13 +10,13 @@ import type {
   PostSummary,
   PublicReadSource,
   PublicResult,
+  PublicStart,
   StoredPublicRun
 } from '../../types';
 import { getVisitorDailyCap } from '../cargo/settings';
 import { getResultStore } from '../store/resultStore';
 import { getVisitorKey } from '../visitor';
 import {
-  dailyBucket,
   getUTCDay,
   publicIndexKey,
   publicKey,
@@ -34,12 +34,6 @@ import { getPublicReader } from './publicReader';
 
 export { getPublicQueuePlace };
 
-export type PublicStart =
-  | { outcome: 'started' }
-  | { outcome: 'answered' }
-  | { outcome: 'queued'; place: number }
-  | { outcome: 'refused'; message: string };
-
 export const hostedReaderOffMessage =
   'Public checks are off on this server. Sign in with Cargo to check the post in your own workspace.';
 
@@ -48,13 +42,13 @@ export const visitorCapMessage =
 
 /** The sorted people of a public read, so signing in unlocks them without reading again. */
 export async function getPublicAnalysis(postID: string): Promise<PostAnalysis | null> {
-  const analysis = await getResultStore().read<PostAnalysis>(publicPeopleKey(postID));
+  const analysis = await getResultStore().get<PostAnalysis>(publicPeopleKey(postID));
   return analysis !== null ? withEngagedCount(analysis) : null;
 }
 
 /** The public answer for a post: not read yet, waiting in line, reading, could not read, or the counts. */
 export async function getPublicResult(postID: string): Promise<PublicResult> {
-  const stored = await getResultStore().read<StoredPublicRun>(publicKey(postID));
+  const stored = await getResultStore().get<StoredPublicRun>(publicKey(postID));
   if (stored !== null && stored.status === 'queued') {
     return { outcome: 'queued', ...(await getPublicQueueLine(postID)) };
   }
@@ -78,7 +72,7 @@ export async function pollPublicResult(postID: string): Promise<PublicResult> {
  */
 async function ensureIndexed(postID: string): Promise<void> {
   const store = getResultStore();
-  const index = await store.read<string[]>(publicIndexKey);
+  const index = await store.get<string[]>(publicIndexKey);
   if (index !== null && index.includes(postID) === true) return;
   await store.prepend(publicIndexKey, postID, publicConfig.indexCap);
 }
@@ -94,12 +88,12 @@ async function getIndexedSummaries(limit: number): Promise<PostSummary[]> {
   // Live reads: the page renders per request, never from a snapshot taken at build time.
   await connection();
   const store = getResultStore();
-  const index = await store.read<string[]>(publicIndexKey);
+  const index = await store.get<string[]>(publicIndexKey);
   if (index === null) return [];
   const postIDs = index.slice(0, publicConfig.indexCap);
   const key = postIDs.join(',');
   if (key !== indexedCache.key) {
-    const results = await store.readMany<StoredPublicRun>(postIDs.map(publicKey));
+    const results = await store.getMany<StoredPublicRun>(postIDs.map(publicKey));
     indexedCache.summaries = results.flatMap((result) =>
       result !== null && result.status === 'done' ? [withEngagedCount(result.result)] : []
     );
@@ -125,15 +119,6 @@ export async function getWeeklyLeaderboard(now: number): Promise<Leaderboard> {
   );
 }
 
-/** Posts checked publicly in the last seven days. */
-export async function getWeeklyCheckCount(): Promise<number> {
-  await connection();
-  const store = getResultStore();
-  const days = Array.from({ length: 7 }, (_, index) => getUTCDay(Date.now() - index * 86_400_000));
-  const counts = await Promise.all(days.map((day) => store.count(dailyBucket(day))));
-  return counts.reduce((sum, count) => sum + count, 0);
-}
-
 /**
  * Asks for a public read of a post. Each post is read once and kept. A new post never meets a
  * refusal for being one too many: it joins the line, starts when one of the hosted workspace's
@@ -145,7 +130,7 @@ export async function startPublicRead(
   source: PublicReadSource = 'visitor'
 ): Promise<PublicStart> {
   const store = getResultStore();
-  const plan = planPublicRead(await store.read<StoredPublicRun>(publicKey(postID)), Date.now());
+  const plan = planPublicRead(await store.get<StoredPublicRun>(publicKey(postID)), Date.now());
   if (plan === 'answered') return { outcome: 'answered' };
   if (plan === 'running') return { outcome: 'started' };
   if (plan === 'queued') {

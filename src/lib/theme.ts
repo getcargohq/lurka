@@ -5,8 +5,6 @@ export const themeStorageKey = 'lurka-theme';
 /** Light unless the user picks dark, as in Olna. */
 export const defaultThemeMode: ThemeMode = 'light';
 
-export const themeModes: ThemeMode[] = ['system', 'light', 'dark'];
-
 export function parseThemeMode(stored: string | null): ThemeMode {
   return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : defaultThemeMode;
 }

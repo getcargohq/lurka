@@ -1,10 +1,8 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { createFileResultStore } from './fileResultStore';
-
-vi.mock('server-only', () => ({}));
 
 let folder = '';
 
@@ -18,11 +16,11 @@ describe('the result store', () => {
     await createFileResultStore(folder).write('public:1', { status: 'running', startedAt: 'x' });
     await createFileResultStore(folder).write('public:1', { status: 'done', result: 1 });
 
-    expect(await createFileResultStore(folder).read('public:1')).toEqual({
+    expect(await createFileResultStore(folder).get('public:1')).toEqual({
       status: 'done',
       result: 1
     });
-    expect(await createFileResultStore(folder).read('public:2')).toBeNull();
+    expect(await createFileResultStore(folder).get('public:2')).toBeNull();
   });
 
   it('lets a daily cap be claimed only that many times, even all at once', async () => {
@@ -40,8 +38,8 @@ describe('the result store', () => {
     await Promise.all(['1', '2', '3', '4'].map((id) => store.prepend('public-index', id, 3)));
     await store.prepend('public-index', '3', 3);
 
-    expect(await store.read('public-index')).toEqual(['3', '4', '2']);
-    expect(await createFileResultStore(folder).read('public-index')).toEqual(['3', '4', '2']);
+    expect(await store.get('public-index')).toEqual(['3', '4', '2']);
+    expect(await createFileResultStore(folder).get('public-index')).toEqual(['3', '4', '2']);
   });
 
   it('puts each id in line once and says its place, even when many join at once', async () => {
@@ -51,7 +49,7 @@ describe('the result store', () => {
 
     expect(places).toEqual([1, 2, 3]);
     expect(await store.enqueue('queue', 'b')).toBe(2);
-    expect(await createFileResultStore(folder).read('queue')).toEqual(['a', 'b', 'c']);
+    expect(await createFileResultStore(folder).get('queue')).toEqual(['a', 'b', 'c']);
   });
 
   it('starts the head of the line only while a slot and the budget allow', async () => {
@@ -63,8 +61,8 @@ describe('the result store', () => {
     const started = await Promise.all([1, 2, 3].map(() => store.startNext(lane, limits)));
 
     expect(started).toEqual(['a', 'b', null]);
-    expect(await store.read('running')).toEqual({ a: 1000, b: 1000 });
-    expect(await store.read('queue')).toEqual(['c', 'd']);
+    expect(await store.get('running')).toEqual({ a: 1000, b: 1000 });
+    expect(await store.get('queue')).toEqual(['c', 'd']);
 
     await store.release('running', 'a');
     expect(await store.startNext(lane, limits)).toBe('c');
@@ -87,6 +85,6 @@ describe('the result store', () => {
     expect(
       await store.startNext(lane, { concurrency: 1, budgetCap: 9, staleBefore: 1500, now: 3000 })
     ).toBe('b');
-    expect(await store.read('running')).toEqual({ b: 3000 });
+    expect(await store.get('running')).toEqual({ b: 3000 });
   });
 });

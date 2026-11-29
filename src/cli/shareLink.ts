@@ -1,5 +1,5 @@
 import { buildResultPath } from '../lib/routes';
-import { publicAnswerStatusBody } from '../lib/validators';
+import { zodPublicAnswerStatus } from '../lib/validators';
 
 export const defaultLurkaURL = 'https://lurka.ai';
 
@@ -22,7 +22,7 @@ export async function findShareLink(
       new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMilliseconds).unref())
     ]);
     if (response === null || response.ok === false) return null;
-    const parsed = publicAnswerStatusBody.safeParse(await response.json());
+    const parsed = zodPublicAnswerStatus.safeParse(await response.json());
     return parsed.success === true && parsed.data.isAnswered === true ? pageURL : null;
   } catch {
     return null;

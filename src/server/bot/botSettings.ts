@@ -1,5 +1,5 @@
 import { botConfig } from '../../lib/lurkaConfig';
-import { xHandleBody } from '../../lib/validators';
+import { zodXHandle } from '../../lib/validators';
 import type { BotSettings } from '../../types';
 
 const requiredNames = [
@@ -36,7 +36,7 @@ export function getBotSettings(
   const missing = requiredNames.filter((name) => getSetting(environment, name) === '');
   if (missing.length > 0) return { outcome: 'missing', names: missing };
   const handle = getSetting(environment, 'X_BOT_HANDLE').replace(/^@/, '');
-  if (xHandleBody.safeParse(handle).success === false) {
+  if (zodXHandle.safeParse(handle).success === false) {
     return { outcome: 'missing', names: ['X_BOT_HANDLE'] };
   }
   return {

@@ -71,8 +71,8 @@ export function createFileResultStore(folder: string = getCacheFolder()): Result
       .parse(await getValue(`claims:${bucket}`));
 
   return {
-    read: async <Value>(key: string) => (await getValue(key)) as Value | null,
-    readMany: async <Value>(keys: string[]) =>
+    get: async <Value>(key: string) => (await getValue(key)) as Value | null,
+    getMany: async <Value>(keys: string[]) =>
       (await Promise.all(keys.map((key) => getValue(key)))) as (Value | null)[],
     write: (key, value) => writeValue(key, value),
     remove: (key) => {

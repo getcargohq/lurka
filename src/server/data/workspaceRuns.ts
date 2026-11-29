@@ -1,7 +1,7 @@
 import 'server-only';
 import { workspaceConfig } from '../../lib/lurkaConfig';
 import { checkIsRunStale } from '../../lib/reading';
-import { savedWorkspaceReadBody, workspaceRunStatusBody } from '../../lib/validators';
+import { zodSavedWorkspaceRead, zodWorkspaceRunStatus } from '../../lib/validators';
 import type { StoredWorkspaceRun, WorkspaceRunState } from '../../types';
 import type { ResultStore } from '../store/resultStore.types';
 
@@ -14,10 +14,10 @@ export const workspaceKey = (workspaceUuid: string, postID: string) =>
 
 function parseWorkspaceRun(value: unknown): WorkspaceRunState | null {
   if (value === null || value === undefined) return null;
-  const status = workspaceRunStatusBody.safeParse(value);
+  const status = zodWorkspaceRunStatus.safeParse(value);
   if (status.success === false) return { status: 'outdated' };
   if (status.data.status !== 'saved') return value as StoredWorkspaceRun;
-  const saved = savedWorkspaceReadBody.safeParse(value);
+  const saved = zodSavedWorkspaceRead.safeParse(value);
   return saved.success === true ? saved.data : { status: 'outdated' };
 }
 
@@ -27,7 +27,7 @@ export async function getWorkspaceRuns(
   keys: string[]
 ): Promise<(WorkspaceRunState | null)[]> {
   if (keys.length === 0) return [];
-  const values = await store.readMany<unknown>(keys);
+  const values = await store.getMany<unknown>(keys);
   return values.map(parseWorkspaceRun);
 }
 
@@ -35,7 +35,7 @@ export async function getWorkspaceRun(
   store: ResultStore,
   key: string
 ): Promise<WorkspaceRunState | null> {
-  return parseWorkspaceRun(await store.read<unknown>(key));
+  return parseWorkspaceRun(await store.get<unknown>(key));
 }
 
 function getAge(at: string, now: number): number {

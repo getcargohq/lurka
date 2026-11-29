@@ -1,25 +1,14 @@
 import 'server-only';
 import type { Api, Orchestration } from '@cargo-ai/api';
-import { z } from 'zod';
 import { actionConfig } from '../../lib/lurkaConfig';
+import { zodExecutedRun } from '../../lib/validators';
 import type { ActionRunner } from './pipeline.types';
 
-export const missingXConnectorMessage =
+const missingXConnectorMessage =
   'This workspace has no X connector yet. Connect X in Cargo, then check the post again.';
 
 /** Integrations that cannot run without a connector of the workspace's own. */
 const integrationsNeedingConnector = ['x'];
-
-const zodExecuted = z.object({
-  run: z.object({
-    status: z.string(),
-    errorMessage: z.string().nullable().catch(null),
-    executions: z
-      .array(z.object({ creditsUsedCount: z.number().nullable().catch(0) }).loose())
-      .catch([])
-  }),
-  runContext: z.record(z.string(), z.unknown()).catch({})
-});
 
 const timedOut = Symbol('timedOut');
 
@@ -85,7 +74,7 @@ export function createCargoActionRunner(api: Api): ActionRunner {
       }
       throw new Error(`${name} gave no answer in ${Math.round(timeoutMilliseconds / 1000)} s.`);
     }
-    const result = zodExecuted.parse(answer);
+    const result = zodExecutedRun.parse(answer);
     state.credits += result.run.executions.reduce(
       (sum, execution) =>
         sum + (execution.creditsUsedCount !== null ? execution.creditsUsedCount : 0),

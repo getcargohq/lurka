@@ -3,9 +3,9 @@
  * under `.cache/` in development (`fileResultStore`). `getResultStore` picks one.
  */
 export type ResultStore = {
-  read: <Value>(key: string) => Promise<Value | null>;
+  get: <Value>(key: string) => Promise<Value | null>;
   /** Several values in one round trip, in the order of `keys`; a missing key is null. */
-  readMany: <Value>(keys: string[]) => Promise<(Value | null)[]>;
+  getMany: <Value>(keys: string[]) => Promise<(Value | null)[]>;
   write: <Value>(key: string, value: Value) => Promise<void>;
   remove: (key: string) => Promise<void>;
   /** Counts one more use of `bucket` and says whether it stayed within `cap`. */
@@ -14,12 +14,12 @@ export type ResultStore = {
   count: (bucket: string) => Promise<number>;
   /**
    * Puts `id` first in the list at `key`, once (an id already there moves to the front), and
-   * keeps the newest `cap`. The list is read back with `read<string[]>(key)`.
+   * keeps the newest `cap`. The list is read back with `get<string[]>(key)`.
    */
   prepend: (key: string, id: string, cap: number) => Promise<void>;
   /**
    * Puts `id` last in the JSON list at `key` unless it is there already, and says its place
-   * from 1. The list is read back with `read<string[]>(key)`.
+   * from 1. The list is read back with `get<string[]>(key)`.
    */
   enqueue: (key: string, id: string) => Promise<number>;
   /**
@@ -47,3 +47,18 @@ export type QueueLimits = {
   staleBefore: number;
   now: number;
 };
+
+export type RedisConnection = {
+  url: string;
+  token: string;
+};
+
+export type RedisStoreOptions = RedisConnection & {
+  fetch?: typeof fetch;
+  timeoutMilliseconds?: number;
+};
+
+export type StoreChoice =
+  | { kind: 'redis'; connection: RedisConnection }
+  | { kind: 'file' }
+  | { kind: 'refused'; message: string };

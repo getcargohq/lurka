@@ -1,24 +1,4 @@
-export type TextKind = 'pull-request' | 'commit' | 'file';
-
-export type TextToCheck = {
-  source: string;
-  kind: TextKind;
-  text: string;
-};
-
-type TextViolation = {
-  source: string;
-  line: number;
-  rule: string;
-  message: string;
-};
-
-type LineRule = {
-  rule: string;
-  message: string;
-  kinds: TextKind[];
-  pattern: RegExp;
-};
+import type { LineRule, TextKind, TextToCheck, TextViolation } from './checkPublicText.types';
 
 const everyKind: TextKind[] = ['pull-request', 'commit', 'file'];
 

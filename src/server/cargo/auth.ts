@@ -2,7 +2,7 @@ import 'server-only';
 import { type Auth, buildAuth, type Session } from '@cargo-ai/auth';
 import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
-import type { CargoUser } from '../../types';
+import type { CargoUser, LiveSession } from '../../types';
 import { getLocalSignInToken, hasLocalSession, localSessionCookie, localUser } from './localSignIn';
 import { getAppURL, getCargoApiURL, getCargoAuthIssuer, getSessionSecret } from './settings';
 
@@ -43,8 +43,6 @@ export function getCargoAuth(): Auth | undefined {
   });
   return shared.auth;
 }
-
-type LiveSession = { accessToken: string; user: CargoUser };
 
 function toCargoUser(session: Session): CargoUser {
   const { email, firstName, lastName } = session.user;

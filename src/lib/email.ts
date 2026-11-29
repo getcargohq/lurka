@@ -1,7 +1,6 @@
-import { z } from 'zod';
+import type { EmailLookup } from '../types';
 import { getCompanyDomain } from './company';
-
-type EmailLookup = { firstName: string; lastName: string; companyDomain: string };
+import { zodEmail, zodEmailPlace, zodEmailPlaces } from './validators';
 
 /**
  * What `email_waterfall` is asked: a first and last name and a company domain. Null when the
@@ -36,7 +35,6 @@ export function getPlainFullName(name: string): { firstName: string; lastName: s
   return { firstName, lastName };
 }
 
-const zodEmail = z.email();
 const emailPattern = /[\w.+-]+@[\w-]+(\.[\w-]+)+/;
 
 /**
@@ -44,18 +42,9 @@ const emailPattern = /[\w.+-]+@[\w-]+(\.[\w-]+)+/;
  * the places it was seen are tried first, then the first address anywhere in the context.
  */
 export function parseWaterfallEmail(runContext: unknown): string {
-  const zodPlace = z.object({ email: z.string() });
-  const places = z
-    .object({
-      action: z.unknown().optional(),
-      end: z.unknown().optional(),
-      nodes: z.object({ end: z.unknown().optional() }).catch({ end: undefined }),
-      email: z.unknown().optional()
-    })
-    .catch({ action: undefined, end: undefined, nodes: { end: undefined }, email: undefined })
-    .parse(runContext);
+  const places = zodEmailPlaces.parse(runContext);
   const candidates = [places.action, places.end, places.nodes.end, { email: places.email }]
-    .map((place) => zodPlace.safeParse(place))
+    .map((place) => zodEmailPlace.safeParse(place))
     .filter((parsed) => parsed.success === true)
     .map((parsed) => parsed.data.email.trim().toLowerCase());
   const structured = candidates.find((candidate) => zodEmail.safeParse(candidate).success === true);

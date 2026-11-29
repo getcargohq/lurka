@@ -82,9 +82,9 @@ export const NoBuyersState = ({
   );
 };
 
-export const queuedMessage = 'It starts on its own; keep this tab open or come back to this link.';
+const queuedMessage = 'It starts on its own; keep this tab open or come back to this link.';
 
-export const budgetSpentMessage =
+const budgetSpentMessage =
   'Today’s free checks are spent; yours is saved and starts after midnight UTC. Sign in to check it now in your own workspace.';
 
 /**
