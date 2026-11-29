@@ -153,7 +153,7 @@ export const AgentSection = () => (
 /** One message of the sample conversation: who speaks, then what they said. */
 const Turn = ({ speaker, children }: { speaker: 'You' | 'Agent'; children: ReactNode }) => (
   <li className="flex gap-3">
-    <span className="flex w-14 shrink-0 flex-col items-center gap-1 pt-0.5">
+    <span className="flex shrink-0 pt-0.5">
       {speaker === 'You' ? (
         <span className="flex size-7 items-center justify-center rounded-full bg-foreground/10">
           <UserRoundIcon className="size-4 text-secondary-foreground" aria-hidden="true" />
@@ -161,7 +161,7 @@ const Turn = ({ speaker, children }: { speaker: 'You' | 'Agent'; children: React
       ) : (
         <LurkaMark size="sm" className="size-7" />
       )}
-      <span className="text-xs text-muted-foreground">{speaker}</span>
+      <span className="sr-only">{speaker}</span>
     </span>
     <span className="flex min-w-0 flex-1 flex-col gap-2.5">{children}</span>
   </li>
