@@ -1,19 +1,11 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
+import type { Viewer } from '../../types';
 import { getCargoUser } from '../cargo/auth';
 import { getCurrent, isWorkspaceSetUp } from '../cargo/current';
 
 export const fixtureSignedInCookie = 'lurka-test-signed-in';
-
-/**
- * Who is looking: signed out, signed in but with no workspace ready yet, or ready. On test fixtures
- * data "signing in" is a cookie, so the unlocked list can be seen without Cargo.
- */
-type Viewer =
-  | { outcome: 'signedOut'; isFixtures: boolean }
-  | { outcome: 'needsWorkspace'; firstName: string }
-  | { outcome: 'ready'; firstName: string; isFixtures: boolean };
 
 export const getViewer = cache(async (): Promise<Viewer> => {
   const current = await getCurrent();

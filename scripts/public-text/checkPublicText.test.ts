@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { TextKind } from './checkPublicText';
 import { checkText } from './checkPublicText';
+import type { TextKind } from './checkPublicText.types';
 
 function findRules(text: string, kind: TextKind = 'pull-request') {
   return checkText({ source: 'pull request #1', kind, text }).map((violation) => violation.rule);

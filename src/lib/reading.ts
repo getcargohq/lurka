@@ -3,6 +3,7 @@ import type {
   JudgedPerson,
   PostSummary,
   PublicResult,
+  ReadingStep,
   ReadProgress,
   RunningRead,
   StoredPublicRun,
@@ -46,12 +47,6 @@ export const feedLabels: Record<FeedItem['verdict'], string> = {
   creator: 'Creator',
   setAside: 'Set aside',
   other: 'Not a fit'
-};
-
-type ReadingStep = {
-  label: string;
-  state: 'done' | 'now' | 'next';
-  note: string;
 };
 
 /** The four steps on the reading screen, from where the read is. */

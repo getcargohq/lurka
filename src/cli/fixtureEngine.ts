@@ -1,6 +1,6 @@
 import { fixtureNow, getPublicFixture } from '../server/data/fixtures';
 import { getFixtureProgress } from '../server/data/fixtures/reading';
-import { PostNotReadableError } from '../server/pipeline/pipeline.types';
+import { PostNotReadableError } from '../server/pipeline/postNotReadableError';
 import type { CheckEngine, PostAnalysis } from '../types';
 
 const notAFixtureMessage = 'Test fixtures have seven posts and read no other.';

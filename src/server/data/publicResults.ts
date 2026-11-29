@@ -10,6 +10,7 @@ import type {
   PostSummary,
   PublicReadSource,
   PublicResult,
+  PublicStart,
   StoredPublicRun
 } from '../../types';
 import { getVisitorDailyCap } from '../cargo/settings';
@@ -33,12 +34,6 @@ import {
 import { getPublicReader } from './publicReader';
 
 export { getPublicQueuePlace };
-
-export type PublicStart =
-  | { outcome: 'started' }
-  | { outcome: 'answered' }
-  | { outcome: 'queued'; place: number }
-  | { outcome: 'refused'; message: string };
 
 export const hostedReaderOffMessage =
   'Public checks are off on this server. Sign in with Cargo to check the post in your own workspace.';

@@ -1,16 +1,8 @@
 import 'server-only';
 import type { Api } from '@cargo-ai/api';
-import type { DeployOutcome } from '../../../../lib/stateDeploy';
+import type { DeployOutcome, StateSession } from '../../../../types';
 import { runDeploy } from './runDeploy';
 import { ensureState, getStateRecord, writeStateRecord } from './stateRecord';
-
-export type StateSession = {
-  api: Api;
-  apiURL: string;
-  accessToken: string;
-  workspaceUuid: string;
-  appURL: string | undefined;
-};
 
 /** Computed from the project files when the app builds (next.config.ts). */
 const stateVersion =

@@ -1,17 +1,12 @@
 import 'server-only';
 import { cache } from 'react';
-import { isStateDeployed, type StateSession } from '../data/live/state/deployState';
+import type { CurrentSession, StateSession } from '../../types';
+import { isStateDeployed } from '../data/live/state/deployState';
 import { isTestFixtures } from '../fixturesMode';
 import { getCargoAccessToken } from './auth';
 import { buildCargoApi } from './client';
 import { getSelectedWorkspaceUuid } from './selection';
 import { getAppURL, getCargoApiURL } from './settings';
-
-type Current =
-  | { outcome: 'fixtures' }
-  | { outcome: 'signedOut' }
-  | { outcome: 'notPicked'; accessToken: string }
-  | { outcome: 'picked'; accessToken: string; session: StateSession };
 
 /** What a deploy and the version check need to act in one workspace as the signed-in person. */
 export function buildStateSession(accessToken: string, workspaceUuid: string): StateSession {
@@ -25,7 +20,7 @@ export function buildStateSession(accessToken: string, workspaceUuid: string): S
 }
 
 /** Who is signed in and the workspace they picked, once per request. */
-export const getCurrent = cache(async (): Promise<Current> => {
+export const getCurrent = cache(async (): Promise<CurrentSession> => {
   if (isTestFixtures() === true) return { outcome: 'fixtures' };
   const accessToken = await getCargoAccessToken();
   if (accessToken === undefined) return { outcome: 'signedOut' };

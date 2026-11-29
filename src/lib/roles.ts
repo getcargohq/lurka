@@ -1,13 +1,4 @@
-import type { Role } from '../types';
-
-type RoleDefinition = {
-  role: Role;
-  /** The option Jev picks, exactly as asked. */
-  option: string;
-  description: string;
-  /** How the breakdown names the group. */
-  groupLabel: string;
-};
+import type { Role, RoleDefinition } from '../types';
 
 /** In the order the breakdown lists them when counts tie. */
 export const roleDefinitions: RoleDefinition[] = [

@@ -1,10 +1,10 @@
 import type {
+  Appearance,
   Board,
   BoardEngagement,
   BoardPerson,
   CompanyGroup,
   EmailStatus,
-  JudgedPerson,
   PhoneStatus,
   PostAnalysis,
   PostsStats,
@@ -15,8 +15,6 @@ import { judgeConfig } from './lurkaConfig';
 import { getRoleOption } from './roles';
 import { computeWarmth } from './warmth';
 import { normalizeHandle } from './xParsing';
-
-type Appearance = { analysis: PostAnalysis; person: JudgedPerson };
 
 /**
  * The signed-in board: everyone who could buy across the posts the user checked, one entry

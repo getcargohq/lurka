@@ -3,12 +3,10 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@cargo-ai/ui/primitives/tabs';
 import { usePathname, useRouter } from 'next/navigation';
 import { PageFrame } from '@/product/PageFrame';
-import type { Settings } from '@/server/data/workspaceData';
+import type { Settings, SettingsTab } from '@/types';
 import { AccountCard } from './AccountCard';
 import { SellsToCard } from './SellsToCard';
 import { WorkspaceCard } from './WorkspaceCard';
-
-type SettingsTab = 'you' | 'workspace';
 
 /**
  * Settings, split by whose they are, laid out as in Olna: You (the Cargo account you signed

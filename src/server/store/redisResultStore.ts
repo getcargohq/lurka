@@ -1,16 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
-import type { ResultStore } from './resultStore.types';
-
-export type RedisConnection = {
-  url: string;
-  token: string;
-};
-
-type RedisStoreOptions = RedisConnection & {
-  fetch?: typeof fetch;
-  timeoutMilliseconds?: number;
-};
+import type { RedisStoreOptions, ResultStore } from './resultStore.types';
 
 /**
  * Claim buckets are per UTC day, and the landing counts the last seven days of them, so a

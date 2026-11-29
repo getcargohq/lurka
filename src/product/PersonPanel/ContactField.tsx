@@ -11,9 +11,7 @@ import { normalizeError } from '@/lib/errors';
 import { buildProfileSearch } from '@/lib/phone';
 import { copyFeedbackDuration } from '@/lib/timing';
 import { findContact } from '@/server/actions/contacts';
-import type { BoardPerson } from '@/types';
-
-type ContactKind = 'email' | 'phone';
+import type { BoardPerson, ContactKind } from '@/types';
 
 /** Credits a lookup costs, from Cargo's price for each tool (phone adds a LinkedIn search). */
 const costLabels: Record<ContactKind, string> = {

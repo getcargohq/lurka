@@ -47,3 +47,18 @@ export type QueueLimits = {
   staleBefore: number;
   now: number;
 };
+
+export type RedisConnection = {
+  url: string;
+  token: string;
+};
+
+export type RedisStoreOptions = RedisConnection & {
+  fetch?: typeof fetch;
+  timeoutMilliseconds?: number;
+};
+
+export type StoreChoice =
+  | { kind: 'redis'; connection: RedisConnection }
+  | { kind: 'file' }
+  | { kind: 'refused'; message: string };

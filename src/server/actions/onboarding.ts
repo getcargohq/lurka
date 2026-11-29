@@ -1,9 +1,13 @@
 'use server';
 
 import { normalizeError } from '../../lib/errors';
-import type { DeployOutcome } from '../../lib/stateDeploy';
 import { workspaceNameBody } from '../../lib/validators';
-import type { WorkspacePage } from '../../types';
+import type {
+  ChosenWorkspace,
+  CreatedWorkspace,
+  DeployOutcome,
+  ListedWorkspaces
+} from '../../types';
 import { buildCargoApi } from '../cargo/client';
 import { buildStateSession, getCurrent } from '../cargo/current';
 import { selectWorkspace } from '../cargo/selection';
@@ -11,16 +15,6 @@ import { isWorkspaceMember, searchUserWorkspaces } from '../cargo/workspaces';
 import { deployState, isStateDeployed } from '../data/live/state/deployState';
 import { recordLoopEvent } from '../loopStats';
 import { parseActionInput } from './parseActionInput';
-
-type ListedWorkspaces =
-  | { outcome: 'signedOut' }
-  | ({ outcome: 'listed'; selectedUuid: string | undefined } & WorkspacePage);
-
-type ChosenWorkspace = { outcome: 'chosen'; isDeployed: boolean } | { outcome: 'refused' };
-
-type CreatedWorkspace =
-  | { outcome: 'created'; uuid: string }
-  | { outcome: 'refused'; message: string };
 
 const notSignedIn: DeployOutcome = { isDeployed: false, error: 'Sign in and pick a workspace.' };
 

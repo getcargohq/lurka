@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import type { Violation } from './checkUiKit';
 import { checkSource, checkStylesheet, readKitColorNames } from './checkUiKit';
+import type { Violation } from './checkUiKit.types';
 
 const projectRoot = join(import.meta.dirname, '..', '..');
 const sourceRoot = join(projectRoot, 'src');

@@ -3,19 +3,8 @@ import { spawn } from 'node:child_process';
 import { cp, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
-import {
-  type DeployOutcome,
-  deployVariables,
-  parseDeployOutcome
-} from '../../../../lib/stateDeploy';
-
-type DeployRequest = {
-  root: string;
-  apiURL: string;
-  accessToken: string;
-  workspaceUuid: string;
-  stateUuid: string;
-};
+import { deployVariables, parseDeployOutcome } from '../../../../lib/stateDeploy';
+import type { DeployOutcome, DeployRequest } from '../../../../types';
 
 const deployScript = 'cargo/deploy/deployFromApp.ts';
 const timeoutMilliseconds = 4 * 60 * 1000;

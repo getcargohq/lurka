@@ -13,7 +13,7 @@ import { DownloadIcon } from 'lucide-react';
 import { useState } from 'react';
 import { checkHasSaidSomething, checkMatchesSearch } from '@/lib/board';
 import { formatCount, summarizePostText } from '@/lib/format';
-import { appPostsPath, buildPeoplePath, type PeopleView, parsePeopleView } from '@/lib/routes';
+import { appPostsPath, buildPeoplePath, parsePeopleView } from '@/lib/routes';
 import { CompanyList } from '@/product/CompanyList';
 import { PageFrame } from '@/product/PageFrame';
 import { PeopleTable } from '@/product/PeopleTable';
@@ -21,7 +21,7 @@ import { PersonPanel } from '@/product/PersonPanel';
 import { SearchField } from '@/product/SearchField';
 import { StatsCard } from '@/product/StatsCard';
 import { WarmestCards } from '@/product/WarmestCards';
-import type { Board, ReadPost } from '@/types';
+import type { Board, PeopleView, ReadPost } from '@/types';
 
 type PeopleScreenProps = {
   board: Board;

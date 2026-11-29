@@ -1,4 +1,4 @@
-import type { DeployOutcome } from '@/lib/stateDeploy';
+import type { DeployOutcome } from '@/types';
 
 /** Asks the app to bring the workspace to its version. Null when it was there already. */
 export async function requestStateUpdate(): Promise<DeployOutcome | null> {

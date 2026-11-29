@@ -45,3 +45,9 @@ export type PublicReadSource = 'visitor' | 'bot';
 
 /** Where a queued public read stands: its place from 1, and whether today's budget is spent. */
 export type PublicQueueLine = { place: number; isBudgetSpent: boolean };
+
+export type PublicStart =
+  | { outcome: 'started' }
+  | { outcome: 'answered' }
+  | { outcome: 'queued'; place: number }
+  | { outcome: 'refused'; message: string };

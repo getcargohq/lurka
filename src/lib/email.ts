@@ -1,7 +1,6 @@
 import { z } from 'zod';
+import type { EmailLookup } from '../types';
 import { getCompanyDomain } from './company';
-
-type EmailLookup = { firstName: string; lastName: string; companyDomain: string };
 
 /**
  * What `email_waterfall` is asked: a first and last name and a company domain. Null when the

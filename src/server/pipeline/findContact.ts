@@ -6,14 +6,7 @@ import {
   parseWaterfallPhone
 } from '../../lib/phone';
 import type { JudgedPerson } from '../../types';
-import type { ActionRunner } from './pipeline.types';
-
-export type ContactKind = 'email' | 'phone';
-
-export type ContactAnswer =
-  | { outcome: 'found'; value: string }
-  | { outcome: 'notFound'; message: string }
-  | { outcome: 'notEligible'; message: string };
+import type { ActionRunner, ContactAnswer } from './pipeline.types';
 
 /** A work email with Cargo's `email_waterfall`, from a full name and a company domain. */
 export async function findEmail(

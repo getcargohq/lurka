@@ -1,5 +1,6 @@
-import type { FeedItem, PostAnalysis, PostCard, ReadProgress } from '../../../types';
-import { PostNotReadableError } from '../../pipeline/pipeline.types';
+import type { FeedItem, PostAnalysis, ReadProgress } from '../../../types';
+import { PostNotReadableError } from '../../pipeline/postNotReadableError';
+import type { FixtureReadOptions } from './fixtures.types';
 
 /** How long a fixture read takes: long enough for the suite to see every step. */
 const fixtureReadMilliseconds = 6_000;
@@ -16,11 +17,6 @@ const fixtureFeed: FeedItem[] = [
   { description: 'Posts for reach', verdict: 'creator' },
   { description: 'CEO, bio names a company', verdict: 'couldBuy' }
 ];
-
-type FixtureReadOptions = {
-  onProgress: (progress: ReadProgress) => void;
-  onPost: (post: PostCard) => void;
-};
 
 /**
  * Reads a fixture post the way the pipeline reads a real one: the post first, then progress as

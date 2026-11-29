@@ -1,3 +1,5 @@
+import type { PeopleView } from '../types';
+
 export const homePath = '/';
 
 const onboardingPath = '/app/onboarding';
@@ -58,8 +60,6 @@ export function chooseSignInPath(isFixtures: boolean, returnTo: string): string 
 export function chooseSignOutPath(isFixtures: boolean): string {
   return isFixtures === true ? '/test/sign-out' : '/auth/logout';
 }
-
-export type PeopleView = 'warmest' | 'said' | 'company';
 
 /** The People tab in an address, Warmest for anything else. */
 export function parsePeopleView(value: string): PeopleView {

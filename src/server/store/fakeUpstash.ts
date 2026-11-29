@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { FakeAnswer, FakeUpstashOptions } from './fakeUpstash.types';
 import { addToQueue, parseQueue, parseRunning, removeRunning, takeNext } from './queueLane';
 import {
   claimScript,
@@ -7,14 +8,6 @@ import {
   releaseScript,
   startNextScript
 } from './redisResultStore';
-
-type FakeUpstashOptions = {
-  token: string;
-  /** How long the fake waits before answering, so calls made together interleave. */
-  getDelayMilliseconds?: () => number;
-};
-
-type FakeAnswer = { status: number; body: unknown };
 
 /**
  * An in-memory stand-in for the Upstash REST API, for tests: one JSON command array per POST,

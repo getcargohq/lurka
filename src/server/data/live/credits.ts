@@ -1,14 +1,8 @@
 import 'server-only';
 import type { Api } from '@cargo-ai/api';
-import type { Credits } from '../../../types';
+import type { CreditCounts, Credits } from '../../../types';
 
 const cargoAppURL = 'https://app.getcargo.io';
-
-type CreditCounts = {
-  subscriptionAvailableCreditsCount: number;
-  subscriptionCreditsUsedCount: number;
-  additionalAvailableCreditsCount: number;
-};
 
 /**
  * Cargo's credits left: the plan's credits plus the bought ones, minus what the plan used,

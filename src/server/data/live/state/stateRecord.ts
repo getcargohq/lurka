@@ -1,20 +1,13 @@
 import 'server-only';
 import type { Api } from '@cargo-ai/api';
 import { z } from 'zod';
-import type { StateRecord } from '../../../../types';
+import type { StateRecord, StoredState } from '../../../../types';
 import { getAppMetaStore } from '../appMetaStore';
 
 const stateRecordKey = 'project';
 
 /** A resource only Lurka declares, which marks a state as a Lurka one. */
 const stateMarker = 'model:lurka_engagers';
-
-type StoredState = {
-  uuid: string;
-  workspaceUuid: string;
-  contents: Record<string, unknown>;
-  updatedAt: string | Date;
-};
 
 const zodStateRecord = z.object({ stateUuid: z.string().min(1), version: z.string().catch('') });
 

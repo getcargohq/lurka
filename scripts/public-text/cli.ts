@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { TextToCheck } from './checkPublicText';
 import { checkText } from './checkPublicText';
+import type { TextToCheck } from './checkPublicText.types';
 
 const projectRoot = join(import.meta.dirname, '..', '..');
 const checkedFilePattern = /\.(md|mdx|ts|tsx|mts|json|ya?ml|example)$/;

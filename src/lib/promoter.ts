@@ -1,6 +1,11 @@
 import { z } from 'zod';
-import type { PromoterCheck, XWrittenPost } from '../types';
-import type { JevQuestion } from './jev';
+import type {
+  JevQuestion,
+  PromoterCandidate,
+  PromoterCheck,
+  RecentActivity,
+  XWrittenPost
+} from '../types';
 import { parseYesProbability } from './jev';
 import { promoterConfig } from './lurkaConfig';
 import { normalizeHandle } from './xParsing';
@@ -12,19 +17,6 @@ export const notChecked: PromoterCheck = {
   originalPostCount: 0,
   repostCount: 0,
   launchesBoostedThisWeek: 0
-};
-
-type PromoterCandidate = {
-  handle: string;
-  bio: string;
-  followersCount: number;
-};
-
-/** What the check knows from someone's recent posts before Jev reads them. */
-type RecentActivity = {
-  originals: XWrittenPost[];
-  reposts: XWrittenPost[];
-  launchesBoostedThisWeek: number;
 };
 
 /**

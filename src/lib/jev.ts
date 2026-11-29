@@ -1,31 +1,10 @@
 import { z } from 'zod';
-import type { Engager, Judgement } from '../types';
+import type { Engager, JevQuestion, Judgement } from '../types';
 import { getWrittenTexts } from './engagement';
 import { findRoleByOption, roleDefinitions } from './roles';
 
 /** What buyers are sorted for when nothing better is known about the author. */
 export const genericICP = 'a B2B software product';
-
-export type JevQuestion =
-  | {
-      type: 'choice';
-      id: string;
-      instructions: string;
-      options: { option: string; description: string }[];
-    }
-  | {
-      type: 'noul';
-      id: string;
-      instructions: string;
-      trueCriteria?: string;
-      falseCriteria?: string;
-    }
-  | {
-      type: 'score';
-      id: string;
-      instructions: string;
-      levels: string[];
-    };
 
 /** The three questions, as tested through the CLI on 2026-11-27. */
 export function buildJudgeQuestions(sellsToText: string): JevQuestion[] {

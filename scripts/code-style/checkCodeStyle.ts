@@ -1,11 +1,5 @@
 import ts from 'typescript';
-
-type CodeStyleViolation = {
-  fileName: string;
-  line: number;
-  rule: string;
-  message: string;
-};
+import type { CodeStyleViolation } from './checkCodeStyle.types';
 
 const explicitOperators = [
   ts.SyntaxKind.EqualsEqualsEqualsToken,
