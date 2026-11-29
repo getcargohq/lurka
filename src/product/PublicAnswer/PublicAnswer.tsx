@@ -54,7 +54,13 @@ export const PublicAnswer = ({
           </UnlockLink>
           <PostCard post={post} now={now} isShort className="hidden md:flex" />
           <span className="flex items-center gap-2 text-xs text-muted-foreground md:hidden">
-            <PersonAvatar name={post.authorName} seed={post.authorHandle} size="sm" isInk />
+            <PersonAvatar
+              name={post.authorName !== '' ? post.authorName : post.authorHandle}
+              seed={post.authorHandle}
+              picture={post.authorImageURL}
+              size="sm"
+              isInk
+            />
             <span>
               @{post.authorHandle} ·{' '}
               <span className="tabular-nums">{formatCount(post.viewCount)}</span> views
