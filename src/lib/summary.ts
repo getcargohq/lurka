@@ -140,6 +140,15 @@ export function describeSample(counts: EngagementCounts): string | null {
   return `Sorted the ${formatCount(counts.people)} most engaged of ${formatCount(counts.engaged)}, people who wrote something first.`;
 }
 
+/**
+ * The same sample, short enough to follow "Sorted by TypeSafe" on one line: "the 500 most
+ * engaged, writers first". Null when everyone was sorted.
+ */
+export function describeSampleBrief(counts: EngagementCounts): string | null {
+  if (counts.people >= counts.engaged) return null;
+  return `the ${formatCount(counts.people)} most engaged, writers first`;
+}
+
 /** A read saved before `engaged` was counted: everyone it sorted is everyone it knew of. */
 export function withEngagedCount<Read extends { counts: EngagementCounts }>(read: Read): Read {
   if (Number.isFinite(read.counts.engaged) === true) return read;

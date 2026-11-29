@@ -4,6 +4,7 @@ import { buildPeopleCSV } from './csv';
 import {
   buildPreviews,
   countBreakdown,
+  describeSampleBrief,
   describeSellsTo,
   getPreviewRole,
   rankBuyers,
@@ -100,6 +101,18 @@ describe('the public summary', () => {
 
   it('says who buyers were sorted for without the article', () => {
     expect(describeSellsTo('a sales tool for agencies')).toBe('Sales tool for agencies');
+  });
+});
+
+describe('describeSampleBrief', () => {
+  it('names the sample when only the most engaged were sorted', () => {
+    const counts = { reposts: 0, replies: 0, quotes: 0, engaged: 4753, people: 500 };
+    expect(describeSampleBrief(counts)).toBe('the 500 most engaged, writers first');
+  });
+
+  it('says nothing when everyone was sorted', () => {
+    const counts = { reposts: 0, replies: 0, quotes: 0, engaged: 121, people: 121 };
+    expect(describeSampleBrief(counts)).toBeNull();
   });
 });
 

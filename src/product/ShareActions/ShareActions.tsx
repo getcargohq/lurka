@@ -15,19 +15,19 @@ type ShareActionsProps = {
   /** What the post on X says above the link. */
   shareText: string;
   hasCopy?: boolean;
-  /** Outlined, under the page's main action. */
-  isSecondary?: boolean;
   /** On a phone the share button spans the bar under the main one. */
   isFullWidth?: boolean;
   className?: string;
 };
 
-/** Share the number on X with the answer's link, or copy the link. */
+/**
+ * Share the number on X with the answer's link, or copy the link. Quiet buttons beside the page's
+ * main action, the same height as it.
+ */
 export const ShareActions = ({
   shareURL,
   shareText,
   hasCopy = true,
-  isSecondary = false,
   isFullWidth = false,
   className
 }: ShareActionsProps) => {
@@ -45,11 +45,11 @@ export const ShareActions = ({
   };
 
   return (
-    <div className={cn('flex flex-wrap gap-2', className)}>
+    <div className={cn('flex flex-wrap gap-1', className)}>
       <Button
         asChild
         size="lg"
-        variant={isSecondary === true ? 'outline' : 'default'}
+        variant="ghost"
         className={isFullWidth === true ? 'w-full' : undefined}
       >
         <a
@@ -58,12 +58,12 @@ export const ShareActions = ({
           rel="noreferrer"
           onClick={() => countClick('shareClicked')}
         >
-          <XLogo className={isSecondary === true ? undefined : 'text-primary-foreground'} />
+          <XLogo />
           Share the number
         </a>
       </Button>
       {hasCopy === true ? (
-        <Button variant="outline" size="lg" onClick={copyLink} aria-live="polite">
+        <Button variant="ghost" size="lg" onClick={copyLink} aria-live="polite">
           {hasCopied === true ? <CheckIcon /> : <CopyIcon />}
           {hasCopied === true ? 'Copied' : 'Copy link'}
         </Button>

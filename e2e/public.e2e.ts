@@ -13,7 +13,7 @@ const answerTimeout = { timeout: 30_000 };
 
 async function waitForAnswer(page: Page, couldBuy: number, engaged: number) {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    new RegExp(`^${couldBuy}\\s*could buy, of ${engaged} who engaged\\.$`),
+    new RegExp(`^${couldBuy}\\s*could buy\\s*of ${engaged} who engaged\\.$`),
     answerTimeout
   );
 }
