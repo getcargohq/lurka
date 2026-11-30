@@ -52,13 +52,18 @@ export function buildQuoteText(
   return `${template(summary.counts.engaged, summary.breakdown.couldBuy)} ${answerURL}`;
 }
 
-/** The digest on our own timeline: yesterday's reads with buyers, most buyers first. */
+/** Whether a read is worth a post on our own timeline: buyers, among enough people. */
+function checkIsWorthPosting(summary: PostSummary): boolean {
+  return summary.breakdown.couldBuy > 0 && summary.counts.engaged >= autopostConfig.minPostEngaged;
+}
+
+/** The digest on our own timeline: yesterday's reads worth posting, most buyers first. */
 export function buildDigestText(
   reads: { summary: PostSummary; answerURL: string }[],
   day: string
 ): string | null {
   const lines = reads
-    .filter((read) => read.summary.breakdown.couldBuy > 0)
+    .filter((read) => checkIsWorthPosting(read.summary))
     .sort((left, right) => right.summary.breakdown.couldBuy - left.summary.breakdown.couldBuy)
     .slice(0, autopostConfig.digestSize)
     .map(
@@ -71,7 +76,7 @@ export function buildDigestText(
 }
 
 /**
- * What a picked launch does now: post a finished read with buyers, drop one with none or that
+ * What a picked launch does now: post a finished read worth it, drop one that is not or that
  * failed, drop one that waited too long, or wait.
  */
 export function getAutopostStep(
@@ -81,7 +86,7 @@ export function getAutopostStep(
   now: number
 ): AutopostStep {
   if (result.outcome === 'done') {
-    if (result.summary.breakdown.couldBuy <= 0) return { outcome: 'drop' };
+    if (checkIsWorthPosting(result.summary) === false) return { outcome: 'drop' };
     return { outcome: 'post', text: text(result.summary) };
   }
   if (result.outcome === 'failed') return { outcome: 'drop' };

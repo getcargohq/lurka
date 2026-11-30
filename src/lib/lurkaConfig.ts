@@ -224,6 +224,8 @@ export const autopostConfig = {
   dailyReads: 5,
   /** Quote posts per UTC day, unless LURKA_AUTOPOST_DAILY_POSTS says. */
   dailyPosts: 3,
+  /** A read is quoted or listed in the digest only when at least this many people engaged. */
+  minPostEngaged: 50,
   /** The UTC hour from which the day's search runs, unless LURKA_AUTOPOST_DISCOVER_HOUR says. */
   discoverHourUTC: 14,
   /** The UTC hour from which the day's quote posts go out, unless LURKA_AUTOPOST_POST_HOUR says. */
