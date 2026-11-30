@@ -1,6 +1,6 @@
 import { cn } from '@cargo-ai/ui/lib/utils';
 
-/** X's logo, in the text colour. */
+/** X's logo, in the text color. */
 export const XLogo = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" className={cn('size-3 shrink-0', className)} aria-hidden="true">
     <path

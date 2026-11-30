@@ -20,7 +20,7 @@ function buildFaviconURL(domain: string): string {
 type CompanyMarkProps = {
   name: string;
   domain: string;
-  /** Picks the tone of the letter, so a company keeps its colour. */
+  /** Picks the tone of the letter, so a company keeps its color. */
   seed: string;
   className?: string;
 };

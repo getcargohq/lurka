@@ -63,7 +63,7 @@
     --brand: #fafafa;
     --brand-foreground: #111113;
     --brand-text: #fafafa;
-    /* Pink stays the buyer colour; the tints sink into the dark card instead of glowing on it. */
+    /* Pink stays the buyer color; the tints sink into the dark card instead of glowing on it. */
     --buyer-text: #f472b6;
     --buyer-subtle: #2a1520;
     --buyer-track: #2a2428;

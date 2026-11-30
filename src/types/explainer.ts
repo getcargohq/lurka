@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import type { EngagementKind } from './x';
 
 /** Where someone who engaged ends up in the explainer: with the buyers, or in one of the other groups. */
@@ -71,4 +72,21 @@ export type ExplainerElements = {
   slot: HTMLElement;
   buyers: HTMLElement;
   others: HTMLElement;
+};
+
+/** The explainer's elements the loop moves and writes into. */
+export type ExplainerRefs = {
+  stage: RefObject<HTMLDivElement | null>;
+  post: RefObject<HTMLDivElement | null>;
+  jev: RefObject<HTMLDivElement | null>;
+  slot: RefObject<HTMLSpanElement | null>;
+  buyers: RefObject<HTMLDivElement | null>;
+  others: RefObject<HTMLDivElement | null>;
+  faces: RefObject<(HTMLSpanElement | null)[]>;
+  lines: RefObject<(SVGPathElement | null)[]>;
+  svg: RefObject<SVGSVGElement | null>;
+  buyerCount: RefObject<HTMLElement | null>;
+  otherCount: RefObject<HTMLElement | null>;
+  sortedCount: RefObject<HTMLSpanElement | null>;
+  progress: RefObject<HTMLSpanElement | null>;
 };

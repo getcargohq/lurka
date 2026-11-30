@@ -118,7 +118,7 @@ export function summarizePostText(text: string, limit = 90): string {
   return oneLine.length > limit ? `${oneLine.slice(0, limit - 1)}…` : oneLine;
 }
 
-/** A stable index into a palette for a name, so someone keeps their colour everywhere. */
+/** A stable index into a palette for a name, so someone keeps their color everywhere. */
 export function getToneIndex(seed: string, toneCount: number): number {
   const sum = [...seed].reduce((total, character) => total + character.charCodeAt(0), 0);
   return sum % toneCount;

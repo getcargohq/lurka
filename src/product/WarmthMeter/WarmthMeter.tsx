@@ -7,7 +7,7 @@ type WarmthMeterProps = {
   hasNumber?: boolean;
 };
 
-/** Warmth as a pink bar and its number, so it never reads by colour alone. */
+/** Warmth as a pink bar and its number, so it never reads by color alone. */
 export const WarmthMeter = ({ warmth, isWide = false, hasNumber = true }: WarmthMeterProps) => (
   <span className="inline-flex items-center gap-2" title={`Warmth ${warmth} of 100`}>
     <span className="sr-only">Warmth {warmth} of 100</span>

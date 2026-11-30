@@ -25,7 +25,7 @@ const sizes = {
 
 type PersonAvatarProps = {
   name: string;
-  /** Picks the tone, so someone keeps their colour on every screen. */
+  /** Picks the tone, so someone keeps their color on every screen. */
   seed: string;
   picture?: string;
   size?: keyof typeof sizes;

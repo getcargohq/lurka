@@ -158,7 +158,7 @@ describe('stylesheets', () => {
     ]);
   });
 
-  it('allows recolouring the brand with a hex value, as Olna does', () => {
+  it('allows recoloring the brand with a hex value, as Olna does', () => {
     const stylesheetText = [
       '@layer base {',
       '  :root {',

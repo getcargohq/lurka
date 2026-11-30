@@ -7,7 +7,7 @@ type TypeSafeNameProps = {
   className?: string;
 };
 
-/** TypeSafe's mark and name, in the text colour: the partner whose Jev model sorts people. */
+/** TypeSafe's mark and name, in the text color: the partner whose Jev model sorts people. */
 export const TypeSafeName = ({ className }: TypeSafeNameProps) => (
   <span
     className={cn(

@@ -17,5 +17,5 @@ export const lurkaEye = {
   pupilOffsetY: -1.1
 };
 
-/** Outlined in the tile's colour, so it reads as a badge on the corner. */
+/** Outlined in the tile's color, so it reads as a badge on the corner. */
 export const lurkaSpot = { cx: 20, cy: 4, r: 2.6, outline: 1 };

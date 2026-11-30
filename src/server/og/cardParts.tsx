@@ -2,7 +2,7 @@ import 'server-only';
 import { lurkaEye, lurkaEyes, lurkaSpot } from '../../lib/brandMark';
 
 /**
- * Satori draws with inline styles, not the kit's classes, so the card's colours are spelled
+ * Satori draws with inline styles, not the kit's classes, so the card's colors are spelled
  * out here: the same values as the kit and the buyer tokens in globals.css.
  */
 export const colors = {
