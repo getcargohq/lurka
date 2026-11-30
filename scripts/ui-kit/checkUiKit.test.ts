@@ -198,6 +198,35 @@ describe('stylesheets', () => {
     ]);
   });
 
+  it('allows hard window shadows in the window shadow colour or buyer pink, and no blurred or other-colored one', () => {
+    const stylesheetText = [
+      '@theme inline {',
+      '  --shadow-window: 3px 3px 0 var(--window-shadow);',
+      '  --shadow-window-buyer: 4px 4px 0 var(--buyer);',
+      '  --shadow-window-focus: 4px 4px 0 var(--buyer-text);',
+      '  --shadow-window-soft: 3px 3px 8px var(--foreground);',
+      '  --shadow-window-blue: 3px 3px 0 var(--chart-1);',
+      '}'
+    ].join('\n');
+
+    expect(checkStylesheet('src/app/globals.css', stylesheetText).map(({ line }) => line)).toEqual([
+      5, 6
+    ]);
+  });
+
+  it('allows the window chrome tokens and nothing named otherwise', () => {
+    const stylesheetText = [
+      ':root {',
+      '  --window-edge: #111113;',
+      '  --color-window-edge: var(--window-edge);',
+      '  --frame-edge: #111113;',
+      '}'
+    ].join('\n');
+    expect(checkStylesheet('src/app/globals.css', stylesheetText).map(({ line }) => line)).toEqual([
+      4
+    ]);
+  });
+
   it('lets classes use the color tokens the app declares', () => {
     const names = readKitColorNames('', '@theme inline {\n  --color-buyer: var(--buyer);\n}');
     expect(names.has('buyer')).toBe(true);

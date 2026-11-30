@@ -1,13 +1,12 @@
 import { Button } from '@cargo-ai/ui/primitives/button';
 import { ArrowRightIcon } from 'lucide-react';
-import { formatCount } from '@/lib/format';
 import { UnlockLink } from './UnlockLink';
 
-/** The page's main action: sign in to see the buyers, led by how many there are. */
-export const UnlockButton = ({ href, couldBuy }: { href: string; couldBuy: number }) => (
+/** The page's main action: sign in, free, to see who the buyers are. */
+export const UnlockButton = ({ href }: { href: string }) => (
   <Button asChild size="lg" className="h-14 w-full gap-3 text-base">
     <UnlockLink href={href}>
-      {couldBuy > 1 ? `See all ${formatCount(couldBuy)} buyers` : 'See who they are'}
+      See who they are, free
       <ArrowRightIcon aria-hidden="true" />
     </UnlockLink>
   </Button>

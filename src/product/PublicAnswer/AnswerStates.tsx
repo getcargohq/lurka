@@ -3,6 +3,9 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { formatCount, formatOrdinal } from '@/lib/format';
 import { homePath } from '@/lib/routes';
+import { TypeSafeIcon } from '@/product/Brand';
+import { pageColumn } from '@/product/PageColumn';
+import { Window } from '@/product/Window';
 import type { PostSummary } from '@/types';
 import { CheckAgainButton } from './CheckAgainButton';
 import { RefreshAnswer } from './RefreshAnswer';
@@ -19,8 +22,14 @@ type StateCardProps = {
 };
 
 const StateCard = ({ title, accent, isAboutBuyers, text, children, extra }: StateCardProps) => (
-  <section className="mx-auto max-w-2xl px-4.5 pt-4 pb-14 md:px-8 md:pt-8">
-    <div className="flex flex-col gap-4 rounded-2xl border bg-card p-7">
+  <section className={`${pageColumn} pt-4 pb-14 md:pt-8`}>
+    <Window
+      label="Jev 1.0"
+      icon={<TypeSafeIcon className="h-2.75" />}
+      shadow="md"
+      className="mx-auto max-w-2xl"
+      bodyClassName="flex flex-col gap-4 p-6 font-sans text-base md:p-7"
+    >
       <h1 className="text-3xl leading-tight font-semibold tracking-tight">
         {title}
         <br />
@@ -30,8 +39,8 @@ const StateCard = ({ title, accent, isAboutBuyers, text, children, extra }: Stat
       </h1>
       <p className="text-sm leading-relaxed text-secondary-foreground">{text}</p>
       {extra}
-      <div className="flex flex-wrap gap-2">{children}</div>
-    </div>
+      <div className="flex flex-wrap items-center gap-2">{children}</div>
+    </Window>
   </section>
 );
 
@@ -62,7 +71,7 @@ export const NoBuyersState = ({
       isAboutBuyers
       text="Most people on this post are creators and other builders. That is normal for a tips post: launch posts and product walkthroughs are where buyers show up."
       extra={
-        <dl className="flex flex-col gap-2 rounded-xl bg-background p-3.5 text-sm">
+        <dl className="flex flex-col gap-2 border border-window-edge bg-card p-3.5 font-mono text-xs">
           {rows.map((row) => (
             <div key={row.label} className="flex justify-between">
               <dt className="text-secondary-foreground">{row.label}</dt>

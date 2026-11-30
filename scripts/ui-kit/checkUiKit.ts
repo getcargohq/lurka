@@ -210,6 +210,11 @@ const allowedStylesheetLinePatterns = [
   /^--(buyer|avatar)[a-z0-9-]*: #([0-9a-f]{6}|[0-9a-f]{8});$/,
   /^--color-(buyer|avatar)[a-z0-9-]*: var\(--(buyer|avatar)[a-z0-9-]*\);$/,
   /^--shadow-buyer-glow: 0 0 \d+px var\(--buyer-glow\);$/,
+  // The window look (TypeSafe's): a hard offset shadow in the window's shadow colour or buyer
+  // pink, never a blur, and its chrome colours, which dark mode sets apart from the ink.
+  /^--shadow-window(-[a-z]+)?: \d+px \d+px 0 var\(--(window-shadow|buyer|buyer-text)\);$/,
+  /^--window-[a-z-]+: #[0-9a-f]{6};$/,
+  /^--color-window-[a-z-]+: var\(--window-[a-z-]+\);$/,
   /^\/\*.*\*\/$/,
   /^\}$/
 ];

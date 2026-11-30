@@ -43,7 +43,7 @@ export const RefreshAnswer = ({
           variant="link"
           onClick={refresh}
           disabled={isPending === true}
-          className="h-auto gap-1.5 px-0 font-normal text-muted-foreground hover:text-foreground"
+          className="h-auto justify-start gap-1.5 px-0 font-normal text-muted-foreground hover:text-foreground"
         >
           {isPending === true ? (
             <span className="flex" aria-hidden="true">

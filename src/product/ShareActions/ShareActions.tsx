@@ -2,8 +2,8 @@
 
 import { cn } from '@cargo-ai/ui/lib/utils';
 import { Button } from '@cargo-ai/ui/primitives/button';
-import { CheckIcon, CopyIcon } from 'lucide-react';
-import { useState } from 'react';
+import { CheckIcon, CopyIcon, LinkIcon } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
 import { toast } from 'sonner';
 import { countClick } from '@/lib/countClick';
 import { normalizeError } from '@/lib/errors';
@@ -19,6 +19,8 @@ type ShareActionsProps = {
   isFullWidth?: boolean;
   /** Under a full width main action, as a row of its own. */
   isOutlined?: boolean;
+  /** Small muted text actions under the main button: "Share" and "Copy link". */
+  isQuiet?: boolean;
   className?: string;
 };
 
@@ -32,6 +34,7 @@ export const ShareActions = ({
   hasCopy = true,
   isFullWidth = false,
   isOutlined = false,
+  isQuiet = false,
   className
 }: ShareActionsProps) => {
   const [hasCopied, setHasCopied] = useState(false);
@@ -47,29 +50,53 @@ export const ShareActions = ({
     }
   };
 
-  const variant = isOutlined === true ? 'outline' : 'ghost';
+  const variant = isQuiet === true ? 'link' : isOutlined === true ? 'outline' : 'ghost';
+  const size = isQuiet === true ? 'sm' : 'lg';
+  // Flush with the text around it: no padding, and the icon wrapped so the kit's icon padding
+  // does not apply.
+  const quiet =
+    isQuiet === true
+      ? 'h-auto gap-1.5 px-0 font-medium text-muted-foreground no-underline hover:text-foreground hover:no-underline'
+      : undefined;
+  const wrapIcon = (icon: ReactNode) =>
+    isQuiet === true ? (
+      <span className="flex" aria-hidden="true">
+        {icon}
+      </span>
+    ) : (
+      icon
+    );
 
   return (
-    <div className={cn('flex flex-wrap gap-1', className)}>
+    <div className={cn('flex flex-wrap', isQuiet === true ? 'gap-6' : 'gap-1', className)}>
       <Button
         asChild
-        size="lg"
+        size={size}
         variant={variant}
-        className={isFullWidth === true ? 'w-full' : undefined}
+        className={cn(isFullWidth === true ? 'w-full' : undefined, quiet)}
       >
         <a
           href={intent}
+          aria-label={isQuiet === true ? 'Share the number' : undefined}
           target="_blank"
           rel="noreferrer"
           onClick={() => countClick('shareClicked')}
         >
-          <XLogo />
-          Share the number
+          {wrapIcon(<XLogo />)}
+          {isQuiet === true ? 'Share' : 'Share the number'}
         </a>
       </Button>
       {hasCopy === true ? (
-        <Button variant={variant} size="lg" onClick={copyLink} aria-live="polite">
-          {hasCopied === true ? <CheckIcon /> : <CopyIcon />}
+        <Button
+          variant={variant}
+          size={size}
+          className={quiet}
+          onClick={copyLink}
+          aria-live="polite"
+        >
+          {wrapIcon(
+            hasCopied === true ? <CheckIcon /> : isQuiet === true ? <LinkIcon /> : <CopyIcon />
+          )}
           {hasCopied === true ? 'Copied' : 'Copy link'}
         </Button>
       ) : null}

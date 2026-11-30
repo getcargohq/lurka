@@ -28,3 +28,17 @@ export const SortedByTypeSafe = ({ className }: TypeSafeNameProps) => (
     Sorted by <TypeSafeName />
   </span>
 );
+
+/** TypeSafe's mark alone, in the surrounding text colour: for a window's title bar. */
+export const TypeSafeIcon = ({ className }: TypeSafeNameProps) => (
+  <svg viewBox="0 0 15.532 22" className={cn('h-3 w-auto shrink-0', className)} aria-hidden="true">
+    <path fill="currentColor" fillRule="evenodd" clipRule="evenodd" d={typeSafePath} />
+  </svg>
+);
+
+/** "Sorted by Jev from TypeSafe": the credit under the home page's paste box. */
+export const SortedByJev = ({ className }: TypeSafeNameProps) => (
+  <span className={cn('inline-flex items-center gap-1.5 text-muted-foreground', className)}>
+    Sorted by <b className="font-semibold text-foreground">Jev</b> from <TypeSafeName />
+  </span>
+);

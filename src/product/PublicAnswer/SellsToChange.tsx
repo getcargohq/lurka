@@ -37,7 +37,7 @@ export const SellsToChange = ({
         {isInline === true ? (
           <Button
             variant="link"
-            className="h-auto max-w-full gap-1.5 px-0 font-normal text-muted-foreground no-underline hover:text-foreground hover:no-underline"
+            className="h-auto max-w-full justify-start self-start gap-1.5 px-0 font-normal text-muted-foreground no-underline hover:text-foreground hover:no-underline"
           >
             <span className="min-w-0 truncate">
               Buyers for <b className="font-medium text-foreground">{describeSellsTo(sellsTo)}</b>

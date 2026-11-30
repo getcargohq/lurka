@@ -27,6 +27,13 @@ type PostLinkFieldProps = {
   /** On phones the button sits under the field at full width, where a long label fits. */
   isStackedOnPhones?: boolean;
   inputRef?: RefObject<HTMLInputElement | null>;
+  /**
+   * The public site's window look: an ink border and a solid ink offset shadow; while the field is
+   * focused only the shadow turns brand pink, never changing size; hover changes nothing.
+   * The shadow sits on a rounded wrapper because the kit's own soft shadow and translucent focus
+   * ring would otherwise survive the class merge and show through.
+   */
+  isFramed?: boolean;
   className?: string;
 };
 
@@ -47,6 +54,7 @@ export const PostLinkField = ({
   size = 'md',
   isStackedOnPhones = false,
   inputRef,
+  isFramed = false,
   className
 }: PostLinkFieldProps) => {
   const measures = sizes[size];
@@ -65,38 +73,49 @@ export const PostLinkField = ({
       <label htmlFor={inputID} className="sr-only">
         A link to a post on X
       </label>
-      <InputGroup
-        className={cn(
-          'rounded-full bg-card py-1 pr-1 pl-2.5 shadow-xs',
-          measures.group,
-          isStackedOnPhones === true ? 'pr-4 md:pr-1' : undefined
-        )}
+      <div
+        className={
+          isFramed === true
+            ? 'rounded-full shadow-window-md transition-shadow focus-within:shadow-window-focus'
+            : undefined
+        }
       >
-        <InputGroupAddon>
-          <XLogo className="size-4 text-foreground" />
-        </InputGroupAddon>
-        <InputGroupInput
-          ref={inputRef}
-          id={inputID}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          placeholder={placeholder}
-          inputMode="url"
-          autoComplete="off"
-          aria-invalid={hasError}
-          aria-describedby={hasError === true ? errorID : undefined}
-          className={measures.text}
-        />
-        <InputGroupAddon
-          align="inline-end"
+        <InputGroup
           className={cn(
-            'h-full self-stretch py-0 pr-0 has-[>button]:mr-0',
-            isStackedOnPhones === true ? 'hidden md:flex' : undefined
+            'rounded-full bg-card py-1 pr-1 pl-2.5',
+            isFramed === true
+              ? 'border-2 border-window-edge! shadow-none ring-0! dark:bg-card'
+              : 'shadow-xs',
+            measures.group,
+            isStackedOnPhones === true ? 'pr-4 md:pr-1' : undefined
           )}
         >
-          {button('shrink-0')}
-        </InputGroupAddon>
-      </InputGroup>
+          <InputGroupAddon>
+            <XLogo className="size-4 text-foreground" />
+          </InputGroupAddon>
+          <InputGroupInput
+            ref={inputRef}
+            id={inputID}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            placeholder={placeholder}
+            inputMode="url"
+            autoComplete="off"
+            aria-invalid={hasError}
+            aria-describedby={hasError === true ? errorID : undefined}
+            className={measures.text}
+          />
+          <InputGroupAddon
+            align="inline-end"
+            className={cn(
+              'h-full self-stretch py-0 pr-0 has-[>button]:mr-0',
+              isStackedOnPhones === true ? 'hidden md:flex' : undefined
+            )}
+          >
+            {button('shrink-0')}
+          </InputGroupAddon>
+        </InputGroup>
+      </div>
       {isStackedOnPhones === true ? button('h-12 w-full md:hidden') : null}
     </div>
   );
