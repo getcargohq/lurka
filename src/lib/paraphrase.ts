@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { EngagementKind, JudgedPerson, Role } from '../types';
 import { parseJSON } from './json';
-import { getRoleGroupLabel } from './roles';
+import { getRoleGroupLabel, roleJoinWords, roleWords } from './roles';
 import { zodActionAnswer, zodParaphrases } from './validators';
 
 /** The model paraphrases run on, through the `openAi.instruct` connector action. */
@@ -84,54 +84,7 @@ export function describeWithoutWords(kind: EngagementKind, text: string): string
   return text !== '' ? 'Replied with a comment' : 'Replied';
 }
 
-/** Words a public role may be made of: job words only, so a title never names a company. */
-const roleWords = [
-  'account',
-  'advisor',
-  'angel',
-  'b2b',
-  'bdr',
-  'ceo',
-  'cfo',
-  'chief',
-  'co',
-  'coo',
-  'cro',
-  'cto',
-  'demand',
-  'designer',
-  'developer',
-  'director',
-  'engineer',
-  'engineering',
-  'executive',
-  'gen',
-  'gtm',
-  'growth',
-  'head',
-  'lead',
-  'leader',
-  'manager',
-  'marketer',
-  'marketing',
-  'of',
-  'ops',
-  'operations',
-  'owner',
-  'partner',
-  'partnerships',
-  'president',
-  'product',
-  'revenue',
-  'revops',
-  'sales',
-  'sdr',
-  'senior',
-  'svp',
-  'vp',
-  'yc',
-  'and'
-];
+const titleWords = [...roleWords, ...roleJoinWords];
 
 /**
  * The role a public page shows: the bio's title when every word of it is a job word, else the
@@ -143,7 +96,7 @@ export function getPublicRole(title: string, role: Role): string {
     words !== null &&
     title.length <= 28 &&
     /^[\p{L}\s,&/-]+$/u.test(title) === true &&
-    words.every((word) => roleWords.includes(word));
+    words.every((word) => titleWords.includes(word));
   return isPlain === true ? title : getRoleGroupLabel(role);
 }
 

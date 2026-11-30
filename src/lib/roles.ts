@@ -76,3 +76,53 @@ export function getRoleGroupLabel(role: Role): string {
   const found = roleDefinitions.find((definition) => definition.role === role);
   return found !== undefined ? found.groupLabel : role;
 }
+
+/** Job words: a title made of them names a job, never a company. */
+export const roleWords = [
+  'account',
+  'advisor',
+  'angel',
+  'b2b',
+  'bdr',
+  'ceo',
+  'cfo',
+  'chief',
+  'co',
+  'coo',
+  'cro',
+  'cto',
+  'demand',
+  'designer',
+  'developer',
+  'director',
+  'engineer',
+  'engineering',
+  'executive',
+  'gen',
+  'gtm',
+  'growth',
+  'head',
+  'lead',
+  'leader',
+  'manager',
+  'marketer',
+  'marketing',
+  'ops',
+  'operations',
+  'owner',
+  'partner',
+  'partnerships',
+  'president',
+  'product',
+  'revenue',
+  'revops',
+  'sales',
+  'sdr',
+  'senior',
+  'svp',
+  'vp',
+  'yc'
+];
+
+/** Words that join job words in a title: "Head of Growth", "Sales and Marketing". */
+export const roleJoinWords = ['of', 'and'];

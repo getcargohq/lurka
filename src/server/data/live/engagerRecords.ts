@@ -2,6 +2,7 @@ import 'server-only';
 import type { Api } from '@cargo-ai/api';
 import { z } from 'zod';
 import { checkIsBuyer } from '../../../lib/buyerRule';
+import { getTitle } from '../../../lib/company';
 import { parseJSON } from '../../../lib/json';
 import { workspaceConfig } from '../../../lib/lurkaConfig';
 import { notChecked } from '../../../lib/promoter';
@@ -108,7 +109,8 @@ export function parseEngagerRow(row: unknown): JudgedPerson {
     handle: raw.handle,
     name: raw.name,
     bio: raw.bio,
-    title: raw.title,
+    // Titles stored before the job check could be a place or a motto; the check drops those.
+    title: getTitle(raw.title),
     company:
       source !== null && raw.company !== ''
         ? {
