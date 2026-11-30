@@ -1,20 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createCargoResultStore } from './cargoResultStore';
 import { createFakeMeta } from './fakeMeta';
-import { claimLifetimeSeconds } from './redisResultStore';
+import { claimLifetimeSeconds } from './resultStoreError';
 
 const day = 24 * 60 * 60 * 1000;
 
 function setUp(now = 1_000) {
   const meta = createFakeMeta({ now });
-  const writeIDs = { next: 0 };
   const store = createCargoResultStore(meta.adapter, {
     sleep: async () => undefined,
-    now: () => meta.clock.now,
-    getWriteID: () => {
-      writeIDs.next += 1;
-      return `w${writeIDs.next}`;
-    }
+    now: () => meta.clock.now
   });
   return { meta, store };
 }
@@ -55,30 +50,22 @@ describe('the Cargo result store', () => {
     expect(values.slice(198, 202)).toEqual([198, 199, null, null]);
   });
 
-  it('keeps a value too big for one key in parts, and leaves no old part behind', async () => {
+  it('keeps a big value whole, and refuses one over 1 MB with the reason', async () => {
     const { meta, store } = setUp();
-    const people = Array.from({ length: 900 }, (_, index) => ({
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const people = Array.from({ length: 500 }, (_, index) => ({
       handle: `person_${index}`,
-      bio: 'Head of revenue at a company that sells to other companies. '.repeat(2)
+      bio: 'Head of revenue at a company that sells to other companies. '.repeat(10)
     }));
     await store.write('public-people:9', { people });
 
     expect(await store.get('public-people:9')).toEqual({ people });
-    expect(meta.rows.get('public-people.9')).toEqual(
-      expect.objectContaining({
-        value: expect.objectContaining({ lurkaChunks: true, writeID: 'w1' })
-      })
+    expect([...meta.rows.keys()]).toEqual(['public-people.9']);
+
+    await expect(store.write('public-people:10', { bio: 'x'.repeat(1024 * 1024) })).rejects.toThrow(
+      'Cargo meta keeps at most 1048576'
     );
-    for (const row of meta.rows.values()) {
-      expect(JSON.stringify(row.value).length).toBeLessThan(64_000);
-    }
-
-    await store.write('public-people:9', { people: people.slice(0, 600) });
-    expect([...meta.rows.keys()].filter((key) => key.includes('.w1.'))).toEqual([]);
-    expect(await store.getMany(['public-people:9'])).toEqual([{ people: people.slice(0, 600) }]);
-
-    await store.remove('public-people:9');
-    expect(meta.rows.size).toBe(0);
+    expect(meta.rows.has('public-people.10')).toBe(false);
   });
 
   it('lets a daily cap be claimed only that many times, even all at once', async () => {
@@ -102,7 +89,11 @@ describe('the Cargo result store', () => {
     expect(await store.count('loop:check:2026-11-27')).toBe(2);
     meta.clock.now = 1_000 + claimLifetimeSeconds * 1000;
     expect(await store.count('loop:check:2026-11-27')).toBe(0);
-    expect(meta.rows.has('claims.loop.check.2026-11-27')).toBe(false);
+    expect(await store.claim('loop:check:2026-11-27', 99)).toBe(true);
+    expect(await store.count('loop:check:2026-11-27')).toBe(1);
+    expect(meta.rows.get('claims.loop.check.2026-11-27')).toEqual(
+      expect.objectContaining({ version: 3 })
+    );
   });
 
   it('keeps a list newest first, each id once, capped, even when updated all at once', async () => {

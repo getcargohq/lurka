@@ -3,8 +3,8 @@ import { zodStoredMap } from '../../lib/validators';
 import type { QueueLimits, QueueState } from './resultStore.types';
 
 /**
- * The queue operations as plain functions, for the file store and for the fake Upstash that
- * stands in for the Lua scripts in `redisResultStore`. Each does what its script does.
+ * The queue operations as plain functions, shared by the file store and the Cargo store, so
+ * both update the line and the running map the same way.
  */
 
 /** A stored queue; anything that is not a list reads as empty, and only strings are kept. */

@@ -55,7 +55,7 @@ describe('Cargo meta over HTTP', () => {
 
   it('writes over a version with an expiry, and reports a version that moved', async () => {
     const { adapter, requests } = setUp([
-      { status: 200, body: { version: 2 } },
+      { status: 200, body: { value: { used: 1 }, version: 2 } },
       { status: 409, body: { reason: 'versionMismatch' } }
     ]);
 
@@ -77,8 +77,12 @@ describe('Cargo meta over HTTP', () => {
     const found = await adapter.getBulk(['public.1', 'public.2']);
 
     expect([...found.entries()]).toEqual([['public.1', { value: 1, version: 1 }]]);
-    expect(requests[0].url).toBe(
-      'https://api.example.test/v1/workspaceManagement/meta?keys=public.1,public.2'
+    expect(requests[0]).toEqual(
+      expect.objectContaining({
+        url: 'https://api.example.test/v1/workspaceManagement/meta/getBulk',
+        method: 'POST',
+        body: { keys: ['public.1', 'public.2'] }
+      })
     );
   });
 

@@ -35,8 +35,6 @@ export type CargoStoreOptions = {
   /** Waits between conflicting attempts; tests pass one that does not wait. */
   sleep?: (milliseconds: number) => Promise<void>;
   now?: () => number;
-  /** Names the parts of a value too big for one key. */
-  getWriteID?: () => string;
 };
 
 /** One try of an atomic update: done with its answer, or lost to a concurrent write. */

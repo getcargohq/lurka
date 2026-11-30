@@ -1,11 +1,12 @@
+import { maxValueBytes } from '../../src/server/store/cargoResultStore';
 import { encodeMetaKey } from '../../src/server/store/metaKeys';
-import { claimLifetimeSeconds } from '../../src/server/store/redisResultStore';
+import { claimLifetimeSeconds } from '../../src/server/store/resultStoreError';
 import type { MigrationStep, RedisEntry } from './planMigration.types';
 
 /**
  * How one Redis key lands in Cargo meta. A claim bucket keeps its count and the time it goes;
- * any other key keeps its value as is. A key meta cannot name, or a value that is not JSON, is
- * skipped and counted, never guessed at.
+ * any other key keeps its value as is. A key meta cannot name, a value that is not JSON, or one
+ * over meta's 1 MB is skipped and counted, never guessed at.
  */
 export function planMigration(entry: RedisEntry, now: number): MigrationStep {
   if (entry.raw === null) return { kind: 'skip', key: entry.key, reason: 'gone' };
@@ -13,6 +14,9 @@ export function planMigration(entry: RedisEntry, now: number): MigrationStep {
     encodeMetaKey(entry.key);
   } catch {
     return { kind: 'skip', key: entry.key, reason: 'badKey' };
+  }
+  if (Buffer.byteLength(entry.raw, 'utf8') > maxValueBytes) {
+    return { kind: 'skip', key: entry.key, reason: 'tooBig' };
   }
   const value = parseJson(entry.raw);
   if (value === undefined) return { kind: 'skip', key: entry.key, reason: 'notJSON' };

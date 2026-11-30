@@ -3,7 +3,8 @@ import type { FakeMeta, FakeMetaOptions, FakeMetaRow } from './fakeMeta.types';
 
 /**
  * Cargo's workspace meta in memory, for tests: versions that every write bumps, `ifVersion`
- * writes that answer a mismatch, expiry on a clock the test moves, and an `interfere` hook that
+ * writes that answer a mismatch (0 matching a missing or expired key), expiry on a clock the
+ * test moves, a write without an expiry clearing it, and an `interfere` hook that
  * lands another instance's write just before a write, so a test can force a conflict.
  */
 export function createFakeMeta(options: FakeMetaOptions = {}): FakeMeta {
@@ -14,11 +15,7 @@ export function createFakeMeta(options: FakeMetaOptions = {}): FakeMeta {
   const getLive = (key: string): FakeMetaRow | null => {
     const row = rows.get(key);
     if (row === undefined) return null;
-    if (row.expiresAt !== null && row.expiresAt <= clock.now) {
-      rows.delete(key);
-      return null;
-    }
-    return row;
+    return row.expiresAt !== null && row.expiresAt <= clock.now ? null : row;
   };
 
   const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -50,22 +47,25 @@ export function createFakeMeta(options: FakeMetaOptions = {}): FakeMeta {
         await tick();
         calls.set += 1;
         if (fake.interfere !== null) fake.interfere(key);
-        const row = getLive(key);
-        const version = row !== null ? row.version : 0;
+        const live = getLive(key);
+        const stored = rows.get(key);
+        const version = live !== null ? live.version : 0;
         if (writeOptions.ifVersion !== undefined && writeOptions.ifVersion !== version) {
           calls.conflicts += 1;
           return { outcome: 'versionMismatch' };
         }
         if (value === null) throw new Error('Cargo meta refuses null');
+        // Cargo keeps counting over an expired row, so its version never goes back.
+        const nextVersion = (stored !== undefined ? stored.version : 0) + 1;
         rows.set(key, {
           value: structuredClone(value),
-          version: version + 1,
+          version: nextVersion,
           expiresAt:
             writeOptions.expiresInSeconds !== undefined
               ? clock.now + writeOptions.expiresInSeconds * 1000
               : null
         });
-        return { outcome: 'written', version: version + 1 };
+        return { outcome: 'written', version: nextVersion };
       },
       remove: async (key) => {
         await tick();

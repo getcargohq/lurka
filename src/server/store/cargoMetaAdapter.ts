@@ -7,7 +7,7 @@ import type {
   MetaWriteOptions,
   MetaWriteOutcome
 } from './cargoMetaStore.types';
-import { ResultStoreError } from './redisResultStore';
+import { ResultStoreError } from './resultStoreError';
 
 /** Keys per bulk read of Cargo's workspace meta. */
 export const metaBulkLimit = 100;
@@ -16,10 +16,15 @@ const defaultTimeoutMilliseconds = 8000;
 
 /**
  * Cargo's workspace meta over its REST routes, as the hosted workspace's own keys:
- * `GET`, `PUT` and `DELETE /v1/workspaceManagement/meta/{key}`, and a bulk read at
- * `GET /v1/workspaceManagement/meta?keys=a,b`. A write takes `ifVersion` and `expiresInSeconds`
- * and answers 409 when the version moved. Every route and shape the store relies on is here,
- * so moving to the API client's own methods changes this file only.
+ * - `GET /v1/workspaceManagement/meta/{key}`: `{ value, version }`, or 404 when missing or expired;
+ * - `PUT` on the same path: `{ value, ifVersion?, expiresInSeconds? }`, answering
+ *   `{ value, version }`, or 409 when the version moved. `ifVersion: 0` writes only where the key
+ *   is missing or expired, and a write without `expiresInSeconds` clears the expiry;
+ * - `POST /v1/workspaceManagement/meta/getBulk` with `{ keys }` (1 to 100): `{ entries }`,
+ *   missing and expired keys left out;
+ * - `DELETE` on the key's path.
+ * Every route and shape the store relies on is here, so moving to the API client's own methods
+ * changes this file only.
  */
 export function createHttpMetaAdapter(options: HttpMetaAdapterOptions): MetaAdapter {
   const send = options.fetch !== undefined ? options.fetch : fetch;
@@ -78,8 +83,10 @@ export function createHttpMetaAdapter(options: HttpMetaAdapterOptions): MetaAdap
       if (keys.length > metaBulkLimit) {
         throw getLoggedError(`Cargo meta reads at most ${metaBulkLimit} keys at once.`);
       }
-      const url = `${base}?keys=${keys.map(encodeURIComponent).join(',')}`;
-      const answer = await call(`bulk read from ${keys[0]}`, url, { method: 'GET' });
+      const answer = await call(`bulk read from ${keys[0]}`, `${base}/getBulk`, {
+        method: 'POST',
+        body: JSON.stringify({ keys })
+      });
       const parsed = zodMetaBulk.safeParse(answer.body);
       if (answer.status !== 200 || parsed.success === false) {
         throw getLoggedError(`Cargo meta bulk read answered HTTP ${answer.status}.`);

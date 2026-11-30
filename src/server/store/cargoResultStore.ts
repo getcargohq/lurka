@@ -1,6 +1,5 @@
 import 'server-only';
-import { randomUUID } from 'node:crypto';
-import { zodMetaChunks, zodMetaClaim } from '../../lib/validators';
+import { zodMetaClaim } from '../../lib/validators';
 import { metaBulkLimit } from './cargoMetaAdapter';
 import type {
   AttemptOutcome,
@@ -13,17 +12,14 @@ import type {
 } from './cargoMetaStore.types';
 import { encodeMetaKey } from './metaKeys';
 import { addToQueue, parseQueue, parseRunning, removeRunning, takeNext } from './queueLane';
-import { claimLifetimeSeconds, ResultStoreError } from './redisResultStore';
 import type { ResultStore } from './resultStore.types';
+import { claimLifetimeSeconds, ResultStoreError } from './resultStoreError';
 
 /** Tries of one atomic update before it gives up on a key too busy to win. */
 const maxAttempts = 8;
 
-/** A value's JSON past this many bytes is kept in parts, under Cargo meta's 64 KB per value. */
-const singleValueBytes = 60_000;
-
-/** Bytes of JSON per part: base64 makes them 60,000 characters. */
-const partBytes = 45_000;
+/** The largest value Cargo meta keeps under one key, as JSON. */
+export const maxValueBytes = 1024 * 1024;
 
 const waitFor = (milliseconds: number) =>
   new Promise<void>((resolve) => {
@@ -32,7 +28,7 @@ const waitFor = (milliseconds: number) =>
 
 /**
  * Results in Cargo's workspace meta, as the hosted workspace's own keys. Meta has no scripts,
- * so each update Redis runs as Lua is an optimistic loop here: read the key with its version,
+ * so each atomic update is an optimistic loop: read the key with its version,
  * compute the change with the same functions the file store uses, and write it only over that
  * version, trying again when another instance wrote first.
  */
@@ -42,10 +38,6 @@ export function createCargoResultStore(
 ): ResultStore {
   const sleep = options.sleep !== undefined ? options.sleep : waitFor;
   const getNow = options.now !== undefined ? options.now : Date.now;
-  const getWriteID =
-    options.getWriteID !== undefined
-      ? options.getWriteID
-      : () => randomUUID().replace(/-/g, '').slice(0, 12);
 
   const retry = async <Value>(
     label: string,
@@ -63,9 +55,6 @@ export function createCargoResultStore(
 
   const getRaw = (key: string) => adapter.get(encodeMetaKey(key));
 
-  const getPartKeys = (key: string, writeID: string, parts: number) =>
-    Array.from({ length: parts }, (_, index) => `${key}:chunk:${writeID}:${index}`);
-
   const getEntries = async (keys: string[]): Promise<(MetaEntry | null)[]> => {
     const batches = Array.from({ length: Math.ceil(keys.length / metaBulkLimit) }, (_, index) =>
       keys.slice(index * metaBulkLimit, (index + 1) * metaBulkLimit)
@@ -77,50 +66,6 @@ export function createCargoResultStore(
       const entry = found[Math.floor(index / metaBulkLimit)].get(encodeMetaKey(key));
       return entry !== undefined ? entry : null;
     });
-  };
-
-  /** A stored value, put back together when it was kept in parts. */
-  const getValue = async (key: string, entry: MetaEntry | null): Promise<unknown> => {
-    if (entry === null) return null;
-    const chunks = zodMetaChunks.safeParse(entry.value);
-    if (chunks.success === false) return entry.value;
-    const parts = await getEntries(getPartKeys(key, chunks.data.writeID, chunks.data.parts));
-    const text = parts.map((part) => (part !== null ? String(part.value) : null));
-    if (text.includes(null) === true)
-      throw getLoggedError(`Cargo meta ${key} is missing one of its parts.`);
-    return JSON.parse(Buffer.from(text.join(''), 'base64').toString('utf8')) as unknown;
-  };
-
-  const removeParts = async (key: string, entry: MetaEntry | null, keptWriteID: string) => {
-    if (entry === null) return;
-    const chunks = zodMetaChunks.safeParse(entry.value);
-    if (chunks.success === false || chunks.data.writeID === keptWriteID) return;
-    await Promise.all(
-      getPartKeys(key, chunks.data.writeID, chunks.data.parts).map((part) =>
-        adapter.remove(encodeMetaKey(part))
-      )
-    );
-  };
-
-  /**
-   * A big value goes in parts named after this write, and only then does the key point at
-   * them, so a reader sees the old value or the new one whole. The old parts go last.
-   */
-  const writeParts = async (key: string, json: string) => {
-    const encoded = Buffer.from(json, 'utf8').toString('base64');
-    const partLength = (partBytes / 3) * 4;
-    const parts = Array.from({ length: Math.ceil(encoded.length / partLength) }, (_, index) =>
-      encoded.slice(index * partLength, (index + 1) * partLength)
-    );
-    const writeID = getWriteID();
-    await Promise.all(
-      getPartKeys(key, writeID, parts.length).map((part, index) =>
-        adapter.set(encodeMetaKey(part), parts[index], {})
-      )
-    );
-    const previous = await getRaw(key);
-    await adapter.set(encodeMetaKey(key), { lurkaChunks: true, writeID, parts: parts.length }, {});
-    await removeParts(key, previous, writeID);
   };
 
   /** A claim bucket as stored; a missing, unreadable or expired one starts afresh. */
@@ -197,31 +142,30 @@ export function createCargoResultStore(
   };
 
   return {
-    get: async <Value>(key: string) => (await getValue(key, await getRaw(key))) as Value | null,
-    getMany: async <Value>(keys: string[]) => {
-      const entries = await getEntries(keys);
-      return (await Promise.all(
-        keys.map((key, index) => getValue(key, entries[index]))
-      )) as (Value | null)[];
+    get: async <Value>(key: string) => {
+      const entry = await getRaw(key);
+      return (entry !== null ? entry.value : null) as Value | null;
     },
+    getMany: async <Value>(keys: string[]) =>
+      (await getEntries(keys)).map((entry) =>
+        entry !== null ? entry.value : null
+      ) as (Value | null)[],
     write: async (key, value) => {
+      // Meta refuses null; a missing key reads back as null all the same.
       if (value === null) {
-        const previous = await getRaw(key);
         await adapter.remove(encodeMetaKey(key));
-        await removeParts(key, previous, '');
         return;
       }
-      const json = JSON.stringify(value);
-      if (Buffer.byteLength(json, 'utf8') > singleValueBytes) {
-        await writeParts(key, json);
-        return;
+      const bytes = Buffer.byteLength(JSON.stringify(value), 'utf8');
+      if (bytes > maxValueBytes) {
+        throw getLoggedError(
+          `The value for ${key} is ${bytes} bytes of JSON; Cargo meta keeps at most ${maxValueBytes}.`
+        );
       }
       await adapter.set(encodeMetaKey(key), value, {});
     },
     remove: async (key) => {
-      const previous = await getRaw(key);
       await adapter.remove(encodeMetaKey(key));
-      await removeParts(key, previous, '');
     },
     claim,
     count: async (bucket) => {

@@ -1,4 +1,4 @@
-import { ResultStoreError } from './redisResultStore';
+import { ResultStoreError } from './resultStoreError';
 
 /** The longest key Cargo's workspace meta accepts. */
 export const metaKeyMaxLength = 128;

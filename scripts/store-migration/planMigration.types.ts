@@ -5,4 +5,4 @@ export type RedisEntry = { key: string; raw: string | null; ttlMilliseconds: num
 export type MigrationStep =
   | { kind: 'value'; key: string; value: unknown }
   | { kind: 'claim'; key: string; used: number; expiresAt: number }
-  | { kind: 'skip'; key: string; reason: 'gone' | 'notJSON' | 'badKey' };
+  | { kind: 'skip'; key: string; reason: 'gone' | 'notJSON' | 'badKey' | 'tooBig' };

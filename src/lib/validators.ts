@@ -450,12 +450,6 @@ export const zodXPost = z.object({
 
 export const emptyXPost = zodXPost.parse({});
 
-/** One Upstash REST reply: a result, or an error message. */
-export const zodRedisReply = z.union([
-  z.object({ result: z.unknown() }),
-  z.object({ error: z.string() })
-]);
-
 /** The one line `cargo/deploy/deployFromApp.ts` writes last: what the deploy did, or why not. */
 export const zodDeployOutcome = z.discriminatedUnion('isDeployed', [
   z.object({
@@ -484,10 +478,3 @@ export const zodMetaWritten = z.object({ version: z.number().int() });
 
 /** A claim bucket kept in Cargo's meta: uses so far, and when the bucket goes (epoch ms). */
 export const zodMetaClaim = z.object({ used: z.number(), expiresAt: z.number() });
-
-/** A value too big for one meta key, kept in parts named after the write that made them. */
-export const zodMetaChunks = z.object({
-  lurkaChunks: z.literal(true),
-  writeID: z.string(),
-  parts: z.number().int().min(1)
-});

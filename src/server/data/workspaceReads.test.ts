@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildPerson } from '../../lib/testFixtures';
 import type { PostAnalysis, ReadPost, RecentContact } from '../../types';
-import { createFakeUpstash } from '../store/fakeUpstash';
+import { createCargoResultStore } from '../store/cargoResultStore';
+import { createFakeMeta } from '../store/fakeMeta';
+import { decodeMetaKey } from '../store/metaKeys';
 import { createFakeWorkspace } from './fakeWorkspace';
 import { buildEngagerRow } from './live/engagerRecords';
 import type { WorkspaceContext } from './workspaceReads.types';
@@ -57,14 +59,12 @@ function buildEntry(analysis: PostAnalysis): ReadPost {
   };
 }
 
-const environment = { upstash: createFakeUpstash({ token: 'test-token' }) };
+/** The hosted workspace's meta, shared by every instance a test opens, as Cargo's would be. */
+const environment = { meta: createFakeMeta({ now: Date.now() }) };
 
 beforeEach(() => {
   vi.resetModules();
-  environment.upstash = createFakeUpstash({ token: 'test-token' });
-  vi.stubEnv('KV_REST_API_URL', 'https://fake.upstash.io/');
-  vi.stubEnv('KV_REST_API_TOKEN', 'test-token');
-  vi.stubGlobal('fetch', environment.upstash.fetch);
+  environment.meta = createFakeMeta({ now: Date.now() });
 });
 
 afterEach(() => {
@@ -78,14 +78,15 @@ async function openInstance(
   cookieContacts: RecentContact[] = []
 ) {
   vi.resetModules();
+  const store = createCargoResultStore(environment.meta.adapter, { sleep: async () => undefined });
+  vi.doMock('../store/resultStore', () => ({ getResultStore: () => store }));
   const reads = await import('./workspaceReads');
   const writes = await import('./workspaceWrites');
-  const { getResultStore } = await import('../store/resultStore');
   const tasks: Promise<void>[] = [];
   const context: WorkspaceContext = {
     api: workspace.api,
     workspaceUuid,
-    store: getResultStore(),
+    store,
     getReadPosts: () => reads.listReadPosts(workspace.api),
     cookieContacts,
     runInBackground: (task) => {
@@ -97,7 +98,9 @@ async function openInstance(
 }
 
 function getWorkspaceValues(): [string, string][] {
-  return [...environment.upstash.values.entries()].filter(([key]) => key.startsWith('workspace:'));
+  return [...environment.meta.rows.entries()]
+    .map(([key, row]): [string, string] => [decodeMetaKey(key), JSON.stringify(row.value)])
+    .filter(([key]) => key.startsWith('workspace:'));
 }
 
 function seedRead(workspace: ReturnType<typeof createFakeWorkspace>, analysis: PostAnalysis) {

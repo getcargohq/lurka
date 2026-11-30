@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { claimLifetimeSeconds } from '../../src/server/store/redisResultStore';
+import { claimLifetimeSeconds } from '../../src/server/store/resultStoreError';
 import { getKeyGroup, planMigration } from './planMigration';
 
 describe('copying Redis keys to Cargo meta', () => {
@@ -29,6 +29,15 @@ describe('copying Redis keys to Cargo meta', () => {
       kind: 'skip',
       key: 'odd key',
       reason: 'badKey'
+    });
+  });
+
+  it('skips a value over the 1 MB Cargo meta keeps', () => {
+    const raw = JSON.stringify({ bio: 'x'.repeat(1024 * 1024) });
+    expect(planMigration({ key: 'public-people:1', raw, ttlMilliseconds: -1 }, 0)).toEqual({
+      kind: 'skip',
+      key: 'public-people:1',
+      reason: 'tooBig'
     });
   });
 
