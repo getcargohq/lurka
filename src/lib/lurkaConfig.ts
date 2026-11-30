@@ -243,6 +243,8 @@ export const autopostConfig = {
     'live on Product Hunt',
     'launched on Product Hunt'
   ],
+  /** The best ranked launches a model checks each day, in one call, before any is read. */
+  launchCheckSize: 20,
   /** Results per search page (X allows 10 to 100), and pages per day at most. */
   searchPageSize: 100,
   searchPages: 2,

@@ -62,6 +62,7 @@ export type LaunchSkip =
   | 'giveaway'
   | 'crypto'
   | 'notProduct'
+  | 'notLaunch'
   | 'tagSpam'
   | 'sameAuthor'
   | 'alreadySeen';
