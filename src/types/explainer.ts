@@ -45,3 +45,30 @@ export type ExplainerRun = {
   landed: boolean[];
   geometry: ExplainerGeometry | null;
 };
+
+/** One face at one moment of the explainer: its step, where it is, how big and how visible. */
+export type FaceFrame = {
+  phase: 'waiting' | 'travelling' | 'docking' | 'reading' | 'leaving' | 'landed';
+  x: number;
+  y: number;
+  size: number;
+  opacity: number;
+  /** Jev has given its verdict on this face. */
+  isJudged: boolean;
+};
+
+/** What Jev shows in the explainer: who it is reading, whether it has judged them, or done. */
+export type ExplainerReading = {
+  person: ExplainerPerson | null;
+  isJudged: boolean;
+  isDone: boolean;
+};
+
+/** The explainer's windows, measured to place the lanes and the faces. */
+export type ExplainerElements = {
+  post: HTMLElement;
+  jev: HTMLElement;
+  slot: HTMLElement;
+  buyers: HTMLElement;
+  others: HTMLElement;
+};

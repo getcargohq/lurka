@@ -1,6 +1,7 @@
 import { getNewestSummary } from '@/lib/board';
+import { exampleSummary } from '@/lib/explainer';
+import { pageColumn } from '@/lib/styles';
 import { SortedByJev } from '@/product/Brand';
-import { pageColumn } from '@/product/PageColumn';
 import { PasteBox } from '@/product/PasteBox';
 import { PixelSky } from '@/product/PixelSky';
 import type { Leaderboard, PostSummary } from '@/types';
@@ -39,15 +40,18 @@ export const Landing = ({ featured, others, board, now }: LandingProps) => {
         <PasteBox placeholder="Paste a link to your post" isFramed className="text-left" />
         <SortedByJev className="mt-4 text-sm" />
       </section>
-      {featured !== null ? (
-        <section id="how" aria-label="How it works" className={`${pageColumn} mt-12 scroll-mt-20`}>
-          <p className="sr-only">
-            Example: Lurka reads everyone who replied to, reposted or quoted a post, and Jev sorts
-            out who could buy.
-          </p>
-          <ExplainerMachine summary={featured} />
-        </section>
-      ) : null}
+      <section id="how" aria-label="How it works" className={`${pageColumn} mt-12 scroll-mt-20`}>
+        <p
+          className={
+            featured !== null ? 'sr-only' : 'mb-3 text-center text-sm text-muted-foreground'
+          }
+        >
+          {featured !== null
+            ? 'Lurka reads everyone who replied to, reposted or quoted a post, and Jev sorts out who could buy.'
+            : 'An example, until the first post is checked here.'}
+        </p>
+        <ExplainerMachine summary={featured !== null ? featured : exampleSummary} />
+      </section>
       <TopPosts board={board} latest={latest} now={now} />
       <AgentSection />
       <Questions />
@@ -64,7 +68,12 @@ export const Landing = ({ featured, others, board, now }: LandingProps) => {
           <h2 className="max-w-2xl text-4xl leading-tight font-semibold tracking-tighter text-balance md:text-5xl">
             Who could buy from your last post?
           </h2>
-          <PasteBox placeholder="Paste a link to your post" isFramed className="text-left" />
+          <PasteBox
+            placeholder="Paste a link to your post"
+            fieldLabel="A link to your last post on X"
+            isFramed
+            className="text-left"
+          />
         </div>
       </section>
     </>

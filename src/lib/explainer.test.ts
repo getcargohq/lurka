@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PostSummary } from '@/types';
+import type { PostSummary } from '../types';
 import { buildExplainerRound, explainerRoundSize } from './explainer';
 
 function buildSummary(couldBuy: number, previewCount: number): PostSummary {

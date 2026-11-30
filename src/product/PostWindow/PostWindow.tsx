@@ -10,17 +10,12 @@ import type { PostCard } from '@/types';
 
 type PostWindowProps = {
   post: PostCard;
-  /** Lines of the post shown before it is cut. */
-  lines?: 3 | 5;
   /** Views beside the replies, reposts and quotes. */
   hasViews?: boolean;
-  shadow?: 'sm' | 'md' | 'none';
   /** Off where the window sits in a picture hidden from assistive tech: clickable, not tabbable. */
   isFocusable?: boolean;
   className?: string;
 };
-
-const clamps = { 3: 'line-clamp-3', 5: 'line-clamp-5' };
 
 /**
  * A post on X in the window look: its address, who wrote it, the words and how people engaged.
@@ -28,9 +23,7 @@ const clamps = { 3: 'line-clamp-3', 5: 'line-clamp-5' };
  */
 export const PostWindow = ({
   post,
-  lines = 3,
   hasViews = false,
-  shadow = 'sm',
   isFocusable = true,
   className
 }: PostWindowProps) => {
@@ -49,7 +42,6 @@ export const PostWindow = ({
       href={buildPostURL(post.authorHandle, post.postID)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Open the post on X"
       tabIndex={isFocusable === true ? undefined : -1}
       className={cn(
         'group/post flex flex-col outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
@@ -69,7 +61,6 @@ export const PostWindow = ({
           </span>
         }
         icon={<XLogo className="size-2.5" />}
-        shadow={shadow}
         bodyClassName="flex flex-col font-sans text-sm"
       >
         <span className="flex items-center gap-2.5">
@@ -85,7 +76,7 @@ export const PostWindow = ({
             <span className="truncate text-xs text-muted-foreground">@{post.authorHandle}</span>
           </span>
         </span>
-        <p className={cn('mt-2 mb-3 text-sm leading-snug', clamps[lines])}>{post.text}</p>
+        <p className="mt-2 mb-3 line-clamp-3 text-sm leading-snug">{post.text}</p>
         <span className="flex justify-between gap-2 border-t border-dashed border-foreground/30 pt-2 font-mono text-xs">
           {shown.map((stat) => (
             <span key={stat.label} className="inline-flex items-center gap-1.5">
@@ -96,6 +87,7 @@ export const PostWindow = ({
           ))}
         </span>
       </Window>
+      <span className="sr-only">, opens on X</span>
     </a>
   );
 };

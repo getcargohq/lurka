@@ -56,7 +56,7 @@ export const AnswerSummary = ({
         <span className="mt-2">
           <SignInNote />
         </span>
-        <ShareActions shareURL={shareURL} shareText={shareText} isQuiet className="mt-6" />
+        <ShareActions shareURL={shareURL} shareText={shareText} className="mt-6" />
       </div>
     </PostStatement>
   );

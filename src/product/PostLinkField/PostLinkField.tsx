@@ -20,6 +20,8 @@ type PostLinkFieldProps = {
   value: string;
   onChange: (value: string) => void;
   label: string;
+  /** What a screen reader calls the field. */
+  fieldLabel?: string;
   placeholder: string;
   isPending: boolean;
   hasError: boolean;
@@ -48,6 +50,7 @@ export const PostLinkField = ({
   value,
   onChange,
   label,
+  fieldLabel = 'A link to a post on X',
   placeholder,
   isPending,
   hasError,
@@ -71,7 +74,7 @@ export const PostLinkField = ({
   return (
     <div className={cn('flex w-full flex-col gap-2', className)}>
       <label htmlFor={inputID} className="sr-only">
-        A link to a post on X
+        {fieldLabel}
       </label>
       <div
         className={

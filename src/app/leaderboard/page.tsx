@@ -6,7 +6,7 @@ import { getNewestSummary } from '@/lib/board';
 import { leaderboardPath } from '@/lib/routes';
 import { LeaderboardScreen } from '@/product/LeaderboardScreen';
 import { PublicFrame } from '@/product/PublicFrame';
-import { getRecentPublicReads, getWeeklyLeaderboard } from '@/server/data/publicResults';
+import { getPublicOverview } from '@/server/data/publicResults';
 import { getFrameAccount } from '@/server/frameAccount';
 
 export const metadata: Metadata = {
@@ -16,15 +16,15 @@ export const metadata: Metadata = {
 
 export default async function LeaderboardRoute() {
   const now = Date.now();
-  const [account, board, recent] = await Promise.all([
+  const [account, overview] = await Promise.all([
     getFrameAccount(leaderboardPath),
-    getWeeklyLeaderboard(now),
-    getRecentPublicReads()
+    getPublicOverview(now)
   ]);
-  const reads = recent.featured !== null ? [recent.featured, ...recent.others] : recent.others;
+  const reads =
+    overview.featured !== null ? [overview.featured, ...overview.others] : overview.others;
   return (
     <PublicFrame account={account} footer="checkAgain">
-      <LeaderboardScreen board={board} latest={getNewestSummary(reads)} now={now} />
+      <LeaderboardScreen board={overview.board} latest={getNewestSummary(reads)} now={now} />
     </PublicFrame>
   );
 }

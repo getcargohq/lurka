@@ -102,7 +102,7 @@ const PanelContent = ({ person, now }: { person: BoardPerson; now: number }) => 
             <ContactField person={person} kind="phone" />
           </dd>
         </dl>
-        <Window label="why they could buy" bodyClassName="font-sans text-sm">
+        <Window label="Why they could buy" headingLevel={3} bodyClassName="font-sans text-sm">
           <ul className="flex flex-col gap-1.5">
             {person.reasons.map((reason) => (
               <li key={reason} className="flex gap-2 text-sm text-secondary-foreground">

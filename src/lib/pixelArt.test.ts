@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getSeededRandom, getStringSeed, paintFace, paintSky, parseHexColour } from './pixelArt';
+import { getSeededRandom, getStringSeed, paintFace, paintSky, parseHexColor } from './pixelArt';
 
 const skyOptions = {
   pixelSize: 3,
@@ -12,14 +12,14 @@ const skyOptions = {
 
 describe('pixel art', () => {
   it('draws the same thing for the same seed', () => {
-    expect(paintFace(42, 'colour')).toEqual(paintFace(42, 'colour'));
+    expect(paintFace(42, 'color')).toEqual(paintFace(42, 'color'));
     expect(paintSky(20, 10, 7, skyOptions)).toEqual(paintSky(20, 10, 7, skyOptions));
     expect(getStringSeed('post:1')).toBe(getStringSeed('post:1'));
     expect(getSeededRandom(1)()).toBe(getSeededRandom(1)());
   });
 
   it('draws different faces for different seeds', () => {
-    expect(paintFace(1, 'colour')).not.toEqual(paintFace(2, 'colour'));
+    expect(paintFace(1, 'color')).not.toEqual(paintFace(2, 'color'));
   });
 
   it('paints an opaque 8 by 8 face, grey when asked', () => {
@@ -31,16 +31,16 @@ describe('pixel art', () => {
     });
   });
 
-  it('fades the sky into the page colour where the options ask', () => {
+  it('fades the sky into the page color where the options ask', () => {
     const sky = paintSky(40, 20, 3, { ...skyOptions, fadeFrom: -1, fadeTo: -0.5 });
     Array.from({ length: 40 * 20 }).forEach((_, index) => {
       expect(Array.from(sky.slice(index * 4, index * 4 + 4))).toEqual([5, 5, 6, 255]);
     });
   });
 
-  it('reads the page colour from a hex value, white otherwise', () => {
-    expect(parseHexColour('#050506')).toEqual([5, 5, 6]);
-    expect(parseHexColour(' #F6F5F1')).toEqual([246, 245, 241]);
-    expect(parseHexColour('oklch(0.1 0 0)')).toEqual([255, 255, 255]);
+  it('reads the page color from a hex value, white otherwise', () => {
+    expect(parseHexColor('#050506')).toEqual([5, 5, 6]);
+    expect(parseHexColor(' #F6F5F1')).toEqual([246, 245, 241]);
+    expect(parseHexColor('oklch(0.1 0 0)')).toEqual([255, 255, 255]);
   });
 });

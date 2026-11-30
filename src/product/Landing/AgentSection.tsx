@@ -1,5 +1,5 @@
+import { pageColumn } from '@/lib/styles';
 import { AgentLogo } from '@/product/AgentLogo';
-import { pageColumn } from '@/product/PageColumn';
 import type { AgentName } from '@/types';
 import { AgentSession } from './AgentSession';
 

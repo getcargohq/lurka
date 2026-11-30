@@ -21,16 +21,16 @@ type WindowProps = {
   label: ReactNode;
   icon?: ReactNode;
   tone?: keyof typeof bars;
-  /** The hard shadow: small on a panel, medium on a list, none inside a stage. */
-  shadow?: 'sm' | 'md' | 'none';
+  /** The hard shadow: small on a panel, medium on a list. */
+  shadow?: 'sm' | 'md';
   children: ReactNode;
   className?: string;
   bodyClassName?: string;
-  /** The label is the section's heading, for a window that holds a section of the page. */
-  isHeading?: boolean;
+  /** The label is the heading of the section the window holds, at this level. */
+  headingLevel?: 2 | 3;
 };
 
-const shadows = { sm: 'shadow-window', md: 'shadow-window-md', none: undefined };
+const shadows = { sm: 'shadow-window', md: 'shadow-window-md' };
 
 /**
  * The window look (TypeSafe's style): a light panel framed in ink, a dark title bar with its
@@ -45,7 +45,7 @@ export const Window = ({
   children,
   className,
   bodyClassName,
-  isHeading = false
+  headingLevel
 }: WindowProps) => (
   <div
     className={cn(
@@ -61,8 +61,10 @@ export const Window = ({
       )}
     >
       {icon}
-      {isHeading === true ? (
+      {headingLevel === 2 ? (
         <h2 className="min-w-0 truncate font-normal">{label}</h2>
+      ) : headingLevel === 3 ? (
+        <h3 className="min-w-0 truncate font-normal">{label}</h3>
       ) : (
         <span className="min-w-0 truncate">{label}</span>
       )}

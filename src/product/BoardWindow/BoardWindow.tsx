@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { describeAge, formatCompact, formatCount } from '@/lib/format';
+import { describeCheckedAge, formatCompact, formatCount } from '@/lib/format';
 import { buildResultPath, homePath } from '@/lib/routes';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import type { PostSummary, RankedPost } from '@/types';
@@ -55,7 +55,7 @@ export const BoardWindow = ({
       <span className={buyerColumn}>Could buy</span>
     </div>
     {posts.length > 0 ? (
-      <ol>
+      <ol aria-label="This week's posts">
         {posts.map((entry) => (
           <li key={entry.post.postID} className="border-t border-edge first:border-t-0">
             <Link
@@ -94,16 +94,19 @@ export const BoardWindow = ({
                 className={`${figureColumn} font-mono text-sm text-muted-foreground tabular-nums`}
               >
                 {formatCompact(entry.post.viewCount)}
+                <span className="sr-only"> views</span>
               </span>
               <span
                 className={`${figureColumn} font-mono text-sm text-muted-foreground tabular-nums`}
               >
                 {formatCount(entry.engaged)}
+                <span className="sr-only"> engaged</span>
               </span>
               <span
                 className={`${buyerColumn} font-mono text-lg font-semibold text-buyer-text tabular-nums`}
               >
                 {formatCount(entry.couldBuy)}
+                <span className="sr-only"> could buy</span>
               </span>
             </Link>
           </li>
@@ -148,7 +151,7 @@ export const BoardWindow = ({
             >
               @{latest.post.authorHandle}
             </Link>{' '}
-            checked {describeAge(latest.judgedAt, now).replace('Just now', 'just now')}:{' '}
+            {describeCheckedAge(latest.judgedAt, now).toLowerCase()}:{' '}
             <b className="font-semibold text-buyer-text">
               {formatCount(latest.breakdown.couldBuy)}
             </b>{' '}

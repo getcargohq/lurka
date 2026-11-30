@@ -22,7 +22,7 @@ export const TypeSafeName = ({ className }: TypeSafeNameProps) => (
   </span>
 );
 
-/** TypeSafe's mark alone, in the surrounding text colour: for a window's title bar. */
+/** TypeSafe's mark alone, in the surrounding text color: for a window's title bar. */
 export const TypeSafeIcon = ({ className }: TypeSafeNameProps) => (
   <svg viewBox="0 0 15.532 22" className={cn('h-3 w-auto shrink-0', className)} aria-hidden="true">
     <path fill="currentColor" fillRule="evenodd" clipRule="evenodd" d={typeSafePath} />

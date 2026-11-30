@@ -1,3 +1,4 @@
+import { cn } from '@cargo-ai/ui/lib/utils';
 import { formatCount } from '@/lib/format';
 import { buildShareText } from '@/lib/share';
 import { AnswerColumns } from '@/product/AnswerFrame';
@@ -6,6 +7,7 @@ import { saidFooter } from '@/product/SaidList';
 import { ShareActions } from '@/product/ShareActions';
 import type { PostSummary } from '@/types';
 import { AnswerSummary } from './AnswerSummary';
+import { SignInNote } from './SignInNote';
 import { UnlockButton } from './UnlockButton';
 import { UnlockLink } from './UnlockLink';
 
@@ -36,6 +38,7 @@ export const PublicAnswer = ({
   return (
     <>
       <AnswerColumns
+        status={`${formatCount(summary.breakdown.couldBuy)} could buy, of ${formatCount(summary.counts.engaged)} who engaged.`}
         left={
           <AnswerSummary
             summary={summary}
@@ -53,7 +56,7 @@ export const PublicAnswer = ({
               hidden > 0 ? (
                 <UnlockLink
                   href={unlockHref}
-                  className={`${saidFooter} transition-colors hover:bg-buyer-subtle`}
+                  className={cn(saidFooter, 'transition-colors hover:bg-buyer-subtle')}
                 >
                   <span className="tabular-nums">{formatCount(hidden)}</span> more, with names and
                   how to reach them
@@ -64,13 +67,11 @@ export const PublicAnswer = ({
         }
       />
       <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col border-t-2 border-window-edge bg-background px-4.5 pt-3 pb-5 md:hidden">
+        <span className="mb-2 text-center">
+          <SignInNote isShort />
+        </span>
         <UnlockButton href={unlockHref} />
-        <ShareActions
-          shareURL={shareURL}
-          shareText={shareText}
-          isQuiet
-          className="mt-2 justify-center"
-        />
+        <ShareActions shareURL={shareURL} shareText={shareText} className="mt-2 justify-center" />
       </div>
     </>
   );

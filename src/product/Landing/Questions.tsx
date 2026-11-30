@@ -4,7 +4,8 @@ import {
   AccordionItem,
   AccordionTrigger
 } from '@cargo-ai/ui/primitives/accordion';
-import { pageColumn } from '@/product/PageColumn';
+import Link from 'next/link';
+import { pageColumn } from '@/lib/styles';
 
 const questions = [
   {
@@ -61,12 +62,12 @@ export const Questions = () => (
           @lurka_ai
         </a>{' '}
         or read{' '}
-        <a
+        <Link
           href="/#how"
           className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
         >
           how it works
-        </a>
+        </Link>
         .
       </p>
     </div>

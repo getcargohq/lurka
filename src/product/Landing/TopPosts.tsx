@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { formatCount } from '@/lib/format';
 import { leaderboardPath } from '@/lib/routes';
+import { pageColumn } from '@/lib/styles';
 import { BoardWindow } from '@/product/BoardWindow';
-import { pageColumn } from '@/product/PageColumn';
 import type { Leaderboard, PostSummary } from '@/types';
 
 type TopPostsProps = {
@@ -32,12 +32,14 @@ export const TopPosts = ({ board, latest, now }: TopPostsProps) => (
         </p>
       }
       more={
-        <Link
-          href={leaderboardPath}
-          className="shrink-0 underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground"
-        >
-          See all {formatCount(board.posts.length)}
-        </Link>
+        board.posts.length === 0 ? null : (
+          <Link
+            href={leaderboardPath}
+            className="shrink-0 underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground"
+          >
+            See all {formatCount(board.posts.length)}
+          </Link>
+        )
       }
     />
   </section>

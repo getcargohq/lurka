@@ -12,7 +12,6 @@
   --color-buyer: var(--buyer);
   --color-buyer-text: var(--buyer-text);
   --color-buyer-subtle: var(--buyer-subtle);
-  --color-buyer-border: var(--buyer-border);
   --color-buyer-track: var(--buyer-track);
   --color-avatar-1: var(--avatar-1);
   --color-avatar-2: var(--avatar-2);
@@ -22,7 +21,6 @@
   --color-avatar-6: var(--avatar-6);
   --color-avatar-7: var(--avatar-7);
   --color-avatar-8: var(--avatar-8);
-  --shadow-buyer-glow: 0 0 10px var(--buyer-glow);
   /* The window look's chrome: ink in light, quiet neutrals in dark, never inverted to white. */
   --color-window-bar: var(--window-bar);
   --color-window-bar-text: var(--window-bar-text);
@@ -44,9 +42,7 @@
     --buyer: #ff5ca8;
     --buyer-text: #db2777;
     --buyer-subtle: #fdf2f8;
-    --buyer-border: #f9d0e3;
     --buyer-track: #efe9ec;
-    --buyer-glow: #ff5ca880;
     /* White initials stay above 4.5:1 on every one of these. */
     --avatar-1: #be185d;
     --avatar-2: #3f3f46;
@@ -70,7 +66,6 @@
     /* Pink stays the buyer colour; the tints sink into the dark card instead of glowing on it. */
     --buyer-text: #f472b6;
     --buyer-subtle: #2a1520;
-    --buyer-border: #5c2340;
     --buyer-track: #2a2428;
     /* The two darkest greys lift off the card; white initials stay above 9:1. */
     --avatar-2: #46464e;

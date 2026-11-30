@@ -38,6 +38,7 @@ export const PageFrame = ({
       <PaneBar>
         <Link
           href={back.href}
+          aria-label={`Back to ${back.label}`}
           className="inline-flex w-fit items-center gap-1 rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeftIcon className="size-4" aria-hidden="true" />

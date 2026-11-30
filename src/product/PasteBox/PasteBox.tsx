@@ -7,8 +7,8 @@ import { PostLinkField } from '@/product/PostLinkField';
 import { checkPost } from '@/server/actions/posts';
 
 type PasteBoxProps = {
-  /** "Find my buyers" on the landing page, "Check" in the app's empty states. */
-  label?: string;
+  /** What a screen reader calls the field, distinct where a page has two paste boxes. */
+  fieldLabel?: string;
   placeholder?: string;
   /** The window look of the public site's hero and closing band. */
   isFramed?: boolean;
@@ -17,7 +17,7 @@ type PasteBoxProps = {
 
 /** The one input of the public site: a link to a post on X, and the button that reads it. */
 export const PasteBox = ({
-  label = 'Find my buyers',
+  fieldLabel,
   placeholder = 'x.com/you/status/…',
   isFramed = false,
   className
@@ -49,7 +49,8 @@ export const PasteBox = ({
         errorID={errorID}
         value={link}
         onChange={setLink}
-        label={label}
+        label="Find my buyers"
+        fieldLabel={fieldLabel}
         placeholder={placeholder}
         isPending={isPending}
         hasError={error !== null}

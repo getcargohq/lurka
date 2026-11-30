@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { pageColumn } from '@/product/PageColumn';
+import { pageColumn } from '@/lib/styles';
 import { checkPost } from '@/server/actions/posts';
 
 /**

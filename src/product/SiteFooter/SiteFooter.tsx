@@ -1,8 +1,8 @@
 import { PoweredByCargo } from '@cargo-ai/ui/components/powered-by-cargo';
 import Link from 'next/link';
 import { cargoSiteURL, homePath, leaderboardPath } from '@/lib/routes';
+import { pageColumn } from '@/lib/styles';
 import { LurkaMark, SortedByJev } from '@/product/Brand';
-import { pageColumn } from '@/product/PageColumn';
 import { PasteBox } from '@/product/PasteBox';
 
 type SiteFooterProps = {
@@ -34,7 +34,12 @@ export const SiteFooter = ({ hasCheckAgain = false }: SiteFooterProps) => (
               Reads public replies, reposts and quotes. Likes are private on X.
             </p>
           </div>
-          <PasteBox placeholder="Paste a link to your post" isFramed className="md:max-w-md" />
+          <PasteBox
+            placeholder="Paste a link to your post"
+            fieldLabel="A link to another post on X"
+            isFramed
+            className="md:max-w-md"
+          />
         </div>
       </div>
     ) : null}

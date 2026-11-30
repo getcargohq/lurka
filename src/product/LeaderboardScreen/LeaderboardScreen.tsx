@@ -1,8 +1,8 @@
 import { formatLongDate } from '@/lib/format';
 import { publicConfig } from '@/lib/lurkaConfig';
+import { pageColumn } from '@/lib/styles';
 import { BoardWindow } from '@/product/BoardWindow';
 import { SortedByJev } from '@/product/Brand';
-import { pageColumn } from '@/product/PageColumn';
 import { PasteBox } from '@/product/PasteBox';
 import type { Leaderboard, PostSummary } from '@/types';
 

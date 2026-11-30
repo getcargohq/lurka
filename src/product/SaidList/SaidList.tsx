@@ -14,7 +14,7 @@ type SaidListProps = {
 
 /** What the buyers said, paraphrased and never named, as rows in a window. */
 export const SaidList = ({ children, footer, isFaded = false }: SaidListProps) => (
-  <Window label="What they said" isHeading bodyClassName="p-0">
+  <Window label="What they said" headingLevel={2} bodyClassName="p-0">
     <ul className={isFaded === true ? 'mask-b-from-70%' : undefined}>{children}</ul>
     {footer}
   </Window>

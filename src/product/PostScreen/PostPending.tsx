@@ -29,7 +29,7 @@ export const PostPending = ({ postID, post, progress, failure }: PostPendingProp
         }
         text={failure}
         jevLine="Could not read this post"
-        groups={getPendingGroups(null, null)}
+        groups={getPendingGroups(null)}
         saidNote="Nothing was read, and nothing was used"
         isInApp
       />

@@ -1,4 +1,4 @@
-import type { FaceTone, RGB, SkyOptions } from '@/types';
+import type { FaceTone, RGB, SkyOptions } from '../types';
 
 /**
  * The window look's two drawings, painted pixel by pixel and the same for the same seed: the
@@ -47,7 +47,7 @@ function getMixed(from: RGB, to: RGB, t: number): RGB {
   ];
 }
 
-function getRampColour(ramp: RGB[], t: number): RGB {
+function getRampColor(ramp: RGB[], t: number): RGB {
   const position = getClamped(t, 0, 0.9999) * (ramp.length - 1);
   const index = Math.floor(position);
   return getMixed(ramp[index], ramp[index + 1], position - index);
@@ -96,7 +96,7 @@ const cloudRamp: RGB[] = [
 
 /**
  * Paints a sky of `width` by `height` sky pixels into RGBA bytes: cyan-blue sky, magenta and
- * violet clouds lit from above, heavy grain, fading into the page's colour where the options ask.
+ * violet clouds lit from above, heavy grain, fading into the page's color where the options ask.
  */
 export function paintSky(
   width: number,
@@ -142,7 +142,7 @@ export function paintSky(
       const lit = getClamped((density - getFractal(wx, wy - 8 * scaleY)) * 10, -1, 1);
       const base =
         isCloud === true
-          ? getRampColour(cloudRamp, 0.08 + ((density - cover) / (1 - cover)) * 1.25 + lit * 0.32)
+          ? getRampColor(cloudRamp, 0.08 + ((density - cover) / (1 - cover)) * 1.25 + lit * 0.32)
           : sky;
       const tinted = getMixed(base, options.paper, fade * 0.8);
       const grain = 0.9 + 0.2 * getCellNoise(x + 911, y + 37, seed);
@@ -155,8 +155,8 @@ export function paintSky(
   return bytes;
 }
 
-/** "#f6f5f1" as channels, or white for anything that is not a six-digit hex colour. */
-export function parseHexColour(text: string): RGB {
+/** "#f6f5f1" as channels, or white for anything that is not a six-digit hex color. */
+export function parseHexColor(text: string): RGB {
   const match = text.trim().match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
   if (match === null) return [255, 255, 255];
   return [parseInt(match[1], 16), parseInt(match[2], 16), parseInt(match[3], 16)];
@@ -203,11 +203,11 @@ const shirts: RGB[] = [
  */
 export function paintFace(seed: number, tone: FaceTone): Uint8ClampedArray<ArrayBuffer> {
   const random = getSeededRandom(seed);
-  const pickColour = (palette: RGB[]) => palette[Math.floor(random() * palette.length)];
-  const background = pickColour(backgrounds);
-  const skin = pickColour(skins);
-  const hair = pickColour(hairs);
-  const shirt = pickColour(shirts);
+  const pickColor = (palette: RGB[]) => palette[Math.floor(random() * palette.length)];
+  const background = pickColor(backgrounds);
+  const skin = pickColor(skins);
+  const hair = pickColor(hairs);
+  const shirt = pickColor(shirts);
   const hairLine = random() > 0.5 ? 2 : 1;
   const isWide = random() > 0.5;
   const bytes = new Uint8ClampedArray(8 * 8 * 4);
@@ -219,7 +219,7 @@ export function paintFace(seed: number, tone: FaceTone): Uint8ClampedArray<Array
     const isShoulder = y >= 6 && x >= 1 && x <= 6;
     const isHair = isHead === true && y <= hairLine;
     const isEye = y === 3 && (x === 3 || x === 5) && isHead === true;
-    const colour =
+    const color =
       isEye === true
         ? getMixed(skin, [20, 20, 24], 0.7)
         : isHair === true
@@ -230,7 +230,7 @@ export function paintFace(seed: number, tone: FaceTone): Uint8ClampedArray<Array
               ? shirt
               : background;
     const nudge = (random() - 0.5) * 22;
-    const lit: RGB = [colour[0] + nudge, colour[1] + nudge, colour[2] + nudge];
+    const lit: RGB = [color[0] + nudge, color[1] + nudge, color[2] + nudge];
     const grey = lit[0] * 0.3 + lit[1] * 0.59 + lit[2] * 0.11;
     const shown: RGB = tone === 'grey' ? [grey, grey, grey] : lit;
     bytes[index * 4] = getClamped(shown[0], 0, 255);

@@ -1,4 +1,4 @@
-import type { EngagementKind, ExplainerPerson, ExplainerVerdict, PostSummary } from '@/types';
+import type { EngagementKind, ExplainerPerson, ExplainerVerdict, PostSummary } from '../types';
 import { getSeededRandom, getStringSeed } from './pixelArt';
 
 /** People the explainer walks through Jev in one round. */
@@ -46,7 +46,7 @@ export function buildExplainerRound(summary: PostSummary): ExplainerPerson[] {
     const buyerIndex = places.indexOf(index);
     const seed = getStringSeed(`${summary.post.postID}:${index}`);
     if (buyerIndex >= 0) {
-      const preview = previews[buyerIndex % previews.length];
+      const preview = previews[buyerIndex];
       return {
         seed,
         kind: preview.kind,
@@ -64,3 +64,28 @@ export function buildExplainerRound(summary: PostSummary): ExplainerPerson[] {
     };
   });
 }
+
+/** The explainer's round before any post is checked here: a made-up launch post, nobody real. */
+export const exampleSummary: PostSummary = {
+  post: {
+    postID: 'example',
+    text: 'We just launched. Here is what it does and who it is for.',
+    createdAt: '2026-11-02T12:00:00.000Z',
+    viewCount: 24000,
+    replyCount: 64,
+    repostCount: 38,
+    quoteCount: 18,
+    authorHandle: 'yourhandle',
+    authorName: 'You',
+    authorImageURL: ''
+  },
+  counts: { reposts: 38, replies: 64, quotes: 18, engaged: 120, people: 120 },
+  breakdown: { couldBuy: 18, creators: 41, engineers: 27, botsAndPromoters: 9, others: 25 },
+  previews: [
+    { role: 'RevOps lead', kind: 'reply', said: 'Asked whether it works with their CRM' },
+    { role: 'Head of Sales', kind: 'quote', said: 'Said the team needs this for outbound' },
+    { role: 'CEO at a SaaS company', kind: 'reply', said: 'Asked about pricing for a small team' }
+  ],
+  sellsTo: 'Tools for sales teams',
+  judgedAt: '2026-11-02T12:00:00.000Z'
+};

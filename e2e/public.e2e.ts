@@ -27,33 +27,34 @@ test.describe('public pages', () => {
       'Find buyers engaged with your X posts'
     );
     await expect(page.getByText('No post checked this week yet.', { exact: false })).toBeVisible();
-    await expect(page.locator('#how')).toHaveCount(0);
-    await expect(page.locator('#board').getByText(/checked .*: \d+ could buy/)).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'How it works' })).toBeVisible();
+    await expect(page.getByText('An example, until the first post is checked here.')).toBeVisible();
+    await expect(
+      page.getByRole('region', { name: "This week's top posts" }).getByText(/: \d+ could buy/)
+    ).toHaveCount(0);
     await page.goto('/leaderboard');
     await expect(
       page.getByRole('heading', { name: 'This week’s board is empty. Be on it.' })
     ).toBeVisible();
-    await expect(page.getByLabel('A link to a post on X').first()).toBeVisible();
+    await expect(page.getByLabel('A link to a post on X', { exact: true })).toBeVisible();
   });
 
   test('landing to reading to answer', async ({ page }) => {
     await page.goto('/');
-    await page
-      .getByLabel('A link to a post on X')
-      .first()
-      .fill(`https://x.com/aureeaubert/status/${launchID}`);
-    await page.getByRole('button', { name: 'Find my buyers' }).first().click();
+    const field = page.getByLabel('A link to a post on X', { exact: true });
+    await field.fill(`https://x.com/aureeaubert/status/${launchID}`);
+    await field.press('Enter');
     await expect(page).toHaveURL(launchPath);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('so far.', answerTimeout);
     await expect(page.getByText('Checking possible buyers for paid promotion')).toBeVisible();
     await waitForAnswer(page, 20, 121);
     await expect(page.getByRole('heading', { name: 'What they said' })).toBeVisible();
     await expect(
-      page.getByRole('link', { name: /See (all [0-9,]+ buyers|who they are)/ }).first()
+      page.getByRole('link', { name: /See (all [0-9,]+ buyers|who they are)/ })
     ).toBeInViewport();
     await expect(page.getByText('Asked how to version plays without breaking them')).toBeVisible();
     await expect(page.getByText('14 more, with names and how to reach them')).toBeVisible();
-    const share = page.getByRole('link', { name: 'Share the number' }).first();
+    const share = page.getByRole('link', { name: 'Share the number' });
     const intent = new URL(String(await share.getAttribute('href')));
     expect(intent.searchParams.get('text')).toContain(
       '276,632 views on @aureeaubert’s post. 20 could buy.'
@@ -63,8 +64,9 @@ test.describe('public pages', () => {
 
   test('a link that is not a post says so in place', async ({ page }) => {
     await page.goto('/');
-    await page.getByLabel('A link to a post on X').first().fill('https://example.com/nope');
-    await page.getByRole('button', { name: 'Find my buyers' }).first().click();
+    const field = page.getByLabel('A link to a post on X', { exact: true });
+    await field.fill('https://example.com/nope');
+    await field.press('Enter');
     await expect(page.getByText('That is not a link to a post on X')).toBeVisible();
   });
 
@@ -83,8 +85,8 @@ test.describe('public pages', () => {
     await page.goto(`/p/${hotTakeID}`);
     await waitForAnswer(page, 21, 88);
     await page.goto('/');
-    await expect(page.locator('#how')).toBeVisible();
-    const board = page.locator('#board');
+    await expect(page.getByRole('region', { name: 'How it works' })).toBeVisible();
+    const board = page.getByRole('region', { name: "This week's top posts" });
     const top = board.getByRole('link', { name: /Hot take/ });
     await expect(top).toBeVisible();
     await expect(top).toContainText('21');
@@ -97,12 +99,12 @@ test.describe('public pages', () => {
 
   test('the leaderboard ranks this week’s reads by people who could buy', async ({ page }) => {
     await page.goto('/leaderboard');
-    const rows = page.locator('main ol > li');
+    const rows = page.getByRole('list', { name: "This week's posts" }).getByRole('listitem');
     await expect(rows.nth(0)).toContainText('Hot take');
     await expect(rows.nth(0)).toContainText('21');
     await expect(rows.nth(1)).toContainText('Never ship');
     await expect(rows.nth(2)).toContainText('Open spot.');
-    await rows.nth(1).getByRole('link').first().click();
+    await rows.nth(1).getByRole('link').click();
     await expect(page).toHaveURL(launchPath);
   });
 
@@ -124,7 +126,7 @@ test.describe('public pages', () => {
     await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Check another post' })).toBeVisible();
     await page.goto('/leaderboard');
-    await expect(page.locator('main ol > li').filter({ hasText: 'cold emails' })).toHaveCount(0);
+    await expect(page.getByRole('listitem').filter({ hasText: 'cold emails' })).toHaveCount(0);
   });
 
   test('the share cards', async ({ request }) => {
@@ -180,8 +182,8 @@ test.describe('on a phone', () => {
     expect(readingOverflow, 'the reading screen').toBeLessThanOrEqual(0);
     await page.goto(launchPath);
     await expect(
-      page.getByRole('link', { name: /See (all [0-9,]+ buyers|who they are)/ }).last()
+      page.getByRole('link', { name: /See (all [0-9,]+ buyers|who they are)/ })
     ).toBeInViewport();
-    await expect(page.getByRole('link', { name: 'Share the number' }).last()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Share the number' })).toBeVisible();
   });
 });

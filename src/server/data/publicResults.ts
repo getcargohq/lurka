@@ -124,21 +124,20 @@ export async function getAnsweredPublicPosts(): Promise<{ postID: string; judged
   }));
 }
 
-/** The landing's proof: the read with the most people who could buy among the latest, and the rest. */
-export async function getRecentPublicReads(): Promise<{
+/**
+ * What the landing and the leaderboard show, from one read of the index: the latest reads (the
+ * one with the most people who could buy featured, then the rest) and this week's board.
+ */
+export async function getPublicOverview(now: number): Promise<{
   featured: PostSummary | null;
   others: PostSummary[];
+  board: Leaderboard;
 }> {
-  return pickRecent(await getIndexedSummaries(publicConfig.indexCap), publicConfig.recentCount);
-}
-
-/** This week's public reads, ranked by people who could buy. */
-export async function getWeeklyLeaderboard(now: number): Promise<Leaderboard> {
-  return rankPosts(
-    await getIndexedSummaries(publicConfig.indexCap),
-    now,
-    publicConfig.leaderboardSize
-  );
+  const summaries = await getIndexedSummaries(publicConfig.indexCap);
+  return {
+    ...pickRecent(summaries, publicConfig.recentCount),
+    board: rankPosts(summaries, now, publicConfig.leaderboardSize)
+  };
 }
 
 /**

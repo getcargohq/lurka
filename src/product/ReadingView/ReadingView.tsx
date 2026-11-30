@@ -28,12 +28,11 @@ export const ReadingView = ({ postID, post, progress, isInApp = false }: Reading
   const people = progress !== null ? progress.peopleCount : 0;
   const sorted = progress !== null ? progress.sortedCount : 0;
   const buyers = progress !== null ? progress.buyerCount : 0;
-  const setAside = progress !== null ? progress.setAsideCount : 0;
-  const feed = progress !== null ? progress.feed.slice(-3) : [];
+  const feed = progress !== null ? progress.feed : [];
   return (
     <AnswerColumns
       isInApp={isInApp}
-      isBusy
+      status={`${formatCount(buyers)} could buy so far. Read ${formatCount(sorted)} of ${formatCount(people)} people.`}
       left={
         <PostStatement
           post={post}
@@ -96,10 +95,10 @@ export const ReadingView = ({ postID, post, progress, isInApp = false }: Reading
             isBuyer: item.verdict === 'couldBuy'
           }))}
           buyerCount={buyers}
-          groups={getPendingGroups(setAside, Math.max(0, sorted - buyers - setAside))}
+          groups={getPendingGroups(Math.max(0, sorted - buyers))}
           said={isInApp === true ? undefined : <SaidPlaceholders />}
           saidFooter={
-            <p className={`${saidFooter} font-normal text-muted-foreground`}>
+            <p className={cn(saidFooter, 'font-normal text-muted-foreground')}>
               What buyers said shows when the read is done
             </p>
           }

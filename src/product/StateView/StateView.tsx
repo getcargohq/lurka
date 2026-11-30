@@ -1,3 +1,4 @@
+import { cn } from '@cargo-ai/ui/lib/utils';
 import type { ReactNode } from 'react';
 import { AnswerColumns, AnswerWindows } from '@/product/AnswerFrame';
 import { PostStatement } from '@/product/PostStatement';
@@ -63,7 +64,9 @@ export const StateView = ({
         buyerCount={buyerCount}
         groups={groups}
         said={isInApp === true ? undefined : <SaidPlaceholders />}
-        saidFooter={<p className={`${saidFooter} font-normal text-muted-foreground`}>{saidNote}</p>}
+        saidFooter={
+          <p className={cn(saidFooter, 'font-normal text-muted-foreground')}>{saidNote}</p>
+        }
       />
     }
   />

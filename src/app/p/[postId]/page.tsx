@@ -53,7 +53,11 @@ export default async function ResultRoute({ params }: ResultRouteProps) {
 
   if (result.outcome === 'done') {
     return (
-      <PublicFrame account={account} footer="checkAgain">
+      <PublicFrame
+        account={account}
+        footer="checkAgain"
+        hasPhoneBar={result.summary.breakdown.couldBuy > 0}
+      >
         {result.summary.breakdown.couldBuy > 0 ? (
           <PublicAnswer
             summary={result.summary}

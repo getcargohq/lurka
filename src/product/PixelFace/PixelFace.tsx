@@ -17,12 +17,7 @@ type PixelFaceProps = {
  * Someone who engaged, as an 8 by 8 face made up from a seed and scaled up without smoothing.
  * It stands for a person and is nobody's photo, so a public page can show the crowd.
  */
-export const PixelFace = ({
-  seed,
-  tone = 'colour',
-  isBuyer = false,
-  className
-}: PixelFaceProps) => {
+export const PixelFace = ({ seed, tone = 'color', isBuyer = false, className }: PixelFaceProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {

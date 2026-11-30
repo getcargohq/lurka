@@ -1,11 +1,9 @@
 'use client';
 
-import { cn } from '@cargo-ai/ui/lib/utils';
 import { type ReactNode, useEffect, useRef } from 'react';
 
 type StickyColumnProps = {
   children: ReactNode;
-  className?: string;
 };
 
 /** Pixels from the top of the window the column pins at: the header and some room. */
@@ -16,7 +14,7 @@ const pinnedTop = 96;
  * scrolls past, so the main action stays in view. It pins only when it fits the window; a column
  * taller than the window scrolls with the page instead of hiding its bottom.
  */
-export const StickyColumn = ({ children, className }: StickyColumnProps) => {
+export const StickyColumn = ({ children }: StickyColumnProps) => {
   const columnRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const column = columnRef.current;
@@ -37,10 +35,7 @@ export const StickyColumn = ({ children, className }: StickyColumnProps) => {
   return (
     <div
       ref={columnRef}
-      className={cn(
-        'min-w-0 md:col-span-6 md:self-start md:data-fits:sticky md:data-fits:top-24',
-        className
-      )}
+      className="min-w-0 md:col-span-6 md:self-start md:data-fits:sticky md:data-fits:top-24"
     >
       {children}
     </div>

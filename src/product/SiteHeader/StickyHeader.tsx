@@ -8,7 +8,7 @@ type StickyHeaderProps = {
 
 /**
  * The public header's bar, pinned to the top over everything on the page. Once the page scrolls
- * it turns frosted (the page colour, mostly opaque, blurred behind) with a hairline under it.
+ * it turns frosted (the page color, mostly opaque, blurred behind) with a hairline under it.
  */
 export const StickyHeader = ({ children }: StickyHeaderProps) => {
   const barRef = useRef<HTMLDivElement>(null);

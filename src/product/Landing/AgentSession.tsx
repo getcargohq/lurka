@@ -33,7 +33,7 @@ export const AgentSession = ({ prompt }: AgentSessionProps) => (
     label={
       <span className="flex items-center gap-2">
         Claude Code, Cursor, Codex or Grok Bot
-        <span className="opacity-60">· sample session</span>
+        <span>· sample session</span>
       </span>
     }
     shadow="md"
@@ -48,7 +48,7 @@ export const AgentSession = ({ prompt }: AgentSessionProps) => (
         <span className={`${bubble} relative w-fit max-w-full py-2.5 pr-20 pl-3.5`}>
           {prompt}
           <span className="absolute top-1.5 right-1.5">
-            <CopyButton text={prompt} label="Copy" accessibleLabel="Copy the prompt" isCompact />
+            <CopyButton text={prompt} label="Copy" accessibleLabel="Copy the prompt" />
           </span>
         </span>
       </Turn>

@@ -9,22 +9,14 @@ import { copyFeedbackDuration } from '@/lib/timing';
 
 type CopyButtonProps = {
   text: string;
+  /** The visible word, short. */
   label: string;
-  /** The main action of its card, drawn solid. */
-  isPrimary?: boolean;
-  /** A small quiet control with a copy icon, tucked into what it copies. */
-  isCompact?: boolean;
-  /** What a screen reader hears when the visible label is too short to say what is copied. */
-  accessibleLabel?: string;
+  /** What a screen reader hears: what is copied. */
+  accessibleLabel: string;
 };
 
-export const CopyButton = ({
-  text,
-  label,
-  isPrimary,
-  isCompact = false,
-  accessibleLabel
-}: CopyButtonProps) => {
+/** A small quiet copy control with an icon, tucked into what it copies. */
+export const CopyButton = ({ text, label, accessibleLabel }: CopyButtonProps) => {
   const [hasCopied, setHasCopied] = useState(false);
 
   const copyText = async () => {
@@ -39,18 +31,18 @@ export const CopyButton = ({
 
   return (
     <Button
-      size={isCompact === true ? 'xs' : 'sm'}
-      variant={isPrimary === true ? 'default' : isCompact === true ? 'ghost' : 'outline'}
+      size="xs"
+      variant="ghost"
       onClick={copyText}
       aria-live="polite"
-      aria-label={hasCopied === true || accessibleLabel === undefined ? undefined : accessibleLabel}
-      className={isCompact === true ? 'text-muted-foreground hover:text-foreground' : undefined}
+      aria-label={hasCopied === true ? undefined : accessibleLabel}
+      className="text-muted-foreground hover:text-foreground"
     >
       {hasCopied === true ? (
         <CheckIcon className="animate-in fade-in" />
-      ) : isCompact === true ? (
+      ) : (
         <CopyIcon aria-hidden="true" />
-      ) : null}
+      )}
       {hasCopied === true ? 'Copied' : label}
     </Button>
   );

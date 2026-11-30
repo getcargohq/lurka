@@ -12,22 +12,14 @@ type OutcomeWindowProps = {
   /** Beside the count, on a computer. */
   aside?: ReactNode;
   children: ReactNode;
-  className?: string;
 };
 
 const labels = { buyer: 'Could buy', muted: 'Not buyers' };
 const counts = { buyer: 'text-buyer-text', muted: 'text-muted-foreground' };
 
 /** Where sorted people end up: a window titled for the group, its count, then who is in it. */
-export const OutcomeWindow = ({
-  tone,
-  count,
-  countRef,
-  aside,
-  children,
-  className
-}: OutcomeWindowProps) => (
-  <Window label={labels[tone]} tone={tone} className={cn('h-full', className)}>
+export const OutcomeWindow = ({ tone, count, countRef, aside, children }: OutcomeWindowProps) => (
+  <Window label={labels[tone]} tone={tone} className="h-full">
     <span className="flex items-baseline gap-2 whitespace-nowrap">
       <b
         ref={countRef}

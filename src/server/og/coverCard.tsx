@@ -7,7 +7,7 @@ import type { Cover, PostCard } from '../../types';
 import { colors, Mark, TypeSafe } from './cardParts';
 import { encodePixelPNG } from './png';
 
-const facesShown = 8;
+const coverFacesShown = 8;
 
 /** The post's own sky, the same seed as its page, painted at a third and scaled up sharp. */
 function getSkyImage(seedText: string): string {
@@ -25,7 +25,7 @@ function getSkyImage(seedText: string): string {
 }
 
 function getFaceImage(seed: number): string {
-  return encodePixelPNG(paintFace(seed, 'colour'), 8, 8, 7);
+  return encodePixelPNG(paintFace(seed, 'color'), 8, 8, 7);
 }
 
 /** A window in the TypeSafe look, drawn with the inline styles the card renderer reads. */
@@ -135,7 +135,7 @@ const Footer = ({ faces }: { faces: ReactNode }) => (
 );
 
 const Faces = ({ postID, count }: { postID: string; count: number }) => {
-  const shown = Math.min(facesShown, count);
+  const shown = Math.min(coverFacesShown, count);
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       {Array.from({ length: shown }, (_, index) => getBuyerSeed(postID, index)).map((seed) => (

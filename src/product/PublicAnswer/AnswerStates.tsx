@@ -96,7 +96,7 @@ export const QueuedState = ({
         ? `Waiting for tomorrow, place ${formatCount(place)}`
         : `Waiting in line, place ${formatCount(place)}`
     }
-    groups={getPendingGroups(null, null)}
+    groups={getPendingGroups(null)}
     saidNote={waitingNote}
   />
 );
@@ -123,7 +123,7 @@ export const NotReadState = ({ postID, message }: { postID: string; message: str
       </>
     }
     jevLine="Could not read this post"
-    groups={getPendingGroups(null, null)}
+    groups={getPendingGroups(null)}
     saidNote="Nothing was read, and nothing was used"
   />
 );

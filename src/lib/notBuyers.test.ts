@@ -14,9 +14,8 @@ describe('not buyer groups', () => {
     expect(getGroupsTotal(groups)).toBe(12);
   });
 
-  it('leaves the groups a running read cannot know empty', () => {
-    const groups = getPendingGroups(2, 7);
-    expect(groups.map((group) => group.count)).toEqual([null, null, 2, 7]);
-    expect(getGroupsTotal(groups)).toBe(9);
+  it('counts everyone else in one row while a read runs, unknown while it waits', () => {
+    expect(getGroupsTotal(getPendingGroups(9))).toBe(9);
+    expect(getPendingGroups(null)).toEqual([{ label: 'Everyone else so far', count: null }]);
   });
 });

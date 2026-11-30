@@ -2,7 +2,7 @@
 
 import { cn } from '@cargo-ai/ui/lib/utils';
 import { useEffect, useRef } from 'react';
-import { paintSky, parseHexColour } from '@/lib/pixelArt';
+import { paintSky, parseHexColor } from '@/lib/pixelArt';
 import type { SkyOptions } from '@/types';
 
 type PixelSkyProps = {
@@ -33,15 +33,17 @@ export const PixelSky = ({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas === null) return;
-    const painted = { width: 0, paper: '' };
+    const painted = { width: 0, height: 0, paper: '' };
     const paint = () => {
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
       const paperText = getComputedStyle(document.documentElement).getPropertyValue('--background');
-      const isSameSize = Math.abs(width - painted.width) < 24;
+      const isSameSize =
+        Math.abs(width - painted.width) < 24 && Math.abs(height - painted.height) < 24;
       if (width === 0 || height === 0 || (isSameSize === true && paperText === painted.paper))
         return;
       painted.width = width;
+      painted.height = height;
       painted.paper = paperText;
       const pixelSize = width > 700 ? 3 : 2;
       const columns = Math.ceil(width / pixelSize);
@@ -52,7 +54,7 @@ export const PixelSky = ({
         fadeTo,
         isFlipped,
         edgeClouds,
-        paper: parseHexColour(paperText)
+        paper: parseHexColor(paperText)
       };
       canvas.width = columns;
       canvas.height = rows;
@@ -67,7 +69,7 @@ export const PixelSky = ({
     paint();
     const observer = new ResizeObserver(paint);
     observer.observe(canvas);
-    // Light or dark changes the page's colour, which the sky fades into.
+    // Light or dark changes the page's color, which the sky fades into.
     const themeWatcher = new MutationObserver(paint);
     themeWatcher.observe(document.documentElement, {
       attributes: true,

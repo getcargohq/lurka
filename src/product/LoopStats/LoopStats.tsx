@@ -8,7 +8,7 @@ import {
 } from '@cargo-ai/ui/primitives/table';
 import { formatCount } from '@/lib/format';
 import { formatRate, loopSteps } from '@/lib/loopStats';
-import { pageColumn } from '@/product/PageColumn';
+import { pageColumn } from '@/lib/styles';
 import type { LoopDay } from '@/types';
 
 /** The share loop per UTC day: each step's count, and how many checks led to a share or an unlock. */

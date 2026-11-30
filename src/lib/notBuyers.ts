@@ -11,16 +11,11 @@ export function getBreakdownGroups(breakdown: Breakdown): NotBuyerGroup[] {
 }
 
 /**
- * The same groups while a read runs or waits: only promoters and everyone else are counted so
- * far, and `null` means not known yet.
+ * While a read runs or waits there is one row: who is sorted so far could still turn out to be
+ * creators or engineers, so splitting them early would show numbers that shrink when it ends.
  */
-export function getPendingGroups(setAside: number | null, others: number | null): NotBuyerGroup[] {
-  return [
-    { label: 'Creators', count: null },
-    { label: 'Engineers', count: null },
-    { label: 'Bots, promoters', count: setAside },
-    { label: 'Others', count: others }
-  ];
+export function getPendingGroups(sortedOthers: number | null): NotBuyerGroup[] {
+  return [{ label: 'Everyone else so far', count: sortedOthers }];
 }
 
 export function getGroupsTotal(groups: NotBuyerGroup[]): number {

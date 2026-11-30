@@ -2,7 +2,7 @@
 
 import { cn } from '@cargo-ai/ui/lib/utils';
 import { Button } from '@cargo-ai/ui/primitives/button';
-import { CheckIcon, CopyIcon, LinkIcon } from 'lucide-react';
+import { CheckIcon, LinkIcon } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { toast } from 'sonner';
 import { countClick } from '@/lib/countClick';
@@ -14,29 +14,14 @@ type ShareActionsProps = {
   shareURL: string;
   /** What the post on X says above the link. */
   shareText: string;
-  hasCopy?: boolean;
-  /** On a phone the share button spans the bar under the main one. */
-  isFullWidth?: boolean;
-  /** Under a full width main action, as a row of its own. */
-  isOutlined?: boolean;
-  /** Small muted text actions under the main button: "Share" and "Copy link". */
-  isQuiet?: boolean;
   className?: string;
 };
 
 /**
- * Share the number on X with the answer's link, or copy the link. Quiet buttons near the page's
- * main action, the same height as it.
+ * Share the number on X with the answer's link, or copy the link: two small muted text actions
+ * under the page's main button, flush with the text around them.
  */
-export const ShareActions = ({
-  shareURL,
-  shareText,
-  hasCopy = true,
-  isFullWidth = false,
-  isOutlined = false,
-  isQuiet = false,
-  className
-}: ShareActionsProps) => {
+export const ShareActions = ({ shareURL, shareText, className }: ShareActionsProps) => {
   const [hasCopied, setHasCopied] = useState(false);
   const intent = `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareURL)}`;
 
@@ -50,56 +35,36 @@ export const ShareActions = ({
     }
   };
 
-  const variant = isQuiet === true ? 'link' : isOutlined === true ? 'outline' : 'ghost';
-  const size = isQuiet === true ? 'sm' : 'lg';
-  // Flush with the text around it: no padding, and the icon wrapped so the kit's icon padding
-  // does not apply.
-  const quiet =
-    isQuiet === true
-      ? 'h-auto gap-1.5 px-0 font-medium text-muted-foreground no-underline hover:text-foreground hover:no-underline'
-      : undefined;
-  const wrapIcon = (icon: ReactNode) =>
-    isQuiet === true ? (
-      <span className="flex" aria-hidden="true">
-        {icon}
-      </span>
-    ) : (
-      icon
-    );
-
   return (
-    <div className={cn('flex flex-wrap', isQuiet === true ? 'gap-6' : 'gap-1', className)}>
-      <Button
-        asChild
-        size={size}
-        variant={variant}
-        className={cn(isFullWidth === true ? 'w-full' : undefined, quiet)}
-      >
+    <div className={cn('flex flex-wrap gap-6', className)}>
+      <Button asChild size="sm" variant="link" className={quiet}>
         <a
           href={intent}
-          aria-label={isQuiet === true ? 'Share the number' : undefined}
+          aria-label="Share the number"
           target="_blank"
           rel="noreferrer"
           onClick={() => countClick('shareClicked')}
         >
-          {wrapIcon(<XLogo />)}
-          {isQuiet === true ? 'Share' : 'Share the number'}
+          <Icon>
+            <XLogo />
+          </Icon>
+          Share
         </a>
       </Button>
-      {hasCopy === true ? (
-        <Button
-          variant={variant}
-          size={size}
-          className={quiet}
-          onClick={copyLink}
-          aria-live="polite"
-        >
-          {wrapIcon(
-            hasCopied === true ? <CheckIcon /> : isQuiet === true ? <LinkIcon /> : <CopyIcon />
-          )}
-          {hasCopied === true ? 'Copied' : 'Copy link'}
-        </Button>
-      ) : null}
+      <Button variant="link" size="sm" className={quiet} onClick={copyLink} aria-live="polite">
+        <Icon>{hasCopied === true ? <CheckIcon /> : <LinkIcon />}</Icon>
+        {hasCopied === true ? 'Copied' : 'Copy link'}
+      </Button>
     </div>
   );
 };
+
+/** No padding, so the text lines up with the page's; the icon is wrapped for the same reason. */
+const quiet =
+  'h-auto gap-1.5 px-0 font-medium text-muted-foreground no-underline hover:text-foreground hover:no-underline';
+
+const Icon = ({ children }: { children: ReactNode }) => (
+  <span className="flex" aria-hidden="true">
+    {children}
+  </span>
+);
