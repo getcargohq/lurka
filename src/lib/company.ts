@@ -1,5 +1,6 @@
 import type { Company } from '../types';
 import { emailConfig } from './lurkaConfig';
+import { roleWords } from './roles';
 
 /** `https://www.acme.example/about` to `acme.example`. Empty when there is no usable domain. */
 function getDomain(website: string): string {
@@ -51,7 +52,7 @@ export function extractCompany(bio: string, website: string): Company | null {
 
 const titleSeparators = [' @', ' at ', ' | ', ' · ', ' - ', ', ', '. '];
 
-/** The first line of a bio up to where it names a company: "Head of Growth @Acme". */
+/** The first line of a bio up to where it names a company ("Head of Growth @Acme"), when it names a job. */
 export function getTitle(bio: string): string {
   const firstLine = bio.split('\n')[0].trim();
   const cuts = titleSeparators
@@ -59,7 +60,12 @@ export function getTitle(bio: string): string {
     .filter((index) => index > 0);
   const end = cuts.length > 0 ? Math.min(...cuts) : firstLine.length;
   const title = firstLine.slice(0, end).trim();
-  return title.length <= 40 ? title : '';
+  // The first line is often a place or a motto, and then the job line falls back to Jev's role.
+  const namesJob = title
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .some((word) => roleWords.includes(word));
+  return title.length <= 40 && namesJob === true ? title : '';
 }
 
 function getDomainKey(domain: string): string {

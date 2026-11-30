@@ -31,6 +31,12 @@ describe('the company someone names', () => {
   it('reads a title up to where the bio names a company', () => {
     expect(getTitle('Head of Growth @Acme | ex-Stripe')).toBe('Head of Growth');
     expect(getTitle('VP Sales. Quayside for RevOps teams.')).toBe('VP Sales');
+    expect(getTitle('Co-founder & CTO @Ledgerline')).toBe('Co-founder & CTO');
+  });
+
+  it('is empty when the first line names no job', () => {
+    expect(getTitle('Argentine 🇦🇷 in the Bay Area 🇺🇸\nBuilding things')).toBe('');
+    expect(getTitle('Coffee, code and long walks')).toBe('');
   });
 });
 
