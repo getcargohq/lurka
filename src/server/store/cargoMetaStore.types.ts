@@ -23,14 +23,6 @@ export type MetaAdapter = {
   remove: (key: string) => Promise<void>;
 };
 
-export type HttpMetaAdapterOptions = {
-  baseURL: string;
-  token: string;
-  workspaceUuid: string | undefined;
-  fetch?: typeof fetch;
-  timeoutMilliseconds?: number;
-};
-
 export type CargoStoreOptions = {
   /** Waits between conflicting attempts; tests pass one that does not wait. */
   sleep?: (milliseconds: number) => Promise<void>;

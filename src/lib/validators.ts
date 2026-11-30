@@ -470,16 +470,5 @@ export const zodDeployOutcome = z.discriminatedUnion('isDeployed', [
 /** A JSON map the store keeps; anything else reads as empty. */
 export const zodStoredMap = z.record(z.string(), z.unknown()).catch({});
 
-/** One key of Cargo's workspace meta: its JSON value and the version a conditional write names. */
-export const zodMetaEntry = z.object({ value: z.unknown(), version: z.number().int() });
-
-/** The keys a bulk read of Cargo's workspace meta found, each with its value and version. */
-export const zodMetaBulk = z.object({
-  entries: z.array(z.object({ key: z.string(), value: z.unknown(), version: z.number().int() }))
-});
-
-/** What a write of Cargo's workspace meta answers: the version it stored. */
-export const zodMetaWritten = z.object({ version: z.number().int() });
-
 /** A claim bucket kept in Cargo's meta: uses so far, and when the bucket goes (epoch ms). */
 export const zodMetaClaim = z.object({ used: z.number(), expiresAt: z.number() });

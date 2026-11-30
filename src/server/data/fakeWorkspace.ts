@@ -88,9 +88,11 @@ export function createFakeWorkspace(options: FakeWorkspaceOptions) {
     },
     workspaceManagement: {
       meta: {
-        get: async (key: string) => meta.get(key),
+        get: async (key: string) =>
+          meta.has(key) === true ? { value: meta.get(key), version: 1 } : undefined,
         set: async ({ key, value }: { key: string; value: unknown }) => {
           meta.set(key, value);
+          return { outcome: 'set', version: 1 };
         }
       }
     },

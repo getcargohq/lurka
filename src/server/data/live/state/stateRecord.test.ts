@@ -20,9 +20,11 @@ function buildFakeApi(stored: Record<string, unknown>, states: ReturnType<typeof
   const api = {
     workspaceManagement: {
       meta: {
-        get: async (key: string) => stored[key],
+        get: async (key: string) =>
+          key in stored ? { value: stored[key], version: 1 } : undefined,
         set: async (payload: { key: string; value: unknown }) => {
           writes.push(payload);
+          return { outcome: 'set', version: 1 };
         }
       },
       state: {

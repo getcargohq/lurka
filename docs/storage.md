@@ -49,4 +49,4 @@ Values an older version kept in `workspace:*` (a whole analysis) are ignored, an
 
 Meta has no scripts, so `claim`, `prepend`, `enqueue`, `startNext` and `release` are loops: read the key with its version, compute the change, and write it only over that version. When another instance wrote first, it reads again, up to 8 times, then throws. Two requests on different instances never both take the last slot of a cap or start the same post twice. Reading the landing's answers is one bulk read per 100 keys, cached per instance until the index changes.
 
-A meta call that fails or takes more than 8 seconds throws and is logged, rather than answering as if the key were empty: a page shows an error instead of a wrong answer, and an unreachable store never passes for a post nobody read.
+A meta call that fails throws and is logged, rather than answering as if the key were empty: a page shows an error instead of a wrong answer, and an unreachable store never passes for a post nobody read.

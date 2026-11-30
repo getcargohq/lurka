@@ -19,14 +19,7 @@ describe('choosing the result store', () => {
       CARGO_API_TOKEN: 'hosted-token',
       CARGO_WORKSPACE_UUID: 'workspace-uuid'
     });
-    expect(getStoreChoice()).toEqual({
-      kind: 'cargo',
-      connection: {
-        baseURL: 'https://api.getcargo.io',
-        token: 'hosted-token',
-        workspaceUuid: 'workspace-uuid'
-      }
-    });
+    expect(getStoreChoice()).toEqual({ kind: 'cargo' });
   });
 
   it('uses the hosted workspace in development too', () => {

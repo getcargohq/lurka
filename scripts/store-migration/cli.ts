@@ -1,4 +1,5 @@
-import { createHttpMetaAdapter } from '../../src/server/store/cargoMetaAdapter';
+import { buildHostedApi } from '../../src/server/cargo/hosted';
+import { createApiMetaAdapter } from '../../src/server/store/cargoMetaAdapter';
 import { createCargoResultStore } from '../../src/server/store/cargoResultStore';
 import { encodeMetaKey } from '../../src/server/store/metaKeys';
 import { getKeyGroup, planMigration } from './planMigration';
@@ -84,14 +85,9 @@ async function main() {
   for (const [label, count] of [...counts.entries()].sort()) console.log(`  ${label}: ${count}`);
   if (isApplying === false) return;
 
-  const adapter = createHttpMetaAdapter({
-    baseURL:
-      process.env.CARGO_API_URL !== undefined
-        ? process.env.CARGO_API_URL
-        : 'https://api.getcargo.io',
-    token: getRequired('CARGO_API_TOKEN'),
-    workspaceUuid: process.env.CARGO_WORKSPACE_UUID
-  });
+  const api = buildHostedApi();
+  if (api === undefined) throw new Error('Set CARGO_API_TOKEN.');
+  const adapter = createApiMetaAdapter(api);
   const store = createCargoResultStore(adapter);
   const written = { values: 0, claims: 0 };
   for (const step of steps) {

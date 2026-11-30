@@ -1,7 +1,7 @@
 import 'server-only';
-import { getCargoApiURL, getHostedToken, getHostedWorkspaceUuid } from '../cargo/settings';
+import { buildHostedApi } from '../cargo/hosted';
 import { isTestFixtures } from '../fixturesMode';
-import { createHttpMetaAdapter } from './cargoMetaAdapter';
+import { createApiMetaAdapter } from './cargoMetaAdapter';
 import { createCargoResultStore } from './cargoResultStore';
 import { createFileResultStore } from './fileResultStore';
 import type { ResultStore, StoreChoice } from './resultStore.types';
@@ -17,12 +17,9 @@ const missingTokenMessage =
  */
 export function getStoreChoice(): StoreChoice {
   if (isTestFixtures() === true || process.env.NODE_ENV === 'test') return { kind: 'file' };
-  const token = getHostedToken();
-  if (token === undefined) return { kind: 'refused', message: missingTokenMessage };
-  return {
-    kind: 'cargo',
-    connection: { baseURL: getCargoApiURL(), token, workspaceUuid: getHostedWorkspaceUuid() }
-  };
+  return buildHostedApi() !== undefined
+    ? { kind: 'cargo' }
+    : { kind: 'refused', message: missingTokenMessage };
 }
 
 /** A store that fails every call with `message`, so a misconfigured server says why at once. */
@@ -47,7 +44,9 @@ function createRefusingStore(message: string): ResultStore {
 
 export function createResultStore(choice: StoreChoice): ResultStore {
   if (choice.kind === 'cargo') {
-    return createCargoResultStore(createHttpMetaAdapter(choice.connection));
+    const api = buildHostedApi();
+    if (api === undefined) return createRefusingStore(missingTokenMessage);
+    return createCargoResultStore(createApiMetaAdapter(api));
   }
   if (choice.kind === 'refused') return createRefusingStore(choice.message);
   return createFileResultStore();

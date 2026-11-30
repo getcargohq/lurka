@@ -49,10 +49,7 @@ export type QueueLimits = {
   now: number;
 };
 
-/** The hosted workspace whose Cargo meta keeps results. */
-export type CargoConnection = { baseURL: string; token: string; workspaceUuid: string | undefined };
-
 export type StoreChoice =
-  | { kind: 'cargo'; connection: CargoConnection }
+  | { kind: 'cargo' }
   | { kind: 'file' }
   | { kind: 'refused'; message: string };
