@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 function buildSession(stored: Record<string, unknown>) {
   const api = {
-    oauth: { meta: { get: async (key: string) => stored[key] } }
+    workspaceManagement: { meta: { get: async (key: string) => stored[key] } }
   } as unknown as Api;
   return {
     api,

@@ -18,15 +18,13 @@ function buildFakeApi(stored: Record<string, unknown>, states: ReturnType<typeof
   const writes: { key: string; value: unknown }[] = [];
   const created: unknown[] = [];
   const api = {
-    oauth: {
+    workspaceManagement: {
       meta: {
         get: async (key: string) => stored[key],
         set: async (payload: { key: string; value: unknown }) => {
           writes.push(payload);
         }
-      }
-    },
-    workspaceManagement: {
+      },
       state: {
         all: async () => ({ states }),
         create: async (payload: unknown) => {
