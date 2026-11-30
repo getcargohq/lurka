@@ -58,7 +58,11 @@ export type RedisStoreOptions = RedisConnection & {
   timeoutMilliseconds?: number;
 };
 
+/** The hosted workspace whose Cargo meta keeps results. */
+export type CargoConnection = { baseURL: string; token: string; workspaceUuid: string | undefined };
+
 export type StoreChoice =
+  | { kind: 'cargo'; connection: CargoConnection }
   | { kind: 'redis'; connection: RedisConnection }
   | { kind: 'file' }
   | { kind: 'refused'; message: string };

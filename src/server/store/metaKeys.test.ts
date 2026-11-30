@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { autopostTickBucket, postedBucket } from '../autopost/autopostKeys';
+import { publicIndexKey, publicKey, publicPeopleKey } from '../data/publicKeys';
+import { workspaceKey } from '../data/workspaceRuns';
+import { decodeMetaKey, encodeMetaKey, metaKeyMaxLength } from './metaKeys';
+
+describe('store keys as Cargo meta keys', () => {
+  it('turns every colon into a dot and back', () => {
+    const keys = [
+      publicKey('2123850834622742627'),
+      publicPeopleKey('2123850834622742627'),
+      publicIndexKey,
+      `claims:${autopostTickBucket(new Date(0).toISOString().slice(0, 16))}`,
+      `claims:${postedBucket('live', '2123850834622742627')}`,
+      workspaceKey('6f7149be-dc02-4d08-8fc3-7b2167eebc56', '2123850834622742627')
+    ];
+    for (const key of keys) {
+      const encoded = encodeMetaKey(key);
+      expect(encoded).toMatch(/^[A-Za-z0-9._-]+$/);
+      expect(encoded.length).toBeLessThanOrEqual(metaKeyMaxLength);
+      expect(decodeMetaKey(encoded)).toBe(key);
+    }
+  });
+
+  it('refuses a key holding a dot or any other character meta cannot keep', () => {
+    expect(() => encodeMetaKey('public:1.5')).toThrow('a character Cargo meta cannot hold');
+    expect(() => encodeMetaKey('public:a b')).toThrow('a character Cargo meta cannot hold');
+  });
+
+  it('refuses a key longer than meta allows', () => {
+    expect(() => encodeMetaKey(`public:${'9'.repeat(130)}`)).toThrow('longer than 128');
+  });
+});

@@ -1,8 +1,14 @@
 import 'server-only';
+import { getCargoApiURL, getHostedToken, getHostedWorkspaceUuid } from '../cargo/settings';
 import { isTestFixtures } from '../fixturesMode';
+import { createHttpMetaAdapter } from './cargoMetaAdapter';
+import { createCargoResultStore } from './cargoResultStore';
 import { createFileResultStore } from './fileResultStore';
 import { createRedisResultStore, ResultStoreError } from './redisResultStore';
 import type { ResultStore, StoreChoice } from './resultStore.types';
+
+const missingCargoTokenMessage =
+  'LURKA_STORE=cargo keeps results in the hosted workspace, so it needs CARGO_API_TOKEN.';
 
 const missingRedisMessage =
   'Lurka needs Redis in production: set KV_REST_API_URL and KV_REST_API_TOKEN (added by a Vercel KV or Upstash store) or UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN. Files are not kept on a serverless instance, so results would be lost and the daily caps not enforced.';
@@ -13,10 +19,19 @@ function getSetting(name: string): string {
 }
 
 /**
- * Redis when its URL and token are set (Vercel's names first, then Upstash's), the cache folder
- * otherwise. Production refuses the folder, except for the end-to-end suite's fixtures.
+ * The hosted workspace's Cargo meta when LURKA_STORE is `cargo`. Otherwise Redis when its URL
+ * and token are set (Vercel's names first, then Upstash's), the cache folder otherwise.
+ * Production refuses the folder, except for the end-to-end suite's fixtures.
  */
 export function getStoreChoice(): StoreChoice {
+  if (getSetting('LURKA_STORE') === 'cargo') {
+    const token = getHostedToken();
+    if (token === undefined) return { kind: 'refused', message: missingCargoTokenMessage };
+    return {
+      kind: 'cargo',
+      connection: { baseURL: getCargoApiURL(), token, workspaceUuid: getHostedWorkspaceUuid() }
+    };
+  }
   const schemes = [
     { url: 'KV_REST_API_URL', token: 'KV_REST_API_TOKEN' },
     { url: 'UPSTASH_REDIS_REST_URL', token: 'UPSTASH_REDIS_REST_TOKEN' }
@@ -59,6 +74,9 @@ function createRefusingStore(message: string): ResultStore {
 }
 
 export function createResultStore(choice: StoreChoice): ResultStore {
+  if (choice.kind === 'cargo') {
+    return createCargoResultStore(createHttpMetaAdapter(choice.connection));
+  }
   if (choice.kind === 'redis') return createRedisResultStore(choice.connection);
   if (choice.kind === 'refused') return createRefusingStore(choice.message);
   return createFileResultStore();

@@ -49,6 +49,7 @@ Locally, results are kept as files under `.cache/`; nothing else to set up. The 
 | `PUBLIC_DAILY_READ_BUDGET` | New public checks started per UTC day. Past it, posts wait in line for the next day; nobody is refused. | 600 |
 | `PUBLIC_VISITOR_DAILY_CAP` | New public checks one visitor can start per UTC day. | 5 |
 | `PUBLIC_CONCURRENT_READS` | Public checks running at once. The rest wait in line and their page shows their place. | 6 |
+| `LURKA_STORE` | `cargo` keeps results in the hosted workspace's Cargo meta instead of Redis (see [docs/storage.md](docs/storage.md)). | Redis or files |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Redis over the Upstash REST API. Required in production; Vercel sets them when an Upstash for Redis store is added. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too. | |
 | `LURKA_STATS_KEY` | Opens `/stats/<key>`, the daily share-loop counts (checks, shares, unlocks). At least 16 characters. | |
 | `LURKA_LOCAL_SIGN_IN` | Development only: sign in as the token's workspace. Ignored in production and on any host but this machine. | `false` |

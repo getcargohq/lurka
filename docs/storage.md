@@ -1,9 +1,11 @@
 # Storage
 
-Results, the public line, the caps and the counters live behind one interface, `ResultStore` (`src/server/store`), with two implementations. `getResultStore()` picks Redis when a URL and token pair is set, and files otherwise.
+Results, the public line, the caps and the counters live behind one interface, `ResultStore` (`src/server/store`), with three implementations. `getResultStore()` picks Cargo meta when `LURKA_STORE=cargo`, Redis when a URL and token pair is set, and files otherwise.
 
 - **Development** keeps each key as a JSON file under `.cache/` (or `LURKA_CACHE_DIR`), with a copy in memory.
 - **Production** needs Redis over the Upstash REST API. A production server without it fails every store call with an error naming the variables to set, rather than falling back to files: Vercel's filesystem is read-only and each instance has its own, so results would vanish and caps would count per instance. The end-to-end suite is the one exception: its production build runs on files with `LURKA_TEST_FIXTURES=true`.
+
+- **Cargo meta** (`LURKA_STORE=cargo`) keeps every key in the hosted workspace's own meta (`/v1/workspaceManagement/meta`), on `CARGO_API_TOKEN`. It replaces Redis, so Lurka needs no store of its own. See [Cargo meta](#cargo-meta) below.
 
 ## Keys
 
@@ -21,6 +23,16 @@ Results, the public line, the caps and the counters live behind one interface, `
 | `claims:loop:<event>:<YYYY-MM-DD>` | Share-loop counts for `/stats`: checks, share clicks, unlock clicks, workspaces picked, unlocks. | A number | 8 days |
 | `bot:*`, `claims:bot:*` | The reply bot's state and caps: see [reply-bot.md](reply-bot.md). | Small | Varies |
 | `autopost:*`, `claims:autopost:*` | Autopost's picked launches, the day's reads for the digest, its caps and its once-per-post markers: see [autopost.md](autopost.md). | Small | Claims 8 days; lists never |
+
+## Cargo meta
+
+With `LURKA_STORE=cargo`, each store key is one meta key in the hosted workspace, its colons written as dots (`public:123` is `public.123`). Meta has no scripts, so each update Redis runs as a script is a loop here: read the key with its version, compute the change, and write it only over that version. When another instance wrote first, it reads again, up to 8 times, then throws.
+
+- **Claims** are kept as the count and when the bucket goes, and the key expires then, so a later claim never extends a bucket.
+- **Values over 60 KB**, such as `public-people` for a big post, are kept in parts of 45 KB each, named after the write. The key points at its parts only once they are all written, and the old parts go after, so a reader sees one whole value or the other.
+- **Starting a read** writes three keys in an order that never starts a post twice and never keeps a slot: the running map first (winning that write is the start), then the day's budget (when it filled meanwhile, the post leaves the map again), then the line. An instance that dies between them leaves its post running until the stale line frees the slot.
+
+`npm run store:migrate` copies every Redis key into Cargo meta once, claims with the time they have left. It only reads and counts unless given `--apply`, prints counts and never a value, and can run again safely.
 
 ## Signed-in data
 

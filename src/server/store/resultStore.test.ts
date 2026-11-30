@@ -6,7 +6,11 @@ const names = [
   'KV_REST_API_TOKEN',
   'UPSTASH_REDIS_REST_URL',
   'UPSTASH_REDIS_REST_TOKEN',
-  'LURKA_TEST_FIXTURES'
+  'LURKA_TEST_FIXTURES',
+  'LURKA_STORE',
+  'CARGO_API_TOKEN',
+  'CARGO_API_URL',
+  'CARGO_WORKSPACE_UUID'
 ];
 
 function setEnvironment(nodeEnv: string, values: Record<string, string>) {
@@ -39,6 +43,32 @@ describe('choosing the result store', () => {
     expect(getStoreChoice()).toEqual({
       kind: 'redis',
       connection: { url: 'https://up.upstash.io', token: 'up-token' }
+    });
+  });
+
+  it('uses Cargo meta in the hosted workspace when LURKA_STORE is cargo, over Redis', () => {
+    setEnvironment('production', {
+      LURKA_STORE: 'cargo',
+      CARGO_API_TOKEN: 'hosted-token',
+      KV_REST_API_URL: 'https://kv.upstash.io',
+      KV_REST_API_TOKEN: 'kv-token'
+    });
+    expect(getStoreChoice()).toEqual({
+      kind: 'cargo',
+      connection: {
+        baseURL: 'https://api.getcargo.io',
+        token: 'hosted-token',
+        workspaceUuid: undefined
+      }
+    });
+  });
+
+  it('refuses LURKA_STORE=cargo without the hosted token', () => {
+    setEnvironment('production', { LURKA_STORE: 'cargo' });
+    expect(getStoreChoice()).toEqual({
+      kind: 'refused',
+      message:
+        'LURKA_STORE=cargo keeps results in the hosted workspace, so it needs CARGO_API_TOKEN.'
     });
   });
 
