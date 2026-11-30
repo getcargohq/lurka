@@ -3,6 +3,7 @@ import { normalizeError } from '@/lib/errors';
 import { getAutopostSettings } from '@/server/autopost/autopostSettings';
 import { runAutopostTick } from '@/server/autopost/autopostTick';
 import { createAutopostXClient } from '@/server/autopost/autopostXClient';
+import { checkLaunchesWithCargo } from '@/server/autopost/launchCheck';
 import { getBotSettings } from '@/server/bot/botSettings';
 import { runBotTick } from '@/server/bot/tick';
 import { createXBotClient } from '@/server/bot/xClient';
@@ -61,6 +62,7 @@ async function tickAutopost(): Promise<{ body: unknown; isFailed: boolean }> {
       account: settings.account,
       limits: settings.limits,
       isDryRun: settings.isDryRun,
+      checkLaunches: checkLaunchesWithCargo,
       startRead: (postID) => startPublicRead(postID, 'bot'),
       getResult: pollPublicResult,
       getAnswerURL: getShareURL,

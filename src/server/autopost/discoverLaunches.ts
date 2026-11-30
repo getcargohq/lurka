@@ -119,14 +119,46 @@ export async function discoverLaunches(
     return { discovery: null, failure: search.failure };
   }
   const { candidates } = search;
-  if ((await store.claim(done, 1)) === false) return { discovery: null, failure: null };
   const { ranked, skipped } = rankLaunches(candidates, dependencies.account.userID, now);
+  const checked = ranked.slice(0, autopostConfig.launchCheckSize);
+  const check = await checkLaunches(dependencies, checked);
+  if (check.outcome === 'failed') {
+    dependencies.log(`Autopost could not check the launches: ${check.failure}`);
+    return { discovery: null, failure: check.failure };
+  }
+  if ((await store.claim(done, 1)) === false) return { discovery: null, failure: null };
   const discovery: AutopostDiscovery = {
     searched: candidates.length,
     picked: [],
-    skipped,
+    skipped: { ...skipped, notLaunch: checked.length - check.kept.length },
     readsStarted: 0
   };
-  await startLaunchReads(dependencies, ranked, discovery);
+  await startLaunchReads(dependencies, check.kept, discovery);
   return { discovery, failure: null };
+}
+
+/**
+ * The launches a model calls a product launch by its maker, in ranked order, each verdict
+ * logged. A check that fails is reported, so the day is tried again rather than read unchecked.
+ */
+async function checkLaunches(
+  dependencies: AutopostTickDependencies,
+  candidates: LaunchCandidate[]
+): Promise<
+  { outcome: 'checked'; kept: LaunchCandidate[] } | { outcome: 'failed'; failure: string }
+> {
+  if (candidates.length === 0) return { outcome: 'checked', kept: [] };
+  try {
+    const launchIDs = await dependencies.checkLaunches(candidates);
+    const kept = candidates.filter((candidate) => launchIDs.includes(candidate.postID));
+    for (const candidate of candidates) {
+      const verdict = kept.includes(candidate) === true ? 'kept' : 'dropped';
+      dependencies.log(
+        `Autopost launch check ${verdict} ${candidate.postID}: ${summarizePostText(candidate.text, 60)}`
+      );
+    }
+    return { outcome: 'checked', kept };
+  } catch (error) {
+    return { outcome: 'failed', failure: normalizeError(error) };
+  }
 }

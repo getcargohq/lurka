@@ -61,7 +61,7 @@ describe('which launches are worth reading', () => {
     ['notProduct', buildLaunch({ text: 'Slides from my magazine feature are now live.' })],
     ['tagSpam', buildLaunch({ hashtagCount: 8 })],
     ['tagSpam', buildLaunch({ mentionCount: 6 })],
-    ['lowEngagement', buildLaunch({ replyCount: 2 })],
+    ['lowEngagement', buildLaunch({ replyCount: 1 })],
     ['lowEngagement', buildLaunch({ replyCount: 5, repostCount: 3, quoteCount: 0 })]
   ])('skips a launch for %s', (reason, launch) => {
     expect(checkLaunch(launch, botID, autopostNow)).toEqual({ outcome: 'skipped', reason });

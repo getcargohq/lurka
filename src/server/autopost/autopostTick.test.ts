@@ -80,7 +80,11 @@ function buildDependencies(
   fakeX: ReturnType<typeof createFakeX>,
   reads: ReturnType<typeof createReads>,
   now: number,
-  options: { isDryRun?: boolean; limits?: AutopostLimits } = {}
+  options: {
+    isDryRun?: boolean;
+    limits?: AutopostLimits;
+    checkLaunches?: (candidates: LaunchCandidate[]) => Promise<string[]>;
+  } = {}
 ) {
   const lines: string[] = [];
   return {
@@ -89,6 +93,10 @@ function buildDependencies(
     account: { userID: '900', handle: 'lurka' },
     limits: options.limits !== undefined ? options.limits : autopostLimits,
     isDryRun: options.isDryRun === true,
+    checkLaunches:
+      options.checkLaunches !== undefined
+        ? options.checkLaunches
+        : async (candidates: LaunchCandidate[]) => candidates.map(({ postID }) => postID),
     startRead: reads.startRead,
     getResult: reads.getResult,
     getAnswerURL: (postID: string) => `https://lurka.example/p/${postID}`,
@@ -131,6 +139,49 @@ describe('autopost discovery', () => {
     expect(fakeX.searches).toHaveLength(1);
     expect(await store.get(autopostPendingKey)).toHaveLength(5);
     expect(await store.get(dayReadsKey('2026-11-28'))).toHaveLength(5);
+  });
+
+  it('reads only the launches the launch check keeps, and logs each verdict', async () => {
+    const store = await createStore();
+    const fakeX = createFakeX(buildLaunches(4));
+    const reads = createReads();
+    const checked: string[][] = [];
+    const dependencies = buildDependencies(store, fakeX, reads, autopostNow, {
+      checkLaunches: async (candidates) => {
+        checked.push(candidates.map(({ postID }) => postID));
+        return ['3001', '3003'];
+      }
+    });
+
+    const report = await runAutopostTick(dependencies);
+
+    expect(checked).toEqual([['3000', '3001', '3002', '3003']]);
+    expect(reads.started).toEqual(['3001', '3003']);
+    expect(report).toMatchObject({ discovery: { skipped: { notLaunch: 2 } } });
+    expect(dependencies.lines.filter((line) => line.includes('launch check dropped'))).toHaveLength(
+      2
+    );
+  });
+
+  it('reads nothing, and tries again the next hour, when the launch check fails', async () => {
+    const store = await createStore();
+    const fakeX = createFakeX(buildLaunches(3));
+    const reads = createReads();
+    const failing = async (): Promise<string[]> => {
+      throw new Error('The model timed out');
+    };
+
+    const first = await runAutopostTick(
+      buildDependencies(store, fakeX, reads, autopostNow, { checkLaunches: failing })
+    );
+    await runAutopostTick(
+      buildDependencies(store, fakeX, reads, autopostNow + minute, { checkLaunches: failing })
+    );
+    await runAutopostTick(buildDependencies(store, fakeX, reads, autopostNow + hour));
+
+    expect(first).toMatchObject({ discovery: null, discoveryFailure: 'The model timed out' });
+    expect(fakeX.searches).toHaveLength(2);
+    expect(reads.started).toEqual(['3000', '3001', '3002']);
   });
 
   it('does not search before the discover hour', async () => {
@@ -269,7 +320,10 @@ describe('an autopost dry run', () => {
     expect(reads.started).toEqual([]);
     expect(fakeX.posted).toEqual([]);
     expect(await store.get(autopostPendingKey)).toBeNull();
-    expect(dependencies.lines[0]).toContain('would read 3000');
+    expect(dependencies.lines.filter((line) => line.includes('would read'))).toEqual([
+      expect.stringContaining('would read 3000'),
+      expect.stringContaining('would read 3001')
+    ]);
   });
 });
 

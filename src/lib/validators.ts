@@ -328,6 +328,11 @@ export const zodParaphrases = z.object({
   items: z.array(z.object({ index: z.number(), said: z.string() })).catch([])
 });
 
+/** Which posts the launch check calls launches, as `openAi.instruct` answers it. */
+export const zodLaunchVerdicts = z.object({
+  items: z.array(z.object({ id: z.string(), isLaunch: z.boolean() }))
+});
+
 /** What the user sells, as `openAi.instruct` answers it. */
 export const zodSellsTo = z.object({ sellsTo: z.string() });
 
