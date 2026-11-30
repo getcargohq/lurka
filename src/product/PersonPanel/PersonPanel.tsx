@@ -15,6 +15,7 @@ import { formatCompact, formatShortDate, summarizePostText } from '@/lib/format'
 import { XLogo } from '@/product/Brand';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import { WarmthMeter } from '@/product/WarmthMeter';
+import { Window } from '@/product/Window';
 import type { BoardPerson } from '@/types';
 import { ContactField } from './ContactField';
 
@@ -75,7 +76,7 @@ const PanelContent = ({ person, now }: { person: BoardPerson; now: number }) => 
           className="grid items-center gap-y-2.5 text-sm"
           style={{ gridTemplateColumns: '80px minmax(0, 1fr)' }}
         >
-          <dt className="text-muted-foreground">Works at</dt>
+          <dt className="font-mono text-xs text-muted-foreground">Works at</dt>
           <dd className="min-w-0">
             {company !== null ? (
               <>
@@ -88,21 +89,20 @@ const PanelContent = ({ person, now }: { person: BoardPerson; now: number }) => 
               <span className="text-muted-foreground">Not named</span>
             )}
           </dd>
-          <dt className="text-muted-foreground">Warmth</dt>
+          <dt className="font-mono text-xs text-muted-foreground">Warmth</dt>
           <dd>
             <WarmthMeter warmth={person.warmth} isWide />
           </dd>
-          <dt className="text-muted-foreground">Email</dt>
+          <dt className="font-mono text-xs text-muted-foreground">Email</dt>
           <dd className="min-w-0">
             <ContactField person={person} kind="email" />
           </dd>
-          <dt className="text-muted-foreground">Phone</dt>
+          <dt className="font-mono text-xs text-muted-foreground">Phone</dt>
           <dd className="min-w-0">
             <ContactField person={person} kind="phone" />
           </dd>
         </dl>
-        <section className="flex flex-col gap-2 rounded-xl border bg-background p-3.5">
-          <h3 className="text-xs font-medium text-muted-foreground">Why they could buy</h3>
+        <Window label="why they could buy" bodyClassName="font-sans text-sm">
           <ul className="flex flex-col gap-1.5">
             {person.reasons.map((reason) => (
               <li key={reason} className="flex gap-2 text-sm text-secondary-foreground">
@@ -115,9 +115,9 @@ const PanelContent = ({ person, now }: { person: BoardPerson; now: number }) => 
               </li>
             ))}
           </ul>
-        </section>
+        </Window>
         <section className="flex flex-col gap-2.5">
-          <h3 className="text-xs font-medium text-muted-foreground">With your posts</h3>
+          <h3 className="font-mono text-xs text-muted-foreground">With your posts</h3>
           <ol>
             {person.engagements.map((engagement, index) => (
               <li
@@ -137,8 +137,10 @@ const PanelContent = ({ person, now }: { person: BoardPerson; now: number }) => 
                 </span>
                 <span className="flex min-w-0 flex-col gap-1 pb-3.5">
                   <span className="text-xs text-muted-foreground">
-                    <b className="font-medium text-foreground">{kindLabels[engagement.kind]}</b> ·{' '}
-                    {formatShortDate(engagement.at, now)} · on “
+                    <span className="font-mono text-foreground">
+                      {kindLabels[engagement.kind].toLowerCase()}
+                    </span>{' '}
+                    <span className="font-mono">{formatShortDate(engagement.at, now)}</span> · on “
                     {summarizePostText(engagement.postText, 44)}”
                   </span>
                   {engagement.text !== '' ? (

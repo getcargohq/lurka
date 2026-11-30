@@ -39,10 +39,7 @@ export const PostComposer = () => {
   };
 
   return (
-    <section
-      id="check"
-      className="flex scroll-mt-6 flex-col gap-2.5 rounded-2xl border bg-card p-4"
-    >
+    <section id="check" className="flex scroll-mt-20 flex-col gap-2.5">
       <form onSubmit={submit}>
         <PostLinkField
           inputID={inputID}
@@ -54,6 +51,7 @@ export const PostComposer = () => {
           isPending={isPending}
           hasError={error !== null}
           inputRef={input}
+          isFramed
         />
       </form>
       {error !== null ? (
@@ -61,7 +59,7 @@ export const PostComposer = () => {
           {error}
         </p>
       ) : null}
-      <p className="px-1.5 text-xs text-muted-foreground">
+      <p className="px-1 text-xs text-muted-foreground">
         Yours or a competitor's. About 2 credits a post, results in under a minute.
       </p>
     </section>

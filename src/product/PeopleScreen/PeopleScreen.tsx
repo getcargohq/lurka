@@ -19,7 +19,7 @@ import { PageFrame } from '@/product/PageFrame';
 import { PeopleTable } from '@/product/PeopleTable';
 import { PersonPanel } from '@/product/PersonPanel';
 import { SearchField } from '@/product/SearchField';
-import { StatsCard } from '@/product/StatsCard';
+import { StatWindows } from '@/product/StatWindows';
 import { WarmestCards } from '@/product/WarmestCards';
 import type { Board, PeopleView, ReadPost } from '@/types';
 
@@ -107,7 +107,7 @@ export const PeopleScreen = ({
         </Button>
       }
     >
-      <StatsCard
+      <StatWindows
         stats={[
           { label: 'Could buy', value: formatCount(stats.couldBuy), isBuyer: true },
           { label: 'Came back to 2+ posts', value: formatCount(stats.cameBack) },
@@ -121,7 +121,7 @@ export const PeopleScreen = ({
           onOpen={(next) => update(view, query, next)}
         />
       ) : null}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="sticky top-0 z-30 flex min-h-12 flex-wrap items-center gap-3 bg-background py-1.5">
         <Tabs value={view} onValueChange={(next) => update(parsePeopleView(next), query, handle)}>
           <TabsList>
             <TabsTrigger value="warmest">Warmest</TabsTrigger>
@@ -170,6 +170,7 @@ export const PeopleScreen = ({
         />
       ) : (
         <PeopleTable
+          pinnedUnder="toolbar"
           people={shown}
           postID={postID}
           selectedHandle={handle}

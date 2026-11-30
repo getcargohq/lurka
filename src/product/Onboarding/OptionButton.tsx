@@ -16,7 +16,7 @@ type OptionButtonProps = {
 export const OptionButton = ({ title, detail, isBusy, isDisabled, onClick }: OptionButtonProps) => (
   <Button
     variant="outline"
-    className="h-auto w-full justify-between gap-3 rounded-xl px-4 py-3 text-left"
+    className="h-auto w-full justify-between gap-3 rounded-none border-window-edge bg-window-surface px-4 py-3 text-left shadow-window focus-visible:shadow-window-focus"
     disabled={isDisabled}
     onClick={onClick}
   >

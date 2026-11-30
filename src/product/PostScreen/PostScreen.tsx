@@ -132,7 +132,7 @@ export const PostScreen = ({ summary, people, now }: PostScreenProps) => {
         </div>
       </div>
       <PeopleTable
-        isHeadingPinned
+        pinnedUnder="barAndToolbar"
         people={shown}
         postID={post.postID}
         selectedHandle={handle}
