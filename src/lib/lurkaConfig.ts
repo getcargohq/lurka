@@ -247,12 +247,12 @@ export const autopostConfig = {
   launchCheckSize: 20,
   /** Results per search page (X allows 10 to 100), and pages per day at most. */
   searchPageSize: 100,
-  searchPages: 2,
+  searchPages: 3,
   /** How replies, reposts and quotes weigh in a launch's rank: people who wrote something count more. */
   weights: { reply: 2, repost: 1, quote: 3 },
   /** A launch needs this weighted score, and at least this many replies, to be read. */
-  minScore: 40,
-  minReplies: 5,
+  minScore: 15,
+  minReplies: 2,
   /** Authors with fewer followers, or younger accounts, are skipped. */
   minFollowers: 500,
   minAccountAgeDays: 90,
