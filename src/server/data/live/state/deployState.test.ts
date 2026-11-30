@@ -52,3 +52,35 @@ describe('whether the workspace needs a deploy', () => {
     ).toBe(true);
   });
 });
+
+describe('deploying into a new workspace', () => {
+  it('waits for the warehouse before creating anything', async () => {
+    vi.doMock('./runDeploy', () => ({
+      runDeploy: async () => {
+        throw new Error('Not expected to deploy');
+      }
+    }));
+    const { deployState } = await loadStateModule();
+    const session = buildSession({});
+    const refused = {
+      type: 'AuthorizationError',
+      status: 403,
+      reason: 'forbidden',
+      message: 'No access'
+    };
+    const api = session.api as unknown as Record<string, unknown>;
+    api.storage = {
+      query: {
+        execute: async () => {
+          throw Object.assign(new Error('No access'), refused);
+        }
+      }
+    };
+
+    expect(await deployState({ ...session, workspaceUuid: 'workspace-new' })).toEqual({
+      isDeployed: false,
+      error: 'No access'
+    });
+    vi.doUnmock('./runDeploy');
+  });
+});

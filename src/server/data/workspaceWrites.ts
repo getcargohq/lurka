@@ -13,6 +13,7 @@ import type {
   RecentContact,
   StoredWorkspaceRun
 } from '../../types';
+import { waitForWarehouse } from '../cargo/waitForWarehouse';
 import { markEmailLookups } from '../pipeline/findEmails';
 import { PostNotReadableError } from '../pipeline/postNotReadableError';
 import { findContactInWorkspace, runEmailLookups, runPipeline } from '../pipeline/runInWorkspace';
@@ -134,6 +135,8 @@ async function saveRead(context: WorkspaceContext, read: PostAnalysis): Promise<
   const { api, store, workspaceUuid } = context;
   const key = workspaceKey(workspaceUuid, read.post.postID);
   const marked = { ...read, people: markEmailLookups(read.people) };
+  // Rows written before the warehouse exists are lost, so they wait for it.
+  await waitForWarehouse(api, workspaceUuid);
   await writeEngagers(api, marked, 'app');
   rememberRecentRead(workspaceUuid, marked, context.getNow());
   await rememberReadPost(api, {

@@ -199,6 +199,28 @@ describe('a signed-in read', () => {
   });
 });
 
+describe('writing a read into a new workspace', () => {
+  it('checks the warehouse answers before writing any row', async () => {
+    const workspace = createFakeWorkspace({ isLagging: false, emails: {} });
+    const { context, writes, finishBackground } = await openInstance(workspace);
+    await context.store.write('public-people:100', buildAnalysis('100'));
+    const storage = workspace.api.storage as unknown as {
+      record: { createBulk: (payload: unknown) => Promise<unknown> };
+    };
+    const createBulk = storage.record.createBulk;
+    const queriesBeforeWrite: string[][] = [];
+    storage.record.createBulk = async (payload) => {
+      queriesBeforeWrite.push([...workspace.queries]);
+      return createBulk(payload);
+    };
+
+    await writes.startWorkspaceRead(context, '100', null, false);
+    await finishBackground();
+
+    expect(queriesBeforeWrite[0]).toContain('select 1');
+  });
+});
+
 describe('looking up a contact', () => {
   it('shows the email at once, before the model returns it, and keeps it out of the store', async () => {
     const workspace = createFakeWorkspace({
