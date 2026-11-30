@@ -94,7 +94,7 @@ describe('the board', () => {
 
   it('says why someone could buy in three lines', () => {
     expect(board.people[0].reasons).toEqual([
-      'Bio says RevOps lead',
+      'Reads as GTM or RevOps',
       'Names @northfold in the bio',
       'Asked a question and engaged with 2 of your posts'
     ]);
