@@ -8,8 +8,11 @@ import type { PostSummary } from '@/types';
 
 type AnswerStageProps = {
   summary: PostSummary;
-  /** Under What they said: where the rest of the buyers are (behind sign-in, or in the table below). */
-  saidFooter: (hidden: number) => ReactNode;
+  /**
+   * Under What they said: where the rest of the buyers are, behind sign-in. Left out in the app,
+   * where the people table shows everyone, and the window with it.
+   */
+  saidFooter?: (hidden: number) => ReactNode;
 };
 
 /**
@@ -29,14 +32,18 @@ export const AnswerStage = ({ summary, saidFooter }: AnswerStageProps) => {
       buyerCount={breakdown.couldBuy}
       groups={getBreakdownGroups(breakdown)}
       isSaidFaded={hidden > 0 && previews.length > 2}
-      said={previews.map((preview, index) => (
-        <SaidRow
-          key={`${preview.role}-${preview.said}`}
-          preview={preview}
-          seed={getBuyerSeed(post.postID, index)}
-        />
-      ))}
-      saidFooter={saidFooter(hidden)}
+      said={
+        saidFooter === undefined
+          ? undefined
+          : previews.map((preview, index) => (
+              <SaidRow
+                key={`${preview.role}-${preview.said}`}
+                preview={preview}
+                seed={getBuyerSeed(post.postID, index)}
+              />
+            ))
+      }
+      saidFooter={saidFooter === undefined ? undefined : saidFooter(hidden)}
     />
   );
 };

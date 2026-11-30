@@ -62,7 +62,7 @@ export const StateView = ({
         jevRowsLabel="Where the read stands"
         buyerCount={buyerCount}
         groups={groups}
-        said={<SaidPlaceholders />}
+        said={isInApp === true ? undefined : <SaidPlaceholders />}
         saidFooter={<p className={`${saidFooter} font-normal text-muted-foreground`}>{saidNote}</p>}
       />
     }

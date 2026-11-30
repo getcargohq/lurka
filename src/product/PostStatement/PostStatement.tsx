@@ -11,6 +11,11 @@ type PostStatementProps = {
   /** The big pink number, or null for a heading in words. */
   number: string | null;
   sentence: ReactNode;
+  /**
+   * The number above the sentence (the public pages), or beside it, smaller, as on the share
+   * cover (the app, where the frame beside it is shorter).
+   */
+  layout?: 'stacked' | 'inline';
   /** Under the heading: the next step, the steps of a read, or why it stopped. */
   children?: ReactNode;
 };
@@ -21,6 +26,7 @@ export const PostStatement = ({
   eyebrow,
   number,
   sentence,
+  layout = 'stacked',
   children
 }: PostStatementProps) => (
   <div className="flex min-w-0 flex-col gap-6 md:gap-7">
@@ -33,18 +39,25 @@ export const PostStatement = ({
       {eyebrow !== undefined ? (
         <span className="font-mono text-xs text-muted-foreground tabular-nums">{eyebrow}</span>
       ) : null}
-      <h1 className="flex flex-col">
+      <h1 className={layout === 'inline' ? 'flex items-center gap-4' : 'flex flex-col'}>
         {number !== null ? (
-          <span className="text-8xl leading-none font-semibold tracking-tighter text-buyer-text tabular-nums lg:text-9xl">
+          <span
+            className={cn(
+              'leading-none font-semibold tracking-tighter text-buyer-text tabular-nums',
+              layout === 'inline' ? 'text-7xl lg:text-8xl' : 'text-8xl lg:text-9xl'
+            )}
+          >
             {number}
           </span>
         ) : null}{' '}
         <span
           className={cn(
             'font-semibold tracking-tight',
-            number !== null
-              ? 'mt-1 text-2xl leading-tight text-balance lg:text-3xl'
-              : 'text-4xl leading-tight tracking-tighter lg:text-5xl'
+            number !== null && layout === 'inline'
+              ? 'text-2xl leading-tight'
+              : number !== null
+                ? 'mt-1 text-2xl leading-tight text-balance lg:text-3xl'
+                : 'text-4xl leading-tight tracking-tighter lg:text-5xl'
           )}
         >
           {sentence}

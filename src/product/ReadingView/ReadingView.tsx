@@ -43,9 +43,11 @@ export const ReadingView = ({ postID, post, progress, isInApp = false }: Reading
               : 'Reading the post'
           }
           number={formatCount(buyers)}
+          layout={isInApp === true ? 'inline' : 'stacked'}
           sentence={
             <>
-              could buy <span className="text-muted-foreground">so far.</span>
+              could buy{isInApp === true ? <br /> : ' '}
+              <span className="text-muted-foreground">so far.</span>
             </>
           }
         >
@@ -95,7 +97,7 @@ export const ReadingView = ({ postID, post, progress, isInApp = false }: Reading
           }))}
           buyerCount={buyers}
           groups={getPendingGroups(setAside, Math.max(0, sorted - buyers - setAside))}
-          said={<SaidPlaceholders />}
+          said={isInApp === true ? undefined : <SaidPlaceholders />}
           saidFooter={
             <p className={`${saidFooter} font-normal text-muted-foreground`}>
               What buyers said shows when the read is done

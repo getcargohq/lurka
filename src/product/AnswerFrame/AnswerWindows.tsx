@@ -16,15 +16,18 @@ type AnswerWindowsProps = {
   jevRowsLabel: string;
   buyerCount: number;
   groups: NotBuyerGroup[];
-  /** What they said: read rows, or placeholders while there are none. */
-  said: ReactNode;
-  saidFooter: ReactNode;
+  /**
+   * What they said: read rows, or placeholders while there are none. Left out in the app, where
+   * the people table under the frame shows everyone.
+   */
+  said?: ReactNode;
+  saidFooter?: ReactNode;
   isSaidFaded?: boolean;
 };
 
 /**
- * The frame's four windows in their fixed order (Jev, Could buy beside Not buyers, What they
- * said), so every state of a post fills the same boxes instead of drawing its own.
+ * The frame's windows in their fixed order (Jev, Could buy beside Not buyers, then What they said
+ * on the public pages), so every state of a post fills the same boxes instead of drawing its own.
  */
 export const AnswerWindows = ({
   postID,
@@ -44,8 +47,10 @@ export const AnswerWindows = ({
       <BuyersWall postID={postID} count={buyerCount} />
       <NotBuyersBreakdown total={getGroupsTotal(groups)} groups={groups} />
     </div>
-    <SaidList footer={saidFooter} isFaded={isSaidFaded}>
-      {said}
-    </SaidList>
+    {said !== undefined ? (
+      <SaidList footer={saidFooter} isFaded={isSaidFaded}>
+        {said}
+      </SaidList>
+    ) : null}
   </AnswerFrame>
 );

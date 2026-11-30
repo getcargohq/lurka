@@ -13,7 +13,6 @@ import { PageFrame } from '@/product/PageFrame';
 import { PeopleTable } from '@/product/PeopleTable';
 import { PersonPanel } from '@/product/PersonPanel';
 import { PostStatement } from '@/product/PostStatement';
-import { saidFooter } from '@/product/SaidList';
 import type { BoardPerson, PostFilter, PostOrder, PostSummary } from '@/types';
 import { PostActions } from './PostActions';
 import { SortNote } from './SortNote';
@@ -67,9 +66,11 @@ export const PostScreen = ({ summary, people, now }: PostScreenProps) => {
           <PostStatement
             post={post}
             number={formatCount(breakdown.couldBuy)}
+            layout="inline"
             sentence={
               <>
-                could buy,{' '}
+                could buy,
+                <br />
                 <span className="text-muted-foreground">
                   of <span className="tabular-nums">{formatCount(counts.people)}</span> sorted.
                 </span>
@@ -79,16 +80,7 @@ export const PostScreen = ({ summary, people, now }: PostScreenProps) => {
             <SortNote summary={summary} />
           </PostStatement>
         }
-        right={
-          <AnswerStage
-            summary={summary}
-            saidFooter={() => (
-              <a href="#people" className={`${saidFooter} transition-colors hover:bg-buyer-subtle`}>
-                Everyone below, with names and how to reach them
-              </a>
-            )}
-          />
-        }
+        right={<AnswerStage summary={summary} />}
       />
       <div
         id="people"
