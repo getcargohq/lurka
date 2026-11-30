@@ -127,9 +127,8 @@ function buildReasons(person: BoardPerson): string[] {
         ? `Engaged with ${posts} of your posts`
         : describeOneEngagement(person.engagements[0]);
   return [
-    person.title !== ''
-      ? `Bio says ${person.title}`
-      : `Reads as ${getRoleOption(person.role).toLowerCase()}`,
+    // Jev's role is what made them a buyer; the bio's first line is often not a job at all.
+    `Reads as ${getRoleOption(person.role)}`,
     company === null
       ? ''
       : company.source === 'bio'
