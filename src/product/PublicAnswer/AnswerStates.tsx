@@ -5,6 +5,7 @@ import { formatCount, formatOrdinal } from '@/lib/format';
 import { homePath } from '@/lib/routes';
 import type { PostSummary } from '@/types';
 import { CheckAgainButton } from './CheckAgainButton';
+import { RefreshAnswer } from './RefreshAnswer';
 import { SellsToChange } from './SellsToChange';
 
 type StateCardProps = {
@@ -37,10 +38,12 @@ const StateCard = ({ title, accent, isAboutBuyers, text, children, extra }: Stat
 /** Nobody on the post could buy: who was there instead, and where buyers show up. */
 export const NoBuyersState = ({
   summary,
-  sortHref
+  sortHref,
+  now
 }: {
   summary: PostSummary;
   sortHref: string;
+  now: number;
 }) => {
   const { breakdown } = summary;
   const rows = [
@@ -78,6 +81,7 @@ export const NoBuyersState = ({
         label="Change who you sell to"
         isButton
       />
+      <RefreshAnswer postID={summary.post.postID} judgedAt={summary.judgedAt} now={now} />
     </StateCard>
   );
 };

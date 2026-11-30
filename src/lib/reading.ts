@@ -105,6 +105,15 @@ export function checkIsRunStale(run: RunningRead, now: number): boolean {
   return now - new Date(run.startedAt).getTime() > publicConfig.staleRunMilliseconds;
 }
 
+/** Whether a public answer is old enough to offer reading the post again. */
+export function checkIsRefreshable(judgedAt: string, now: number): boolean {
+  const judged = Date.parse(judgedAt);
+  return (
+    Number.isFinite(judged) === true &&
+    now - judged > publicConfig.refreshAfterHours * 60 * 60 * 1000
+  );
+}
+
 /** As `planRead`, for a public read, which may also be waiting in line. */
 export function planPublicRead(
   existing: StoredPublicRun | null,

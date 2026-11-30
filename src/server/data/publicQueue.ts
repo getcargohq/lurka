@@ -8,7 +8,7 @@ import { parseQueue } from '../store/queueLane';
 import { getResultStore } from '../store/resultStore';
 import type { QueueLane } from '../store/resultStore.types';
 import { dailyBucket, getUTCDay, publicKey, publicQueueKey, publicRunningKey } from './publicKeys';
-import { getPublicReader, runPublicRead } from './publicReader';
+import { getPublicReader, runPublicRead, writeFailedRead } from './publicReader';
 import type { PublicReader } from './publicReader.types';
 
 /**
@@ -115,12 +115,7 @@ export async function pollPublicQueue(postID: string): Promise<void> {
   if (plan === 'start' && stored.status === 'running') {
     const mayRetry = await store.claim(`public-retry:${postID}`, publicConfig.staleRetries);
     if (mayRetry === false) {
-      await store.write<StoredPublicRun>(publicKey(postID), {
-        status: 'failed',
-        reason: 'failed',
-        message: diedTwiceMessage,
-        failedAt: new Date().toISOString()
-      });
+      await writeFailedRead(postID, { reason: 'failed', message: diedTwiceMessage });
       return;
     }
   }

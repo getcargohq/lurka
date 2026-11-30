@@ -5,6 +5,7 @@ import { PersonAvatar } from '@/product/PersonAvatar';
 import { PostCard } from '@/product/PostCard';
 import { ShareActions } from '@/product/ShareActions';
 import type { PostSummary } from '@/types';
+import { RefreshAnswer } from './RefreshAnswer';
 import { SellsToChange } from './SellsToChange';
 import { SignInNote } from './SignInNote';
 import { UnlockButton } from './UnlockButton';
@@ -71,6 +72,7 @@ export const AnswerSummary = ({
             <SortedByTypeSafe />
             {sample !== null ? <span> · {sample}</span> : null}
           </p>
+          <RefreshAnswer postID={post.postID} judgedAt={summary.judgedAt} now={now} />
         </div>
       </div>
       <div className="hidden flex-col gap-5 md:flex">

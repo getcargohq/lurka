@@ -2,7 +2,7 @@ import 'server-only';
 import { connection } from 'next/server';
 import { pickRecent, rankPosts } from '../../lib/leaderboard';
 import { publicConfig } from '../../lib/lurkaConfig';
-import { planPublicRead, toPublicResult } from '../../lib/reading';
+import { checkIsRefreshable, planPublicRead, toPublicResult } from '../../lib/reading';
 import { withEngagedCount } from '../../lib/summary';
 import type {
   Leaderboard,
@@ -21,6 +21,7 @@ import {
   publicIndexKey,
   publicKey,
   publicPeopleKey,
+  publicPreviousKey,
   publicQueueKey
 } from './publicKeys';
 import {
@@ -94,9 +95,21 @@ async function getIndexedSummaries(limit: number): Promise<PostSummary[]> {
   const key = postIDs.join(',');
   if (key !== indexedCache.key) {
     const results = await store.getMany<StoredPublicRun>(postIDs.map(publicKey));
-    indexedCache.summaries = results.flatMap((result) =>
-      result !== null && result.status === 'done' ? [withEngagedCount(result.result)] : []
-    );
+    // A post being refreshed keeps its previous answer on the board until the new one lands.
+    const refreshing = postIDs.filter((_postID, index) => {
+      const result = results[index];
+      return result !== null && result.status !== 'done';
+    });
+    const previous =
+      refreshing.length > 0
+        ? await store.getMany<PostSummary>(refreshing.map(publicPreviousKey))
+        : [];
+    indexedCache.summaries = postIDs.flatMap((postID, index) => {
+      const result = results[index];
+      if (result !== null && result.status === 'done') return [withEngagedCount(result.result)];
+      const kept = previous[refreshing.indexOf(postID)];
+      return kept !== undefined && kept !== null ? [withEngagedCount(kept)] : [];
+    });
     indexedCache.key = key;
   }
   return indexedCache.summaries.slice(0, limit);
@@ -148,13 +161,42 @@ export async function startPublicRead(
   if (getPublicReader() === undefined) {
     return { outcome: 'refused', message: hostedReaderOffMessage };
   }
-  if (source === 'visitor') {
-    const day = getUTCDay(Date.now());
-    const visitor = `visitor:${await getVisitorKey(day)}`;
-    if ((await store.claim(visitor, getVisitorDailyCap())) === false) {
-      return { outcome: 'refused', message: visitorCapMessage };
-    }
+  if (source === 'visitor' && (await claimVisitorCheck()) === false) {
+    return { outcome: 'refused', message: visitorCapMessage };
   }
+  return startInLine(postID);
+}
+
+/**
+ * Reads an answered post again, once its answer is older than `publicConfig.refreshAfterHours`.
+ * It counts as a new check of the visitor's day and waits in the same line. The answer it
+ * replaces stays on the leaderboard until the new one lands, and comes back if the read fails.
+ * A refresh already under way is joined, never started twice.
+ */
+export async function refreshPublicRead(postID: string): Promise<PublicStart> {
+  const store = getResultStore();
+  const stored = await store.get<StoredPublicRun>(publicKey(postID));
+  if (stored === null || stored.status !== 'done') return startPublicRead(postID);
+  if (checkIsRefreshable(stored.result.judgedAt, Date.now()) === false) {
+    return { outcome: 'answered' };
+  }
+  if (getPublicReader() === undefined) {
+    return { outcome: 'refused', message: hostedReaderOffMessage };
+  }
+  if ((await claimVisitorCheck()) === false) {
+    return { outcome: 'refused', message: visitorCapMessage };
+  }
+  await store.write<PostSummary>(publicPreviousKey(postID), stored.result);
+  return startInLine(postID);
+}
+
+/** Counts one check of the visitor's day, and says whether it stayed within the daily cap. */
+async function claimVisitorCheck(): Promise<boolean> {
+  const day = getUTCDay(Date.now());
+  return getResultStore().claim(`visitor:${await getVisitorKey(day)}`, getVisitorDailyCap());
+}
+
+async function startInLine(postID: string): Promise<PublicStart> {
   await joinPublicQueue(postID);
   await drainPublicQueue();
   const place = await getPublicQueuePlace(postID);

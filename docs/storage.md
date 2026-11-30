@@ -12,6 +12,7 @@ Results, the public line, the caps and the counters live behind one interface, `
 | `public:<postID>` | A public check: waiting in line, running with its progress, failed, or the finished counts and paraphrases (never a name). | About 1 KB | Never |
 | `public-people:<postID>` | The sorted people behind a public answer, so signing in unlocks them without reading again. Server only. | About 0.75 KB a person, up to about 400 KB | Never |
 | `workspace:<workspaceUuid>:<postID>` | A signed-in read while it runs: its post and progress, or why it failed. Once its rows are in the workspace model, a marker naming the read (its `judgedAt`) and whether work emails are still being looked up. Never a person, email or phone. The marker goes on the first page view after the read settles; deleting the post removes it. | Under 2 KB | Never; a failure is shown for 10 minutes, a marker counts for 2 |
+| `public-previous:<postID>` | While a day-old answer is read again (the Refresh link on its page), the answer it replaces. The leaderboard keeps showing it, and a failed refresh puts it back. | About 1 KB | Removed when the refresh ends |
 | `public-index` | Finished public checks, newest first, the latest 400. | Under 10 KB | Never |
 | `public-queue` | Posts waiting for a slot, in order. | Small | Never |
 | `public-running` | Posts being read, with when each started, so a dead one frees its slot. | Small | Never |

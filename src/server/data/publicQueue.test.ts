@@ -176,4 +176,48 @@ describe('the public read queue', () => {
     request.address = '203.0.113.2';
     expect(await startPublicRead(posts[2])).toEqual({ outcome: 'queued', place: 1 });
   });
+
+  it('refreshes a day-old answer once, as a new check, and keeps the old answer when it fails', async () => {
+    vi.stubEnv('PUBLIC_VISITOR_DAILY_CAP', '1');
+    const { refreshPublicRead, startPublicRead, getPublicResult, getRecentPublicReads } =
+      await load();
+    const { getResultStore } = await import('../store/resultStore');
+    const { getFixtureAnalysis, getFixtureReadPosts } = await import('./fixtures');
+    const { toSummary } = await import('../../lib/summary');
+    const fixture = getFixtureAnalysis(getFixtureReadPosts()[0].post.postID);
+    if (fixture === undefined) throw new Error('No fixture post.');
+    // A post with no fixture fails its read, which is the path a failed refresh takes.
+    const postID = posts[0];
+    const answer = {
+      ...toSummary(fixture),
+      post: { ...fixture.post, postID },
+      judgedAt: new Date(noon - 2 * 60 * 60 * 1000).toISOString()
+    };
+    const store = getResultStore();
+    await store.write(`public:${postID}`, { status: 'done', result: answer });
+    await store.prepend('public-index', postID, 400);
+
+    expect(await refreshPublicRead(postID)).toEqual({ outcome: 'answered' });
+    expect(pending).toHaveLength(0);
+
+    vi.setSystemTime(noon + 2 * 24 * 60 * 60 * 1000);
+    expect(await refreshPublicRead(postID)).toEqual({ outcome: 'started' });
+    expect(await refreshPublicRead(postID)).toEqual({ outcome: 'started' });
+    expect(pending).toHaveLength(1);
+    expect((await startPublicRead(posts[1])).outcome).toBe('refused');
+
+    expect((await getPublicResult(postID)).outcome).toBe('running');
+    const during = await getRecentPublicReads();
+    const shown = [during.featured, ...during.others].map((summary) =>
+      summary !== null ? summary.post.postID : ''
+    );
+    expect(shown).toContain(postID);
+
+    await runNextHeldRead();
+    expect(await getPublicResult(postID)).toEqual({
+      outcome: 'done',
+      summary: expect.objectContaining({ judgedAt: answer.judgedAt })
+    });
+    expect(await store.get(`public-previous:${postID}`)).toBeNull();
+  });
 });
