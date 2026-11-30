@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPeoplePath, buildSignInPath, getReturnPath } from './routes';
+import { buildPeoplePath, buildSignInPath, getAppReturnPath, getReturnPath } from './routes';
 
 describe('where sign-in returns to', () => {
   it('returns to a path of this app, and to home for anything else', () => {
@@ -15,5 +15,20 @@ describe('buildPeoplePath with a post', () => {
   it('keeps the post in the address', () => {
     expect(buildPeoplePath('said', '', null, '123')).toBe('/app/people?view=said&post=123');
     expect(buildPeoplePath('warmest', '', null, null)).toBe('/app/people');
+  });
+});
+
+describe('where onboarding returns to', () => {
+  it('returns to the app page it came from', () => {
+    expect(getAppReturnPath('/app/posts/123')).toBe('/app/posts/123');
+    expect(getAppReturnPath('/app/settings')).toBe('/app/settings');
+  });
+
+  it('returns to the posts for no path, the public site, onboarding itself or another site', () => {
+    expect(getAppReturnPath(undefined)).toBe('/app/posts');
+    expect(getAppReturnPath('/')).toBe('/app/posts');
+    expect(getAppReturnPath('/leaderboard')).toBe('/app/posts');
+    expect(getAppReturnPath('/app/onboarding?returnTo=%2F')).toBe('/app/posts');
+    expect(getAppReturnPath('//evil.example')).toBe('/app/posts');
   });
 });
