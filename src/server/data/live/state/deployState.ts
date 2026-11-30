@@ -2,7 +2,7 @@ import 'server-only';
 import type { Api } from '@cargo-ai/api';
 import { normalizeError } from '../../../../lib/errors';
 import type { DeployOutcome, StateSession } from '../../../../types';
-import { waitForWarehouse } from '../../../cargo/waitForWarehouse';
+import { waitForSystemOfRecord } from '../../../cargo/waitForSystemOfRecord';
 import { runDeploy } from './runDeploy';
 import { ensureState, getStateRecord, writeStateRecord } from './stateRecord';
 
@@ -40,9 +40,9 @@ export async function updateState(session: StateSession): Promise<DeployOutcome 
  * `cargo-ai project deploy --prune` does, then records the version deployed.
  */
 export async function deployState(session: StateSession): Promise<DeployOutcome> {
-  // The model needs the workspace's warehouse: a new workspace gets it about a minute in.
+  // The model needs the workspace's system of record: a new workspace gets it about a minute in.
   try {
-    await waitForWarehouse(session.api, session.workspaceUuid);
+    await waitForSystemOfRecord(session.api, session.workspaceUuid);
   } catch (error) {
     return { isDeployed: false, error: normalizeError(error) };
   }

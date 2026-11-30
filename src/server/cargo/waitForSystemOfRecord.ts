@@ -1,20 +1,20 @@
 import 'server-only';
 import { type Api, determineIfIsFetcherError } from '@cargo-ai/api';
 import { workspaceConfig } from '../../lib/lurkaConfig';
-import type { WaitOptions } from './waitForWarehouse.types';
+import type { WaitOptions } from './waitForSystemOfRecord.types';
 
-export class WarehouseNotReadyError extends Error {
+export class SystemOfRecordNotReadyError extends Error {
   constructor() {
     super('Your Cargo workspace is still being set up. Try again in a minute.');
-    this.name = 'WarehouseNotReadyError';
+    this.name = 'SystemOfRecordNotReadyError';
   }
 }
 
-/** Workspaces whose warehouse answered on this instance: it never goes away once set up. */
+/** Workspaces whose system of record answered on this instance: it never goes away once set up. */
 const readyWorkspaces = new Set<string>();
 
-/** Whether Cargo refused because the workspace has no warehouse yet (404 `clientNotFound`). */
-export function checkIsWarehouseMissing(error: unknown): boolean {
+/** Whether Cargo refused because the workspace has no system of record yet (404 `clientNotFound`). */
+export function checkIsSystemOfRecordMissing(error: unknown): boolean {
   return (
     determineIfIsFetcherError(error) === true &&
     error.type === 'RequestError' &&
@@ -27,11 +27,11 @@ function waitFor(milliseconds: number): Promise<void> {
 }
 
 /**
- * Resolves once the workspace's warehouse answers a query. A new workspace gets one about a
+ * Resolves once the workspace's system of record answers a query. A new workspace gets one about a
  * minute after it is created; anything written to it before then is refused or lost, so the
  * app deploys its model and writes rows only after this.
  */
-export async function waitForWarehouse(
+export async function waitForSystemOfRecord(
   api: Api,
   workspaceUuid: string,
   options: WaitOptions = {}
@@ -39,17 +39,17 @@ export async function waitForWarehouse(
   if (readyWorkspaces.has(workspaceUuid) === true) return;
   const sleep = options.sleep !== undefined ? options.sleep : waitFor;
   const getNow = options.now !== undefined ? options.now : Date.now;
-  const step = workspaceConfig.warehouseWaitStepMilliseconds;
-  const giveUpAt = getNow() + workspaceConfig.warehouseWaitMilliseconds;
+  const step = workspaceConfig.systemOfRecordWaitStepMilliseconds;
+  const giveUpAt = getNow() + workspaceConfig.systemOfRecordWaitMilliseconds;
   for (;;) {
     try {
       await api.storage.query.execute({ query: 'select 1' });
       readyWorkspaces.add(workspaceUuid);
       return;
     } catch (error) {
-      if (checkIsWarehouseMissing(error) === false) throw error;
+      if (checkIsSystemOfRecordMissing(error) === false) throw error;
     }
-    if (getNow() + step > giveUpAt) throw new WarehouseNotReadyError();
+    if (getNow() + step > giveUpAt) throw new SystemOfRecordNotReadyError();
     await sleep(step);
   }
 }

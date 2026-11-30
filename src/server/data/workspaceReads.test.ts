@@ -200,7 +200,7 @@ describe('a signed-in read', () => {
 });
 
 describe('writing a read into a new workspace', () => {
-  it('checks the warehouse answers before writing any row', async () => {
+  it('checks the system of record answers before writing any row', async () => {
     const workspace = createFakeWorkspace({ isLagging: false, emails: {} });
     const { context, writes, finishBackground } = await openInstance(workspace);
     await context.store.write('public-people:100', buildAnalysis('100'));

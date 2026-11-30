@@ -2,12 +2,12 @@ import type { Api } from '@cargo-ai/api';
 import { describe, expect, it } from 'vitest';
 import { workspaceConfig } from '../../lib/lurkaConfig';
 import {
-  checkIsWarehouseMissing,
-  WarehouseNotReadyError,
-  waitForWarehouse
-} from './waitForWarehouse';
+  checkIsSystemOfRecordMissing,
+  SystemOfRecordNotReadyError,
+  waitForSystemOfRecord
+} from './waitForSystemOfRecord';
 
-const warehouseMissing = { type: 'RequestError', status: 404, reason: 'clientNotFound' };
+const systemOfRecordMissing = { type: 'RequestError', status: 404, reason: 'clientNotFound' };
 
 function buildApi(answers: unknown[]) {
   const calls: string[] = [];
@@ -40,45 +40,49 @@ function buildClock() {
   };
 }
 
-describe('waiting for the warehouse', () => {
-  it('answers after one query when the warehouse is there', async () => {
+describe('waiting for the system of record', () => {
+  it('answers after one query when the system of record is there', async () => {
     const { api, calls } = buildApi([]);
     const { clock, options } = buildClock();
 
-    await waitForWarehouse(api, 'workspace-ready', options);
+    await waitForSystemOfRecord(api, 'workspace-ready', options);
 
     expect(calls).toEqual(['select 1']);
     expect(clock.waits).toEqual([]);
   });
 
-  it('checks again every few seconds while Cargo says it has no warehouse yet', async () => {
-    const { api, calls } = buildApi([warehouseMissing, warehouseMissing, warehouseMissing]);
+  it('checks again every few seconds while Cargo says it has no system of record yet', async () => {
+    const { api, calls } = buildApi([
+      systemOfRecordMissing,
+      systemOfRecordMissing,
+      systemOfRecordMissing
+    ]);
     const { clock, options } = buildClock();
 
-    await waitForWarehouse(api, 'workspace-later', options);
+    await waitForSystemOfRecord(api, 'workspace-later', options);
 
     expect(calls).toHaveLength(4);
     expect(clock.waits).toEqual([3000, 3000, 3000]);
   });
 
-  it('remembers a ready warehouse, so the next call queries nothing', async () => {
+  it('remembers a ready system of record, so the next call queries nothing', async () => {
     const { api, calls } = buildApi([]);
     const { options } = buildClock();
 
-    await waitForWarehouse(api, 'workspace-remembered', options);
-    await waitForWarehouse(api, 'workspace-remembered', options);
+    await waitForSystemOfRecord(api, 'workspace-remembered', options);
+    await waitForSystemOfRecord(api, 'workspace-remembered', options);
 
     expect(calls).toHaveLength(1);
   });
 
   it('asks to try again in a minute once it has waited long enough', async () => {
-    const { api } = buildApi(Array.from({ length: 100 }, () => warehouseMissing));
+    const { api } = buildApi(Array.from({ length: 100 }, () => systemOfRecordMissing));
     const { clock, options } = buildClock();
 
-    await expect(waitForWarehouse(api, 'workspace-never', options)).rejects.toThrow(
-      WarehouseNotReadyError
+    await expect(waitForSystemOfRecord(api, 'workspace-never', options)).rejects.toThrow(
+      SystemOfRecordNotReadyError
     );
-    expect(clock.now).toBeLessThanOrEqual(workspaceConfig.warehouseWaitMilliseconds);
+    expect(clock.now).toBeLessThanOrEqual(workspaceConfig.systemOfRecordWaitMilliseconds);
   });
 
   it('rethrows any other refusal at once', async () => {
@@ -86,13 +90,17 @@ describe('waiting for the warehouse', () => {
     const { api, calls } = buildApi([refused]);
     const { options } = buildClock();
 
-    await expect(waitForWarehouse(api, 'workspace-refused', options)).rejects.toBe(refused);
+    await expect(waitForSystemOfRecord(api, 'workspace-refused', options)).rejects.toBe(refused);
     expect(calls).toHaveLength(1);
   });
 
-  it('tells a missing warehouse by its reason, not its message', () => {
-    expect(checkIsWarehouseMissing(warehouseMissing)).toBe(true);
-    expect(checkIsWarehouseMissing({ type: 'RequestError', reason: 'modelNotFound' })).toBe(false);
-    expect(checkIsWarehouseMissing(new Error('System of record client not found.'))).toBe(false);
+  it('tells a missing system of record by its reason, not its message', () => {
+    expect(checkIsSystemOfRecordMissing(systemOfRecordMissing)).toBe(true);
+    expect(checkIsSystemOfRecordMissing({ type: 'RequestError', reason: 'modelNotFound' })).toBe(
+      false
+    );
+    expect(checkIsSystemOfRecordMissing(new Error('System of record client not found.'))).toBe(
+      false
+    );
   });
 });

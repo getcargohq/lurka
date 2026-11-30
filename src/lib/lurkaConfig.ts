@@ -141,11 +141,11 @@ export const workspaceConfig = {
   modelRefreshMilliseconds: 60_000,
   /**
    * A new Cargo workspace answers queries about a minute after it is created, once its
-   * warehouse is set up (measured at 70 to 85 s). Until then the app checks again this often...
+   * system of record is set up (measured at 70 to 85 s). Until then the app checks again this often...
    */
-  warehouseWaitStepMilliseconds: 3_000,
+  systemOfRecordWaitStepMilliseconds: 3_000,
   /** ...for at most this long, then asks the person to try again in a minute. */
-  warehouseWaitMilliseconds: 150_000
+  systemOfRecordWaitMilliseconds: 150_000
 } as const;
 
 export const warmthConfig = {

@@ -54,7 +54,7 @@ describe('whether the workspace needs a deploy', () => {
 });
 
 describe('deploying into a new workspace', () => {
-  it('waits for the warehouse before creating anything', async () => {
+  it('waits for the system of record before creating anything', async () => {
     vi.doMock('./runDeploy', () => ({
       runDeploy: async () => {
         throw new Error('Not expected to deploy');
