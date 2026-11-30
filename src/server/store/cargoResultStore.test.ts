@@ -253,7 +253,7 @@ describe('the Cargo result store', () => {
     };
 
     await expect(store.enqueue('queue', 'a')).rejects.toThrow(
-      'Cargo meta enqueue queue lost 8 conflicting writes in a row.'
+      'Cargo meta enqueue queue lost 25 conflicting writes in a row.'
     );
   });
 });

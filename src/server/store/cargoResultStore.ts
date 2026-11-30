@@ -16,7 +16,10 @@ import type { ResultStore } from './resultStore.types';
 import { claimLifetimeSeconds, ResultStoreError } from './resultStoreError';
 
 /** Tries of one atomic update before it gives up on a key too busy to win. */
-const maxAttempts = 8;
+const maxAttempts = 25;
+/** Exponential backoff with full jitter: a burst on one key spreads out instead of colliding again. */
+const backoffBaseMilliseconds = 50;
+const backoffCapMilliseconds = 2000;
 
 /** The largest value Cargo meta keeps under one key, as JSON. */
 export const maxValueBytes = 1024 * 1024;
@@ -49,7 +52,8 @@ export function createCargoResultStore(
     if (tries >= maxAttempts) {
       throw getLoggedError(`Cargo meta ${label} lost ${maxAttempts} conflicting writes in a row.`);
     }
-    await sleep(tries * 10 + Math.random() * 20);
+    const ceiling = Math.min(backoffCapMilliseconds, backoffBaseMilliseconds * 2 ** (tries - 1));
+    await sleep(Math.random() * ceiling);
     return retry(label, attempt, tries + 1);
   };
 
