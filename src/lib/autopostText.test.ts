@@ -69,9 +69,9 @@ describe('what a picked launch does on a tick', () => {
     expect(getAutopostStep(pending, failed, text, now)).toEqual({ outcome: 'drop' });
   });
 
-  it('drops a read with buyers among fewer than 50 people who engaged', () => {
-    const small = { outcome: 'done' as const, summary: buildBotSummary(2, 49) };
-    const enough = { outcome: 'done' as const, summary: buildBotSummary(2, 50) };
+  it('drops a read with buyers among fewer than 20 people who engaged', () => {
+    const small = { outcome: 'done' as const, summary: buildBotSummary(2, 19) };
+    const enough = { outcome: 'done' as const, summary: buildBotSummary(2, 20) };
 
     expect(getAutopostStep(pending, small, text, now)).toEqual({ outcome: 'drop' });
     expect(getAutopostStep(pending, enough, text, now)).toEqual({
@@ -112,7 +112,7 @@ describe('the digest', () => {
     expect(isPostable(String(text))).toBe(true);
   });
 
-  it('leaves out reads with fewer than 50 people who engaged', () => {
+  it('leaves out reads with fewer than 20 people who engaged', () => {
     const text = buildDigestText(
       [
         { summary: buildBotSummary(7, 7), answerURL: 'https://lurka.example/p/6' },
