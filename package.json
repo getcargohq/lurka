@@ -19,10 +19,11 @@
     "ci": "npm run lint && npm run type-check && npm test && npm run cargo:check && npm run build && npm run test:e2e",
     "test:e2e": "playwright test",
     "x-bot:auth": "node --import tsx scripts/x-bot-auth/cli.ts",
-    "cli:build": "node --import tsx scripts/cli-build/cli.ts"
+    "cli:build": "node --import tsx scripts/cli-build/cli.ts",
+    "store:migrate": "node --conditions=react-server --import tsx scripts/store-migration/cli.ts"
   },
   "dependencies": {
-    "@cargo-ai/api": "^1.0.147",
+    "@cargo-ai/api": "^1.0.148",
     "@cargo-ai/auth": "^1.0.4",
     "@cargo-ai/cdk": "1.0.150",
     "@cargo-ai/ui": "^1.0.2",

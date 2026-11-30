@@ -1,9 +1,9 @@
 # Storage
 
-Results, the public line, the caps and the counters live behind one interface, `ResultStore` (`src/server/store`), with two implementations. `getResultStore()` picks Redis when a URL and token pair is set, and files otherwise.
+Results, the public line, the caps and the counters live behind one interface, `ResultStore` (`src/server/store`), kept in the hosted workspace's Cargo meta (`/v1/workspaceManagement/meta`) on `CARGO_API_TOKEN`. Lurka needs no database of its own, in production or locally.
 
-- **Development** keeps each key as a JSON file under `.cache/` (or `LURKA_CACHE_DIR`), with a copy in memory.
-- **Production** needs Redis over the Upstash REST API. A production server without it fails every store call with an error naming the variables to set, rather than falling back to files: Vercel's filesystem is read-only and each instance has its own, so results would vanish and caps would count per instance. The end-to-end suite is the one exception: its production build runs on files with `LURKA_TEST_FIXTURES=true`.
+- **Without `CARGO_API_TOKEN`**, every store call fails with an error saying so, rather than falling back to files: Vercel's filesystem is read-only and each instance has its own, so results would vanish and caps would count per instance.
+- **The tests** keep each key as a JSON file under `.cache/` (or `LURKA_CACHE_DIR`): the unit tests, and the end-to-end suite with `LURKA_TEST_FIXTURES=true`, which never calls Cargo. See [Cargo meta](#cargo-meta) for how keys are kept.
 
 ## Keys
 
@@ -22,6 +22,16 @@ Results, the public line, the caps and the counters live behind one interface, `
 | `bot:*`, `claims:bot:*` | The reply bot's state and caps: see [reply-bot.md](reply-bot.md). | Small | Varies |
 | `autopost:*`, `claims:autopost:*` | Autopost's picked launches, the day's reads for the digest, its caps and its once-per-post markers: see [autopost.md](autopost.md). | Small | Claims 8 days; lists never |
 
+## Cargo meta
+
+Each store key is one meta key in the hosted workspace, its colons written as dots (`public:123` is `public.123`). A key with a dot or another character meta refuses, or longer than 128 characters, is refused rather than merged with another.
+
+- **Claims** are kept as the count and when the bucket goes, and the key expires then, so a later claim never extends a bucket.
+- **Values** are kept whole, up to 1 MB of JSON. A bigger one is refused with an error naming its size; `public-people` for 500 people is about 400 KB.
+- **Starting a read** writes three keys in an order that never starts a post twice and never keeps a slot: the running map first (winning that write is the start), then the day's budget (when it filled meanwhile, the post leaves the map again), then the line. An instance that dies between them leaves its post running until the stale line frees the slot.
+
+`npm run store:migrate` copies every key of the Upstash Redis Lurka used before into Cargo meta once, claims with the time they have left. It reads Upstash over its REST API with `KV_REST_API_URL` and `KV_REST_API_TOKEN`, only reads and counts unless given `--apply`, prints counts and never a value, and can run again safely.
+
 ## Signed-in data
 
 A signed-in read lives in the user's own workspace, as rows of the `lurka_engagers` model plus its entry in the app's posts list. Pages build every finished read, the post page and the People board alike, from those rows: the board asks for the latest read of every post in one query. The result store holds only what is described above.
@@ -37,8 +47,6 @@ Values an older version kept in `workspace:*` (a whole analysis) are ignored, an
 
 ## Guarantees
 
-`claim`, `prepend`, `enqueue`, `startNext` and `release` run as Lua scripts (`EVAL`), which Redis runs one at a time: two requests on different instances never both take the last slot of a cap or start the same post twice. Reading the landing's answers is one `MGET` per 50 keys, cached per instance until the index changes.
+Meta has no scripts, so `claim`, `prepend`, `enqueue`, `startNext` and `release` are loops: read the key with its version, compute the change, and write it only over that version. When another instance wrote first, it reads again, up to 8 times, then throws. Two requests on different instances never both take the last slot of a cap or start the same post twice. Reading the landing's answers is one bulk read per 100 keys, cached per instance until the index changes.
 
-A Redis call that fails or takes more than 4 seconds throws and is logged, rather than answering as if the key were empty: a page shows an error instead of a wrong answer, and an unreachable store never passes for a post nobody read.
-
-All of it was checked against a real Upstash database on 2026-11-28. Check the plan's request size limit against the largest signed-in read, and its command quota against traffic: each running check polls a few keys every 1.5 seconds while someone watches it.
+A meta call that fails throws and is logged, rather than answering as if the key were empty: a page shows an error instead of a wrong answer, and an unreachable store never passes for a post nobody read.

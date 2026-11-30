@@ -1,6 +1,7 @@
 /**
- * Where read results are kept between requests: Redis in production (`redisResultStore`), files
- * under `.cache/` in development (`fileResultStore`). `getResultStore` picks one.
+ * Where read results are kept between requests: the hosted workspace's Cargo meta
+ * (`cargoResultStore`), or files under `.cache/` for the tests (`fileResultStore`).
+ * `getResultStore` picks one.
  */
 export type ResultStore = {
   get: <Value>(key: string) => Promise<Value | null>;
@@ -48,17 +49,7 @@ export type QueueLimits = {
   now: number;
 };
 
-export type RedisConnection = {
-  url: string;
-  token: string;
-};
-
-export type RedisStoreOptions = RedisConnection & {
-  fetch?: typeof fetch;
-  timeoutMilliseconds?: number;
-};
-
 export type StoreChoice =
-  | { kind: 'redis'; connection: RedisConnection }
+  | { kind: 'cargo' }
   | { kind: 'file' }
   | { kind: 'refused'; message: string };

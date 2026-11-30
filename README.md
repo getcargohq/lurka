@@ -36,7 +36,7 @@ In `.env.local`, set at least:
 | `CARGO_API_TOKEN` | A Cargo API token. It reads posts for public answers. |
 | `LURKA_LOCAL_SIGN_IN` | `true`, to sign in locally as that token's workspace instead of through Cargo. |
 
-Locally, results are kept as files under `.cache/`; nothing else to set up. The workspace behind the token needs an X connector; TypeSafe and OpenAI run on Cargo's managed connectors.
+Results are kept in the token's workspace, in Cargo meta, locally as in production; nothing else to set up. The workspace behind the token needs an X connector; TypeSafe and OpenAI run on Cargo's managed connectors.
 
 ## Configuration
 
@@ -44,12 +44,11 @@ Locally, results are kept as files under `.cache/`; nothing else to set up. The 
 | --- | --- | --- |
 | `APP_BASE_URL` | Where the app is served. In production, public HTTPS: Cargo fetches `<APP_BASE_URL>/auth/client.json` to sign people in. | |
 | `AUTH_SESSION_SECRET` | Seals the session cookie. Changing it signs everyone out. | |
-| `CARGO_API_TOKEN` | The hosted workspace that reads posts for public answers, on its credits. Never used for anyone signed in. | |
+| `CARGO_API_TOKEN` | The hosted workspace that reads posts for public answers, on its credits, and keeps results in its Cargo meta. Never used for anyone signed in. | |
 | `CARGO_WORKSPACE_UUID` | The hosted workspace, when the token reaches more than one. | |
 | `PUBLIC_DAILY_READ_BUDGET` | New public checks started per UTC day. Past it, posts wait in line for the next day; nobody is refused. | 600 |
 | `PUBLIC_VISITOR_DAILY_CAP` | New public checks one visitor can start per UTC day. | 5 |
 | `PUBLIC_CONCURRENT_READS` | Public checks running at once. The rest wait in line and their page shows their place. | 6 |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Redis over the Upstash REST API. Required in production; Vercel sets them when an Upstash for Redis store is added. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too. | |
 | `LURKA_STATS_KEY` | Opens `/stats/<key>`, the daily share-loop counts (checks, shares, unlocks). At least 16 characters. | |
 | `LURKA_LOCAL_SIGN_IN` | Development only: sign in as the token's workspace. Ignored in production and on any host but this machine. | `false` |
 | `CARGO_API_URL`, `CARGO_AUTH_ISSUER` | Cargo's API and OAuth server. | `https://api.getcargo.io` |
@@ -101,9 +100,8 @@ It signs in with `CARGO_API_TOKEN` or the session of `npx cargo-ai login`. Every
 Lurka runs on Vercel.
 
 1. Import the repository as a Next.js project.
-2. Add an **Upstash for Redis** store from the project's Storage tab; it sets the `KV_` variables. A production server without Redis refuses every read and write rather than losing results (see [docs/storage.md](docs/storage.md)).
-3. Set the variables above for Production, with `APP_BASE_URL` on your domain.
-4. Point the domain at Vercel and keep deployment protection off it, since Cargo fetches `/auth/client.json`.
+2. Set the variables above for Production, with `APP_BASE_URL` on your domain.
+3. Point the domain at Vercel and keep deployment protection off it, since Cargo fetches `/auth/client.json`.
 
 Checks run after the response with `after()`; the routes that start them ask for Vercel's longest request, 800 seconds. Every push to `main` deploys.
 

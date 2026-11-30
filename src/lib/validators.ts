@@ -455,12 +455,6 @@ export const zodXPost = z.object({
 
 export const emptyXPost = zodXPost.parse({});
 
-/** One Upstash REST reply: a result, or an error message. */
-export const zodRedisReply = z.union([
-  z.object({ result: z.unknown() }),
-  z.object({ error: z.string() })
-]);
-
 /** The one line `cargo/deploy/deployFromApp.ts` writes last: what the deploy did, or why not. */
 export const zodDeployOutcome = z.discriminatedUnion('isDeployed', [
   z.object({
@@ -475,3 +469,6 @@ export const zodDeployOutcome = z.discriminatedUnion('isDeployed', [
 
 /** A JSON map the store keeps; anything else reads as empty. */
 export const zodStoredMap = z.record(z.string(), z.unknown()).catch({});
+
+/** A claim bucket kept in Cargo's meta: uses so far, and when the bucket goes (epoch ms). */
+export const zodMetaClaim = z.object({ used: z.number(), expiresAt: z.number() });
