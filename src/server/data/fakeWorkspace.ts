@@ -35,6 +35,8 @@ export function createFakeWorkspace(options: FakeWorkspaceOptions) {
   };
 
   const answer = (query: string): unknown[] => {
+    // The check that the workspace's system of record answers.
+    if (query === 'select 1') return [{ '?column?': 1 }];
     if (query.includes('GROUP BY') === true) return [];
     const parsed = query.match(/^SELECT (\*|id) FROM \S+ WHERE (.*) LIMIT \d+$/);
     if (parsed === null) throw new Error(`The fake cannot answer ${query}`);

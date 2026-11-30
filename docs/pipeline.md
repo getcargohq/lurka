@@ -30,7 +30,7 @@ Everything runs in the user's own workspace, on its credits.
 
 ## Sign in with Cargo
 
-Sign in works as in Olna, with `@cargo-ai/auth`: no OAuth client to register and no Cargo secret. The app serves its own client metadata at `<APP_BASE_URL>/auth/client.json`, Cargo fetches it, and the user signs in with PKCE; tokens live in an encrypted cookie. `src/proxy.ts` mounts `/auth/login`, `/auth/callback` and `/auth/logout`. Cargo vouches for lurka.ai, so workspaces on the default app policy list it without an admin step. After sign-in the user picks a workspace once (`/app/onboarding`), and the app deploys its one model there.
+Sign in works as in Olna, with `@cargo-ai/auth`: no OAuth client to register and no Cargo secret. The app serves its own client metadata at `<APP_BASE_URL>/auth/client.json`, Cargo fetches it, and the user signs in with PKCE; tokens live in an encrypted cookie. `src/proxy.ts` mounts `/auth/login`, `/auth/callback` and `/auth/logout`. Cargo vouches for lurka.ai, so workspaces on the default app policy list it without an admin step. After sign-in the user picks a workspace once (`/app/onboarding`), and the app deploys its one model there. A new Cargo workspace answers queries about a minute after it is created, once its system of record is set up: the app waits for that, for up to 150 seconds, before it deploys the model or writes a read's rows, since rows written before then are lost.
 
 For development, `LURKA_LOCAL_SIGN_IN=true` signs in as the workspace of `CARGO_API_TOKEN` instead, since Cargo cannot fetch metadata from localhost. It is ignored in production builds and on any host but this machine.
 

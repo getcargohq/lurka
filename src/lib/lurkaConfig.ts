@@ -138,7 +138,14 @@ export const workspaceConfig = {
    * queries see them in seconds. The merge usually takes 2 to 11 s (56 s at p90); past this the
    * app goes on, and the rows still show a little later.
    */
-  modelRefreshMilliseconds: 60_000
+  modelRefreshMilliseconds: 60_000,
+  /**
+   * A new Cargo workspace answers queries about a minute after it is created, once its
+   * system of record is set up (measured at 70 to 85 s). Until then the app checks again this often...
+   */
+  systemOfRecordWaitStepMilliseconds: 3_000,
+  /** ...for at most this long, then asks the person to try again in a minute. */
+  systemOfRecordWaitMilliseconds: 150_000
 } as const;
 
 export const warmthConfig = {
