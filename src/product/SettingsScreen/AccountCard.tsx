@@ -2,6 +2,7 @@ import { Button } from '@cargo-ai/ui/primitives/button';
 import { LogOutIcon } from 'lucide-react';
 import { chooseSignOutPath } from '@/lib/routes';
 import { PersonAvatar } from '@/product/PersonAvatar';
+import { Window } from '@/product/Window';
 
 /** The Cargo account the user signed in with, which their name and email come from. */
 export const AccountCard = ({
@@ -13,7 +14,7 @@ export const AccountCard = ({
   email: string;
   isFixtures: boolean;
 }) => (
-  <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
+  <Window label="cargo account" bodyClassName="flex flex-col gap-4 p-5 font-sans text-base">
     <div className="flex flex-col gap-1">
       <h2 className="font-medium">Cargo account</h2>
       <p className="text-sm text-muted-foreground">
@@ -35,5 +36,5 @@ export const AccountCard = ({
         </a>
       </Button>
     </div>
-  </section>
+  </Window>
 );

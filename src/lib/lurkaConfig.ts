@@ -179,12 +179,10 @@ export const publicConfig = {
   chainWithinMilliseconds: 2 * 60 * 1000,
   /** New posts one visitor can start per UTC day, unless PUBLIC_VISITOR_DAILY_CAP says. */
   visitorDailyCap: 5,
-  /** Buyer rows a public answer shows, blurred. */
+  /** Buyer paraphrases a public answer shows, never with a name. */
   previewCount: 6,
   /** Paraphrases written for a public answer. */
   paraphraseCount: 20,
-  /** Dots in the crowd, whatever the number of people. */
-  crowdSize: 120,
   /** A read that said nothing for this long died with its instance and can start again. */
   staleRunMilliseconds: 15 * 60 * 1000,
   /** How many times a read that died is started again before it is answered as failed. */
@@ -196,7 +194,7 @@ export const publicConfig = {
    * week's leaderboard come from it.
    */
   indexCap: 400,
-  /** Answers the landing shows under the paste box, the featured one included. */
+  /** Recent answers the landing reads: the featured one, and the newest for the line under the board. */
   recentCount: 7,
   /** Rows the leaderboard shows. */
   leaderboardSize: 25,

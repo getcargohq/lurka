@@ -12,7 +12,6 @@
   --color-buyer: var(--buyer);
   --color-buyer-text: var(--buyer-text);
   --color-buyer-subtle: var(--buyer-subtle);
-  --color-buyer-border: var(--buyer-border);
   --color-buyer-track: var(--buyer-track);
   --color-avatar-1: var(--avatar-1);
   --color-avatar-2: var(--avatar-2);
@@ -22,7 +21,17 @@
   --color-avatar-6: var(--avatar-6);
   --color-avatar-7: var(--avatar-7);
   --color-avatar-8: var(--avatar-8);
-  --shadow-buyer-glow: 0 0 10px var(--buyer-glow);
+  /* The window look's chrome: ink in light, quiet neutrals in dark, never inverted to white. */
+  --color-window-bar: var(--window-bar);
+  --color-window-bar-text: var(--window-bar-text);
+  --color-window-edge: var(--window-edge);
+  --color-window-surface: var(--window-surface);
+  --color-window-on-buyer: var(--window-on-buyer);
+  /* Hard window shadows: ink by size; the paste box shadow turns brand pink while focused. */
+  --shadow-window: 3px 3px 0 var(--window-shadow);
+  --shadow-window-md: 4px 4px 0 var(--window-shadow);
+  --shadow-window-lg: 7px 7px 0 var(--window-shadow);
+  --shadow-window-focus: 4px 4px 0 var(--buyer);
 }
 
 @layer base {
@@ -33,9 +42,7 @@
     --buyer: #ff5ca8;
     --buyer-text: #db2777;
     --buyer-subtle: #fdf2f8;
-    --buyer-border: #f9d0e3;
     --buyer-track: #efe9ec;
-    --buyer-glow: #ff5ca880;
     /* White initials stay above 4.5:1 on every one of these. */
     --avatar-1: #be185d;
     --avatar-2: #3f3f46;
@@ -45,18 +52,29 @@
     --avatar-6: #71717a;
     --avatar-7: #831843;
     --avatar-8: #27272a;
+    --window-bar: #111113;
+    --window-bar-text: #fafafa;
+    --window-edge: #111113;
+    --window-shadow: #111113;
+    --window-surface: #ecebe6;
+    --window-on-buyer: #111113;
   }
   .dark {
     --brand: #fafafa;
     --brand-foreground: #111113;
     --brand-text: #fafafa;
-    /* Pink stays the buyer colour; the tints sink into the dark card instead of glowing on it. */
+    /* Pink stays the buyer color; the tints sink into the dark card instead of glowing on it. */
     --buyer-text: #f472b6;
     --buyer-subtle: #2a1520;
-    --buyer-border: #5c2340;
     --buyer-track: #2a2428;
     /* The two darkest greys lift off the card; white initials stay above 9:1. */
     --avatar-2: #46464e;
     --avatar-8: #3f3f46;
+    /* One step above the page, a subtle edge, a near-black shadow; bar text stays above 6:1. */
+    --window-bar: #232327;
+    --window-bar-text: #a1a1aa;
+    --window-edge: #3a3a40;
+    --window-shadow: #000000;
+    --window-surface: #141416;
   }
 }

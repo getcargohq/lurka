@@ -1,6 +1,7 @@
 import { Button } from '@cargo-ai/ui/primitives/button';
 import { ExternalLinkIcon } from 'lucide-react';
 import { formatCredits, formatDay } from '@/lib/format';
+import { Window } from '@/product/Window';
 import type { Credits } from '@/types';
 
 const cargoAppURL = 'https://app.getcargo.io';
@@ -10,7 +11,7 @@ const cargoAppURL = 'https://app.getcargo.io';
  * another workspace, and to Cargo, where plans and everything else are managed.
  */
 export const WorkspaceCard = ({ name, credits }: { name: string; credits: Credits | null }) => (
-  <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
+  <Window label="workspace" bodyClassName="flex flex-col gap-4 p-5 font-sans text-base">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="font-medium">{name}</h2>
@@ -45,7 +46,7 @@ export const WorkspaceCard = ({ name, credits }: { name: string; credits: Credit
         ) : null}
       </div>
     </div>
-  </section>
+  </Window>
 );
 
 /** What the workspace has left to spend, and how much of the plan is used, as in Olna. */

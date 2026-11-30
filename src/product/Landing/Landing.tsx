@@ -1,73 +1,81 @@
-import { ArrowRightIcon } from 'lucide-react';
-import Link from 'next/link';
-import { buildResultPath } from '@/lib/routes';
-import { SortedByTypeSafe } from '@/product/Brand';
-import { TiltCard } from '@/product/TiltCard';
+import { getNewestSummary } from '@/lib/board';
+import { exampleSummary } from '@/lib/explainer';
+import { pageColumn } from '@/lib/styles';
+import { SortedByJev } from '@/product/Brand';
+import { PasteBox } from '@/product/PasteBox';
+import { PixelSky } from '@/product/PixelSky';
 import type { Leaderboard, PostSummary } from '@/types';
 import { AgentSection } from './AgentSection';
-import { BoardTeaser } from './BoardTeaser';
-import { FirstAnswerCard } from './FirstAnswerCard';
-import { HeroProof } from './HeroProof';
-import { HowItWorks } from './HowItWorks';
-import { PasteBox } from './PasteBox';
-import { PrivacyPanel } from './PrivacyPanel';
-import { ProofCard } from './ProofCard';
+import { ExplainerMachine } from './ExplainerMachine';
 import { Questions } from './Questions';
-import { RecentReads } from './RecentReads';
-import { ShareCardSection } from './ShareCardSection';
+import { TopPosts } from './TopPosts';
 
 type LandingProps = {
   /** The latest public read with the most people who could buy, or null before the first. */
   featured: PostSummary | null;
   /** Other recent public reads with buyers, newest first. */
   others: PostSummary[];
-  /** Posts checked publicly in the last seven days. */
-  /** This week's board: its top three show on the page. */
+  /** This week's board. */
   board: Leaderboard;
+  now: number;
 };
 
-/** The public home page: the paste box, a real answer as proof, recent answers, and the FAQ. */
-export const Landing = ({ featured, others, board }: LandingProps) => (
-  <>
-    <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-4 pb-14 md:grid-cols-2 md:gap-14 md:px-8 md:pt-12 md:pb-20">
-      <div className="flex min-w-0 flex-col gap-5 md:gap-6">
-        <h1 className="text-4xl leading-tight font-semibold tracking-tighter text-balance md:text-5xl">
-          Find <span className="text-buyer-text">buyers</span> engaged with your X posts.
+/**
+ * The public home page: the headline and the paste box, a real answer replayed as the
+ * explainer, this week's top posts, the agent line, the FAQ, and the paste box again.
+ */
+export const Landing = ({ featured, others, board, now }: LandingProps) => {
+  const recent = featured !== null ? [featured, ...others] : others;
+  const latest = getNewestSummary(recent);
+  return (
+    <>
+      <section className={`${pageColumn} flex flex-col items-center pt-8 text-center md:pt-12`}>
+        <h1 className="max-w-3xl text-5xl leading-none font-semibold tracking-tighter text-balance md:text-7xl">
+          Find buyers engaged with your X posts
         </h1>
-        <p className="max-w-md text-base leading-relaxed text-pretty text-secondary-foreground md:text-lg">
-          Paste a post. See how many of the people who engaged could buy. Free, no sign-up.
+        <p className="mt-4 mb-7 max-w-2xl text-lg leading-relaxed text-pretty text-secondary-foreground md:text-xl">
+          Paste a post on X. Lurka reads everyone who replied, reposted or quoted it and tells you
+          how many could buy from you. About a minute, free, no sign-up.
         </p>
-        <PasteBox />
-        {featured !== null ? (
-          <Link
-            href={buildResultPath(featured.post.postID)}
-            className="inline-flex w-fit items-center gap-1.5 rounded-sm text-sm font-medium underline-offset-4 hover:underline"
-          >
-            See a real answer
-            <ArrowRightIcon className="size-3.5" aria-hidden="true" />
-          </Link>
-        ) : null}
-        <HeroProof board={board} />
-        <div className="text-xs text-muted-foreground">
-          <SortedByTypeSafe />
+        <PasteBox placeholder="Paste a link to your post" isFramed className="text-left" />
+        <SortedByJev className="mt-4 text-sm" />
+      </section>
+      <section id="how" aria-label="How it works" className={`${pageColumn} mt-12 scroll-mt-20`}>
+        <p
+          className={
+            featured !== null ? 'sr-only' : 'mb-3 text-center text-sm text-muted-foreground'
+          }
+        >
+          {featured !== null
+            ? 'Lurka reads everyone who replied to, reposted or quoted a post, and Jev sorts out who could buy.'
+            : 'An example, until the first post is checked here.'}
+        </p>
+        <ExplainerMachine summary={featured !== null ? featured : exampleSummary} />
+      </section>
+      <TopPosts board={board} latest={latest} now={now} />
+      <AgentSection />
+      <Questions />
+      <section className={`${pageColumn} mt-28`}>
+        <div className="relative isolate flex flex-col items-center gap-7 overflow-hidden border-2 border-window-edge bg-secondary px-4.5 py-20 text-center shadow-window-lg md:py-24">
+          <PixelSky
+            seed={23}
+            isFlipped
+            fadeFrom={0.12}
+            fadeTo={0.74}
+            edgeClouds={1}
+            className="-z-10"
+          />
+          <h2 className="max-w-2xl text-4xl leading-tight font-semibold tracking-tighter text-balance md:text-5xl">
+            Who could buy from your last post?
+          </h2>
+          <PasteBox
+            placeholder="Paste a link to your post"
+            fieldLabel="A link to your last post on X"
+            isFramed
+            className="text-left"
+          />
         </div>
-      </div>
-      {featured !== null ? (
-        <TiltCard className="min-w-0">
-          <ProofCard summary={featured} />
-        </TiltCard>
-      ) : (
-        <TiltCard className="min-w-0">
-          <FirstAnswerCard />
-        </TiltCard>
-      )}
-    </section>
-    {others.length > 0 ? <RecentReads summaries={others} /> : null}
-    <HowItWorks />
-    {featured !== null ? <ShareCardSection summary={featured} /> : null}
-    <BoardTeaser board={board} />
-    <AgentSection />
-    <PrivacyPanel />
-    <Questions />
-  </>
-);
+      </section>
+    </>
+  );
+};

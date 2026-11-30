@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { buildCrowd } from './crowd';
 import { buildPeopleCSV } from './csv';
 import {
   buildPreviews,
@@ -113,23 +112,6 @@ describe('describeSampleBrief', () => {
   it('says nothing when everyone was sorted', () => {
     const counts = { reposts: 0, replies: 0, quotes: 0, engaged: 121, people: 121 };
     expect(describeSampleBrief(counts)).toBeNull();
-  });
-});
-
-describe('the crowd', () => {
-  const breakdown = { couldBuy: 20, creators: 43, engineers: 19, botsAndPromoters: 21, others: 18 };
-
-  it('draws a fixed number of dots with buyers in proportion and spread out', () => {
-    const dots = buildCrowd(breakdown);
-    expect(dots).toHaveLength(120);
-    expect(dots.filter((dot) => dot === 'buyer')).toHaveLength(20);
-    expect(dots.filter((dot) => dot === 'setAside')).toHaveLength(21);
-    expect(dots.slice(0, 12).includes('buyer')).toBe(true);
-  });
-
-  it('leaves the unread part as outlines while a post is read', () => {
-    expect(buildCrowd(breakdown, 0.5).filter((dot) => dot === 'unread')).toHaveLength(60);
-    expect(buildCrowd({ ...breakdown, couldBuy: 1, creators: 5000 }).includes('buyer')).toBe(true);
   });
 });
 

@@ -7,19 +7,20 @@ import { useState } from 'react';
 import { checkHasSaidSomething } from '@/lib/board';
 import { formatCount } from '@/lib/format';
 import { appPostsPath } from '@/lib/routes';
+import { AnswerColumns } from '@/product/AnswerFrame';
+import { AnswerStage } from '@/product/AnswerStage';
 import { PageFrame } from '@/product/PageFrame';
 import { PeopleTable } from '@/product/PeopleTable';
 import { PersonPanel } from '@/product/PersonPanel';
-import type { BoardPerson, Breakdown, PostCard, PostFilter, PostOrder } from '@/types';
-import { PostHeaderCard } from './PostHeaderCard';
+import { PostStatement } from '@/product/PostStatement';
+import type { BoardPerson, PostFilter, PostOrder, PostSummary } from '@/types';
+import { PostActions } from './PostActions';
+import { SortNote } from './SortNote';
 
 type PostScreenProps = {
-  post: PostCard;
-  breakdown: Breakdown;
-  peopleCount: number;
-  engagedCount: number;
+  /** The read, as the public answer shows it: the post, its numbers and the buyers' paraphrases. */
+  summary: PostSummary;
   people: BoardPerson[];
-  judgedAt: string;
   now: number;
 };
 
@@ -27,18 +28,12 @@ type PostScreenProps = {
 const firstRows = 8;
 
 /**
- * The first screen after sign-in: the post, then everyone on it who could buy, with what they
- * said, warmth, and how to reach them. Emails fill in as they are found.
+ * The first screen after sign-in: the post and its answer in the public page's two columns, then
+ * everyone on it who could buy, with what they said, warmth, and how to reach them. Emails fill in
+ * as they are found.
  */
-export const PostScreen = ({
-  post,
-  breakdown,
-  peopleCount,
-  engagedCount,
-  people,
-  judgedAt,
-  now
-}: PostScreenProps) => {
+export const PostScreen = ({ summary, people, now }: PostScreenProps) => {
+  const { post, breakdown, counts, judgedAt } = summary;
   const [filter, setFilter] = useState<PostFilter>('all');
   const [order, setOrder] = useState<PostOrder>('warmest');
   const [isExpanded, setIsExpanded] = useState(false);
@@ -60,16 +55,37 @@ export const PostScreen = ({
   const selected = people.find((person) => person.handle === handle);
 
   return (
-    <PageFrame section="Post" back={{ href: appPostsPath, label: 'Posts' }}>
-      <PostHeaderCard
-        post={post}
-        breakdown={breakdown}
-        peopleCount={peopleCount}
-        engagedCount={engagedCount}
-        judgedAt={judgedAt}
-        now={now}
+    <PageFrame
+      section="Post"
+      back={{ href: appPostsPath, label: 'Posts' }}
+      actions={<PostActions postID={post.postID} judgedAt={judgedAt} now={now} />}
+    >
+      <AnswerColumns
+        isInApp
+        left={
+          <PostStatement
+            post={post}
+            number={formatCount(breakdown.couldBuy)}
+            layout="inline"
+            sentence={
+              <>
+                could buy,
+                <br />
+                <span className="text-muted-foreground">
+                  of <span className="tabular-nums">{formatCount(counts.people)}</span> sorted.
+                </span>
+              </>
+            }
+          >
+            <SortNote summary={summary} />
+          </PostStatement>
+        }
+        right={<AnswerStage summary={summary} />}
       />
-      <div className="flex flex-wrap items-center gap-3">
+      <div
+        id="people"
+        className="sticky top-14 z-30 flex min-h-12 scroll-mt-14 flex-nowrap items-center gap-3 overflow-x-auto bg-background"
+      >
         <Tabs
           value={filter}
           onValueChange={(next) => setFilter(next === 'said' || next === 'email' ? next : 'all')}
@@ -108,6 +124,7 @@ export const PostScreen = ({
         </div>
       </div>
       <PeopleTable
+        pinnedUnder="barAndToolbar"
         people={shown}
         postID={post.postID}
         selectedHandle={handle}

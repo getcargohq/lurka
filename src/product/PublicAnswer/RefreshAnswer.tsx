@@ -4,8 +4,8 @@ import { Button } from '@cargo-ai/ui/primitives/button';
 import { Spinner } from '@cargo-ai/ui/primitives/spinner';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { describeReadAge } from '@/lib/format';
 import { checkIsRefreshable } from '@/lib/reading';
+import { CheckedAge } from '@/product/CheckedAge';
 import { refreshPublicPost } from '@/server/actions/posts';
 
 /**
@@ -37,13 +37,13 @@ export const RefreshAnswer = ({
   return (
     <span className="flex flex-col gap-1 text-sm text-muted-foreground">
       <span className="flex flex-wrap items-center gap-1.5">
-        <span>{describeReadAge(judgedAt, now)}</span>
+        <CheckedAge judgedAt={judgedAt} now={now} />
         <span aria-hidden="true">·</span>
         <Button
           variant="link"
           onClick={refresh}
           disabled={isPending === true}
-          className="h-auto gap-1.5 px-0 font-normal text-muted-foreground hover:text-foreground"
+          className="h-auto justify-start gap-1.5 px-0 font-normal text-muted-foreground hover:text-foreground"
         >
           {isPending === true ? (
             <span className="flex" aria-hidden="true">

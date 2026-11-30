@@ -14,7 +14,7 @@ import { getPublicRole } from './paraphrase';
 import { withEngagedCount } from './summary';
 
 /** The feed keeps this many lines. */
-export const feedLength = 4;
+const feedLength = 4;
 
 /** One line of the live feed: what Jev made of someone, in words that never identify them. */
 export function describeFeedItem(person: JudgedPerson): FeedItem {
@@ -81,12 +81,6 @@ export function getReadingSteps(progress: ReadProgress | null): ReadingStep[] {
     },
     { label: 'Your answer', state: getStepState(3), note: '' }
   ];
-}
-
-/** How much of the crowd is read, from 0 to 1. */
-export function getReadShare(progress: ReadProgress | null): number {
-  if (progress === null || progress.peopleCount === 0) return 0;
-  return progress.sortedCount / progress.peopleCount;
 }
 
 /** What to do with a request to read a post, given what is stored for it. */

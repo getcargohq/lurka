@@ -109,7 +109,7 @@ const NewWorkspace = ({ isFirst, onCreated }: NewWorkspaceProps) => {
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-xl border bg-card p-4"
+      className="flex flex-col gap-3 border border-window-edge bg-window-surface p-4 shadow-window"
       onSubmit={(event) => void create(event)}
     >
       <div>

@@ -158,7 +158,7 @@ describe('stylesheets', () => {
     ]);
   });
 
-  it('allows recolouring the brand with a hex value, as Olna does', () => {
+  it('allows recoloring the brand with a hex value, as Olna does', () => {
     const stylesheetText = [
       '@layer base {',
       '  :root {',
@@ -180,7 +180,6 @@ describe('stylesheets', () => {
       '@theme inline {',
       '  --color-buyer: var(--buyer);',
       '  --color-avatar-1: var(--avatar-1);',
-      '  --shadow-buyer-glow: 0 0 10px var(--buyer-glow);',
       '  --color-surface: var(--surface);',
       '}',
       '@layer base {',
@@ -194,7 +193,36 @@ describe('stylesheets', () => {
     ].join('\n');
 
     expect(checkStylesheet('src/app/globals.css', stylesheetText).map(({ line }) => line)).toEqual([
-      5, 12
+      4, 11
+    ]);
+  });
+
+  it('allows hard window shadows in the window shadow color or buyer pink, and no blurred or other-colored one', () => {
+    const stylesheetText = [
+      '@theme inline {',
+      '  --shadow-window: 3px 3px 0 var(--window-shadow);',
+      '  --shadow-window-buyer: 4px 4px 0 var(--buyer);',
+      '  --shadow-window-focus: 4px 4px 0 var(--buyer-text);',
+      '  --shadow-window-soft: 3px 3px 8px var(--foreground);',
+      '  --shadow-window-blue: 3px 3px 0 var(--chart-1);',
+      '}'
+    ].join('\n');
+
+    expect(checkStylesheet('src/app/globals.css', stylesheetText).map(({ line }) => line)).toEqual([
+      5, 6
+    ]);
+  });
+
+  it('allows the window chrome tokens and nothing named otherwise', () => {
+    const stylesheetText = [
+      ':root {',
+      '  --window-edge: #111113;',
+      '  --color-window-edge: var(--window-edge);',
+      '  --frame-edge: #111113;',
+      '}'
+    ].join('\n');
+    expect(checkStylesheet('src/app/globals.css', stylesheetText).map(({ line }) => line)).toEqual([
+      4
     ]);
   });
 

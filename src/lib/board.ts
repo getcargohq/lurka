@@ -7,6 +7,7 @@ import type {
   EmailStatus,
   PhoneStatus,
   PostAnalysis,
+  PostSummary,
   PostsStats,
   ReadPost
 } from '../types';
@@ -231,4 +232,15 @@ function describeOneEngagement(engagement: BoardEngagement | undefined): string 
   if (engagement === undefined) return '';
   if (engagement.kind === 'repost') return 'Reposted your post';
   return engagement.kind === 'quote' ? 'Quoted your post' : 'Replied to your post';
+}
+
+/** The most recently read of these answers, for the "just checked" line, or null for none. */
+export function getNewestSummary(summaries: PostSummary[]): PostSummary | null {
+  return summaries.reduce<PostSummary | null>(
+    (newest, summary) =>
+      newest === null || Date.parse(summary.judgedAt) > Date.parse(newest.judgedAt)
+        ? summary
+        : newest,
+    null
+  );
 }

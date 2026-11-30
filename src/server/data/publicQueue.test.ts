@@ -179,8 +179,7 @@ describe('the public read queue', () => {
 
   it('refreshes a day-old answer once, as a new check, and keeps the old answer when it fails', async () => {
     vi.stubEnv('PUBLIC_VISITOR_DAILY_CAP', '1');
-    const { refreshPublicRead, startPublicRead, getPublicResult, getRecentPublicReads } =
-      await load();
+    const { refreshPublicRead, startPublicRead, getPublicResult, getPublicOverview } = await load();
     const { getResultStore } = await import('../store/resultStore');
     const { getFixtureAnalysis, getFixtureReadPosts } = await import('./fixtures');
     const { toSummary } = await import('../../lib/summary');
@@ -207,7 +206,7 @@ describe('the public read queue', () => {
     expect((await startPublicRead(posts[1])).outcome).toBe('refused');
 
     expect((await getPublicResult(postID)).outcome).toBe('running');
-    const during = await getRecentPublicReads();
+    const during = await getPublicOverview(Date.now());
     const shown = [during.featured, ...during.others].map((summary) =>
       summary !== null ? summary.post.postID : ''
     );

@@ -74,7 +74,7 @@ const rawElementNames = new Set([
 export function readKitColorNames(kitStylesheet: string, appStylesheet = ''): Set<string> {
   const names = [kitStylesheet, appStylesheet].flatMap((stylesheet) => {
     const themeBlock = stylesheet.match(/@theme inline \{([\s\S]*?)\n\}/)?.[1] ?? '';
-    // A shadow the app declares, such as buyer-glow, is a token like a colour.
+    // A shadow the app declares, such as the window's, is a token like a color.
     return [...themeBlock.matchAll(/--(?:color|shadow)-([a-z0-9-]+):/g)].map(
       (match) => match[1] ?? ''
     );
@@ -203,13 +203,17 @@ const allowedStylesheetLinePatterns = [
   /^@layer base \{$/,
   /^(:root|\.light|\.dark)(,| \{)$/,
   /^--(sidebar-)?primary(-foreground)?: var\(--brand(-foreground)?\);$/,
-  // An app may recolour the kit's brand, as Olna turns it black and white.
+  // An app may recolor the kit's brand, as Olna turns it black and white.
   /^--brand(-foreground|-text)?: #[0-9a-f]{6};$/,
   // Product tokens with one meaning each: pink is buyers, avatars carry white initials.
   /^@theme inline \{$/,
   /^--(buyer|avatar)[a-z0-9-]*: #([0-9a-f]{6}|[0-9a-f]{8});$/,
   /^--color-(buyer|avatar)[a-z0-9-]*: var\(--(buyer|avatar)[a-z0-9-]*\);$/,
-  /^--shadow-buyer-glow: 0 0 \d+px var\(--buyer-glow\);$/,
+  // The window look (TypeSafe's): a hard offset shadow in the window's shadow color or buyer
+  // pink, never a blur, and its chrome colors, which dark mode sets apart from the ink.
+  /^--shadow-window(-[a-z]+)?: \d+px \d+px 0 var\(--(window-shadow|buyer|buyer-text)\);$/,
+  /^--window-[a-z-]+: #[0-9a-f]{6};$/,
+  /^--color-window-[a-z-]+: var\(--window-[a-z-]+\);$/,
   /^\/\*.*\*\/$/,
   /^\}$/
 ];

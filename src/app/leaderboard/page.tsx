@@ -2,10 +2,11 @@
 export const maxDuration = 800;
 
 import type { Metadata } from 'next';
+import { getNewestSummary } from '@/lib/board';
 import { leaderboardPath } from '@/lib/routes';
-import { LeaderboardTable } from '@/product/LeaderboardTable';
+import { LeaderboardScreen } from '@/product/LeaderboardScreen';
 import { PublicFrame } from '@/product/PublicFrame';
-import { getWeeklyLeaderboard } from '@/server/data/publicResults';
+import { getPublicOverview } from '@/server/data/publicResults';
 import { getFrameAccount } from '@/server/frameAccount';
 
 export const metadata: Metadata = {
@@ -14,13 +15,16 @@ export const metadata: Metadata = {
 };
 
 export default async function LeaderboardRoute() {
-  const [account, board] = await Promise.all([
+  const now = Date.now();
+  const [account, overview] = await Promise.all([
     getFrameAccount(leaderboardPath),
-    getWeeklyLeaderboard(Date.now())
+    getPublicOverview(now)
   ]);
+  const reads =
+    overview.featured !== null ? [overview.featured, ...overview.others] : overview.others;
   return (
-    <PublicFrame account={account}>
-      <LeaderboardTable board={board} />
+    <PublicFrame account={account} footer="checkAgain">
+      <LeaderboardScreen board={overview.board} latest={getNewestSummary(reads)} now={now} />
     </PublicFrame>
   );
 }

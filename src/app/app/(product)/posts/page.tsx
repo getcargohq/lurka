@@ -3,7 +3,7 @@ import { getPostsStats } from '@/lib/board';
 import { formatCompact, formatCount, formatPercent, formatShortDate } from '@/lib/format';
 import { PageFrame } from '@/product/PageFrame';
 import { PostComposer, PostsTable } from '@/product/PostsScreen';
-import { StatsCard } from '@/product/StatsCard';
+import { StatWindows } from '@/product/StatWindows';
 import { getNow, getReadPosts } from '@/server/data/workspaceData';
 import { requireReadyViewer } from '@/server/guard';
 
@@ -23,7 +23,7 @@ export default async function PostsRoute() {
       description="Every post you checked, by how many people who could buy it reached."
     >
       <PostComposer />
-      <StatsCard
+      <StatWindows
         stats={[
           { label: 'Posts checked', value: formatCount(stats.postsChecked) },
           {

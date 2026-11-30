@@ -26,7 +26,14 @@ type PeopleTableProps = {
   now: number;
   emptyMessage: string;
   footer?: ReactNode;
+  /**
+   * The column headings stay pinned while the rows scroll: under the toolbar alone (People), or
+   * under the post page's top bar and its toolbar.
+   */
+  pinnedUnder?: 'toolbar' | 'barAndToolbar';
 };
+
+const pinnedTops = { toolbar: 'sticky top-12 z-20', barAndToolbar: 'sticky top-26 z-20' };
 
 /**
  * People who could buy, one row each with aligned columns: who they are and what they said,
@@ -39,12 +46,16 @@ export const PeopleTable = ({
   onOpen,
   now,
   emptyMessage,
-  footer
+  footer,
+  pinnedUnder
 }: PeopleTableProps) => (
-  <section className="overflow-hidden rounded-2xl border bg-card" aria-label="People who could buy">
+  <section className="overflow-clip rounded-2xl border bg-card" aria-label="People who could buy">
     <div
       aria-hidden="true"
-      className="hidden h-9.5 items-center gap-5 border-b px-5 text-xs font-medium text-muted-foreground lg:grid"
+      className={cn(
+        'hidden h-9.5 items-center gap-5 border-b bg-card px-5 text-xs font-medium text-muted-foreground lg:grid',
+        pinnedUnder !== undefined ? pinnedTops[pinnedUnder] : null
+      )}
       style={{ gridTemplateColumns: columns }}
     >
       <span>Person</span>

@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useId, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { sellsToConfig } from '@/lib/lurkaConfig';
+import { Window } from '@/product/Window';
 import { saveSellsTo } from '@/server/actions/settings';
 
 /**
@@ -30,7 +31,7 @@ export const SellsToCard = ({ sellsTo, isFixtures }: { sellsTo: string; isFixtur
       router.refresh();
     });
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
+    <Window label="what you sell" bodyClassName="flex flex-col gap-4 p-5 font-sans text-base">
       <div className="flex flex-col gap-1">
         <h2 className="font-medium">What you sell, and to whom</h2>
         <p className="text-sm text-muted-foreground">
@@ -67,6 +68,6 @@ export const SellsToCard = ({ sellsTo, isFixtures }: { sellsTo: string; isFixtur
           </Button>
         </div>
       </form>
-    </section>
+    </Window>
   );
 };

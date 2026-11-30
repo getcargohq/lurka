@@ -11,7 +11,7 @@
 
 ## What it does
 
-- **A free public answer.** Lurka reads everyone who replied to, reposted or quoted a post (likes are private on X), sorts each person with Jev, TypeSafe's model, sets aside creators, bots and paid promoters, and answers with two numbers: how many engaged, and how many could buy. It shows the crowd and blurred rows with a paraphrase of what each buyer said. It never names anyone, and needs no sign-up.
+- **A free public answer.** Lurka reads everyone who replied to, reposted or quoted a post (likes are private on X), sorts each person with Jev, TypeSafe's model, sets aside creators, bots and paid promoters, and answers with two numbers: how many engaged, and how many could buy. It shows the buyers as made-up faces, everyone else by group, and a paraphrase of what each buyer said. It never names anyone, and needs no sign-up.
 - **Sign in with Cargo to see who they are.** Every post you check becomes a small board in your own Cargo workspace: people warmest first, the companies they name, and how to reach them (a reply or DM on X, a work email or phone number when one is found).
 - **A share card made for X**, and a weekly leaderboard of the posts that reached the most buyers.
 - **A reply bot.** Reply `@lurka_ai who could buy?` under any post and the answer comes back in the thread.

@@ -3,19 +3,23 @@ export const maxDuration = 800;
 
 import { Landing } from '@/product/Landing';
 import { PublicFrame } from '@/product/PublicFrame';
-import { getRecentPublicReads, getWeeklyLeaderboard } from '@/server/data/publicResults';
+import { getPublicOverview } from '@/server/data/publicResults';
 import { getFrameAccount } from '@/server/frameAccount';
 
 export default async function HomeRoute() {
   const now = Date.now();
-  const [account, recent, board] = await Promise.all([
+  const [account, overview] = await Promise.all([
     getFrameAccount('/app/posts'),
-    getRecentPublicReads(),
-    getWeeklyLeaderboard(now)
+    getPublicOverview(now)
   ]);
   return (
     <PublicFrame account={account}>
-      <Landing featured={recent.featured} others={recent.others} board={board} />
+      <Landing
+        featured={overview.featured}
+        others={overview.others}
+        board={overview.board}
+        now={now}
+      />
     </PublicFrame>
   );
 }

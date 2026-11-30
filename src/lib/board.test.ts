@@ -4,6 +4,7 @@ import {
   buildBoard,
   checkMatchesSearch,
   describeCompanySource,
+  getNewestSummary,
   getPostPeople,
   getPostsStats
 } from './board';
@@ -129,5 +130,15 @@ describe('the board', () => {
       averageShare: 0.3,
       views: 2000
     });
+  });
+});
+
+describe('getNewestSummary', () => {
+  it('picks the most recently read answer, or none', () => {
+    const older = buildAnalysis('1', '2026-11-25T12:00:00.000Z', []);
+    const newer = buildAnalysis('2', '2026-11-27T09:00:00.000Z', []);
+    expect(getNewestSummary([older, newer])).toBe(newer);
+    expect(getNewestSummary([newer, older])).toBe(newer);
+    expect(getNewestSummary([])).toBeNull();
   });
 });

@@ -4,8 +4,8 @@ import {
   AccordionItem,
   AccordionTrigger
 } from '@cargo-ai/ui/primitives/accordion';
-import { CircleHelpIcon } from 'lucide-react';
-import { SectionTag } from './SectionTag';
+import Link from 'next/link';
+import { pageColumn } from '@/lib/styles';
 
 const questions = [
   {
@@ -35,28 +35,46 @@ const questions = [
 ];
 
 /**
- * The FAQ as Olna draws it, in this page's own column: a pill and the title on the left, the
- * questions on the right, all closed.
+ * The FAQ: the title on the left, pinned below the header while the questions on the right scroll
+ * past, and the questions closed.
  */
 export const Questions = () => (
   <section
     id="faq"
     aria-labelledby="faq-heading"
-    className="mx-auto grid max-w-6xl scroll-mt-6 items-start gap-8 px-4 pt-8 pb-20 md:grid-cols-5 md:gap-12 md:px-8"
+    className={`${pageColumn} grid scroll-mt-20 items-start gap-6 pt-24 md:grid-cols-12 md:gap-14`}
   >
-    <div className="flex flex-col gap-4 md:sticky md:top-24 md:col-span-2">
-      <SectionTag icon={CircleHelpIcon}>FAQ</SectionTag>
+    <div className="flex flex-col gap-3 md:sticky md:top-24 md:col-span-5">
       <h2
         id="faq-heading"
         className="text-3xl font-semibold tracking-tight text-balance md:text-4xl"
       >
         What people ask first
       </h2>
+      <p className="max-w-sm text-base text-pretty text-secondary-foreground">
+        Short answers. For anything else, reply to{' '}
+        <a
+          href="https://x.com/lurka_ai"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
+        >
+          @lurka_ai
+        </a>{' '}
+        or read{' '}
+        <Link
+          href="/#how"
+          className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
+        >
+          how it works
+        </Link>
+        .
+      </p>
     </div>
-    <Accordion type="single" collapsible className="w-full md:col-span-3">
+    <Accordion type="single" collapsible className="w-full border-t md:col-span-7">
       {questions.map((entry) => (
         <AccordionItem key={entry.question} value={entry.question}>
-          <AccordionTrigger className="py-5 text-base font-semibold">
+          <AccordionTrigger className="-mx-3 px-3 py-5 text-base font-semibold">
             {entry.question}
           </AccordionTrigger>
           <AccordionContent className="text-base leading-relaxed text-pretty text-muted-foreground">

@@ -1,13 +1,15 @@
+import { cn } from '@cargo-ai/ui/lib/utils';
 import { formatCount } from '@/lib/format';
 import { buildShareText } from '@/lib/share';
-import { BlurredBuyerRow } from '@/product/BlurredBuyerRow';
-import { Crowd } from '@/product/Crowd';
+import { AnswerColumns } from '@/product/AnswerFrame';
+import { AnswerStage } from '@/product/AnswerStage';
+import { saidFooter } from '@/product/SaidList';
 import { ShareActions } from '@/product/ShareActions';
-import { TiltCard } from '@/product/TiltCard';
 import type { PostSummary } from '@/types';
 import { AnswerSummary } from './AnswerSummary';
 import { SignInNote } from './SignInNote';
 import { UnlockButton } from './UnlockButton';
+import { UnlockLink } from './UnlockLink';
 
 type PublicAnswerProps = {
   summary: PostSummary;
@@ -20,9 +22,10 @@ type PublicAnswerProps = {
 };
 
 /**
- * The public answer: how many engaged and how many could buy, the crowd, and the buyers as
- * blurred rows with a paraphrase of what they said. Signing in to see who they are is the main
- * action, beside the number on a computer and pinned to the bottom on a phone.
+ * The public answer: the post and how many could buy on the left, and on the right Jev's sort
+ * as windows (the buyers as made-up faces, everyone else by group, what the buyers said). Signing
+ * in to see who they are is the main action, under the number on a computer and pinned to the
+ * bottom on a phone.
  */
 export const PublicAnswer = ({
   summary,
@@ -31,104 +34,45 @@ export const PublicAnswer = ({
   sortHref,
   now
 }: PublicAnswerProps) => {
-  const { breakdown } = summary;
   const shareText = buildShareText(summary);
-  const hidden = Math.max(0, breakdown.couldBuy - summary.previews.length);
   return (
     <>
-      <section className="mx-auto grid max-w-6xl items-start gap-6 px-4.5 pt-1 pb-32 md:grid-cols-2 md:gap-10 md:px-8 md:pt-6 md:pb-12">
-        <AnswerSummary
-          summary={summary}
-          shareURL={shareURL}
-          shareText={shareText}
-          unlockHref={unlockHref}
-          sortHref={sortHref}
-          now={now}
-        />
-        <div className="flex min-w-0 flex-col gap-4">
-          <TiltCard className="min-w-0">
-            <div className="dark flex flex-col gap-3.5 rounded-3xl bg-background dark:bg-card dark:ring-1 dark:ring-edge p-3.5 md:p-5">
-              <Crowd breakdown={breakdown} columns={20} />
-              <dl className="grid grid-cols-3 gap-2 md:grid-cols-4">
-                <Figure value={breakdown.couldBuy} label="could buy" isBuyer />
-                <Figure value={breakdown.creators} label="creators" />
-                <span className="hidden md:block">
-                  <Figure value={breakdown.engineers} label="engineers" />
-                </span>
-                <span className="hidden md:block">
-                  <Figure
-                    value={breakdown.others + breakdown.botsAndPromoters}
-                    label="others, bots, promoters"
-                  />
-                </span>
-                <span className="md:hidden">
-                  <Figure
-                    value={breakdown.engineers + breakdown.others + breakdown.botsAndPromoters}
-                    label="others"
-                  />
-                </span>
-              </dl>
-            </div>
-          </TiltCard>
-          <section
-            aria-labelledby="buyers-heading"
-            className="flex flex-col overflow-hidden rounded-2xl border bg-card"
-          >
-            <div className="flex h-12 items-center justify-between border-b px-4">
-              <h2 id="buyers-heading" className="text-sm font-semibold">
-                The {formatCount(breakdown.couldBuy)} who could buy
-              </h2>
-              <span className="text-xs text-muted-foreground">Most engaged first</span>
-            </div>
-            <ul>
-              {summary.previews.map((preview, index) => (
-                <BlurredBuyerRow
-                  key={`${preview.role}-${preview.said}`}
-                  preview={preview}
-                  index={index}
-                />
-              ))}
-            </ul>
-            <div className="flex flex-col items-center gap-2.5 bg-background px-4 pt-4.5 pb-5 text-center">
-              {hidden > 0 ? (
-                <span className="text-sm text-secondary-foreground">
-                  + {formatCount(hidden)} more, with who they are and how to reach them
-                </span>
-              ) : null}
-              <span className="md:hidden">
-                <SignInNote />
-              </span>
-            </div>
-          </section>
-        </div>
-      </section>
-      <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col gap-2 border-t bg-background px-4.5 pt-3 pb-6 md:hidden">
-        <UnlockButton href={unlockHref} couldBuy={breakdown.couldBuy} />
-        <ShareActions shareURL={shareURL} shareText={shareText} hasCopy={false} isFullWidth />
+      <AnswerColumns
+        status={`${formatCount(summary.breakdown.couldBuy)} could buy, of ${formatCount(summary.counts.engaged)} who engaged.`}
+        left={
+          <AnswerSummary
+            summary={summary}
+            shareURL={shareURL}
+            shareText={shareText}
+            unlockHref={unlockHref}
+            sortHref={sortHref}
+            now={now}
+          />
+        }
+        right={
+          <AnswerStage
+            summary={summary}
+            saidFooter={(hidden) =>
+              hidden > 0 ? (
+                <UnlockLink
+                  href={unlockHref}
+                  className={cn(saidFooter, 'transition-colors hover:bg-buyer-subtle')}
+                >
+                  <span className="tabular-nums">{formatCount(hidden)}</span> more, with names and
+                  how to reach them
+                </UnlockLink>
+              ) : null
+            }
+          />
+        }
+      />
+      <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col border-t-2 border-window-edge bg-background px-4.5 pt-3 pb-5 md:hidden">
+        <span className="mb-2 text-center">
+          <SignInNote isShort />
+        </span>
+        <UnlockButton href={unlockHref} />
+        <ShareActions shareURL={shareURL} shareText={shareText} className="mt-2 justify-center" />
       </div>
     </>
   );
 };
-
-const Figure = ({
-  value,
-  label,
-  isBuyer = false
-}: {
-  value: number;
-  label: string;
-  isBuyer?: boolean;
-}) => (
-  <div className="flex flex-col gap-0.5">
-    <dt className="order-2 text-xs text-muted-foreground">{label}</dt>
-    <dd
-      className={
-        isBuyer === true
-          ? 'text-xl font-semibold text-buyer tabular-nums'
-          : 'text-xl font-semibold tabular-nums'
-      }
-    >
-      {formatCount(value)}
-    </dd>
-  </div>
-);

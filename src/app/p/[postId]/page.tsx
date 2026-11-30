@@ -2,9 +2,15 @@ import type { Metadata } from 'next';
 import { formatCount } from '@/lib/format';
 import { buildAppPostPath, buildResultPath, chooseSignInPath } from '@/lib/routes';
 import { AutoRefresh } from '@/product/AutoRefresh';
-import { PostReading, StartRead } from '@/product/PostReading';
-import { NoBuyersState, NotReadState, PublicAnswer, QueuedState } from '@/product/PublicAnswer';
+import {
+  NoBuyersState,
+  NotReadState,
+  PublicAnswer,
+  QueuedState,
+  StartRead
+} from '@/product/PublicAnswer';
 import { PublicFrame } from '@/product/PublicFrame';
+import { ReadingView } from '@/product/ReadingView';
 import { getPublicResult, pollPublicResult } from '@/server/data/publicResults';
 import { getViewer } from '@/server/data/viewer';
 import { isTestFixtures } from '@/server/fixturesMode';
@@ -47,7 +53,11 @@ export default async function ResultRoute({ params }: ResultRouteProps) {
 
   if (result.outcome === 'done') {
     return (
-      <PublicFrame account={account} footer="note">
+      <PublicFrame
+        account={account}
+        footer="checkAgain"
+        hasPhoneBar={result.summary.breakdown.couldBuy > 0}
+      >
         {result.summary.breakdown.couldBuy > 0 ? (
           <PublicAnswer
             summary={result.summary}
@@ -64,16 +74,17 @@ export default async function ResultRoute({ params }: ResultRouteProps) {
   }
   if (result.outcome === 'failed') {
     return (
-      <PublicFrame account={account} footer="note">
+      <PublicFrame account={account} footer="checkAgain">
         <NotReadState postID={postId} message={result.message} />
       </PublicFrame>
     );
   }
   if (result.outcome === 'queued') {
     return (
-      <PublicFrame account={account} footer="note">
+      <PublicFrame account={account} footer="checkAgain">
         <AutoRefresh everyMilliseconds={1500} />
         <QueuedState
+          postID={postId}
           place={result.place}
           isBudgetSpent={result.isBudgetSpent}
           unlockHref={unlockHref}
@@ -82,13 +93,13 @@ export default async function ResultRoute({ params }: ResultRouteProps) {
     );
   }
   return (
-    <PublicFrame account={account} footer="note">
+    <PublicFrame account={account} footer="checkAgain">
       {result.outcome === 'notRead' ? <StartRead postID={postId} /> : null}
       <AutoRefresh everyMilliseconds={1500} />
-      <PostReading
+      <ReadingView
+        postID={postId}
         post={result.outcome === 'running' ? result.post : null}
         progress={result.outcome === 'running' ? result.progress : null}
-        now={now}
       />
     </PublicFrame>
   );

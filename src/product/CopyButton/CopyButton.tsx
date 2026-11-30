@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@cargo-ai/ui/primitives/button';
-import { CheckIcon } from 'lucide-react';
+import { CheckIcon, CopyIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { normalizeError } from '@/lib/errors';
@@ -9,12 +9,14 @@ import { copyFeedbackDuration } from '@/lib/timing';
 
 type CopyButtonProps = {
   text: string;
+  /** The visible word, short. */
   label: string;
-  /** The main action of its card, drawn solid. */
-  isPrimary?: boolean;
+  /** What a screen reader hears: what is copied. */
+  accessibleLabel: string;
 };
 
-export const CopyButton = ({ text, label, isPrimary }: CopyButtonProps) => {
+/** A small quiet copy control with an icon, tucked into what it copies. */
+export const CopyButton = ({ text, label, accessibleLabel }: CopyButtonProps) => {
   const [hasCopied, setHasCopied] = useState(false);
 
   const copyText = async () => {
@@ -29,12 +31,18 @@ export const CopyButton = ({ text, label, isPrimary }: CopyButtonProps) => {
 
   return (
     <Button
-      size="sm"
-      variant={isPrimary === true ? 'default' : 'outline'}
+      size="xs"
+      variant="ghost"
       onClick={copyText}
       aria-live="polite"
+      aria-label={hasCopied === true ? undefined : accessibleLabel}
+      className="text-muted-foreground hover:text-foreground"
     >
-      {hasCopied === true ? <CheckIcon className="animate-in fade-in" /> : null}
+      {hasCopied === true ? (
+        <CheckIcon className="animate-in fade-in" />
+      ) : (
+        <CopyIcon aria-hidden="true" />
+      )}
       {hasCopied === true ? 'Copied' : label}
     </Button>
   );

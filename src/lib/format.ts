@@ -97,11 +97,19 @@ export function describeAge(date: string, now: number): string {
   return /^\d+[mhd]$/.test(age) === true ? `${age} ago` : age;
 }
 
-/** "Read 3d ago", "Read just now", or "Read on Oct 2" past a month. */
-export function describeReadAge(judgedAt: string, now: number): string {
-  const age = describeAge(judgedAt, now);
-  if (age === 'Just now') return 'Read just now';
-  return age.endsWith(' ago') === true ? `Read ${age}` : `Read on ${age}`;
+/** "Checked just now", "Checked 5 min ago", "Checked 2 h ago", "Checked 3 days ago", then the date. */
+export function describeCheckedAge(judgedAt: string, now: number): string {
+  const time = new Date(judgedAt).getTime();
+  if (Number.isNaN(time) === true) return '';
+  const elapsed = Math.max(0, now - time);
+  if (elapsed < minute) return 'Checked just now';
+  if (elapsed < hour) return `Checked ${Math.floor(elapsed / minute)} min ago`;
+  if (elapsed < day) return `Checked ${Math.floor(elapsed / hour)} h ago`;
+  if (elapsed < 30 * day) {
+    const days = Math.floor(elapsed / day);
+    return `Checked ${days} ${days === 1 ? 'day' : 'days'} ago`;
+  }
+  return `Checked ${formatShortDate(judgedAt, now)}`;
 }
 
 /** The first line of a post, short enough for a list row. */
@@ -110,7 +118,7 @@ export function summarizePostText(text: string, limit = 90): string {
   return oneLine.length > limit ? `${oneLine.slice(0, limit - 1)}…` : oneLine;
 }
 
-/** A stable index into a palette for a name, so someone keeps their colour everywhere. */
+/** A stable index into a palette for a name, so someone keeps their color everywhere. */
 export function getToneIndex(seed: string, toneCount: number): number {
   const sum = [...seed].reduce((total, character) => total + character.charCodeAt(0), 0);
   return sum % toneCount;

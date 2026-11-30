@@ -9,11 +9,13 @@ async function signIn(page: Page, returnTo: string) {
 test.describe('signed in on test fixtures', () => {
   test('The unlock button signs in and opens the post', async ({ page }) => {
     await page.goto(`/p/${launchID}`);
-    await page
-      .getByRole('link', { name: /See (all [0-9,]+ buyers|who they are)/ })
-      .first()
-      .click();
+    await page.getByRole('link', { name: /See (all [0-9,]+ buyers|who they are)/ }).click();
     await expect(page).toHaveURL(`/app/posts/${launchID}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      /^20\s*could buy,\s*of 121 sorted\.$/
+    );
+    await expect(page.getByText(/^Checked /)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'What they said' })).toHaveCount(0);
     await expect(page.getByRole('tab', { name: /All 20/ })).toBeVisible();
     await expect(page.getByText('maya@northfold.io')).toBeVisible();
     await page.getByRole('tab', { name: /Said something/ }).click();
@@ -77,7 +79,7 @@ test.describe('signed in on test fixtures', () => {
       .fill(`https://x.com/aureeaubert/status/${launchID}`);
     await page.getByRole('button', { name: 'Check', exact: true }).click();
     await expect(page).toHaveURL(`/app/posts/${launchID}`);
-    await page.getByRole('link', { name: 'Posts' }).first().click();
+    await page.getByRole('link', { name: 'Posts', exact: true }).click();
     await page.getByRole('link', { name: /Hot take/ }).click();
     await expect(
       page.getByText('Hot take: most GTM stacks are five tools pretending to be one.')
