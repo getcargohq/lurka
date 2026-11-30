@@ -3,15 +3,16 @@ import { OutcomeWindow } from '@/product/OutcomeWindow';
 import type { NotBuyerGroup } from '@/types';
 
 type NotBuyersBreakdownProps = {
+  className?: string;
   total: number;
   groups: NotBuyerGroup[];
 };
 
 /** Everyone who could not buy, by group, each with a bar against the largest. */
-export const NotBuyersBreakdown = ({ total, groups }: NotBuyersBreakdownProps) => {
+export const NotBuyersBreakdown = ({ className, total, groups }: NotBuyersBreakdownProps) => {
   const largest = Math.max(1, ...groups.map((group) => (group.count === null ? 0 : group.count)));
   return (
-    <OutcomeWindow tone="muted" count={total}>
+    <OutcomeWindow tone="muted" count={total} className={className}>
       <dl className="mt-3 flex flex-col gap-1.5">
         {groups.map((group) => (
           <div key={group.label} className="flex items-center gap-2">

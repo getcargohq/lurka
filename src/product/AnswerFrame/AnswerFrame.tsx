@@ -18,8 +18,3 @@ export const AnswerFrame = ({ postID, children }: AnswerFrameProps) => (
     {children}
   </div>
 );
-
-/** How the answer and reading pages split the column: the statement left, the frame right. */
-export const answerGrid =
-  'grid items-start gap-8 pt-2 pb-40 md:grid-cols-12 md:gap-10 md:pt-8 md:pb-16 lg:gap-12';
-export const answerRight = 'min-w-0 md:col-span-6';

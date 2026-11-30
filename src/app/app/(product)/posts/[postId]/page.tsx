@@ -35,12 +35,15 @@ export default async function PostRoute({ params, searchParams }: PostRouteProps
         ) : null}
         {isFindingEmails === true ? <AutoRefresh everyMilliseconds={5000} /> : null}
         <PostScreen
-          post={result.analysis.post}
-          breakdown={result.analysis.breakdown}
-          peopleCount={result.analysis.counts.people}
-          engagedCount={result.analysis.counts.engaged}
+          summary={{
+            post: result.analysis.post,
+            counts: result.analysis.counts,
+            breakdown: result.analysis.breakdown,
+            previews: result.analysis.previews,
+            sellsTo: result.analysis.sellsTo,
+            judgedAt: result.analysis.judgedAt
+          }}
           people={people}
-          judgedAt={result.analysis.judgedAt}
           now={now}
         />
       </>
@@ -51,10 +54,10 @@ export default async function PostRoute({ params, searchParams }: PostRouteProps
       {result.outcome === 'notRead' ? <UnlockPost postID={postId} sellsTo={wanted} /> : null}
       {result.outcome !== 'failed' ? <AutoRefresh everyMilliseconds={2000} /> : null}
       <PostPending
+        postID={postId}
         post={result.outcome === 'running' ? result.post : null}
         progress={result.outcome === 'running' ? result.progress : null}
         failure={result.outcome === 'failed' ? result.message : null}
-        now={now}
       />
     </>
   );

@@ -1,4 +1,5 @@
 import { cn } from '@cargo-ai/ui/lib/utils';
+import { Skeleton } from '@cargo-ai/ui/primitives/skeleton';
 import { ExternalLinkIcon, EyeIcon, MessageCircleIcon, QuoteIcon, Repeat2Icon } from 'lucide-react';
 import { formatCompact, formatCount } from '@/lib/format';
 import { buildPostURL } from '@/lib/postURL';
@@ -51,7 +52,7 @@ export const PostWindow = ({
       aria-label="Open the post on X"
       tabIndex={isFocusable === true ? undefined : -1}
       className={cn(
-        'group/post block outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+        'group/post flex flex-col outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
         className
       )}
     >
@@ -98,3 +99,17 @@ export const PostWindow = ({
     </a>
   );
 };
+
+/** The post window before the post is known: its frame, with grey bars for the words. */
+export const PostWindowSkeleton = ({ className }: { className?: string }) => (
+  <Window
+    label="x.com/…"
+    icon={<XLogo className="size-2.5" />}
+    className={className}
+    bodyClassName="flex flex-col gap-2.5"
+  >
+    <Skeleton className="h-8 w-40 rounded-none" />
+    <Skeleton className="h-4 w-full rounded-none" />
+    <Skeleton className="h-4 w-3/4 rounded-none" />
+  </Window>
+);

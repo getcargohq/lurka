@@ -7,6 +7,7 @@ export * from './board';
 export * from './bot';
 export * from './cli';
 export * from './concurrency';
+export * from './cover';
 export * from './explainer';
 export * from './leaderboard';
 export * from './pixelArt';

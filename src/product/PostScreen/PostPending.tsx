@@ -1,26 +1,40 @@
+import { getPendingGroups } from '@/lib/notBuyers';
 import { appPostsPath } from '@/lib/routes';
 import { PageFrame } from '@/product/PageFrame';
-import { PostReading } from '@/product/PostReading';
+import { ReadingView } from '@/product/ReadingView';
+import { StateView } from '@/product/StateView';
 import type { PostCard, ReadProgress } from '@/types';
 
 type PostPendingProps = {
+  postID: string;
   post: PostCard | null;
   progress: ReadProgress | null;
   /** Set when the read stopped: what went wrong, in plain words. */
   failure: string | null;
-  now: number;
 };
 
 /** A post the workspace is still reading, live as on the public page, or could not read. */
-export const PostPending = ({ post, progress, failure, now }: PostPendingProps) => (
+export const PostPending = ({ postID, post, progress, failure }: PostPendingProps) => (
   <PageFrame section="Post" back={{ href: appPostsPath, label: 'Posts' }}>
     {failure !== null ? (
-      <section className="flex flex-col gap-3 rounded-2xl border bg-card p-6" aria-live="polite">
-        <h1 className="text-lg font-semibold">This post could not be read</h1>
-        <p className="text-sm text-muted-foreground">{failure}</p>
-      </section>
+      <StateView
+        postID={postID}
+        post={post}
+        title={
+          <>
+            This post
+            <br />
+            <span className="text-muted-foreground">could not be read.</span>
+          </>
+        }
+        text={failure}
+        jevLine="Could not read this post"
+        groups={getPendingGroups(null, null)}
+        saidNote="Nothing was read, and nothing was used"
+        isInApp
+      />
     ) : (
-      <PostReading post={post} progress={progress} now={now} isInApp />
+      <ReadingView postID={postID} post={post} progress={progress} isInApp />
     )}
   </PageFrame>
 );

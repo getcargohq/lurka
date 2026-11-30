@@ -6,11 +6,11 @@ import {
   NoBuyersState,
   NotReadState,
   PublicAnswer,
-  PublicReading,
   QueuedState,
   StartRead
 } from '@/product/PublicAnswer';
 import { PublicFrame } from '@/product/PublicFrame';
+import { ReadingView } from '@/product/ReadingView';
 import { getPublicResult, pollPublicResult } from '@/server/data/publicResults';
 import { getViewer } from '@/server/data/viewer';
 import { isTestFixtures } from '@/server/fixturesMode';
@@ -80,6 +80,7 @@ export default async function ResultRoute({ params }: ResultRouteProps) {
       <PublicFrame account={account} footer="checkAgain">
         <AutoRefresh everyMilliseconds={1500} />
         <QueuedState
+          postID={postId}
           place={result.place}
           isBudgetSpent={result.isBudgetSpent}
           unlockHref={unlockHref}
@@ -91,7 +92,7 @@ export default async function ResultRoute({ params }: ResultRouteProps) {
     <PublicFrame account={account} footer="checkAgain">
       {result.outcome === 'notRead' ? <StartRead postID={postId} /> : null}
       <AutoRefresh everyMilliseconds={1500} />
-      <PublicReading
+      <ReadingView
         postID={postId}
         post={result.outcome === 'running' ? result.post : null}
         progress={result.outcome === 'running' ? result.progress : null}

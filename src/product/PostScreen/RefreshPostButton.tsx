@@ -27,10 +27,11 @@ export const RefreshPostButton = ({ postID }: { postID: string }) => {
       size="sm"
       onClick={refresh}
       disabled={isPending === true}
+      aria-label="Read again"
       className="text-muted-foreground"
     >
       {isPending === true ? <Spinner /> : <RefreshCwIcon aria-hidden="true" />}
-      Read again
+      <span className="hidden sm:inline">Read again</span>
     </Button>
   );
 };

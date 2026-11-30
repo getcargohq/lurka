@@ -1,12 +1,13 @@
+import { formatCount } from '@/lib/format';
 import { buildShareText } from '@/lib/share';
-import { answerGrid, answerRight } from '@/product/AnswerFrame';
-import { pageColumn } from '@/product/PageColumn';
+import { AnswerColumns } from '@/product/AnswerFrame';
+import { AnswerStage } from '@/product/AnswerStage';
+import { saidFooter } from '@/product/SaidList';
 import { ShareActions } from '@/product/ShareActions';
-import { StickyColumn } from '@/product/StickyColumn';
 import type { PostSummary } from '@/types';
-import { AnswerStage } from './AnswerStage';
 import { AnswerSummary } from './AnswerSummary';
 import { UnlockButton } from './UnlockButton';
+import { UnlockLink } from './UnlockLink';
 
 type PublicAnswerProps = {
   summary: PostSummary;
@@ -34,8 +35,8 @@ export const PublicAnswer = ({
   const shareText = buildShareText(summary);
   return (
     <>
-      <section className={`${pageColumn} ${answerGrid}`}>
-        <StickyColumn>
+      <AnswerColumns
+        left={
           <AnswerSummary
             summary={summary}
             shareURL={shareURL}
@@ -44,11 +45,24 @@ export const PublicAnswer = ({
             sortHref={sortHref}
             now={now}
           />
-        </StickyColumn>
-        <div className={answerRight}>
-          <AnswerStage summary={summary} unlockHref={unlockHref} />
-        </div>
-      </section>
+        }
+        right={
+          <AnswerStage
+            summary={summary}
+            saidFooter={(hidden) =>
+              hidden > 0 ? (
+                <UnlockLink
+                  href={unlockHref}
+                  className={`${saidFooter} transition-colors hover:bg-buyer-subtle`}
+                >
+                  <span className="tabular-nums">{formatCount(hidden)}</span> more, with names and
+                  how to reach them
+                </UnlockLink>
+              ) : null
+            }
+          />
+        }
+      />
       <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col border-t-2 border-window-edge bg-background px-4.5 pt-3 pb-5 md:hidden">
         <UnlockButton href={unlockHref} />
         <ShareActions

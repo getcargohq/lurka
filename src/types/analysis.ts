@@ -233,8 +233,6 @@ export type ReadingStep = {
   note: string;
 };
 
-export type CrowdDot = 'buyer' | 'person' | 'setAside' | 'unread';
-
 export type RoleDefinition = {
   role: Role;
   /** The option Jev picks, exactly as asked. */

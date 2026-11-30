@@ -9,13 +9,10 @@ export const colors = {
   stage: '#f6f5f1',
   ink: '#111113',
   secondary: '#52525b',
-  dark: '#0b0b0c',
-  darkMuted: '#a1a1aa',
   buyer: '#ff5ca8',
   buyerText: '#db2777',
-  person: '#4b4b52',
-  setAside: '#26262a',
-  light: '#fafafa'
+  light: '#fafafa',
+  windowSurface: '#ecebe6'
 };
 
 export const Mark = ({ size }: { size: number }) => (
@@ -54,18 +51,4 @@ export const TypeSafe = ({ color }: { color: string }) => (
     </svg>
     TypeSafe
   </span>
-);
-
-export const Footer = () => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-    <Mark size={46} />
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
-      <span style={{ color: colors.ink, fontWeight: 600, fontSize: 26, lineHeight: 1.1 }}>
-        Lurka
-      </span>
-      <span style={{ color: colors.secondary, fontSize: 19 }}>
-        Find buyers engaged with your X posts.
-      </span>
-    </div>
-  </div>
 );

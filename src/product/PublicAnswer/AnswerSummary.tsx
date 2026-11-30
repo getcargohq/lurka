@@ -1,7 +1,7 @@
 import { formatCount } from '@/lib/format';
 import { describeSampleBrief } from '@/lib/summary';
 import { SortedByJev } from '@/product/Brand';
-import { PostWindow } from '@/product/PostWindow';
+import { PostStatement } from '@/product/PostStatement';
 import { ShareActions } from '@/product/ShareActions';
 import type { PostSummary } from '@/types';
 import { RefreshAnswer } from './RefreshAnswer';
@@ -33,36 +33,31 @@ export const AnswerSummary = ({
   const { breakdown, counts, post } = summary;
   const sample = describeSampleBrief(counts);
   return (
-    <div className="flex min-w-0 flex-col gap-6 md:gap-7">
-      <PostWindow post={post} hasViews className="w-full max-w-md" />
-      <div className="flex flex-col gap-4">
-        <h1 className="flex flex-col">
-          <span className="text-8xl leading-none font-semibold tracking-tighter text-buyer-text tabular-nums lg:text-9xl">
-            {formatCount(breakdown.couldBuy)}
-          </span>{' '}
-          <span className="mt-1 text-2xl leading-tight font-semibold tracking-tight text-balance lg:text-3xl">
-            could buy,{' '}
-            <span className="text-muted-foreground">
-              of <span className="tabular-nums">{formatCount(counts.engaged)}</span> who engaged.
-            </span>
+    <PostStatement
+      post={post}
+      number={formatCount(breakdown.couldBuy)}
+      sentence={
+        <>
+          could buy,{' '}
+          <span className="text-muted-foreground">
+            of <span className="tabular-nums">{formatCount(counts.engaged)}</span> who engaged.
           </span>
-        </h1>
-        <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
-          <SellsToChange sellsTo={summary.sellsTo} action={sortHref} isInline />
-          <SortedByJev />
-          {sample !== null ? <p>From {sample}</p> : null}
-          <RefreshAnswer postID={post.postID} judgedAt={summary.judgedAt} now={now} />
-        </div>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
+        <SellsToChange sellsTo={summary.sellsTo} action={sortHref} isInline />
+        <SortedByJev />
+        {sample !== null ? <p>From {sample}</p> : null}
+        <RefreshAnswer postID={post.postID} judgedAt={summary.judgedAt} now={now} />
       </div>
-      <div className="hidden md:flex">
-        <div className="flex max-w-md flex-col">
-          <UnlockButton href={unlockHref} />
-          <span className="mt-2">
-            <SignInNote />
-          </span>
-          <ShareActions shareURL={shareURL} shareText={shareText} isQuiet className="mt-6" />
-        </div>
+      <div className="hidden max-w-md flex-col md:flex">
+        <UnlockButton href={unlockHref} />
+        <span className="mt-2">
+          <SignInNote />
+        </span>
+        <ShareActions shareURL={shareURL} shareText={shareText} isQuiet className="mt-6" />
       </div>
-    </div>
+    </PostStatement>
   );
 };

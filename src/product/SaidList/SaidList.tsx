@@ -22,7 +22,7 @@ export const SaidList = ({ children, footer, isFaded = false }: SaidListProps) =
 
 /** The footer line's look, for a link or for plain words. */
 export const saidFooter =
-  'flex items-center justify-center gap-2 border-t border-window-edge bg-card px-3 py-3 font-sans text-sm font-medium';
+  'flex items-center justify-center gap-2 border-t border-window-edge bg-window-surface px-3 py-3 font-sans text-sm font-medium';
 
 const row = 'flex items-start gap-3 border-b border-foreground/15 px-3 py-3 last:border-b-0';
 const kindLabels = { reply: 'replied', quote: 'quoted', repost: 'reposted' } as const;
@@ -45,7 +45,7 @@ export const SaidRow = ({ preview, seed }: { preview: BuyerPreview; seed: number
 );
 
 /** A row waiting for its paraphrase while the post is read, as tall as a read one. */
-export const SaidPlaceholder = () => (
+const SaidPlaceholder = () => (
   <li className={row} aria-hidden="true">
     <span className="mt-0.5 size-8 shrink-0 rounded-full border border-dashed border-foreground/40" />
     <span className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
@@ -53,4 +53,13 @@ export const SaidPlaceholder = () => (
       <Skeleton className="h-4 w-full rounded-none" />
     </span>
   </li>
+);
+
+/** Three rows waiting, for a read that is running, waiting or stopped. */
+export const SaidPlaceholders = () => (
+  <>
+    <SaidPlaceholder />
+    <SaidPlaceholder />
+    <SaidPlaceholder />
+  </>
 );

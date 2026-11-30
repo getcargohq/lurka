@@ -112,7 +112,7 @@ test.describe('public pages', () => {
       '41 engaged.None could buy, yet.',
       answerTimeout
     );
-    await expect(page.getByText('Bots and paid promoters')).toBeVisible();
+    await expect(page.getByText('Bots, promoters')).toBeVisible();
     await page.getByRole('button', { name: 'Change who you sell to' }).click();
     await expect(page.getByLabel('Who do you sell to?')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -124,14 +124,22 @@ test.describe('public pages', () => {
     await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Check another post' })).toBeVisible();
     await page.goto('/leaderboard');
-    await expect(page.getByRole('row').filter({ hasText: 'cold emails' })).toHaveCount(0);
+    await expect(page.locator('main ol > li').filter({ hasText: 'cold emails' })).toHaveCount(0);
   });
 
   test('the share cards', async ({ request }) => {
-    for (const path of [`${launchPath}/opengraph-image`, '/opengraph-image']) {
+    for (const path of [
+      `${launchPath}/opengraph-image`,
+      `${launchPath}/twitter-image`,
+      `${zeroPath}/opengraph-image`,
+      '/p/1234567890123/opengraph-image',
+      '/opengraph-image'
+    ]) {
       const image = await request.get(path);
       expect(image.status(), path).toBe(200);
       expect(image.headers()['content-type']).toContain('image/png');
+      // X refuses covers over 5MB; the painted sky must stay well under.
+      expect((await image.body()).length, path).toBeLessThan(1_000_000);
     }
   });
 
