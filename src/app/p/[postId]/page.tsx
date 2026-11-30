@@ -57,7 +57,7 @@ export default async function ResultRoute({ params }: ResultRouteProps) {
             now={now}
           />
         ) : (
-          <NoBuyersState summary={result.summary} sortHref={sortHref} />
+          <NoBuyersState summary={result.summary} sortHref={sortHref} now={now} />
         )}
       </PublicFrame>
     );

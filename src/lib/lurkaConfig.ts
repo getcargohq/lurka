@@ -182,6 +182,8 @@ export const publicConfig = {
   staleRunMilliseconds: 15 * 60 * 1000,
   /** How many times a read that died is started again before it is answered as failed. */
   staleRetries: 1,
+  /** An answer older than this offers a refresh: the post is read again, as a new check. */
+  refreshAfterHours: 24,
   /**
    * Finished public reads the index keeps, newest first: the landing's recent answers and the
    * week's leaderboard come from it.

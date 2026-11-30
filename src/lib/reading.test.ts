@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { describeFeedItem, getReadingSteps, planPublicRead, planRead } from './reading';
+import {
+  checkIsRefreshable,
+  describeFeedItem,
+  getReadingSteps,
+  planPublicRead,
+  planRead
+} from './reading';
 import { buildPerson } from './testFixtures';
 
 describe('a read in progress', () => {
@@ -59,5 +65,15 @@ describe('a read in progress', () => {
     );
     expect(promoter.verdict).toBe('setAside');
     expect(JSON.stringify([buyer, promoter])).not.toMatch(/ada|ed Sample/i);
+  });
+});
+
+describe('refreshing a public answer', () => {
+  it('is offered once the answer is more than a day old', () => {
+    const now = Date.parse('2026-12-03T12:00:00.000Z');
+    expect(checkIsRefreshable('2026-12-03T00:00:00.000Z', now)).toBe(false);
+    expect(checkIsRefreshable('2026-12-02T12:00:00.000Z', now)).toBe(false);
+    expect(checkIsRefreshable('2026-12-02T11:59:00.000Z', now)).toBe(true);
+    expect(checkIsRefreshable('not a date', now)).toBe(false);
   });
 });

@@ -5,7 +5,7 @@ import { appPostsPath, buildAppPostPath, buildResultPath } from '../../lib/route
 import { zodPostURLInput, zodSellsToInput } from '../../lib/validators';
 import type { ServerActionResult } from '../../types';
 import { getFixtureAnalysis } from '../data/fixtures';
-import { startPublicRead } from '../data/publicResults';
+import { refreshPublicRead, startPublicRead } from '../data/publicResults';
 import { deleteWorkspacePost, getPostBusyMessage, startWorkspaceRead } from '../data/workspaceData';
 import { isTestFixtures } from '../fixturesMode';
 import { recordLoopEvent } from '../loopStats';
@@ -36,6 +36,20 @@ export async function checkPost(input: unknown): Promise<ServerActionResult<stri
       isOk: true,
       data: buildResultPath(postID.data)
     };
+  } catch (error) {
+    return { isOk: false, message: describeActionError(error) };
+  }
+}
+
+/** Reads an answered post again for its public page, as a new check of the visitor's day. */
+export async function refreshPublicPost(input: unknown): Promise<ServerActionResult<string>> {
+  const postID = getPostID(input);
+  if (postID.isOk === false) return postID;
+  try {
+    const started = await refreshPublicRead(postID.data);
+    if (started.outcome === 'refused') return { isOk: false, message: started.message };
+    if (started.outcome !== 'answered') await recordLoopEvent('checked');
+    return { isOk: true, data: buildResultPath(postID.data) };
   } catch (error) {
     return { isOk: false, message: describeActionError(error) };
   }

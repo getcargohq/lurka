@@ -5,6 +5,12 @@ export const publicKey = (postID: string) => `public:${postID}`;
 /** The sorted people behind a public answer: kept on the server, never sent to a browser. */
 export const publicPeopleKey = (postID: string) => `public-people:${postID}`;
 
+/**
+ * The answer a refresh replaces, kept until the new read finishes: the leaderboard keeps
+ * showing it meanwhile, and a failed refresh puts it back.
+ */
+export const publicPreviousKey = (postID: string) => `public-previous:${postID}`;
+
 /** The claim bucket of reads started on a UTC day: the day's budget, and the landing's count. */
 export const dailyBucket = (day: string) => `public:${day}`;
 

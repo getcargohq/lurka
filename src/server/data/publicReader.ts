@@ -2,14 +2,21 @@ import 'server-only';
 import { peopleConfig, publicConfig } from '../../lib/lurkaConfig';
 import { toSummary } from '../../lib/summary';
 import { throttleLatest } from '../../lib/throttle';
-import type { PostAnalysis, PostCard, ReadProgress, StoredPublicRun } from '../../types';
+import type {
+  PostAnalysis,
+  PostCard,
+  PostSummary,
+  ReadFailure,
+  ReadProgress,
+  StoredPublicRun
+} from '../../types';
 import { buildHostedApi } from '../cargo/hosted';
 import { isTestFixtures } from '../fixturesMode';
 import { PostNotReadableError } from '../pipeline/postNotReadableError';
 import { runPipeline } from '../pipeline/runInWorkspace';
 import { getResultStore } from '../store/resultStore';
 import { getPublicFixture, runFixtureRead } from './fixtures';
-import { publicIndexKey, publicKey, publicPeopleKey } from './publicKeys';
+import { publicIndexKey, publicKey, publicPeopleKey, publicPreviousKey } from './publicKeys';
 import type { PublicReader } from './publicReader.types';
 import { describeRunError } from './runState';
 
@@ -31,6 +38,30 @@ export function getPublicReader(): PublicReader | undefined {
       sortMilliseconds: peopleConfig.sortMilliseconds,
       ...hooks
     });
+}
+
+/**
+ * Ends a public read that failed. A refresh puts back the answer it was replacing, so a post
+ * once answered never loses its answer; a first read says why it failed.
+ */
+export async function writeFailedRead(
+  postID: string,
+  failure: { reason: ReadFailure; message: string }
+): Promise<void> {
+  const store = getResultStore();
+  const previous = await store.get<PostSummary>(publicPreviousKey(postID));
+  if (previous !== null) {
+    console.info(`Refreshing ${postID} failed (${failure.message}); kept its previous answer.`);
+    await store.write<StoredPublicRun>(publicKey(postID), { status: 'done', result: previous });
+    await store.remove(publicPreviousKey(postID));
+    return;
+  }
+  await store.write<StoredPublicRun>(publicKey(postID), {
+    status: 'failed',
+    reason: failure.reason,
+    message: failure.message,
+    failedAt: new Date().toISOString()
+  });
 }
 
 /**
@@ -70,13 +101,12 @@ export async function runPublicRead(
     // The public record is counts and paraphrases only: a public page never names anyone.
     await store.write<StoredPublicRun>(key, { status: 'done', result: toSummary(analysis) });
     await store.prepend(publicIndexKey, postID, publicConfig.indexCap);
+    await store.remove(publicPreviousKey(postID));
   } catch (error) {
     running.isFinished = true;
-    await store.write<StoredPublicRun>(key, {
-      status: 'failed',
+    await writeFailedRead(postID, {
       reason: error instanceof PostNotReadableError ? 'notReadable' : 'failed',
-      message: describeRunError(error),
-      failedAt: new Date().toISOString()
+      message: describeRunError(error)
     });
   }
 }
