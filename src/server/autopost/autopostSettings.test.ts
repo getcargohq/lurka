@@ -41,7 +41,7 @@ describe('autopost settings', () => {
         dailyPosts: 3,
         discoverHourUTC: 14,
         postHourUTC: 16,
-        digestHourUTC: 9,
+        digestHourUTC: 15,
         isDigestEnabled: false
       }
     });

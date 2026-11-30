@@ -58,7 +58,7 @@ Results are kept in the token's workspace, in Cargo meta, locally as in producti
 | `LURKA_AUTOPOST_DAILY_READS` | Launches autopost reads per UTC day, about 11 to 25 hosted credits each. Apart from the visitor cap. | 5 |
 | `LURKA_AUTOPOST_DAILY_POSTS` | Autopost quote posts per UTC day, one per hour at most. | 3 |
 | `LURKA_AUTOPOST_DISCOVER_HOUR`, `LURKA_AUTOPOST_POST_HOUR` | UTC hours from which autopost searches, then posts. | 14, 16 |
-| `LURKA_AUTOPOST_DIGEST`, `LURKA_AUTOPOST_DIGEST_HOUR` | `true` adds one daily post listing yesterday's reads with buyers, at that UTC hour. | `false`, 9 |
+| `LURKA_AUTOPOST_DIGEST`, `LURKA_AUTOPOST_DIGEST_HOUR` | `true` adds one daily post listing yesterday's reads with buyers, at that UTC hour. | `false`, 15 |
 
 The reply bot and autopost share the bot account's variables: see [docs/reply-bot.md](docs/reply-bot.md) and [docs/autopost.md](docs/autopost.md).
 

@@ -231,7 +231,7 @@ export const autopostConfig = {
   /** The UTC hour from which the day's quote posts go out, unless LURKA_AUTOPOST_POST_HOUR says. */
   postHourUTC: 16,
   /** The UTC hour of the optional digest, unless LURKA_AUTOPOST_DIGEST_HOUR says. */
-  digestHourUTC: 9,
+  digestHourUTC: 15,
   /** Launches posted between these ages, so their engagement has settled but is still news. */
   minAgeHours: 24,
   maxAgeHours: 48,

@@ -102,6 +102,15 @@ async function getIndexedSummaries(limit: number): Promise<PostSummary[]> {
   return indexedCache.summaries.slice(0, limit);
 }
 
+/** Every answered public post, newest first, with when it was answered: the sitemap's posts. */
+export async function getAnsweredPublicPosts(): Promise<{ postID: string; judgedAt: string }[]> {
+  const summaries = await getIndexedSummaries(publicConfig.indexCap);
+  return summaries.map((summary) => ({
+    postID: summary.post.postID,
+    judgedAt: summary.judgedAt
+  }));
+}
+
 /** The landing's proof: the read with the most people who could buy among the latest, and the rest. */
 export async function getRecentPublicReads(): Promise<{
   featured: PostSummary | null;
