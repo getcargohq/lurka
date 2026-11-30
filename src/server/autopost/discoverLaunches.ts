@@ -41,7 +41,7 @@ async function getLaunchPages(
   return [...page.candidates, ...more];
 }
 
-/** Launches posted 24 to 48 hours ago, or why X refused the search (no search on its plan, a rate limit). */
+/** Launches posted 12 to 72 hours ago, or why X refused the search (no search on its plan, a rate limit). */
 export async function searchLaunches(
   client: AutopostXClient,
   now: number

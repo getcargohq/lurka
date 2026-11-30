@@ -23,10 +23,10 @@ describe('the launch search', () => {
     );
   });
 
-  it('looks at posts from 48 to 24 hours ago, in whole seconds', () => {
+  it('looks at posts from 72 to 12 hours ago, in whole seconds', () => {
     expect(getLaunchWindow(Date.parse('2026-11-28T16:00:00.500Z'))).toEqual({
-      startTime: '2026-11-26T16:00:00Z',
-      endTime: '2026-11-27T16:00:00Z'
+      startTime: '2026-11-25T16:00:00Z',
+      endTime: '2026-11-28T04:00:00Z'
     });
   });
 });

@@ -232,7 +232,7 @@ export const autopostConfig = {
   /** Quote posts per UTC day, unless LURKA_AUTOPOST_DAILY_POSTS says. */
   dailyPosts: 3,
   /** A read is quoted or listed in the digest only when at least this many people engaged. */
-  minPostEngaged: 50,
+  minPostEngaged: 20,
   /** The UTC hour from which the day's search runs, unless LURKA_AUTOPOST_DISCOVER_HOUR says. */
   discoverHourUTC: 14,
   /** The UTC hour from which the day's quote posts go out, unless LURKA_AUTOPOST_POST_HOUR says. */
@@ -240,23 +240,27 @@ export const autopostConfig = {
   /** The UTC hour of the optional digest, unless LURKA_AUTOPOST_DIGEST_HOUR says. */
   digestHourUTC: 15,
   /** Launches posted between these ages, so their engagement has settled but is still news. */
-  minAgeHours: 24,
-  maxAgeHours: 48,
+  minAgeHours: 12,
+  maxAgeHours: 72,
   /** What recent search looks for: launch phrases, in English, never a repost or a reply. */
   searchPhrases: [
     'launching today',
+    'launched today',
     'we just launched',
     'just launched',
     'we launched',
     'is now live',
     'live on Product Hunt',
-    'launched on Product Hunt'
+    'launched on Product Hunt',
+    'excited to launch',
+    'proud to launch',
+    'shipping today'
   ],
   /** The best ranked launches a model checks each day, in one call, before any is read. */
   launchCheckSize: 20,
   /** Results per search page (X allows 10 to 100), and pages per day at most. */
   searchPageSize: 100,
-  searchPages: 3,
+  searchPages: 5,
   /** How replies, reposts and quotes weigh in a launch's rank: people who wrote something count more. */
   weights: { reply: 2, repost: 1, quote: 3 },
   /** A launch needs this weighted score, and at least this many replies, to be read. */
