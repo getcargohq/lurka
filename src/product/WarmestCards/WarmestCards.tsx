@@ -16,13 +16,13 @@ type WarmestCardsProps = {
 /** The three warmest people right now, one window each, ranked, the first one's bar in pink. */
 export const WarmestCards = ({ people, onOpen }: WarmestCardsProps) => (
   <section className="flex flex-col gap-2.5" aria-labelledby="warmest-heading">
-    <div className="flex flex-wrap items-baseline justify-between gap-2">
+    <div className="flex flex-col gap-1">
       <h2 id="warmest-heading" className="text-base font-semibold">
         Warmest right now
       </h2>
-      <span className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         Replies and quotes count more than reposts; recent counts more.
-      </span>
+      </p>
     </div>
     <ol className="grid gap-3 md:grid-cols-3 md:gap-4">
       {people.slice(0, 3).map((person, index) => {

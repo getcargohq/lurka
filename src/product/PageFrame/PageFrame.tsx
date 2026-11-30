@@ -52,19 +52,21 @@ export const PageFrame = ({
     <div className={back !== undefined ? 'px-4 pt-4 pb-12 md:px-10' : 'px-4 pt-7 pb-12 md:px-10'}>
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
         {title !== undefined ? (
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div className="flex min-w-0 flex-col gap-1">
-              <h1 className="text-2xl font-semibold tracking-tight">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-6">
+              <h1 className="min-w-0 text-2xl font-semibold tracking-tight">
                 {title}{' '}
                 {count !== undefined ? (
                   <span className="font-medium text-faint tabular-nums">{count}</span>
                 ) : null}
               </h1>
-              {description !== undefined ? (
-                <p className="text-sm text-muted-foreground">{description}</p>
+              {actions !== undefined ? (
+                <div className="flex shrink-0 items-center gap-2">{actions}</div>
               ) : null}
             </div>
-            {actions !== undefined ? <div className="flex shrink-0 gap-2">{actions}</div> : null}
+            {description !== undefined ? (
+              <p className="text-sm text-muted-foreground">{description}</p>
+            ) : null}
           </div>
         ) : null}
         {children}
