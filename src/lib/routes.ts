@@ -23,6 +23,15 @@ export function buildSignInPath(returnTo: string): string {
   return `/auth/login?returnTo=${encodeURIComponent(getReturnPath(returnTo))}`;
 }
 
+/** Where onboarding returns to: a page of the app, never the public site or onboarding itself. */
+export function getAppReturnPath(value: string | null | undefined): string {
+  const path = getReturnPath(value);
+  const isAppPage =
+    path === '/app' || path.startsWith('/app/') === true || path.startsWith('/app?') === true;
+  const isOnboarding = path === onboardingPath || path.startsWith(`${onboardingPath}?`) === true;
+  return isAppPage === true && isOnboarding === false ? path : appPostsPath;
+}
+
 export function buildOnboardingPath(returnTo: string): string {
   return `${onboardingPath}?returnTo=${encodeURIComponent(getReturnPath(returnTo))}`;
 }

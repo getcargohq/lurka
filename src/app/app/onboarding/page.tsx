@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { buildSignInPath, getReturnPath, homePath } from '@/lib/routes';
+import { buildSignInPath, getAppReturnPath, homePath } from '@/lib/routes';
 import { OnboardingScreen } from '@/product/Onboarding';
 import { getCargoUser } from '@/server/cargo/auth';
 import { getCurrent } from '@/server/cargo/current';
@@ -10,7 +10,7 @@ export const maxDuration = 300;
 /** Picking the workspace the buyers list runs in, for a first visit or a switch. */
 export default async function OnboardingRoute({ searchParams }: PageProps<'/app/onboarding'>) {
   const { returnTo } = await searchParams;
-  const returnPath = getReturnPath(
+  const returnPath = getAppReturnPath(
     returnTo !== undefined && Array.isArray(returnTo) === false ? returnTo : undefined
   );
   const current = await getCurrent();
