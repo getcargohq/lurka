@@ -2,17 +2,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  botAccount,
-  botLimits,
-  botNow,
-  buildBotSummary,
-  buildMention
-} from '../../lib/botFixtures';
 import { toPublicResult } from '../../lib/reading';
+import { buildPostSummary } from '../../lib/testFixtures';
 import type { BotMention, BotXClient, StoredPublicRun } from '../../types';
 import { createFileResultStore } from '../store/fileResultStore';
 import type { ResultStore } from '../store/resultStore.types';
+import { botAccount, botLimits, botNow, buildMention } from './botFixtures';
 import { pendingKey, runBotTick, sinceIDKey } from './tick';
 
 const folders: string[] = [];
@@ -84,7 +79,7 @@ function createReads(store: ResultStore) {
     finish: (postID: string, couldBuy: number, engaged: number) =>
       store.write<StoredPublicRun>(`public:${postID}`, {
         status: 'done',
-        result: buildBotSummary(couldBuy, engaged)
+        result: buildPostSummary(couldBuy, engaged)
       })
   };
 }

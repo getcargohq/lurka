@@ -1,11 +1,5 @@
 import { normalizeError } from '../../lib/errors';
 import { summarizePostText } from '../../lib/format';
-import {
-  buildLaunchQuery,
-  getLaunchScore,
-  getLaunchWindow,
-  rankLaunches
-} from '../../lib/launchDiscovery';
 import { autopostConfig } from '../../lib/lurkaConfig';
 import { zodAutopostPending } from '../../lib/validators';
 import type {
@@ -24,6 +18,7 @@ import {
   postReadBucket
 } from './autopostKeys';
 import type { AutopostTickDependencies } from './autopostTick.types';
+import { buildLaunchQuery, getLaunchScore, getLaunchWindow, rankLaunches } from './launchDiscovery';
 
 /**
  * The day's search, once per UTC day from the discover hour. A search X refuses (a plan without

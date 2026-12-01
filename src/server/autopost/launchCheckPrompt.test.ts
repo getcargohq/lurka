@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildLaunch } from './autopostFixtures';
-import { buildLaunchCheckRequest, parseLaunchVerdicts } from './launchCheck';
+import { buildLaunchCheckRequest, parseLaunchVerdicts } from './launchCheckPrompt';
 
 describe('the launch check', () => {
   it('sends every post with its id and its author’s bio in one request', () => {

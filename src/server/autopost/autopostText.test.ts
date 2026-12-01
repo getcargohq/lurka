@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { buildPostSummary } from '../../lib/testFixtures';
 import { buildDigestText, buildQuoteText, getAutopostStep, isPostable } from './autopostText';
-import { buildBotSummary } from './botFixtures';
 
 const answerURL = 'https://lurka.example/p/2000';
 const day = '2026-11-28';
@@ -9,7 +9,7 @@ const now = Date.parse('2026-11-28T16:00:00.000Z');
 
 describe('the quote post', () => {
   it('says the counts and the link, and tags nobody', () => {
-    const summary = buildBotSummary(37, 1240);
+    const summary = buildPostSummary(37, 1240);
     const texts = [0, 1, 2, 3].map((index) => buildQuoteText(summary, answerURL, day, index));
 
     for (const text of texts) {
@@ -23,7 +23,7 @@ describe('the quote post', () => {
   });
 
   it('never says the same thing twice in a row, and starts somewhere new each day', () => {
-    const summary = buildBotSummary(37, 1240);
+    const summary = buildPostSummary(37, 1240);
     const today = [0, 1, 2].map((index) => buildQuoteText(summary, answerURL, day, index));
 
     expect(new Set(today).size).toBe(3);
@@ -32,7 +32,7 @@ describe('the quote post', () => {
 
   it('speaks of one buyer in the singular', () => {
     const texts = [0, 1, 2, 3].map((index) =>
-      buildQuoteText(buildBotSummary(1, 80), answerURL, day, index)
+      buildQuoteText(buildPostSummary(1, 80), answerURL, day, index)
     );
 
     expect(texts.join(' ')).not.toContain('1 of them look like');
@@ -48,7 +48,7 @@ describe('what a picked launch does on a tick', () => {
   const text = () => 'post text';
 
   it('posts a finished read with buyers', () => {
-    const result = { outcome: 'done' as const, summary: buildBotSummary(12, 300) };
+    const result = { outcome: 'done' as const, summary: buildPostSummary(12, 300) };
     expect(getAutopostStep(pending, result, text, now)).toEqual({
       outcome: 'post',
       text: 'post text'
@@ -56,7 +56,7 @@ describe('what a picked launch does on a tick', () => {
   });
 
   it('drops a read with no buyers, and a failed read', () => {
-    const empty = { outcome: 'done' as const, summary: buildBotSummary(0, 300) };
+    const empty = { outcome: 'done' as const, summary: buildPostSummary(0, 300) };
     const failed = { outcome: 'failed' as const, reason: 'notReadable' as const, message: '' };
 
     expect(getAutopostStep(pending, empty, text, now)).toEqual({ outcome: 'drop' });
@@ -64,8 +64,8 @@ describe('what a picked launch does on a tick', () => {
   });
 
   it('drops a read with buyers among fewer than 20 people who engaged', () => {
-    const small = { outcome: 'done' as const, summary: buildBotSummary(2, 19) };
-    const enough = { outcome: 'done' as const, summary: buildBotSummary(2, 20) };
+    const small = { outcome: 'done' as const, summary: buildPostSummary(2, 19) };
+    const enough = { outcome: 'done' as const, summary: buildPostSummary(2, 20) };
 
     expect(getAutopostStep(pending, small, text, now)).toEqual({ outcome: 'drop' });
     expect(getAutopostStep(pending, enough, text, now)).toEqual({
@@ -87,11 +87,11 @@ describe('what a picked launch does on a tick', () => {
 describe('the digest', () => {
   it('lists yesterday’s reads with buyers, most first, three at most', () => {
     const reads = [
-      { summary: buildBotSummary(5, 100), answerURL: 'https://lurka.example/p/1' },
-      { summary: buildBotSummary(0, 900), answerURL: 'https://lurka.example/p/2' },
-      { summary: buildBotSummary(40, 2000), answerURL: 'https://lurka.example/p/3' },
-      { summary: buildBotSummary(9, 300), answerURL: 'https://lurka.example/p/4' },
-      { summary: buildBotSummary(2, 50), answerURL: 'https://lurka.example/p/5' }
+      { summary: buildPostSummary(5, 100), answerURL: 'https://lurka.example/p/1' },
+      { summary: buildPostSummary(0, 900), answerURL: 'https://lurka.example/p/2' },
+      { summary: buildPostSummary(40, 2000), answerURL: 'https://lurka.example/p/3' },
+      { summary: buildPostSummary(9, 300), answerURL: 'https://lurka.example/p/4' },
+      { summary: buildPostSummary(2, 50), answerURL: 'https://lurka.example/p/5' }
     ];
 
     const text = buildDigestText(reads, day);
@@ -109,8 +109,8 @@ describe('the digest', () => {
   it('leaves out reads with fewer than 20 people who engaged', () => {
     const text = buildDigestText(
       [
-        { summary: buildBotSummary(7, 7), answerURL: 'https://lurka.example/p/6' },
-        { summary: buildBotSummary(3, 80), answerURL: 'https://lurka.example/p/7' }
+        { summary: buildPostSummary(7, 7), answerURL: 'https://lurka.example/p/6' },
+        { summary: buildPostSummary(3, 80), answerURL: 'https://lurka.example/p/7' }
       ],
       day
     );
@@ -121,6 +121,6 @@ describe('the digest', () => {
   });
 
   it('is skipped when no read found a buyer', () => {
-    expect(buildDigestText([{ summary: buildBotSummary(0, 10), answerURL }], day)).toBeNull();
+    expect(buildDigestText([{ summary: buildPostSummary(0, 10), answerURL }], day)).toBeNull();
   });
 });

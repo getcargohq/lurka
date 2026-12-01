@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { PublicResult } from '../types';
-import { buildBotSummary } from './botFixtures';
+import { botConfig } from '../../lib/lurkaConfig';
+import { buildPostSummary } from '../../lib/testFixtures';
+import type { PublicResult } from '../../types';
 import { getPendingStep } from './botReply';
-import { botConfig } from './lurkaConfig';
 
 const answerURL = 'https://lurka.example/p/1000';
 
@@ -18,7 +18,7 @@ function getReplyText(result: PublicResult, url = answerURL): string {
 }
 
 function getAnswerText(couldBuy: number, engaged: number, url = answerURL): string {
-  return getReplyText({ outcome: 'done', summary: buildBotSummary(couldBuy, engaged) }, url);
+  return getReplyText({ outcome: 'done', summary: buildPostSummary(couldBuy, engaged) }, url);
 }
 
 const failed: PublicResult = { outcome: 'failed', reason: 'failed', message: 'X timed out' };
@@ -60,7 +60,7 @@ describe('the bot’s reply', () => {
 
 describe('a waiting reply', () => {
   it('answers once the read is done', () => {
-    const result = { outcome: 'done' as const, summary: buildBotSummary(41, 2300) };
+    const result = { outcome: 'done' as const, summary: buildPostSummary(41, 2300) };
 
     expect(getPendingStep(pending, result, answerURL, now)).toEqual({
       outcome: 'reply',

@@ -62,6 +62,17 @@ export type BotCredentials = {
   accessSecret: string;
 };
 
+/** The bot account on X API v2: a read of any endpoint, and a post on its own timeline. */
+export type XApi = {
+  get: (path: string, parameters: Record<string, string>) => Promise<unknown>;
+  post: (body: Record<string, unknown>) => Promise<{ postID: string }>;
+};
+
+/** The bot account and its credentials from the environment, or the names still missing. */
+export type XAccountResult =
+  | { outcome: 'found'; credentials: BotCredentials; account: BotAccount }
+  | { outcome: 'missing'; names: string[] };
+
 /** What OAuth 1.0a signs: the method, the URL with its query, and any form-encoded body. */
 export type OAuthRequest = {
   method: string;

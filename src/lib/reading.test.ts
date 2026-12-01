@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { buildBotSummary } from './botFixtures';
 import { checkIsRefreshable, describeFeedItem, getReadingSteps, planPublicRead } from './reading';
-import { buildPerson } from './testFixtures';
+import { buildPerson, buildPostSummary } from './testFixtures';
 
 describe('a read in progress', () => {
   it('starts a read once: answered, running, or stale and started again', () => {
     const now = Date.parse('2026-11-28T12:00:00.000Z');
     expect(planPublicRead(null, now)).toBe('start');
-    expect(planPublicRead({ status: 'done', result: buildBotSummary(1, 10) }, now)).toBe(
+    expect(planPublicRead({ status: 'done', result: buildPostSummary(1, 10) }, now)).toBe(
       'answered'
     );
     const running = { status: 'running' as const, post: null, progress: null };

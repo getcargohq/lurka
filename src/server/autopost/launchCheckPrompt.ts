@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import type { LaunchCandidate } from '../types';
-import { parseJSON } from './json';
-import { zodActionAnswer, zodLaunchVerdicts } from './validators';
+import { parseJSON } from '../../lib/json';
+import { zodActionAnswer, zodLaunchVerdicts } from '../../lib/validators';
+import type { LaunchCandidate } from '../../types';
 
 /** The model the launch check runs on, through the `openAi.instruct` connector action. */
 const launchCheckModel = 'gpt-5-mini';

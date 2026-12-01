@@ -1,6 +1,6 @@
-import type { AutopostPending, AutopostStep, PostSummary, PublicResult } from '../types';
-import { formatCount, pluralize } from './format';
-import { autopostConfig } from './lurkaConfig';
+import { formatCount, pluralize } from '../../lib/format';
+import { autopostConfig } from '../../lib/lurkaConfig';
+import type { AutopostPending, AutopostStep, PostSummary, PublicResult } from '../../types';
 
 const dayMilliseconds = 24 * 60 * 60 * 1000;
 

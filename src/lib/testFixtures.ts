@@ -1,4 +1,4 @@
-import type { Engagement, JudgedPerson, XPost, XWrittenPost } from '../types';
+import type { Engagement, JudgedPerson, PostSummary, XPost, XWrittenPost } from '../types';
 import { parseWrittenPost, parseXPost, parseXUser } from './xParsing';
 
 /** Sample people for tests: every handle is made up. */
@@ -77,5 +77,34 @@ export function buildPerson(handle: string, overrides: Partial<JudgedPerson> = {
     phone: '',
     phoneStatus: 'notLooked',
     ...overrides
+  };
+}
+
+/** A finished public answer: `couldBuy` buyers among `engaged` people, on one sample post. */
+export function buildPostSummary(couldBuy: number, engaged: number): PostSummary {
+  return {
+    post: {
+      postID: '1000',
+      text: 'We just shipped our new pricing page.',
+      createdAt: '2026-11-28T10:00:00.000Z',
+      viewCount: 12_000,
+      replyCount: 10,
+      repostCount: 10,
+      quoteCount: 2,
+      authorHandle: 'acme',
+      authorName: 'Acme',
+      authorImageURL: ''
+    },
+    counts: { reposts: 10, replies: 10, quotes: 2, engaged, people: engaged },
+    breakdown: {
+      couldBuy,
+      creators: engaged - couldBuy,
+      engineers: 0,
+      botsAndPromoters: 0,
+      others: 0
+    },
+    previews: [],
+    sellsTo: 'GTM tools',
+    judgedAt: '2026-11-28T14:00:00.000Z'
   };
 }

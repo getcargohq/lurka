@@ -1,4 +1,4 @@
-import type { AutopostLimits, LaunchCandidate } from '../types';
+import type { AutopostLimits, LaunchCandidate } from '../../types';
 
 /** Tests only: 2026-11-28 at 16:00 UTC, after the default discover and post hours. */
 export const autopostNow = Date.parse('2026-11-28T16:00:00.000Z');

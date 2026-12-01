@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BotMention } from '../types';
+import type { BotMention } from '../../types';
 import { botAccount, botLimits, botNow, buildMention } from './botFixtures';
 import { checkMention } from './botRules';
 

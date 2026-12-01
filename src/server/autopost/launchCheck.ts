@@ -1,8 +1,8 @@
 import 'server-only';
-import { buildLaunchCheckRequest, parseLaunchVerdicts } from '../../lib/launchCheck';
 import type { LaunchCandidate } from '../../types';
 import { buildHostedApi } from '../cargo/hosted';
 import { createCargoActionRunner } from '../pipeline/cargoActionRunner';
+import { buildLaunchCheckRequest, parseLaunchVerdicts } from './launchCheckPrompt';
 
 /** Asks Cargo's managed OpenAI, on the hosted workspace, which launches are product launches. */
 export async function checkLaunchesWithCargo(candidates: LaunchCandidate[]): Promise<string[]> {

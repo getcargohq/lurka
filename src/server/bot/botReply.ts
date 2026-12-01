@@ -1,6 +1,6 @@
-import type { PendingReply, PendingStep, PostSummary, PublicResult } from '../types';
-import { formatCount } from './format';
-import { botConfig } from './lurkaConfig';
+import { formatCount } from '../../lib/format';
+import { botConfig } from '../../lib/lurkaConfig';
+import type { PendingReply, PendingStep, PostSummary, PublicResult } from '../../types';
 
 /**
  * What a waiting reply does now: answer a finished read, say once that a read failed, stay
