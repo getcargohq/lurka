@@ -1,71 +1,44 @@
 import 'server-only';
 import { autopostConfig } from '../../lib/lurkaConfig';
-import { zodXPosted, zodXSearch } from '../../lib/validators';
+import { zodXSearch } from '../../lib/validators';
 import type {
   AutopostXClient,
   BotCredentials,
   LaunchCandidate,
   LaunchSearchPage
 } from '../../types';
-import { buildOAuthHeader } from '../bot/oauth';
-import { getXFailure } from '../bot/xClient';
-
-const apiURL = 'https://api.x.com/2';
-
-const timeoutMilliseconds = 15_000;
+import { createXApi } from '../x/xApi';
 
 /**
- * The bot account on X API v2 for autopost, signed with OAuth 1.0a user context: recent search
- * for launches, and posts on its own timeline that may quote one.
+ * Autopost on X: recent search for launches, and posts on the bot account's own timeline that
+ * may quote one.
  */
 export function createAutopostXClient(
   credentials: BotCredentials,
   send: typeof fetch = fetch
 ): AutopostXClient {
+  const api = createXApi(credentials, send);
   return {
     searchRecent: async (request) => {
-      const url = new URL(`${apiURL}/tweets/search/recent`);
-      url.searchParams.set('query', request.query);
-      url.searchParams.set('start_time', request.startTime);
-      url.searchParams.set('end_time', request.endTime);
-      url.searchParams.set('max_results', String(autopostConfig.searchPageSize));
-      url.searchParams.set('sort_order', 'relevancy');
-      url.searchParams.set('expansions', 'author_id');
-      url.searchParams.set('tweet.fields', 'public_metrics,created_at,author_id,entities');
-      url.searchParams.set('user.fields', 'public_metrics,created_at,description,username');
-      if (request.nextToken !== null) url.searchParams.set('next_token', request.nextToken);
-      const authorization = buildOAuthHeader(
-        { method: 'GET', url: url.toString(), formParameters: {} },
-        credentials
-      );
-      const response = await send(url.toString(), {
-        headers: { authorization },
-        cache: 'no-store',
-        signal: AbortSignal.timeout(timeoutMilliseconds)
-      });
-      if (response.ok === false) throw await getXFailure(response);
-      return parseLaunchSearchPage(await response.json());
+      const parameters: Record<string, string> = {
+        query: request.query,
+        start_time: request.startTime,
+        end_time: request.endTime,
+        max_results: String(autopostConfig.searchPageSize),
+        sort_order: 'relevancy',
+        expansions: 'author_id',
+        'tweet.fields': 'public_metrics,created_at,author_id,entities',
+        'user.fields': 'public_metrics,created_at,description,username'
+      };
+      if (request.nextToken !== null) parameters.next_token = request.nextToken;
+      return parseLaunchSearchPage(await api.get('/tweets/search/recent', parameters));
     },
-    post: async (request) => {
-      const url = `${apiURL}/tweets`;
-      const authorization = buildOAuthHeader(
-        { method: 'POST', url, formParameters: {} },
-        credentials
-      );
-      const body =
+    post: (request) =>
+      api.post(
         request.quotePostID !== null
           ? { text: request.text, quote_tweet_id: request.quotePostID }
-          : { text: request.text };
-      const response = await send(url, {
-        method: 'POST',
-        headers: { authorization, 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-        cache: 'no-store',
-        signal: AbortSignal.timeout(timeoutMilliseconds)
-      });
-      if (response.ok === false) throw await getXFailure(response);
-      return { postID: zodXPosted.parse(await response.json()).data.id };
-    }
+          : { text: request.text }
+      )
   };
 }
 

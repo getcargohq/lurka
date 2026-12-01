@@ -1,5 +1,3 @@
-import { getPendingStep } from '../../lib/botReply';
-import { checkMention } from '../../lib/botRules';
 import { normalizeError } from '../../lib/errors';
 import { botConfig } from '../../lib/lurkaConfig';
 import { zodPendingReplies, zodSinceID } from '../../lib/validators';
@@ -11,6 +9,8 @@ import type {
   MentionVerdict,
   PendingReply
 } from '../../types';
+import { getPendingStep } from './botReply';
+import { checkMention } from './botRules';
 import type { BotTickDependencies } from './tick.types';
 
 export const sinceIDKey = 'bot:since-id';

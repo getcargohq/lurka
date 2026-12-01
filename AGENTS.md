@@ -62,5 +62,6 @@ Use npm. When a check fails, re-run only that check while you fix it, then run `
 
 - Sign-in: `src/proxy.ts` mounts Sign in with Cargo from `@cargo-ai/auth`. `src/server/cargo` reads the person's token and picked workspace, and builds Cargo clients.
 - The pipeline: `src/server/pipeline` (Cargo calls behind the `ActionRunner` port), with its pure parts in `src/lib`.
+- The bot account: `src/server/bot` (replies to mentions), `src/server/autopost` (daily quote posts), both on `src/server/x` (signed X calls and the account's credentials).
 - Data: `src/server/data/publicResults.ts` (hosted workspace, counts only), `src/server/data/workspaceData.ts` (signed in), `src/server/data/fixtures` (test fixtures).
 - Cargo resources: `cargo/infra`, tested in `cargo/tests`.

@@ -1,9 +1,3 @@
-import {
-  buildDigestText,
-  buildQuoteText,
-  getAutopostStep,
-  isPostable
-} from '../../lib/autopostText';
 import { normalizeError } from '../../lib/errors';
 import { zodAutopostPending, zodPostIDList } from '../../lib/validators';
 import type {
@@ -22,6 +16,7 @@ import {
   hourSlotBucket,
   postedBucket
 } from './autopostKeys';
+import { buildDigestText, buildQuoteText, getAutopostStep, isPostable } from './autopostText';
 import type { AutopostTickDependencies } from './autopostTick.types';
 import { discoverLaunches } from './discoverLaunches';
 

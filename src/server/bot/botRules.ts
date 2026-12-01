@@ -1,6 +1,6 @@
-import type { BotAccount, BotLimits, BotMention, MentionVerdict } from '../types';
-import { botConfig } from './lurkaConfig';
-import { parsePostID } from './postURL';
+import { botConfig } from '../../lib/lurkaConfig';
+import { parsePostID } from '../../lib/postURL';
+import type { BotAccount, BotLimits, BotMention, MentionVerdict } from '../../types';
 
 const dayMilliseconds = 24 * 60 * 60 * 1000;
 

@@ -1,5 +1,5 @@
-import type { LaunchCandidate, LaunchSkip, LaunchVerdict } from '../types';
-import { autopostConfig } from './lurkaConfig';
+import { autopostConfig } from '../../lib/lurkaConfig';
+import type { LaunchCandidate, LaunchSkip, LaunchVerdict } from '../../types';
 
 const hourMilliseconds = 60 * 60 * 1000;
 const dayMilliseconds = 24 * hourMilliseconds;

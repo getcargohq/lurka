@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { chmodSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { encodeOAuth, signOAuthRequest } from '../../src/server/bot/oauth';
+import { encodeOAuth, signOAuthRequest } from '../../src/server/x/oauth';
 
 /**
  * Authorizes the bot account on an X app with OAuth 1.0a's PIN flow, then writes the bot's

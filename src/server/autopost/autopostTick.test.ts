@@ -2,8 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { autopostLimits, autopostNow, buildLaunch } from '../../lib/autopostFixtures';
-import { buildBotSummary } from '../../lib/botFixtures';
+import { buildPostSummary } from '../../lib/testFixtures';
 import type {
   AutopostLimits,
   AutopostXClient,
@@ -13,6 +12,7 @@ import type {
 } from '../../types';
 import { createFileResultStore } from '../store/fileResultStore';
 import type { ResultStore } from '../store/resultStore.types';
+import { autopostLimits, autopostNow, buildLaunch } from './autopostFixtures';
 import { autopostPendingKey, dayReadsKey, postReadBucket } from './autopostKeys';
 import { runAutopostTick } from './autopostTick';
 
@@ -78,7 +78,7 @@ function createReads() {
         : { outcome: 'running', startedAt: '', post: null, progress: null };
     },
     finish: (postID: string, couldBuy: number, engaged: number) => {
-      results.set(postID, { outcome: 'done', summary: buildBotSummary(couldBuy, engaged) });
+      results.set(postID, { outcome: 'done', summary: buildPostSummary(couldBuy, engaged) });
     },
     fail: (postID: string) => {
       results.set(postID, { outcome: 'failed', reason: 'failed', message: 'X timed out' });

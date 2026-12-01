@@ -1,73 +1,33 @@
 import 'server-only';
 import { botConfig } from '../../lib/lurkaConfig';
-import { zodXMentions, zodXPosted } from '../../lib/validators';
+import { zodXMentions } from '../../lib/validators';
 import type { BotCredentials, BotMention, BotXClient, MentionsPage } from '../../types';
-import { buildOAuthHeader } from './oauth';
-
-const apiURL = 'https://api.x.com/2';
-
-const timeoutMilliseconds = 10_000;
-
-/** X's error answer, short enough to log; it never holds a credential. */
-export async function getXFailure(response: Response): Promise<Error> {
-  const text = await response.text();
-  return new Error(`X answered HTTP ${response.status}: ${text.slice(0, 300)}`);
-}
+import { createXApi } from '../x/xApi';
 
 /**
- * The bot account on X API v2, signed with OAuth 1.0a user context: its mentions timeline,
- * and replies posted as the account.
+ * The reply bot on X: the bot account's mentions timeline, and replies posted as the account.
  */
 export function createXBotClient(
   userID: string,
   credentials: BotCredentials,
   send: typeof fetch = fetch
 ): BotXClient {
+  const api = createXApi(credentials, send);
   return {
     getMentions: async (request) => {
-      const url = new URL(`${apiURL}/users/${encodeURIComponent(userID)}/mentions`);
-      url.searchParams.set('max_results', String(botConfig.mentionsPerPage));
-      url.searchParams.set('expansions', 'referenced_tweets.id,author_id');
-      url.searchParams.set(
-        'tweet.fields',
-        'referenced_tweets,conversation_id,author_id,created_at,entities'
-      );
-      url.searchParams.set('user.fields', 'public_metrics,created_at');
-      if (request.sinceID !== null) url.searchParams.set('since_id', request.sinceID);
-      if (request.paginationToken !== null) {
-        url.searchParams.set('pagination_token', request.paginationToken);
-      }
-      const authorization = buildOAuthHeader(
-        { method: 'GET', url: url.toString(), formParameters: {} },
-        credentials
-      );
-      const response = await send(url.toString(), {
-        headers: { authorization },
-        cache: 'no-store',
-        signal: AbortSignal.timeout(timeoutMilliseconds)
-      });
-      if (response.ok === false) throw await getXFailure(response);
-      return parseMentionsPage(await response.json());
+      const parameters: Record<string, string> = {
+        max_results: String(botConfig.mentionsPerPage),
+        expansions: 'referenced_tweets.id,author_id',
+        'tweet.fields': 'referenced_tweets,conversation_id,author_id,created_at,entities',
+        'user.fields': 'public_metrics,created_at'
+      };
+      if (request.sinceID !== null) parameters.since_id = request.sinceID;
+      if (request.paginationToken !== null) parameters.pagination_token = request.paginationToken;
+      const json = await api.get(`/users/${encodeURIComponent(userID)}/mentions`, parameters);
+      return parseMentionsPage(json);
     },
-    postReply: async (request) => {
-      const url = `${apiURL}/tweets`;
-      const authorization = buildOAuthHeader(
-        { method: 'POST', url, formParameters: {} },
-        credentials
-      );
-      const response = await send(url, {
-        method: 'POST',
-        headers: { authorization, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          text: request.text,
-          reply: { in_reply_to_tweet_id: request.inReplyToID }
-        }),
-        cache: 'no-store',
-        signal: AbortSignal.timeout(timeoutMilliseconds)
-      });
-      if (response.ok === false) throw await getXFailure(response);
-      return { postID: zodXPosted.parse(await response.json()).data.id };
-    }
+    postReply: (request) =>
+      api.post({ text: request.text, reply: { in_reply_to_tweet_id: request.inReplyToID } })
   };
 }
 

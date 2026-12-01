@@ -1,30 +1,7 @@
 import { botConfig } from '../../lib/lurkaConfig';
-import { zodXHandle } from '../../lib/validators';
 import type { BotSettings } from '../../types';
-
-/** Every X credential the bot account signs with, reply bot and autopost alike. */
-export const botCredentialNames = [
-  'X_BOT_CONSUMER_KEY',
-  'X_BOT_CONSUMER_SECRET',
-  'X_BOT_ACCESS_TOKEN',
-  'X_BOT_ACCESS_SECRET',
-  'X_BOT_USER_ID',
-  'X_BOT_HANDLE'
-];
-
-export function getSetting(environment: Record<string, string | undefined>, name: string): string {
-  const value = environment[name];
-  return value !== undefined ? value.trim() : '';
-}
-
-export function getCount(
-  environment: Record<string, string | undefined>,
-  name: string,
-  fallback: number
-): number {
-  const value = getSetting(environment, name);
-  return /^\d+$/.test(value) === true ? Number(value) : fallback;
-}
+import { getCount, getSetting } from '../environment';
+import { getXAccount } from '../x/xAccount';
 
 /**
  * The reply bot's settings: off unless LURKA_BOT_ENABLED is `true`, then every X credential
@@ -34,21 +11,12 @@ export function getBotSettings(
   environment: Record<string, string | undefined> = process.env
 ): BotSettings {
   if (getSetting(environment, 'LURKA_BOT_ENABLED') !== 'true') return { outcome: 'off' };
-  const missing = botCredentialNames.filter((name) => getSetting(environment, name) === '');
-  if (missing.length > 0) return { outcome: 'missing', names: missing };
-  const handle = getSetting(environment, 'X_BOT_HANDLE').replace(/^@/, '');
-  if (zodXHandle.safeParse(handle).success === false) {
-    return { outcome: 'missing', names: ['X_BOT_HANDLE'] };
-  }
+  const xAccount = getXAccount(environment);
+  if (xAccount.outcome === 'missing') return xAccount;
   return {
     outcome: 'on',
-    credentials: {
-      consumerKey: getSetting(environment, 'X_BOT_CONSUMER_KEY'),
-      consumerSecret: getSetting(environment, 'X_BOT_CONSUMER_SECRET'),
-      accessToken: getSetting(environment, 'X_BOT_ACCESS_TOKEN'),
-      accessSecret: getSetting(environment, 'X_BOT_ACCESS_SECRET')
-    },
-    account: { userID: getSetting(environment, 'X_BOT_USER_ID'), handle },
+    credentials: xAccount.credentials,
+    account: xAccount.account,
     limits: {
       dailyReplies: getCount(environment, 'LURKA_BOT_DAILY_REPLIES', botConfig.dailyReplies),
       authorDailyReplies: getCount(

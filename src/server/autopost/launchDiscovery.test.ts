@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { LaunchCandidate } from '../types';
+import type { LaunchCandidate } from '../../types';
 import { autopostNow, buildLaunch } from './autopostFixtures';
 import { buildLaunchQuery, getLaunchScore, getLaunchWindow, rankLaunches } from './launchDiscovery';
 
