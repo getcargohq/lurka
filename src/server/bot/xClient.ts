@@ -1,5 +1,5 @@
 import 'server-only';
-import { botConfig } from '../../lib/lurkaConfig';
+import { BOT_CONFIG } from '../../lib/lurkaConfig';
 import { zodXMentions } from '../../lib/validators';
 import type { BotCredentials, BotMention, BotXClient, MentionsPage } from '../../types';
 import { createXApi } from '../x/xApi';
@@ -16,7 +16,7 @@ export function createXBotClient(
   return {
     getMentions: async (request) => {
       const parameters: Record<string, string> = {
-        max_results: String(botConfig.mentionsPerPage),
+        max_results: String(BOT_CONFIG.mentionsPerPage),
         expansions: 'referenced_tweets.id,author_id',
         'tweet.fields': 'referenced_tweets,conversation_id,author_id,created_at,entities',
         'user.fields': 'public_metrics,created_at'

@@ -18,9 +18,9 @@ import { PersonAvatar } from '@/product/PersonAvatar';
 import { WarmthMeter } from '@/product/WarmthMeter';
 import type { CompanyGroup } from '@/types';
 
-const columns = '20px minmax(0, 1fr) 96px 150px 112px';
-const shownPeople = 3;
-const kindLabels = { reply: 'Replied', quote: 'Quoted', repost: 'Reposted' } as const;
+const COLUMNS = '20px minmax(0, 1fr) 96px 150px 112px';
+const SHOWN_PEOPLE = 3;
+const KIND_LABELS = { reply: 'Replied', quote: 'Quoted', repost: 'Reposted' } as const;
 
 type CompanyListProps = {
   companies: CompanyGroup[];
@@ -39,8 +39,9 @@ export const CompanyList = ({
   onOpenPerson,
   onSeeAll
 }: CompanyListProps) => {
+  const [firstCompany] = companies;
   const [openKey, setOpenKey] = useState<string | null>(
-    companies.length > 0 ? companies[0].key : null
+    firstCompany !== undefined ? firstCompany.key : null
   );
   return (
     <>
@@ -48,7 +49,7 @@ export const CompanyList = ({
         <div
           aria-hidden="true"
           className="hidden h-9.5 items-center gap-5 border-b px-5 text-xs font-medium text-muted-foreground lg:grid"
-          style={{ gridTemplateColumns: columns }}
+          style={{ gridTemplateColumns: COLUMNS }}
         >
           <span />
           <span>Company</span>
@@ -76,7 +77,7 @@ export const CompanyList = ({
                 asChild
                 className="flex w-full flex-nowrap items-center gap-5 rounded-none px-5 py-3 text-left hover:bg-accent/50 lg:grid"
               >
-                <button type="button" style={{ gridTemplateColumns: columns }}>
+                <button type="button" style={{ gridTemplateColumns: COLUMNS }}>
                   {openKey === company.key ? (
                     <ChevronDownIcon className="size-4 text-muted-foreground" aria-hidden="true" />
                   ) : (
@@ -124,7 +125,7 @@ export const CompanyList = ({
             </CollapsibleTrigger>
             <CollapsibleContent>
               <ul className="pb-1">
-                {company.people.slice(0, shownPeople).map((person) => (
+                {company.people.slice(0, SHOWN_PEOPLE).map((person) => (
                   <li key={person.handle}>
                     <Item
                       asChild
@@ -134,7 +135,7 @@ export const CompanyList = ({
                         type="button"
                         onClick={() => onOpenPerson(person.handle)}
                         aria-haspopup="dialog"
-                        style={{ gridTemplateColumns: columns }}
+                        style={{ gridTemplateColumns: COLUMNS }}
                       >
                         <span className="hidden lg:block" />
                         <span className="flex min-w-0 flex-1 items-center gap-2.5 lg:pl-11">
@@ -150,8 +151,8 @@ export const CompanyList = ({
                           </span>
                         </span>
                         <span className="hidden text-xs text-muted-foreground lg:block">
-                          {person.engagements.length > 0
-                            ? kindLabels[person.engagements[0].kind]
+                          {person.engagements[0] !== undefined
+                            ? KIND_LABELS[person.engagements[0].kind]
                             : ''}
                         </span>
                         <span className="hidden truncate text-xs text-muted-foreground lg:block">
@@ -163,7 +164,7 @@ export const CompanyList = ({
                   </li>
                 ))}
               </ul>
-              {company.people.length > shownPeople ? (
+              {company.people.length > SHOWN_PEOPLE ? (
                 <Button
                   variant="link"
                   className="mb-2 ml-5 h-auto px-0 text-sm font-medium text-foreground underline lg:ml-26"

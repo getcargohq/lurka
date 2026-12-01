@@ -5,13 +5,13 @@ import type { Viewer } from '../../types';
 import { getCargoUser } from '../cargo/auth';
 import { getCurrent, isWorkspaceSetUp } from '../cargo/current';
 
-export const fixtureSignedInCookie = 'lurka-test-signed-in';
+export const FIXTURE_SIGNED_IN_COOKIE = 'lurka-test-signed-in';
 
 export const getViewer = cache(async (): Promise<Viewer> => {
   const current = await getCurrent();
   if (current.outcome === 'fixtures') {
     const cookieStore = await cookies();
-    return cookieStore.get(fixtureSignedInCookie) !== undefined
+    return cookieStore.get(FIXTURE_SIGNED_IN_COOKIE) !== undefined
       ? { outcome: 'ready', firstName: 'Sam', isFixtures: true }
       : { outcome: 'signedOut', isFixtures: true };
   }

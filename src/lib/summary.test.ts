@@ -9,12 +9,12 @@ import {
   rankBuyers,
   toSummary
 } from './summary';
-import { buildPerson, samplePost } from './testFixtures';
+import { buildPerson, getAt, SAMPLE_POST } from './testFixtures';
 
 /** The buyer previews a public answer shows for these people and paraphrases. */
 function getPreviews(buyers: JudgedPerson[], paraphrases: string[]): BuyerPreview[] {
   return buildSummary({
-    post: samplePost,
+    post: SAMPLE_POST,
     repostCount: 0,
     replyCount: buyers.length,
     quoteCount: 0,
@@ -27,11 +27,10 @@ function getPreviews(buyers: JudgedPerson[], paraphrases: string[]): BuyerPrevie
 }
 
 function getPreviewRole(person: JudgedPerson): string {
-  const [preview] = getPreviews([person], []);
-  return preview.role;
+  return getAt(getPreviews([person], []), 0).role;
 }
 
-const people = [
+const PEOPLE = [
   buildPerson('ada'),
   buildPerson('ben', {
     isBuyer: false,
@@ -64,7 +63,7 @@ const people = [
 
 describe('the public summary', () => {
   it('puts everyone in one group, adding up to everyone', () => {
-    expect(countBreakdown(people)).toEqual({
+    expect(countBreakdown(PEOPLE)).toEqual({
       couldBuy: 1,
       creators: 1,
       engineers: 1,
@@ -84,9 +83,9 @@ describe('the public summary', () => {
   });
 
   it('previews buyers with a role and a paraphrase, never a name, a handle or their words', () => {
-    const [preview] = getPreviews([buildPerson('ada')], ['Asked about pricing']);
+    const preview = getAt(getPreviews([buildPerson('ada')], ['Asked about pricing']), 0);
     expect(preview).toEqual({ role: 'RevOps lead', kind: 'reply', said: 'Asked about pricing' });
-    const [fallback] = getPreviews([buildPerson('ada')], []);
+    const fallback = getAt(getPreviews([buildPerson('ada')], []), 0);
     expect(fallback.said).toBe('Asked a question');
     expect(JSON.stringify([preview, fallback])).not.toContain('ada');
   });
@@ -106,11 +105,11 @@ describe('the public summary', () => {
         authorImageURL: ''
       },
       counts: { reposts: 0, replies: 1, quotes: 0, engaged: 6, people: 6 },
-      breakdown: countBreakdown(people),
+      breakdown: countBreakdown(PEOPLE),
       previews: [],
       sellsTo: 'a CRM',
       judgedAt: '',
-      people,
+      people: PEOPLE,
       creditsUsed: 2
     };
     const summary = toSummary(analysis);
@@ -161,7 +160,7 @@ describe('the spreadsheet', () => {
       ],
       null
     );
-    expect(csv.split('\n')[1].startsWith('"\'=HYPERLINK(""x"")"')).toBe(true);
+    expect(getAt(csv.split('\n'), 1).startsWith('"\'=HYPERLINK(""x"")"')).toBe(true);
   });
 });
 

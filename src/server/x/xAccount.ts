@@ -3,7 +3,7 @@ import type { XAccountResult } from '../../types';
 import { getSetting } from '../environment';
 
 /** Every X credential the bot account signs with, reply bot and autopost alike. */
-const credentialNames = [
+const CREDENTIAL_NAMES = [
   'X_BOT_CONSUMER_KEY',
   'X_BOT_CONSUMER_SECRET',
   'X_BOT_ACCESS_TOKEN',
@@ -14,7 +14,7 @@ const credentialNames = [
 
 /** The bot account and its X credentials from the environment, or the names still missing. */
 export function getXAccount(environment: Record<string, string | undefined>): XAccountResult {
-  const missing = credentialNames.filter((name) => getSetting(environment, name) === '');
+  const missing = CREDENTIAL_NAMES.filter((name) => getSetting(environment, name) === '');
   if (missing.length > 0) return { outcome: 'missing', names: missing };
   const handle = getSetting(environment, 'X_BOT_HANDLE').replace(/^@/, '');
   if (zodXHandle.safeParse(handle).success === false) {

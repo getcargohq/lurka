@@ -2,7 +2,7 @@ import type { Api } from '@cargo-ai/api';
 import { z } from 'zod';
 import type { FakeRecord, FakeWorkspaceOptions } from './fakeWorkspace.types';
 
-const whereReadPattern = /post_id = '([^']*)' AND judged_at = TIMESTAMP\('([^']*)'\)/g;
+const WHERE_READ_PATTERN = /post_id = '([^']*)' AND judged_at = TIMESTAMP\('([^']*)'\)/g;
 
 /**
  * A stand-in for the slices of the Cargo API the signed-in data layer calls, for tests: the
@@ -19,7 +19,7 @@ export function createFakeWorkspace(options: FakeWorkspaceOptions) {
   const counter = { next: 1 };
 
   const matches = (record: FakeRecord, where: string): boolean => {
-    const reads = [...where.matchAll(whereReadPattern)];
+    const reads = [...where.matchAll(WHERE_READ_PATTERN)];
     if (reads.length > 0) {
       return (
         reads.some(
@@ -39,11 +39,12 @@ export function createFakeWorkspace(options: FakeWorkspaceOptions) {
     if (query === 'select 1') return [{ '?column?': 1 }];
     if (query.includes('GROUP BY') === true) return [];
     const parsed = query.match(/^SELECT (\*|id) FROM \S+ WHERE (.*) LIMIT \d+$/);
-    if (parsed === null) throw new Error(`The fake cannot answer ${query}`);
+    const [, selected, where] = parsed !== null ? parsed : [];
+    if (where === undefined) throw new Error(`The fake cannot answer ${query}`);
     const found = records.filter(
-      (record) => record.isVisible === true && matches(record, parsed[2]) === true
+      (record) => record.isVisible === true && matches(record, where) === true
     );
-    return found.map((record) => (parsed[1] === 'id' ? { id: record.id } : { ...record.data }));
+    return found.map((record) => (selected === 'id' ? { id: record.id } : { ...record.data }));
   };
 
   const api = {

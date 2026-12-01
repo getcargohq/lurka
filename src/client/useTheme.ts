@@ -1,34 +1,39 @@
 import { useSyncExternalStore } from 'react';
-import { defaultThemeMode, getAppliedTheme, parseThemeMode, themeStorageKey } from '@/lib/theme';
+import {
+  DEFAULT_THEME_MODE,
+  getAppliedTheme,
+  parseThemeMode,
+  THEME_STORAGE_KEY
+} from '@/lib/theme';
 import type { AppliedTheme, ThemeMode } from '@/types';
 
-const darkQuery = '(prefers-color-scheme: dark)';
-const listeners = new Set<() => void>();
-const choice: { mode: ThemeMode | undefined } = { mode: undefined };
+const DARK_QUERY = '(prefers-color-scheme: dark)';
+const LISTENERS = new Set<() => void>();
+const CHOICE: { mode: ThemeMode | undefined } = { mode: undefined };
 
 // The module also runs while the server renders a page, where there is no document.
 const isBrowser = (): boolean => 'document' in globalThis;
 
 const getMode = (): ThemeMode => {
-  if (choice.mode === undefined) choice.mode = getStoredMode();
-  return choice.mode;
+  if (CHOICE.mode === undefined) CHOICE.mode = getStoredMode();
+  return CHOICE.mode;
 };
 
 const applyTheme = () => {
   document.documentElement.classList.toggle('dark', getTheme() === 'dark');
-  for (const listener of listeners) listener();
+  for (const listener of LISTENERS) listener();
 };
 
 if (isBrowser() === true) {
-  window.matchMedia(darkQuery).addEventListener('change', () => {
+  window.matchMedia(DARK_QUERY).addEventListener('change', () => {
     if (getMode() === 'system') applyTheme();
   });
 }
 
 export const setThemeMode = (mode: ThemeMode) => {
-  choice.mode = mode;
+  CHOICE.mode = mode;
   try {
-    localStorage.setItem(themeStorageKey, mode);
+    localStorage.setItem(THEME_STORAGE_KEY, mode);
   } catch {
     // Storage is blocked: the choice lasts until the page reloads.
   }
@@ -44,22 +49,22 @@ export function useTheme(): { mode: ThemeMode; theme: AppliedTheme } {
 
 const getStoredMode = (): ThemeMode => {
   try {
-    return parseThemeMode(localStorage.getItem(themeStorageKey));
+    return parseThemeMode(localStorage.getItem(THEME_STORAGE_KEY));
   } catch {
-    return defaultThemeMode;
+    return DEFAULT_THEME_MODE;
   }
 };
 
 const getTheme = (): AppliedTheme =>
-  getAppliedTheme(getMode(), window.matchMedia(darkQuery).matches);
+  getAppliedTheme(getMode(), window.matchMedia(DARK_QUERY).matches);
 
 const subscribe = (listener: () => void) => {
-  listeners.add(listener);
+  LISTENERS.add(listener);
   return () => {
-    listeners.delete(listener);
+    LISTENERS.delete(listener);
   };
 };
 
-const getServerMode = (): ThemeMode => defaultThemeMode;
+const getServerMode = (): ThemeMode => DEFAULT_THEME_MODE;
 
 const getServerTheme = (): AppliedTheme => 'light';

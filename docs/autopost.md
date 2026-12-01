@@ -39,7 +39,7 @@ X's automation rules allow automated posts on our own timeline and automated quo
 | `LURKA_AUTOPOST_DIGEST` | `true` adds the daily digest. | off |
 | `LURKA_AUTOPOST_DIGEST_HOUR` | UTC hour of the digest. | 15 |
 
-It also needs `CRON_SECRET` and every `X_BOT_` variable from [reply-bot.md](reply-bot.md). The X plan must allow recent search and posting. The other thresholds live in `autopostConfig` (`src/lib/lurkaConfig.ts`).
+It also needs `CRON_SECRET` and every `X_BOT_` variable from [reply-bot.md](reply-bot.md). The X plan must allow recent search and posting. The other thresholds live in `AUTOPOST_CONFIG` (`src/lib/lurkaConfig.ts`).
 
 ## Keys
 

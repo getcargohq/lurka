@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getStoreChoice } from './storeChoice';
 
-const names = ['LURKA_TEST_FIXTURES', 'CARGO_API_TOKEN', 'CARGO_API_URL', 'CARGO_WORKSPACE_UUID'];
+const NAMES = ['LURKA_TEST_FIXTURES', 'CARGO_API_TOKEN', 'CARGO_API_URL', 'CARGO_WORKSPACE_UUID'];
 
 function setEnvironment(nodeEnv: string, values: Record<string, string>) {
   vi.stubEnv('NODE_ENV', nodeEnv);
-  for (const name of names) vi.stubEnv(name, name in values ? values[name] : '');
+  for (const name of NAMES) vi.stubEnv(name, name in values ? values[name] : '');
 }
 
 afterEach(() => {

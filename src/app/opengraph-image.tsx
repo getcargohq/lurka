@@ -1,6 +1,6 @@
-import { renderBrandImage, shareImageSize } from '@/server/og/shareImage';
+import { renderBrandImage, SHARE_IMAGE_SIZE } from '@/server/og/shareImage';
 
-export const size = shareImageSize;
+export const size = SHARE_IMAGE_SIZE;
 export const contentType = 'image/png';
 export const alt = 'Lurka: find buyers engaged with your X posts';
 

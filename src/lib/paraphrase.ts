@@ -1,13 +1,13 @@
 import { z } from 'zod';
 import type { EngagementKind, JudgedPerson, Role } from '../types';
 import { parseJSON } from './json';
-import { getRoleGroupLabel, roleJoinWords, roleWords } from './roles';
+import { getRoleGroupLabel, ROLE_JOIN_WORDS, ROLE_WORDS } from './roles';
 import { zodActionAnswer, zodParaphrases } from './validators';
 
 /** The model paraphrases run on, through the `openAi.instruct` connector action. */
-const paraphraseModel = 'gpt-5-mini';
+const PARAPHRASE_MODEL = 'gpt-5-mini';
 
-const systemPrompt = [
+const SYSTEM_PROMPT = [
   'You summarise what people wrote under a post on X, for a public page that must not identify them.',
   'For each item, write one short third-person summary of what they said, under 12 words, starting with a verb.',
   'Examples: "Asked how to version plays without breaking them", "Says the team loses a day a week fixing outbound".',
@@ -15,7 +15,7 @@ const systemPrompt = [
   'Return JSON with an "items" array of { "index", "said" }.'
 ].join(' ');
 
-const paraphraseSchema = {
+const PARAPHRASE_SCHEMA = {
   type: 'object',
   properties: {
     items: {
@@ -38,10 +38,10 @@ export function buildParaphraseRequest(texts: string[]) {
     .map((text, index) => `${index}: ${text.replace(/\s+/g, ' ').slice(0, 400)}`)
     .join('\n');
   return {
-    model: paraphraseModel,
+    model: PARAPHRASE_MODEL,
     prompt,
-    advancedSettings: { systemPrompt },
-    output: { responseFormat: 'json_schema', jsonSchema: paraphraseSchema }
+    advancedSettings: { systemPrompt: SYSTEM_PROMPT },
+    output: { responseFormat: 'json_schema', jsonSchema: PARAPHRASE_SCHEMA }
   };
 }
 
@@ -84,7 +84,7 @@ export function describeWithoutWords(kind: EngagementKind, text: string): string
   return text !== '' ? 'Replied with a comment' : 'Replied';
 }
 
-const titleWords = [...roleWords, ...roleJoinWords];
+const TITLE_WORDS = [...ROLE_WORDS, ...ROLE_JOIN_WORDS];
 
 /**
  * The role a public page shows: the bio's title when every word of it is a job word, else the
@@ -96,7 +96,7 @@ export function getPublicRole(title: string, role: Role): string {
     words !== null &&
     title.length <= 28 &&
     /^[\p{L}\s,&/-]+$/u.test(title) === true &&
-    words.every((word) => titleWords.includes(word));
+    words.every((word) => TITLE_WORDS.includes(word));
   return isPlain === true ? title : getRoleGroupLabel(role);
 }
 

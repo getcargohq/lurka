@@ -6,7 +6,7 @@ import { describeSample, describeSellsTo } from '../lib/summary';
 import type { BoardPerson, CliBuyer, MarkdownAnswerInput, PostAnalysis } from '../types';
 import { formatCreditEstimate } from './costLine';
 
-const saidLimit = 100;
+const SAID_LIMIT = 100;
 
 /** The answer as markdown, for the agent to show the user as it is. */
 export function buildMarkdownAnswer(input: MarkdownAnswerInput): string {
@@ -81,7 +81,7 @@ function describeEngagement(person: BoardPerson, postID: string): string {
 function describeWhatTheyDid(person: BoardPerson, postID: string): string {
   const said = getLatestSaid(person, postID);
   return said !== ''
-    ? `"${summarizePostText(said, saidLimit)}"`
+    ? `"${summarizePostText(said, SAID_LIMIT)}"`
     : describeEngagement(person, postID);
 }
 

@@ -3,7 +3,12 @@ import { type Auth, buildAuth, type Session } from '@cargo-ai/auth';
 import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
 import type { CargoUser, LiveSession } from '../../types';
-import { getLocalSignInToken, hasLocalSession, localSessionCookie, localUser } from './localSignIn';
+import {
+  getLocalSignInToken,
+  hasLocalSession,
+  LOCAL_SESSION_COOKIE,
+  LOCAL_USER
+} from './localSignIn';
 import { getAppURL, getCargoApiURL, getCargoAuthIssuer, getSessionSecret } from './settings';
 
 /**
@@ -18,7 +23,7 @@ import { getAppURL, getCargoApiURL, getCargoAuthIssuer, getSessionSecret } from 
  * folder, and the runs it starts (X reads, Jev, email finding). Connections are read to find
  * the X connector. Read on the credits left.
  */
-const scope = [
+const SCOPE = [
   'storage:write',
   'orchestration:write',
   'connection:read',
@@ -26,22 +31,22 @@ const scope = [
   'billing:read'
 ];
 
-const shared: { auth: Auth | undefined } = { auth: undefined };
+const SHARED: { auth: Auth | undefined } = { auth: undefined };
 
 export function getCargoAuth(): Auth | undefined {
-  if (shared.auth !== undefined) return shared.auth;
+  if (SHARED.auth !== undefined) return SHARED.auth;
   const sessionSecret = getSessionSecret();
   const appUrl = getAppURL();
   if (sessionSecret === undefined || appUrl === undefined) return undefined;
-  shared.auth = buildAuth({
+  SHARED.auth = buildAuth({
     appUrl,
     appName: 'Lurka',
-    scope,
+    scope: SCOPE,
     sessionSecret,
     issuer: getCargoAuthIssuer(),
     apiUrl: getCargoApiURL()
   });
-  return shared.auth;
+  return SHARED.auth;
 }
 
 function toCargoUser(session: Session): CargoUser {
@@ -66,12 +71,12 @@ const getLiveSession = cache(async (): Promise<LiveSession | undefined> => {
   const requestHeaders = await headers();
   const localToken = getLocalSignInToken();
   if (localToken !== undefined) {
-    const cookie = (await cookies()).get(localSessionCookie);
+    const cookie = (await cookies()).get(LOCAL_SESSION_COOKIE);
     const isSignedIn = hasLocalSession(
       cookie !== undefined ? cookie.value : undefined,
       requestHeaders
     );
-    return isSignedIn === true ? { accessToken: localToken, user: localUser } : undefined;
+    return isSignedIn === true ? { accessToken: localToken, user: LOCAL_USER } : undefined;
   }
   const auth = getCargoAuth();
   if (auth === undefined) return undefined;

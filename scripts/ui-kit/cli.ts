@@ -5,7 +5,7 @@ import type { Violation } from './checkUiKit.types';
 
 const repositoryRoot = join(import.meta.dirname, '..', '..');
 const sourceRoot = join(repositoryRoot, 'src');
-const skippedPaths = [/^src\/server\//, /\.test\.ts$/];
+const SKIPPED_PATHS = [/^src\/server\//, /\.test\.ts$/];
 
 function listFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -21,7 +21,7 @@ const kitColorNames = readKitColorNames(
 
 const violations: Violation[] = listFiles(sourceRoot).flatMap((path) => {
   const fileName = relative(repositoryRoot, path);
-  if (skippedPaths.some((pattern) => pattern.test(fileName))) return [];
+  if (SKIPPED_PATHS.some((pattern) => pattern.test(fileName))) return [];
   if (fileName.endsWith('.css')) return checkStylesheet(fileName, readFileSync(path, 'utf8'));
   if (!/\.tsx?$/.test(fileName)) return [];
   return checkSource(fileName, readFileSync(path, 'utf8'), kitColorNames);

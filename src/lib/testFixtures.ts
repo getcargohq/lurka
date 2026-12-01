@@ -17,7 +17,7 @@ export function buildUser(handle: string, extra: Record<string, unknown> = {}) {
   return parseXUser(buildRawUser(handle, extra));
 }
 
-export const samplePost: XPost = parseXPost({
+export const SAMPLE_POST: XPost = parseXPost({
   tweet_id: '100',
   text: 'We launched',
   created_at: '2026-11-20T16:00:00.000Z',
@@ -107,4 +107,11 @@ export function buildPostSummary(couldBuy: number, engaged: number): PostSummary
     sellsTo: 'GTM tools',
     judgedAt: '2026-11-28T14:00:00.000Z'
   };
+}
+
+/** The item at `index`, failing the test at once when there is none. */
+export function getAt<Item>(items: readonly Item[], index: number): Item {
+  const item = items[index];
+  if (item === undefined) throw new Error(`Expected an item at ${index}, found ${items.length}.`);
+  return item;
 }

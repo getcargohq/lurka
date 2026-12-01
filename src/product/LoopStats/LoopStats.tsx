@@ -7,13 +7,13 @@ import {
   TableRow
 } from '@cargo-ai/ui/primitives/table';
 import { formatCount } from '@/lib/format';
-import { formatRate, loopSteps } from '@/lib/loopStats';
-import { pageColumn } from '@/lib/styles';
+import { formatRate, LOOP_STEPS } from '@/lib/loopStats';
+import { PAGE_COLUMN } from '@/lib/styles';
 import type { LoopDay } from '@/types';
 
 /** The share loop per UTC day: each step's count, and how many checks led to a share or an unlock. */
 export const LoopStats = ({ days }: { days: LoopDay[] }) => (
-  <section className={`${pageColumn} flex flex-col gap-6 pt-6 pb-16 md:pt-10`}>
+  <section className={`${PAGE_COLUMN} flex flex-col gap-6 pt-6 pb-16 md:pt-10`}>
     <div className="flex flex-col gap-2">
       <h1 className="text-3xl font-semibold tracking-tight">The loop</h1>
       <p className="text-sm text-secondary-foreground">
@@ -26,7 +26,7 @@ export const LoopStats = ({ days }: { days: LoopDay[] }) => (
         <TableHeader>
           <TableRow>
             <TableHead className="pl-4 text-muted-foreground">Day</TableHead>
-            {loopSteps.map((step) => (
+            {LOOP_STEPS.map((step) => (
               <TableHead key={step.event} className="text-right text-muted-foreground">
                 {step.label}
               </TableHead>
@@ -39,7 +39,7 @@ export const LoopStats = ({ days }: { days: LoopDay[] }) => (
           {days.map(({ day, counts }) => (
             <TableRow key={day}>
               <TableCell className="pl-4 font-medium tabular-nums">{day}</TableCell>
-              {loopSteps.map((step) => (
+              {LOOP_STEPS.map((step) => (
                 <TableCell key={step.event} className="text-right tabular-nums">
                   {formatCount(counts[step.event])}
                 </TableCell>

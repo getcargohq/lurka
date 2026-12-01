@@ -1,9 +1,9 @@
 import type { BotAccount, BotLimits, BotMention } from '../../types';
 
 /** Tests only: the bot account and limits the reply bot runs with by default. */
-export const botAccount: BotAccount = { userID: '900', handle: 'lurka' };
+export const BOT_ACCOUNT: BotAccount = { userID: '900', handle: 'lurka' };
 
-export const botLimits: BotLimits = {
+export const BOT_LIMITS: BotLimits = {
   dailyReplies: 150,
   authorDailyReplies: 3,
   minAccountAgeDays: 30,
@@ -11,7 +11,7 @@ export const botLimits: BotLimits = {
 };
 
 /** Tests only: 2026-11-28 at 15:00 UTC. */
-export const botNow = Date.parse('2026-11-28T15:00:00.000Z');
+export const BOT_NOW = Date.parse('2026-11-28T15:00:00.000Z');
 
 /** A mention a minute old, replying to post 1000 by an established account. */
 export function buildMention(overrides: Partial<BotMention> = {}): BotMention {

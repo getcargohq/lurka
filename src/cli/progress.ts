@@ -2,7 +2,7 @@ import { formatCount } from '../lib/format';
 import { throttleLatest } from '../lib/throttle';
 import type { ReadProgress } from '../types';
 
-const progressGapMilliseconds = 3000;
+const PROGRESS_GAP_MILLISECONDS = 3000;
 
 /** Tells progress on stderr every few seconds, never the same line twice in a row. */
 export function createProgressPrinter(
@@ -14,7 +14,7 @@ export function createProgressPrinter(
     if (line === last.line) return;
     last.line = line;
     writeError(`${line}\n`);
-  }, progressGapMilliseconds);
+  }, PROGRESS_GAP_MILLISECONDS);
 }
 
 /** One line about where a read is, for stderr while the user waits. */

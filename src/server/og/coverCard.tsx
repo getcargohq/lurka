@@ -4,10 +4,10 @@ import { getBuyerSeed } from '../../lib/buyerFaces';
 import { formatCount, summarizePostText } from '../../lib/format';
 import { getStringSeed, paintFace, paintSky } from '../../lib/pixelArt';
 import type { Cover, PostCard } from '../../types';
-import { colors, Mark, TypeSafe } from './cardParts';
+import { COLORS, Mark, TypeSafe } from './cardParts';
 import { encodePixelPNG } from './png';
 
-const coverFacesShown = 8;
+const COVER_FACES_SHOWN = 8;
 
 /**
  * The 1200 by 630 cover a link shows on X and elsewhere: a window on the post's sky with the
@@ -25,8 +25,8 @@ export const CoverCard = ({ cover, photo }: { cover: Cover; photo: string }) => 
         height: '100%',
         display: 'flex',
         padding: '44px 60px 56px 48px',
-        background: colors.stage,
-        color: colors.ink,
+        background: COLORS.stage,
+        color: COLORS.ink,
         fontFamily: 'Inter'
       }}
     >
@@ -40,11 +40,11 @@ export const CoverCard = ({ cover, photo }: { cover: Cover; photo: string }) => 
       />
       <CoverWindow label={label}>
         {cover.kind === 'site' ? (
-          <span style={{ fontSize: 28, color: colors.secondary }}>For anyone who posts on X</span>
+          <span style={{ fontSize: 28, color: COLORS.secondary }}>For anyone who posts on X</span>
         ) : cover.post !== null ? (
           <Author post={cover.post} photo={photo} />
         ) : (
-          <span style={{ fontSize: 28, color: colors.secondary }}>A post on X</span>
+          <span style={{ fontSize: 28, color: COLORS.secondary }}>A post on X</span>
         )}
         <CoverStatement cover={cover} />
         <Footer
@@ -85,9 +85,9 @@ const CoverWindow = ({ label, children }: { label: string; children: ReactNode }
       display: 'flex',
       flexDirection: 'column',
       flex: 1,
-      border: `3px solid ${colors.ink}`,
-      background: colors.windowSurface,
-      boxShadow: `12px 12px 0 ${colors.ink}`
+      border: `3px solid ${COLORS.ink}`,
+      background: COLORS.windowSurface,
+      boxShadow: `12px 12px 0 ${COLORS.ink}`
     }}
   >
     <div
@@ -96,16 +96,16 @@ const CoverWindow = ({ label, children }: { label: string; children: ReactNode }
         alignItems: 'center',
         height: 40,
         padding: '0 16px',
-        background: colors.ink,
-        color: colors.light,
+        background: COLORS.ink,
+        color: COLORS.light,
         fontFamily: 'Source Code Pro',
         fontSize: 22
       }}
     >
       <span>{label}</span>
       <span style={{ display: 'flex', gap: 8, marginLeft: 'auto' }}>
-        <span style={{ width: 14, height: 14, border: `2px solid ${colors.light}` }} />
-        <span style={{ width: 14, height: 14, border: `2px solid ${colors.light}` }} />
+        <span style={{ width: 14, height: 14, border: `2px solid ${COLORS.light}` }} />
+        <span style={{ width: 14, height: 14, border: `2px solid ${COLORS.light}` }} />
       </span>
     </div>
     <div
@@ -140,8 +140,8 @@ const Author = ({ post, photo }: { post: PostCard; photo: string }) => (
           width: 56,
           height: 56,
           borderRadius: 999,
-          background: colors.ink,
-          color: colors.light,
+          background: COLORS.ink,
+          color: COLORS.light,
           alignItems: 'center',
           justifyContent: 'center',
           fontSize: 26,
@@ -153,7 +153,7 @@ const Author = ({ post, photo }: { post: PostCard; photo: string }) => (
     )}
     <div style={{ display: 'flex', flexDirection: 'column', maxWidth: 900 }}>
       <span style={{ fontSize: 28, fontWeight: 600 }}>@{post.authorHandle}</span>
-      <span style={{ fontSize: 24, color: colors.secondary }}>
+      <span style={{ fontSize: 24, color: COLORS.secondary }}>
         {summarizePostText(post.text, 64)}
       </span>
     </div>
@@ -173,11 +173,11 @@ const Footer = ({ faces }: { faces: ReactNode }) => (
             alignItems: 'center',
             gap: 6,
             fontSize: 19,
-            color: colors.secondary
+            color: COLORS.secondary
           }}
         >
-          Sorted by <span style={{ color: colors.ink, fontWeight: 600 }}>Jev</span> from{' '}
-          <TypeSafe color={colors.ink} />
+          Sorted by <span style={{ color: COLORS.ink, fontWeight: 600 }}>Jev</span> from{' '}
+          <TypeSafe color={COLORS.ink} />
         </span>
       </div>
     </div>
@@ -185,7 +185,7 @@ const Footer = ({ faces }: { faces: ReactNode }) => (
 );
 
 const Faces = ({ postID, count }: { postID: string; count: number }) => {
-  const shown = Math.min(coverFacesShown, count);
+  const shown = Math.min(COVER_FACES_SHOWN, count);
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       {Array.from({ length: shown }, (_, index) => getBuyerSeed(postID, index)).map((seed) => (
@@ -196,11 +196,11 @@ const Faces = ({ postID, count }: { postID: string; count: number }) => {
           alt=""
           width={52}
           height={52}
-          style={{ borderRadius: 999, border: `4px solid ${colors.buyer}` }}
+          style={{ borderRadius: 999, border: `4px solid ${COLORS.buyer}` }}
         />
       ))}
       {count > shown ? (
-        <span style={{ fontFamily: 'Source Code Pro', fontSize: 24, color: colors.secondary }}>
+        <span style={{ fontFamily: 'Source Code Pro', fontSize: 24, color: COLORS.secondary }}>
           +{formatCount(count - shown)}
         </span>
       ) : null}
@@ -219,7 +219,7 @@ const CoverStatement = ({ cover }: { cover: Cover }) => {
             fontWeight: 600,
             lineHeight: 0.8,
             letterSpacing: digits > 4 ? -8 : -10,
-            color: colors.buyerText
+            color: COLORS.buyerText
           }}
         >
           {formatCount(cover.couldBuy)}
@@ -229,7 +229,7 @@ const CoverStatement = ({ cover }: { cover: Cover }) => {
             could buy,
           </span>
           <span
-            style={{ fontSize: 38, fontWeight: 600, letterSpacing: -1, color: colors.secondary }}
+            style={{ fontSize: 38, fontWeight: 600, letterSpacing: -1, color: COLORS.secondary }}
           >
             of {formatCount(cover.engaged)} who engaged.
           </span>
@@ -259,7 +259,7 @@ const CoverStatement = ({ cover }: { cover: Cover }) => {
       >
         {lines.title}
       </span>
-      <span style={{ fontSize: 30, color: colors.secondary }}>{lines.text}</span>
+      <span style={{ fontSize: 30, color: COLORS.secondary }}>{lines.text}</span>
     </div>
   );
 };

@@ -8,8 +8,8 @@ import { ProgressBar } from '@/product/ProgressBar';
 import { Window } from '@/product/Window';
 import type { ExplainerPerson, ExplainerReading } from '@/types';
 
-const kindIcons = { reply: MessageCircleIcon, repost: Repeat2Icon, quote: QuoteIcon };
-const kindVerbs = { reply: 'replied', repost: 'reposted', quote: 'quoted' };
+const KIND_ICONS = { reply: MessageCircleIcon, repost: Repeat2Icon, quote: QuoteIcon };
+const KIND_VERBS = { reply: 'replied', repost: 'reposted', quote: 'quoted' };
 
 type ExplainerJevProps = {
   reading: ExplainerReading;
@@ -33,7 +33,7 @@ export const ExplainerJev = ({
   sortedCountRef,
   progressRef
 }: ExplainerJevProps) => {
-  const ReadingIcon = reading.person === null ? null : kindIcons[reading.person.kind];
+  const ReadingIcon = reading.person === null ? null : KIND_ICONS[reading.person.kind];
   return (
     <Window label="Jev 1.0" icon={<TypeSafeIcon className="h-2.75" />}>
       <div className="flex items-start gap-3">
@@ -44,7 +44,7 @@ export const ExplainerJev = ({
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex min-h-5 items-center gap-1.5 font-medium">
             {ReadingIcon === null ? null : <ReadingIcon className="size-3.5" />}
-            {reading.person === null ? null : kindVerbs[reading.person.kind]}
+            {reading.person === null ? null : KIND_VERBS[reading.person.kind]}
           </span>
           <span className="line-clamp-3 min-h-13 text-xs text-secondary-foreground">
             {reading.isDone === true
@@ -86,7 +86,7 @@ export const ExplainerFace = ({
   person: ExplainerPerson;
   setRef: (element: HTMLSpanElement | null) => void;
 }) => {
-  const Icon = kindIcons[person.kind];
+  const Icon = KIND_ICONS[person.kind];
   return (
     <span
       ref={setRef}

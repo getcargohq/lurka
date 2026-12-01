@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createXBotClient } from './xClient';
 
-const credentials = {
+const CREDENTIALS = {
   consumerKey: 'consumer-key',
   consumerSecret: 'consumer-secret',
   accessToken: 'access-token',
@@ -10,7 +10,7 @@ const credentials = {
 
 // Shaped after the mentions timeline response in X's API v2 reference, with the expansions and
 // fields the bot asks for.
-const mentionsBody = {
+const MENTIONS_BODY = {
   data: [
     {
       id: '5002',
@@ -48,8 +48,8 @@ const mentionsBody = {
 
 describe('the bot’s X client', () => {
   it('reads mentions since the last one, signed, into the fields the rules need', async () => {
-    const send = vi.fn(async () => new Response(JSON.stringify(mentionsBody), { status: 200 }));
-    const client = createXBotClient('900', credentials, send);
+    const send = vi.fn(async () => new Response(JSON.stringify(MENTIONS_BODY), { status: 200 }));
+    const client = createXBotClient('900', CREDENTIALS, send);
 
     const page = await client.getMentions({ sinceID: '4000', paginationToken: null });
 
@@ -80,7 +80,7 @@ describe('the bot’s X client', () => {
       async () =>
         new Response(JSON.stringify({ data: { id: '7000', text: 'ok' } }), { status: 201 })
     );
-    const client = createXBotClient('900', credentials, send);
+    const client = createXBotClient('900', CREDENTIALS, send);
 
     const posted = await client.postReply({ text: '41 of 2,300 could buy.', inReplyToID: '5001' });
 
@@ -95,7 +95,7 @@ describe('the bot’s X client', () => {
 
   it('throws with X’s answer when a call fails', async () => {
     const send = vi.fn(async () => new Response('{"title":"Too Many Requests"}', { status: 429 }));
-    const client = createXBotClient('900', credentials, send);
+    const client = createXBotClient('900', CREDENTIALS, send);
 
     await expect(client.getMentions({ sinceID: null, paginationToken: null })).rejects.toThrow(
       'X answered HTTP 429'

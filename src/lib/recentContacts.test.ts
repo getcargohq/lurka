@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { RecentContact } from '../types';
 import { addRecentContact, applyRecentContacts, keepLiveContacts } from './recentContacts';
-import { buildPerson } from './testFixtures';
+import { buildPerson, getAt } from './testFixtures';
 
 function buildContact(overrides: Partial<RecentContact>): RecentContact {
   return {
@@ -16,7 +16,7 @@ function buildContact(overrides: Partial<RecentContact>): RecentContact {
 
 describe('applyRecentContacts', () => {
   it('shows the newest contact found for each person and kind', () => {
-    const [person] = applyRecentContacts(
+    const people = applyRecentContacts(
       [buildPerson('ada')],
       [
         buildContact({ value: 'old@acme.example', expiresAt: 500 }),
@@ -24,6 +24,7 @@ describe('applyRecentContacts', () => {
         buildContact({ kind: 'phone', value: '+1 555 0100' })
       ]
     );
+    const person = getAt(people, 0);
 
     expect(person.email).toBe('ada@acme.example');
     expect(person.emailStatus).toBe('found');
@@ -33,10 +34,12 @@ describe('applyRecentContacts', () => {
 
   it('marks an empty lookup as not found, and leaves people with no contact as they were', () => {
     const untouched = buildPerson('ben', { email: 'ben@acme.example', emailStatus: 'found' });
-    const [ada, ben] = applyRecentContacts(
+    const people = applyRecentContacts(
       [buildPerson('ada'), untouched],
       [buildContact({ value: '' })]
     );
+    const ada = getAt(people, 0);
+    const ben = getAt(people, 1);
 
     expect(ada.email).toBe('');
     expect(ada.emailStatus).toBe('notFound');

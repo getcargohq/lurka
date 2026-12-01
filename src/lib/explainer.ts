@@ -2,10 +2,10 @@ import type { EngagementKind, ExplainerPerson, ExplainerVerdict, PostSummary } f
 import { getSeededRandom, getStringSeed } from './pixelArt';
 
 /** People the explainer walks through Jev in one round. */
-export const explainerRoundSize = 9;
+export const EXPLAINER_ROUND_SIZE = 9;
 
 /** Where the buyers fall in a round of nine: early, middle and late, so the counter climbs throughout. */
-const buyerPlaces = [[1], [1, 5], [1, 4, 7]];
+const BUYER_PLACES = [[1], [1, 5], [1, 4, 7]];
 
 /**
  * One round of the explainer for a real answer. The faces are made up; the buyers carry the
@@ -16,7 +16,8 @@ export function buildExplainerRound(summary: PostSummary): ExplainerPerson[] {
   const random = getSeededRandom(getStringSeed(summary.post.postID));
   const { breakdown, counts, previews } = summary;
   const buyerCount = previews.length > 0 ? Math.min(3, breakdown.couldBuy, previews.length) : 0;
-  const places = buyerCount > 0 ? buyerPlaces[buyerCount - 1] : [];
+  const buyerPlaces = BUYER_PLACES[buyerCount - 1];
+  const places = buyerPlaces !== undefined ? buyerPlaces : [];
   const groups: [ExplainerVerdict, number][] = [
     ['creator', breakdown.creators],
     ['engineer', breakdown.engineers],
@@ -42,11 +43,11 @@ export function buildExplainerRound(summary: PostSummary): ExplainerPerson[] {
     if (roll < counts.replies + counts.quotes) return 'quote';
     return 'repost';
   };
-  return Array.from({ length: explainerRoundSize }, (_, index) => {
+  return Array.from({ length: EXPLAINER_ROUND_SIZE }, (_, index) => {
     const buyerIndex = places.indexOf(index);
     const seed = getStringSeed(`${summary.post.postID}:${index}`);
-    if (buyerIndex >= 0) {
-      const preview = previews[buyerIndex];
+    const preview = previews[buyerIndex];
+    if (preview !== undefined) {
       return {
         seed,
         kind: preview.kind,
@@ -66,7 +67,7 @@ export function buildExplainerRound(summary: PostSummary): ExplainerPerson[] {
 }
 
 /** The explainer's round before any post is checked here: a made-up launch post, nobody real. */
-export const exampleSummary: PostSummary = {
+export const EXAMPLE_SUMMARY: PostSummary = {
   post: {
     postID: 'example',
     text: 'We just launched. Here is what it does and who it is for.',

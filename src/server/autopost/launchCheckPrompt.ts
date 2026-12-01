@@ -4,9 +4,9 @@ import { zodActionAnswer, zodLaunchVerdicts } from '../../lib/validators';
 import type { LaunchCandidate } from '../../types';
 
 /** The model the launch check runs on, through the `openAi.instruct` connector action. */
-const launchCheckModel = 'gpt-5-mini';
+const LAUNCH_CHECK_MODEL = 'gpt-5-mini';
 
-const systemPrompt = [
+const SYSTEM_PROMPT = [
   'You check posts found on X by searching for launch phrases.',
   'For each post, answer isLaunch true only when the author, or the company they speak for, announces a software or B2B product they built that people can use or buy now.',
   'Answer false for news about someone else’s product; anything about crypto, tokens, stablecoins or trading; consumer hardware, cars, food, events, podcasts, videos or other media; posts asking others to share their launches; and giveaways.',
@@ -14,7 +14,7 @@ const systemPrompt = [
   'Return JSON with an "items" array of { "id", "isLaunch" }, one per post.'
 ].join(' ');
 
-const launchCheckSchema = {
+const LAUNCH_CHECK_SCHEMA = {
   type: 'object',
   properties: {
     items: {
@@ -44,10 +44,10 @@ export function buildLaunchCheckRequest(candidates: LaunchCandidate[]) {
     })
     .join('\n\n');
   return {
-    model: launchCheckModel,
+    model: LAUNCH_CHECK_MODEL,
     prompt,
-    advancedSettings: { systemPrompt },
-    output: { responseFormat: 'json_schema', jsonSchema: launchCheckSchema }
+    advancedSettings: { systemPrompt: SYSTEM_PROMPT },
+    output: { responseFormat: 'json_schema', jsonSchema: LAUNCH_CHECK_SCHEMA }
   };
 }
 

@@ -2,7 +2,7 @@ import 'server-only';
 import type { Api } from '@cargo-ai/api';
 import type { CreditCounts, Credits } from '../../../types';
 
-const cargoAppURL = 'https://app.getcargo.io';
+const CARGO_APP_URL = 'https://app.getcargo.io';
 
 /** The workspace's credits, or null when Cargo will not say: billing is for admins. */
 export async function getCredits(api: Api, workspaceUuid: string): Promise<Credits | null> {
@@ -17,7 +17,7 @@ export async function getCredits(api: Api, workspaceUuid: string): Promise<Credi
       planIncluded: subscription.subscriptionAvailableCreditsCount,
       additional: subscription.additionalAvailableCreditsCount,
       resetsAt: String(subscription.resetAt),
-      buyURL: `${cargoAppURL}/workspaces/${workspaceUuid}/settings/billing`
+      buyURL: `${CARGO_APP_URL}/workspaces/${workspaceUuid}/settings/billing`
     };
   } catch {
     return null;

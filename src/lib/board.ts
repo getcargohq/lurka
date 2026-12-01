@@ -12,7 +12,7 @@ import type {
   ReadPost
 } from '../types';
 import { compareInOrder } from './compare';
-import { judgeConfig } from './lurkaConfig';
+import { JUDGE_CONFIG } from './lurkaConfig';
 import { getRoleOption } from './roles';
 import { computeWarmth } from './warmth';
 import { normalizeHandle } from './xParsing';
@@ -23,7 +23,7 @@ import { normalizeHandle } from './xParsing';
  * post looks up the people so far.
  */
 export function buildBoard(analyses: PostAnalysis[], now: number): Board {
-  const byHandle = new Map<string, Appearance[]>();
+  const byHandle = new Map<string, [Appearance, ...Appearance[]]>();
   const newestFirst = [...analyses].sort((left, right) =>
     right.judgedAt.localeCompare(left.judgedAt)
   );
@@ -138,7 +138,7 @@ function buildReasons(person: BoardPerson): string[] {
   ].filter((reason) => reason !== '');
 }
 
-function buildPerson(appearances: Appearance[], now: number): BoardPerson {
+function buildPerson(appearances: [Appearance, ...Appearance[]], now: number): BoardPerson {
   const [newest] = appearances;
   const engagements = appearances
     .flatMap(({ analysis, person }) =>
@@ -149,7 +149,7 @@ function buildPerson(appearances: Appearance[], now: number): BoardPerson {
         replyID: engagement.postID,
         text: engagement.text,
         at: engagement.at !== '' ? engagement.at : analysis.post.createdAt,
-        hasInterest: person.judgement.genuineInterest >= judgeConfig.interestThreshold
+        hasInterest: person.judgement.genuineInterest >= JUDGE_CONFIG.interestThreshold
       }))
     )
     .sort((left, right) => right.at.localeCompare(left.at));

@@ -5,7 +5,7 @@ import { CheckIcon, CopyIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { normalizeError } from '@/lib/errors';
-import { copyFeedbackDuration } from '@/lib/timing';
+import { COPY_FEEDBACK_DURATION } from '@/lib/timing';
 
 type CopyButtonProps = {
   text: string;
@@ -23,7 +23,7 @@ export const CopyButton = ({ text, label, accessibleLabel }: CopyButtonProps) =>
     try {
       await navigator.clipboard.writeText(text);
       setHasCopied(true);
-      setTimeout(() => setHasCopied(false), copyFeedbackDuration);
+      setTimeout(() => setHasCopied(false), COPY_FEEDBACK_DURATION);
     } catch (error) {
       toast.error(normalizeError(error));
     }

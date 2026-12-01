@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildPerson } from '../../../lib/testFixtures';
+import { buildPerson, getAt } from '../../../lib/testFixtures';
 import type { PostAnalysis } from '../../../types';
-import { engagerColumns } from './engagerColumns';
+import { ENGAGER_COLUMNS } from './engagerColumns';
 import { buildEngagerRow, parseEngagerRow } from './engagerRow';
 
 function buildAnalysis(): PostAnalysis {
@@ -32,7 +32,7 @@ describe('buildEngagerRow', () => {
   it('carries the post, the read and where it was saved from on the row', () => {
     const analysis = buildAnalysis();
 
-    expect(buildEngagerRow(analysis, analysis.people[0], 'cli')).toEqual(
+    expect(buildEngagerRow(analysis, getAt(analysis.people, 0), 'cli')).toEqual(
       expect.objectContaining({
         post_id: '100',
         handle: 'asker',
@@ -57,7 +57,7 @@ describe('buildEngagerRow', () => {
 describe('parseEngagerRow', () => {
   it('reads a person back from a row written with the post columns', () => {
     const analysis = buildAnalysis();
-    const row = buildEngagerRow(analysis, analysis.people[0], 'app');
+    const row = buildEngagerRow(analysis, getAt(analysis.people, 0), 'app');
 
     expect(parseEngagerRow(row)).toEqual(
       expect.objectContaining({ handle: 'asker', title: 'RevOps lead', isBuyer: true })
@@ -66,10 +66,15 @@ describe('parseEngagerRow', () => {
 
   it('still reads a row saved before the model carried the post', () => {
     const analysis = buildAnalysis();
-    const row: Record<string, unknown> = buildEngagerRow(analysis, analysis.people[0], 'app');
-    const oldSlugs = engagerColumns
-      .slice(0, engagerColumns.findIndex((column) => column.slug === 'judged_at') + 1)
-      .map((column) => column.slug as string);
+    const row: Record<string, unknown> = buildEngagerRow(
+      analysis,
+      getAt(analysis.people, 0),
+      'app'
+    );
+    const oldSlugs = ENGAGER_COLUMNS.slice(
+      0,
+      ENGAGER_COLUMNS.findIndex((column) => column.slug === 'judged_at') + 1
+    ).map((column) => column.slug as string);
     const oldRow = Object.fromEntries(oldSlugs.map((slug) => [slug, row[slug]]));
 
     expect(parseEngagerRow(oldRow)).toEqual(

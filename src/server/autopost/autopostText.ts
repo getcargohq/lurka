@@ -1,14 +1,14 @@
 import { formatCount, pluralize } from '../../lib/format';
-import { autopostConfig } from '../../lib/lurkaConfig';
+import { AUTOPOST_CONFIG } from '../../lib/lurkaConfig';
 import type { AutopostPending, AutopostStep, PostSummary, PublicResult } from '../../types';
 
-const dayMilliseconds = 24 * 60 * 60 * 1000;
+const DAY_MILLISECONDS = 24 * 60 * 60 * 1000;
 
 /**
  * Ways to say one read, written from its numbers only. They rotate, so two posts in a row never
  * read the same. None names or tags anyone: the quoted post shows whose launch it is.
  */
-const quoteTemplates: ((engaged: number, couldBuy: number) => string)[] = [
+const QUOTE_TEMPLATES: ((engaged: number, couldBuy: number) => string)[] = [
   (engaged, couldBuy) =>
     `${pluralize(engaged, 'person', 'people')} engaged with this launch. ${formatCount(couldBuy)} could buy.`,
   (engaged, couldBuy) =>
@@ -19,7 +19,7 @@ const quoteTemplates: ((engaged: number, couldBuy: number) => string)[] = [
     `Everyone who engaged with this launch, read: ${pluralize(engaged, 'person', 'people')}, ${formatCount(couldBuy)} who could buy.`
 ];
 
-const digestHeaders = [
+const DIGEST_HEADERS = [
   'Yesterday’s launches, read:',
   'Launches read yesterday, and who could buy:',
   'Who could buy among yesterday’s launches:'
@@ -27,7 +27,7 @@ const digestHeaders = [
 
 /** A post only goes out when it fits and tags nobody. */
 export function isPostable(text: string): boolean {
-  return text.length <= autopostConfig.postLimit && text.includes('@') === false;
+  return text.length <= AUTOPOST_CONFIG.postLimit && text.includes('@') === false;
 }
 
 /** The quote post for one finished read: its counts and the link to the answer. */
@@ -37,7 +37,8 @@ export function buildQuoteText(
   day: string,
   postIndex: number
 ): string {
-  const template = quoteTemplates[getTemplateIndex(day, postIndex, quoteTemplates.length)];
+  const template = QUOTE_TEMPLATES[getTemplateIndex(day, postIndex, QUOTE_TEMPLATES.length)];
+  if (template === undefined) throw new RangeError('The template index wraps the template list.');
   return `${template(summary.counts.engaged, summary.breakdown.couldBuy)} ${answerURL}`;
 }
 
@@ -49,13 +50,13 @@ export function buildDigestText(
   const lines = reads
     .filter((read) => checkIsWorthPosting(read.summary))
     .sort((left, right) => right.summary.breakdown.couldBuy - left.summary.breakdown.couldBuy)
-    .slice(0, autopostConfig.digestSize)
+    .slice(0, AUTOPOST_CONFIG.digestSize)
     .map(
       (read) =>
         `${formatCount(read.summary.breakdown.couldBuy)} of ${formatCount(read.summary.counts.engaged)} could buy: ${read.answerURL}`
     );
   if (lines.length === 0) return null;
-  const header = digestHeaders[getTemplateIndex(day, 0, digestHeaders.length)];
+  const header = DIGEST_HEADERS[getTemplateIndex(day, 0, DIGEST_HEADERS.length)];
   return `${header}\n\n${lines.join('\n')}`;
 }
 
@@ -75,7 +76,7 @@ export function getAutopostStep(
   }
   if (result.outcome === 'failed') return { outcome: 'drop' };
   const waited = now - Date.parse(pending.pickedAt);
-  if (Number.isFinite(waited) === false || waited > autopostConfig.pendingLifetimeMilliseconds) {
+  if (Number.isFinite(waited) === false || waited > AUTOPOST_CONFIG.pendingLifetimeMilliseconds) {
     return { outcome: 'drop' };
   }
   return { outcome: 'wait' };
@@ -84,7 +85,7 @@ export function getAutopostStep(
 /** Days since 1970, so the rotation moves on each UTC day. */
 function getDayNumber(day: string): number {
   const time = Date.parse(`${day}T00:00:00.000Z`);
-  return Number.isFinite(time) === true ? Math.floor(time / dayMilliseconds) : 0;
+  return Number.isFinite(time) === true ? Math.floor(time / DAY_MILLISECONDS) : 0;
 }
 
 /** Which template the nth post of a day uses: the next one along, starting somewhere new each day. */
@@ -94,5 +95,5 @@ function getTemplateIndex(day: string, postIndex: number, templateCount: number)
 
 /** Whether a read is worth a post on our own timeline: buyers, among enough people. */
 function checkIsWorthPosting(summary: PostSummary): boolean {
-  return summary.breakdown.couldBuy > 0 && summary.counts.engaged >= autopostConfig.minPostEngaged;
+  return summary.breakdown.couldBuy > 0 && summary.counts.engaged >= AUTOPOST_CONFIG.minPostEngaged;
 }

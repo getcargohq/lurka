@@ -1,21 +1,21 @@
 import ts from 'typescript';
 import type { RuleName, Violation } from './checkUiKit.types';
 
-const paletteNames =
+const PALETTE_NAMES =
   'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose';
-const palettePattern = new RegExp(`^((${paletteNames})-\\d{2,3}|white|black)$`);
-const colorUtilityPattern =
+const PALETTE_PATTERN = new RegExp(`^((${PALETTE_NAMES})-\\d{2,3}|white|black)$`);
+const COLOR_UTILITY_PATTERN =
   /^(bg|text|border-[xytrblse]|border|divide|ring-offset|ring|outline|fill|stroke|from|via|to|decoration|accent|caret|placeholder|shadow)-(.+)$/;
-const arbitraryUtilityPattern = /^-?[a-z][\w-]*-[[(]/;
-const arbitraryVariantPattern = /^\[[^\]]*\]:/;
-const rawColorPattern =
+const ARBITRARY_UTILITY_PATTERN = /^-?[a-z][\w-]*-[[(]/;
+const ARBITRARY_VARIANT_PATTERN = /^\[[^\]]*\]:/;
+const RAW_COLOR_PATTERN =
   /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$|\b(rgba?|hsla?|oklch|oklab|lab|lch|color-mix)\(|var\(--/i;
-const bannedStyleKeyPattern =
+const BANNED_STYLE_KEY_PATTERN =
   /^(color|background\w*|font\w*|lineHeight|letterSpacing|textTransform|padding\w*|margin\w*|gap|rowGap|columnGap|border\w*|boxShadow|opacity)$/;
-const keywordSizes = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', 'none', 'inner'];
-const widthPattern = /^\d+(px)?$/;
+const KEYWORD_SIZES = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', 'none', 'inner'];
+const WIDTH_PATTERN = /^\d+(px)?$/;
 
-const nonColorSuffixes: Record<string, (suffix: string) => boolean> = {
+const NON_COLOR_SUFFIXES: Record<string, (suffix: string) => boolean> = {
   bg: (suffix) =>
     /^(none|fixed|local|scroll|cover|contain|auto|center|top|bottom|left|right|repeat.*|no-repeat|clip-.*|origin-.*|blend-.*|linear-.*|radial.*|conic.*|gradient-to-.*|(left|right)-(top|bottom))$/.test(
       suffix
@@ -25,24 +25,24 @@ const nonColorSuffixes: Record<string, (suffix: string) => boolean> = {
       suffix
     ),
   border: (suffix) =>
-    widthPattern.test(suffix) ||
+    WIDTH_PATTERN.test(suffix) ||
     /^([xytrblse]|solid|dashed|dotted|double|hidden|none|collapse|separate|spacing-.*)$/.test(
       suffix
     ),
   divide: (suffix) =>
-    widthPattern.test(suffix) ||
+    WIDTH_PATTERN.test(suffix) ||
     /^([xy](-\d+|-reverse)?|solid|dashed|dotted|double|none)$/.test(suffix),
-  ring: (suffix) => widthPattern.test(suffix) || suffix === 'inset',
-  'ring-offset': (suffix) => widthPattern.test(suffix),
+  ring: (suffix) => WIDTH_PATTERN.test(suffix) || suffix === 'inset',
+  'ring-offset': (suffix) => WIDTH_PATTERN.test(suffix),
   outline: (suffix) =>
-    widthPattern.test(suffix) ||
+    WIDTH_PATTERN.test(suffix) ||
     /^(none|hidden|solid|dashed|dotted|double|offset-.*)$/.test(suffix),
   fill: (suffix) => suffix === 'none',
-  stroke: (suffix) => suffix === 'none' || widthPattern.test(suffix),
+  stroke: (suffix) => suffix === 'none' || WIDTH_PATTERN.test(suffix),
   decoration: (suffix) =>
-    widthPattern.test(suffix) ||
+    WIDTH_PATTERN.test(suffix) ||
     /^(solid|double|dotted|dashed|wavy|from-font|auto|clone|slice)$/.test(suffix),
-  shadow: (suffix) => keywordSizes.includes(suffix),
+  shadow: (suffix) => KEYWORD_SIZES.includes(suffix),
   from: (suffix) => /^\d+%$/.test(suffix),
   via: (suffix) => /^\d+%$/.test(suffix),
   to: (suffix) => /^\d+%$/.test(suffix),
@@ -51,7 +51,7 @@ const nonColorSuffixes: Record<string, (suffix: string) => boolean> = {
   placeholder: () => false
 };
 
-const rawElementNames = new Set([
+const RAW_ELEMENT_NAMES = new Set([
   'button',
   'input',
   'select',
@@ -98,21 +98,21 @@ function checkClassToken(
   token: string,
   kitColorNames: Set<string>
 ): Omit<Violation, 'fileName' | 'line'> | null {
-  if (arbitraryVariantPattern.test(token)) {
+  if (ARBITRARY_VARIANT_PATTERN.test(token)) {
     return { rule: 'arbitrary-value', message: `"${token}" styles through an arbitrary variant` };
   }
   const utility = splitVariants(token);
-  if (arbitraryUtilityPattern.test(utility)) {
+  if (ARBITRARY_UTILITY_PATTERN.test(utility)) {
     return { rule: 'arbitrary-value', message: `"${token}" uses an arbitrary value` };
   }
-  const match = utility.match(colorUtilityPattern);
+  const match = utility.match(COLOR_UTILITY_PATTERN);
   if (!match) return null;
   const prefix = (match[1] ?? '').startsWith('border-') ? 'border' : (match[1] ?? '');
   const suffix = (match[2] ?? '').replace(/\/\d+$/, '');
-  if (palettePattern.test(suffix)) {
+  if (PALETTE_PATTERN.test(suffix)) {
     return { rule: 'palette-color', message: `"${token}" uses a Tailwind palette color` };
   }
-  if (kitColorNames.has(suffix) || nonColorSuffixes[prefix]?.(suffix)) return null;
+  if (kitColorNames.has(suffix) || NON_COLOR_SUFFIXES[prefix]?.(suffix)) return null;
   return { rule: 'unknown-color', message: `"${token}" is not a kit color token` };
 }
 
@@ -145,7 +145,8 @@ export function checkSource(
 
   const checkText = (node: ts.Node, text: string) => {
     for (const token of text.split(/\s+/).filter(Boolean)) {
-      if (rawColorPattern.test(token)) report(node, 'raw-color', `"${token}" is a raw color value`);
+      if (RAW_COLOR_PATTERN.test(token))
+        report(node, 'raw-color', `"${token}" is a raw color value`);
       const violation = checkClassToken(token, kitColorNames);
       if (violation) report(node, violation.rule, violation.message);
     }
@@ -163,7 +164,7 @@ export function checkSource(
     }
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const tagName = node.tagName.getText(sourceFile);
-      if (rawElementNames.has(tagName) && !hasAsChildParent(node)) {
+      if (RAW_ELEMENT_NAMES.has(tagName) && !hasAsChildParent(node)) {
         report(node, 'raw-element', `<${tagName}> has a kit primitive; use it instead`);
       }
     }
@@ -177,7 +178,7 @@ export function checkSource(
     ) {
       for (const property of node.initializer.expression.properties) {
         const name = property.name?.getText(sourceFile) ?? '';
-        if (bannedStyleKeyPattern.test(name)) {
+        if (BANNED_STYLE_KEY_PATTERN.test(name)) {
           report(property, 'inline-style', `style.${name} bypasses the kit's tokens`);
         }
       }
@@ -197,7 +198,7 @@ export function checkSource(
   return violations;
 }
 
-const allowedStylesheetLinePatterns = [
+const ALLOWED_STYLESHEET_LINE_PATTERNS = [
   /^$/,
   /^@import\s+"[^"]+";$/,
   /^@layer base \{$/,
@@ -221,7 +222,7 @@ const allowedStylesheetLinePatterns = [
 export function checkStylesheet(fileName: string, stylesheetText: string): Violation[] {
   return stylesheetText.split('\n').flatMap((lineText, index) => {
     const trimmed = lineText.trim();
-    if (allowedStylesheetLinePatterns.some((pattern) => pattern.test(trimmed))) return [];
+    if (ALLOWED_STYLESHEET_LINE_PATTERNS.some((pattern) => pattern.test(trimmed))) return [];
     return [
       {
         fileName,

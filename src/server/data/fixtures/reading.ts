@@ -3,11 +3,11 @@ import { PostNotReadableError } from '../../pipeline/postNotReadableError';
 import type { FixtureReadOptions } from './fixtures.types';
 
 /** How long a fixture read takes: long enough for the suite to see every step. */
-const fixtureReadMilliseconds = 6_000;
+const FIXTURE_READ_MILLISECONDS = 6_000;
 
-const progressGapMilliseconds = 250;
+const PROGRESS_GAP_MILLISECONDS = 250;
 
-const fixtureFeed: FeedItem[] = [
+const FIXTURE_FEED: FeedItem[] = [
   { description: 'RevOps lead, bio names a company', verdict: 'couldBuy' },
   { description: 'Posts about AI tools for reach', verdict: 'creator' },
   { description: 'Promoted 6 different launches this week', verdict: 'setAside' },
@@ -26,15 +26,15 @@ export async function runFixtureRead(
   analysis: PostAnalysis | undefined,
   options: FixtureReadOptions
 ): Promise<PostAnalysis> {
-  await wait(progressGapMilliseconds * 2);
+  await wait(PROGRESS_GAP_MILLISECONDS * 2);
   if (analysis === undefined) {
     throw new PostNotReadableError('X did not return this post. It may be deleted or private.');
   }
   options.onPost(analysis.post);
-  const steps = Math.round(fixtureReadMilliseconds / progressGapMilliseconds);
+  const steps = Math.round(FIXTURE_READ_MILLISECONDS / PROGRESS_GAP_MILLISECONDS);
   for (const step of Array.from({ length: steps }, (_, index) => index)) {
     options.onProgress(getFixtureProgress(analysis, step / steps));
-    await wait(progressGapMilliseconds);
+    await wait(PROGRESS_GAP_MILLISECONDS);
   }
   return { ...analysis, judgedAt: new Date().toISOString() };
 }
@@ -48,9 +48,9 @@ export function getFixtureProgress(analysis: PostAnalysis, share: number): ReadP
   const buyers = analysis.breakdown.couldBuy;
   const candidates = Math.round(buyers * 1.4);
   const feedEnd = Math.floor(share * 24);
-  const feed = Array.from({ length: Math.min(4, feedEnd) }, (_, index) => {
-    const item = fixtureFeed[(feedEnd - Math.min(4, feedEnd) + index) % fixtureFeed.length];
-    return item !== undefined ? item : fixtureFeed[0];
+  const feed = Array.from({ length: Math.min(4, feedEnd) }).flatMap((_, index) => {
+    const item = FIXTURE_FEED[(feedEnd - Math.min(4, feedEnd) + index) % FIXTURE_FEED.length];
+    return item !== undefined ? [item] : [];
   });
   if (share < 0.12) {
     return {

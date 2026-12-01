@@ -7,7 +7,7 @@ import { type ReactNode, useState } from 'react';
 import { toast } from 'sonner';
 import { countClick } from '@/lib/countClick';
 import { normalizeError } from '@/lib/errors';
-import { copyFeedbackDuration } from '@/lib/timing';
+import { COPY_FEEDBACK_DURATION } from '@/lib/timing';
 import { XLogo } from '@/product/Brand';
 
 type ShareActionsProps = {
@@ -29,7 +29,7 @@ export const ShareActions = ({ shareURL, shareText, className }: ShareActionsPro
     try {
       await navigator.clipboard.writeText(shareURL);
       setHasCopied(true);
-      window.setTimeout(() => setHasCopied(false), copyFeedbackDuration);
+      window.setTimeout(() => setHasCopied(false), COPY_FEEDBACK_DURATION);
     } catch (error) {
       toast.error(normalizeError(error));
     }
@@ -37,7 +37,7 @@ export const ShareActions = ({ shareURL, shareText, className }: ShareActionsPro
 
   return (
     <div className={cn('flex flex-wrap gap-6', className)}>
-      <Button asChild size="sm" variant="link" className={quiet}>
+      <Button asChild size="sm" variant="link" className={QUIET}>
         <a
           href={intent}
           aria-label="Share the number"
@@ -51,7 +51,7 @@ export const ShareActions = ({ shareURL, shareText, className }: ShareActionsPro
           Share
         </a>
       </Button>
-      <Button variant="link" size="sm" className={quiet} onClick={copyLink} aria-live="polite">
+      <Button variant="link" size="sm" className={QUIET} onClick={copyLink} aria-live="polite">
         <Icon>{hasCopied === true ? <CheckIcon /> : <LinkIcon />}</Icon>
         {hasCopied === true ? 'Copied' : 'Copy link'}
       </Button>
@@ -60,7 +60,7 @@ export const ShareActions = ({ shareURL, shareText, className }: ShareActionsPro
 };
 
 /** No padding, so the text lines up with the page's; the icon is wrapped for the same reason. */
-const quiet =
+const QUIET =
   'h-auto gap-1.5 px-0 font-medium text-muted-foreground no-underline hover:text-foreground hover:no-underline';
 
 const Icon = ({ children }: { children: ReactNode }) => (

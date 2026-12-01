@@ -44,7 +44,7 @@ describe('checkCodeStyle', () => {
   });
 
   it('reports the line of each violation', () => {
-    expect(checkCodeStyle('src/example.ts', 'const a = 1;\nconst b = c ?? d;')).toEqual([
+    expect(checkCodeStyle('src/example.ts', 'const A = 1;\nconst b = c ?? d;')).toEqual([
       expect.objectContaining({ fileName: 'src/example.ts', line: 2, rule: 'nullishCoalescing' })
     ]);
   });
@@ -66,8 +66,8 @@ describe('checkCodeStyle', () => {
   it('rejects xxxOf names and conditional spreads', () => {
     const sourceText = [
       'const stateOf = (index: number) => index;',
-      'const row = { ...(isShown === true ? { label } : {}) };',
-      'const lines = [...(notes.length > 0 ? notes : [])];'
+      'const ROW = { ...(isShown === true ? { label } : {}) };',
+      'const LINES = [...(notes.length > 0 ? notes : [])];'
     ].join('\n');
 
     expect(findRules(sourceText)).toEqual(['ofName', 'conditionalSpread', 'conditionalSpread']);
@@ -80,6 +80,26 @@ describe('checkCodeStyle', () => {
     ].join('\n');
 
     expect(findRules(sourceText)).toEqual(['dependencyAccess']);
+  });
+
+  it('names module-level values in SCREAMING_SNAKE_CASE, but not functions, schemas or calls', () => {
+    const sourceText = [
+      'const pageSize = 20;',
+      'const PAGE_SIZE = 20;',
+      "const labels = ['a'];",
+      'const zodRow = z.string();',
+      'const getRow = () => 1;',
+      "const models = defineModel('m', {});",
+      'function run() { const pageSize = 20; return pageSize; }'
+    ].join('\n');
+
+    expect(findRules(sourceText)).toEqual(['constantName', 'constantName']);
+  });
+
+  it('leaves the exports Next.js reads by name in a route file', () => {
+    expect(checkCodeStyle('src/app/page.tsx', 'export const dynamic = "force-dynamic";')).toEqual(
+      []
+    );
   });
 
   it('rejects a result type named Outcome', () => {

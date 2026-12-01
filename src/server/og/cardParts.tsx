@@ -1,11 +1,11 @@
 import 'server-only';
-import { lurkaEye, lurkaEyes, lurkaSpot } from '../../lib/brandMark';
+import { LURKA_EYE, LURKA_EYES, LURKA_SPOT } from '../../lib/brandMark';
 
 /**
  * Satori draws with inline styles, not the kit's classes, so the card's colors are spelled
  * out here: the same values as the kit and the buyer tokens in globals.css.
  */
-export const colors = {
+export const COLORS = {
   stage: '#f6f5f1',
   ink: '#111113',
   secondary: '#52525b',
@@ -17,25 +17,25 @@ export const colors = {
 
 export const Mark = ({ size }: { size: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-    <rect width="24" height="24" rx="6" fill={colors.ink} />
-    {lurkaEyes.map((eye) => (
+    <rect width="24" height="24" rx="6" fill={COLORS.ink} />
+    {LURKA_EYES.map((eye) => (
       <g key={eye.cx}>
-        <ellipse cx={eye.cx} cy={eye.cy} rx={lurkaEye.rx} ry={lurkaEye.ry} fill={colors.light} />
+        <ellipse cx={eye.cx} cy={eye.cy} rx={LURKA_EYE.rx} ry={LURKA_EYE.ry} fill={COLORS.light} />
         <circle
-          cx={eye.cx + lurkaEye.pupilOffsetX}
-          cy={eye.cy + lurkaEye.pupilOffsetY}
-          r={lurkaEye.pupilRadius}
-          fill={colors.ink}
+          cx={eye.cx + LURKA_EYE.pupilOffsetX}
+          cy={eye.cy + LURKA_EYE.pupilOffsetY}
+          r={LURKA_EYE.pupilRadius}
+          fill={COLORS.ink}
         />
       </g>
     ))}
     <circle
-      cx={lurkaSpot.cx}
-      cy={lurkaSpot.cy}
-      r={lurkaSpot.r}
-      fill={colors.buyer}
-      stroke={colors.ink}
-      strokeWidth={lurkaSpot.outline}
+      cx={LURKA_SPOT.cx}
+      cy={LURKA_SPOT.cy}
+      r={LURKA_SPOT.r}
+      fill={COLORS.buyer}
+      stroke={COLORS.ink}
+      strokeWidth={LURKA_SPOT.outline}
     />
   </svg>
 );

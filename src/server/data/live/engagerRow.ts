@@ -1,7 +1,7 @@
 import { checkIsBuyer } from '../../../lib/buyerRule';
 import { getTitle } from '../../../lib/company';
 import { parseJSON } from '../../../lib/json';
-import { notChecked } from '../../../lib/promoter';
+import { NOT_CHECKED } from '../../../lib/promoter';
 import { zodEngagerEngagements, zodEngagerRow } from '../../../lib/validators';
 import type { EngagerSource, JudgedPerson, PostAnalysis } from '../../../types';
 
@@ -65,7 +65,7 @@ export function parseEngagerRow(row: unknown): JudgedPerson {
     buyerScore: raw.buyer_score,
     genuineInterest: raw.genuine_interest
   };
-  const promoter = { ...notChecked, isSetAside: raw.set_aside, reason: raw.set_aside_reason };
+  const promoter = { ...NOT_CHECKED, isSetAside: raw.set_aside, reason: raw.set_aside_reason };
   const engagements = zodEngagerEngagements.catch([]).parse(parseJSON(raw.engagements));
   const source =
     raw.company_source === 'bio' || raw.company_source === 'website' ? raw.company_source : null;

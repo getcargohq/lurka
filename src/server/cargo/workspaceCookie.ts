@@ -1,1 +1,1 @@
-export const workspaceCookie = 'lurka-workspace';
+export const WORKSPACE_COOKIE = 'lurka-workspace';

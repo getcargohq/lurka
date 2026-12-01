@@ -1,9 +1,9 @@
 import type { Api } from '@cargo-ai/api';
 import { describe, expect, it } from 'vitest';
-import { workspaceConfig } from '../../lib/lurkaConfig';
+import { WORKSPACE_CONFIG } from '../../lib/lurkaConfig';
 import { SystemOfRecordNotReadyError, waitForSystemOfRecord } from './waitForSystemOfRecord';
 
-const systemOfRecordMissing = { type: 'RequestError', status: 404, reason: 'clientNotFound' };
+const SYSTEM_OF_RECORD_MISSING = { type: 'RequestError', status: 404, reason: 'clientNotFound' };
 
 function buildApi(answers: unknown[]) {
   const calls: string[] = [];
@@ -49,9 +49,9 @@ describe('waiting for the system of record', () => {
 
   it('checks again every few seconds while Cargo says it has no system of record yet', async () => {
     const { api, calls } = buildApi([
-      systemOfRecordMissing,
-      systemOfRecordMissing,
-      systemOfRecordMissing
+      SYSTEM_OF_RECORD_MISSING,
+      SYSTEM_OF_RECORD_MISSING,
+      SYSTEM_OF_RECORD_MISSING
     ]);
     const { clock, options } = buildClock();
 
@@ -72,13 +72,13 @@ describe('waiting for the system of record', () => {
   });
 
   it('asks to try again in a minute once it has waited long enough', async () => {
-    const { api } = buildApi(Array.from({ length: 100 }, () => systemOfRecordMissing));
+    const { api } = buildApi(Array.from({ length: 100 }, () => SYSTEM_OF_RECORD_MISSING));
     const { clock, options } = buildClock();
 
     await expect(waitForSystemOfRecord(api, 'workspace-never', options)).rejects.toThrow(
       SystemOfRecordNotReadyError
     );
-    expect(clock.now).toBeLessThanOrEqual(workspaceConfig.systemOfRecordWaitMilliseconds);
+    expect(clock.now).toBeLessThanOrEqual(WORKSPACE_CONFIG.systemOfRecordWaitMilliseconds);
   });
 
   it('rethrows any other refusal at once', async () => {

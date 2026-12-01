@@ -24,7 +24,7 @@ export function signOAuthRequest(
     ...Object.entries(request.formParameters),
     ...Object.entries(oauthParameters)
   ]
-    .map(([key, value]) => [encodeOAuth(key), encodeOAuth(value)])
+    .map(([key, value]): [string, string] => [encodeOAuth(key), encodeOAuth(value)])
     .sort(([leftKey, leftValue], [rightKey, rightValue]) => {
       if (leftKey !== rightKey) return leftKey < rightKey ? -1 : 1;
       if (leftValue === rightValue) return 0;

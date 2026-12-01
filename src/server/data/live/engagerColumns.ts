@@ -3,11 +3,11 @@
  * command line. Each row also carries its post and its read, so the app can list a post the
  * command line saved without the app's own posts list.
  */
-export const engagerModelSlug = 'lurka_engagers';
+export const ENGAGER_MODEL_SLUG = 'lurka_engagers';
 
-export const engagerTable = `object.${engagerModelSlug}`;
+export const ENGAGER_TABLE = `object.${ENGAGER_MODEL_SLUG}`;
 
-export const engagerColumns = [
+export const ENGAGER_COLUMNS = [
   { slug: 'post_id', type: 'string' },
   { slug: 'handle', type: 'string' },
   { slug: 'name', type: 'string' },

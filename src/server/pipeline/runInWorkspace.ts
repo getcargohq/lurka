@@ -1,7 +1,7 @@
 import 'server-only';
 import type { Api } from '@cargo-ai/api';
 import { createPacer } from '../../lib/concurrency';
-import { peopleConfig } from '../../lib/lurkaConfig';
+import { PEOPLE_CONFIG } from '../../lib/lurkaConfig';
 import type { ContactKind, JudgedPerson, PostAnalysis } from '../../types';
 import { analyzePost } from './analyzePost';
 import { createCargoActionRunner } from './cargoActionRunner';
@@ -13,7 +13,7 @@ import type { AnalyzeOptions, ContactAnswer, PipelineDependencies } from './pipe
 export function buildPipelineDependencies(api: Api): PipelineDependencies {
   return {
     runner: createCargoActionRunner(api),
-    waitForX: createPacer(peopleConfig.xCallsPerSecond).wait,
+    waitForX: createPacer(PEOPLE_CONFIG.xCallsPerSecond).wait,
     getNow: () => new Date()
   };
 }

@@ -9,10 +9,10 @@ import type { RecentContact } from '../../../types';
  * cookie carries the answer there. It lives in the user's own browser only, and expires with
  * the overlay.
  */
-export const recentContactsCookie = 'lurka-recent-contacts';
+export const RECENT_CONTACTS_COOKIE = 'lurka-recent-contacts';
 
 /** A cookie holds about 4 KB. */
-const cookieContactLimit = 12;
+const COOKIE_CONTACT_LIMIT = 12;
 
 export function encodeRecentContacts(contacts: RecentContact[], secret: string): string {
   const payload = Buffer.from(JSON.stringify(contacts)).toString('base64url');
@@ -46,7 +46,7 @@ export function decodeRecentContacts(
 
 /** The cookie's contacts with one more, the oldest dropped past what a cookie holds. */
 export function addCookieContact(contacts: RecentContact[], added: RecentContact): RecentContact[] {
-  return addRecentContact(contacts, added, cookieContactLimit);
+  return addRecentContact(contacts, added, COOKIE_CONTACT_LIMIT);
 }
 
 function sign(payload: string, secret: string): string {

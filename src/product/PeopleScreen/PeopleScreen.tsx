@@ -13,7 +13,7 @@ import { DownloadIcon } from 'lucide-react';
 import { useState } from 'react';
 import { checkHasSaidSomething, checkMatchesSearch } from '@/lib/board';
 import { formatCount, summarizePostText } from '@/lib/format';
-import { appPostsPath, buildPeoplePath, parsePeopleView } from '@/lib/routes';
+import { APP_POSTS_PATH, buildPeoplePath, parsePeopleView } from '@/lib/routes';
 import { CompanyList } from '@/product/CompanyList';
 import { PageFrame } from '@/product/PageFrame';
 import { PeopleTable } from '@/product/PeopleTable';
@@ -96,7 +96,7 @@ export const PeopleScreen = ({
           <a
             href={
               postID !== null
-                ? `${appPostsPath}/${encodeURIComponent(postID)}/people.csv`
+                ? `${APP_POSTS_PATH}/${encodeURIComponent(postID)}/people.csv`
                 : '/app/people/people.csv'
             }
             download

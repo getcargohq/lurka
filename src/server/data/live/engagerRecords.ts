@@ -1,14 +1,14 @@
 import 'server-only';
 import type { Api } from '@cargo-ai/api';
 import { z } from 'zod';
-import { workspaceConfig } from '../../../lib/lurkaConfig';
+import { WORKSPACE_CONFIG } from '../../../lib/lurkaConfig';
 import { zodEngagerRowPost, zodRecordIDs } from '../../../lib/validators';
 import type { EngagerSource, JudgedPerson, PostAnalysis, ReadKey } from '../../../types';
-import { engagerModelSlug, engagerTable } from './engagerColumns';
+import { ENGAGER_MODEL_SLUG, ENGAGER_TABLE } from './engagerColumns';
 import { buildEngagerRow, parseEngagerRow } from './engagerRow';
 import { groupReadsForQueries } from './readGroups';
 
-const bulkSize = 500;
+const BULK_SIZE = 500;
 
 /** Appends this read's rows: a post read twice keeps both reads, told apart by judged_at. */
 export async function writeEngagers(
@@ -18,8 +18,8 @@ export async function writeEngagers(
 ): Promise<void> {
   const modelUuid = await findModelUuid(api);
   const rows = analysis.people.map((person) => buildEngagerRow(analysis, person, source));
-  const batches = Array.from({ length: Math.ceil(rows.length / bulkSize) }, (_, index) =>
-    rows.slice(index * bulkSize, (index + 1) * bulkSize)
+  const batches = Array.from({ length: Math.ceil(rows.length / BULK_SIZE) }, (_, index) =>
+    rows.slice(index * BULK_SIZE, (index + 1) * BULK_SIZE)
   );
   for (const batch of batches) {
     await api.storage.record.createBulk({ modelUuid, records: batch.map((data) => ({ data })) });
@@ -35,7 +35,7 @@ export async function getReadsEngagers(
   api: Api,
   reads: (ReadKey & { peopleCount: number })[]
 ): Promise<Map<string, JudgedPerson[]>> {
-  const limit = workspaceConfig.rowsPerQuery;
+  const limit = WORKSPACE_CONFIG.rowsPerQuery;
   const groups = groupReadsForQueries(reads, limit);
   const answers = await Promise.all(
     groups.map(async (group) => {
@@ -45,7 +45,7 @@ export async function getReadsEngagers(
         group.reduce((sum, read) => sum + read.peopleCount, 0)
       );
       const { rows } = await api.storage.query.execute({
-        query: `SELECT * FROM ${engagerTable} WHERE ${where} LIMIT ${rowLimit}`
+        query: `SELECT * FROM ${ENGAGER_TABLE} WHERE ${where} LIMIT ${rowLimit}`
       });
       return z.array(z.unknown()).catch([]).parse(rows);
     })
@@ -68,13 +68,13 @@ export async function waitForReadRows(
   api: Api,
   read: ReadKey,
   rowCount: number,
-  attemptsLeft: number = workspaceConfig.rowWaitAttempts,
+  attemptsLeft: number = WORKSPACE_CONFIG.rowWaitAttempts,
   wait: (milliseconds: number) => Promise<void> = waitFor
 ): Promise<boolean> {
   const ids = await findRowIDs(api, buildReadCondition(read));
   if (ids.length >= rowCount) return true;
   if (attemptsLeft <= 1) return false;
-  await wait(workspaceConfig.rowWaitMilliseconds);
+  await wait(WORKSPACE_CONFIG.rowWaitMilliseconds);
   return waitForReadRows(api, read, rowCount, attemptsLeft - 1, wait);
 }
 
@@ -108,7 +108,7 @@ export async function removePostEngagers(api: Api, postID: string): Promise<void
 
 async function findModelUuid(api: Api): Promise<string> {
   const { models } = await api.storage.model.all();
-  const model = models.find((candidate) => candidate.slug === engagerModelSlug);
+  const model = models.find((candidate) => candidate.slug === ENGAGER_MODEL_SLUG);
   if (model === undefined) throw new Error('The Lurka model is missing. Open the app again.');
   return model.uuid;
 }
@@ -127,14 +127,14 @@ function waitFor(milliseconds: number): Promise<void> {
 
 async function findRowIDs(api: Api, where: string): Promise<string[]> {
   const { rows } = await api.storage.query.execute({
-    query: `SELECT id FROM ${engagerTable} WHERE ${where} LIMIT 10000`
+    query: `SELECT id FROM ${ENGAGER_TABLE} WHERE ${where} LIMIT 10000`
   });
   return zodRecordIDs.parse(rows).map((row) => row.id);
 }
 
 function chunk<Item>(items: Item[]): Item[][] {
-  return Array.from({ length: Math.ceil(items.length / bulkSize) }, (_, index) =>
-    items.slice(index * bulkSize, (index + 1) * bulkSize)
+  return Array.from({ length: Math.ceil(items.length / BULK_SIZE) }, (_, index) =>
+    items.slice(index * BULK_SIZE, (index + 1) * BULK_SIZE)
   );
 }
 
@@ -147,13 +147,13 @@ function chunk<Item>(items: Item[]): Item[][] {
 async function refreshEngagers(api: Api, modelUuid: string): Promise<void> {
   const timer = { handle: setTimeout(() => undefined, 0) };
   const timedOut = new Promise<'timedOut'>((resolve) => {
-    timer.handle = setTimeout(() => resolve('timedOut'), workspaceConfig.modelRefreshMilliseconds);
+    timer.handle = setTimeout(() => resolve('timedOut'), WORKSPACE_CONFIG.modelRefreshMilliseconds);
   });
   try {
     const outcome = await Promise.race([api.storage.model.refresh(modelUuid), timedOut]);
     if (outcome === 'timedOut') {
       console.warn(
-        `The Lurka model took over ${workspaceConfig.modelRefreshMilliseconds} ms to refresh.`
+        `The Lurka model took over ${WORKSPACE_CONFIG.modelRefreshMilliseconds} ms to refresh.`
       );
     }
   } catch (error) {

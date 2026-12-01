@@ -10,8 +10,8 @@ import { getSessionSecret } from './cargo/settings';
 export async function getVisitorKey(day: string): Promise<string> {
   const requestHeaders = await headers();
   const forwarded = requestHeaders.get('x-forwarded-for');
-  const address =
-    forwarded !== null ? forwarded.split(',')[0].trim() : requestHeaders.get('x-real-ip');
+  const [firstForwarded = ''] = forwarded !== null ? forwarded.split(',') : [];
+  const address = forwarded !== null ? firstForwarded.trim() : requestHeaders.get('x-real-ip');
   const secret = getSessionSecret();
   return createHash('sha256')
     .update(

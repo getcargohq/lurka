@@ -1,18 +1,18 @@
 import { NextRequest } from 'next/server';
 import { describe, expect, it, vi } from 'vitest';
 
-const auth = vi.hoisted(() => ({ handleRequest: vi.fn(), refreshSession: vi.fn() }));
+const AUTH = vi.hoisted(() => ({ handleRequest: vi.fn(), refreshSession: vi.fn() }));
 
-vi.mock('@/server/cargo/auth', () => ({ getCargoAuth: () => auth }));
+vi.mock('@/server/cargo/auth', () => ({ getCargoAuth: () => AUTH }));
 vi.mock('@/server/fixturesMode', () => ({ isTestFixtures: () => false }));
 
 const { proxy } = await import('./proxy');
 
-const session = { user: { uuid: 'u', email: 'a@b.c', firstName: null, lastName: null } };
+const SESSION = { user: { uuid: 'u', email: 'a@b.c', firstName: null, lastName: null } };
 
 describe('proxy', () => {
   it('signs out and forgets the workspace picked', async () => {
-    auth.handleRequest.mockResolvedValue(
+    AUTH.handleRequest.mockResolvedValue(
       new Response(null, {
         status: 302,
         headers: {
@@ -31,8 +31,8 @@ describe('proxy', () => {
   });
 
   it('lets a signed-out request through, for the page to decide', async () => {
-    auth.handleRequest.mockResolvedValue(undefined);
-    auth.refreshSession.mockResolvedValue({ session: undefined, sessionCookie: undefined });
+    AUTH.handleRequest.mockResolvedValue(undefined);
+    AUTH.refreshSession.mockResolvedValue({ session: undefined, sessionCookie: undefined });
 
     const response = await proxy(new NextRequest('https://lurka.test/app/people'));
 
@@ -40,9 +40,9 @@ describe('proxy', () => {
   });
 
   it('hands the refreshed session to the page and the browser', async () => {
-    auth.handleRequest.mockResolvedValue(undefined);
-    auth.refreshSession.mockResolvedValue({
-      session,
+    AUTH.handleRequest.mockResolvedValue(undefined);
+    AUTH.refreshSession.mockResolvedValue({
+      session: SESSION,
       sessionCookie: { value: 'fresh', setCookie: 'auth_session=fresh; Path=/; HttpOnly' }
     });
 
@@ -55,8 +55,8 @@ describe('proxy', () => {
   });
 
   it('passes the path asked for on to the page, for sign-in to come back to', async () => {
-    auth.handleRequest.mockResolvedValue(undefined);
-    auth.refreshSession.mockResolvedValue({ session: undefined, sessionCookie: undefined });
+    AUTH.handleRequest.mockResolvedValue(undefined);
+    AUTH.refreshSession.mockResolvedValue({ session: undefined, sessionCookie: undefined });
 
     const response = await proxy(new NextRequest('https://lurka.test/app/people?view=company'));
 

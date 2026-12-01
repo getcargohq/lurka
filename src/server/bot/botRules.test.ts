@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { BotMention } from '../../types';
-import { botAccount, botLimits, botNow, buildMention } from './botFixtures';
+import { BOT_ACCOUNT, BOT_LIMITS, BOT_NOW, buildMention } from './botFixtures';
 import { checkMention } from './botRules';
 
 /** The post the bot would read for a mention, or null when the mention names none. */
 function getAskedPostID(mention: BotMention): string | null {
-  const verdict = checkMention(mention, botAccount, botLimits, botNow);
+  const verdict = checkMention(mention, BOT_ACCOUNT, BOT_LIMITS, BOT_NOW);
   return verdict.outcome === 'accepted' ? verdict.postID : null;
 }
 
@@ -48,14 +48,14 @@ describe('the post a mention asks about', () => {
 
 describe('the rules a mention passes before any read', () => {
   const check = (overrides: Parameters<typeof buildMention>[0]) =>
-    checkMention(buildMention(overrides), botAccount, botLimits, botNow);
+    checkMention(buildMention(overrides), BOT_ACCOUNT, BOT_LIMITS, BOT_NOW);
 
   it('accepts a fresh mention from an established account', () => {
     expect(check({})).toEqual({ outcome: 'accepted', postID: '1000' });
   });
 
   it('ignores the bot’s own posts', () => {
-    expect(check({ authorID: botAccount.userID })).toEqual({
+    expect(check({ authorID: BOT_ACCOUNT.userID })).toEqual({
       outcome: 'skipped',
       reason: 'ownPost'
     });
@@ -97,7 +97,7 @@ describe('the rules a mention passes before any read', () => {
   });
 
   it('ignores replies to the bot and to other mentions of it', () => {
-    const toBot = { postID: '1000', authorID: botAccount.userID, text: '41 of 2,300 could buy.' };
+    const toBot = { postID: '1000', authorID: BOT_ACCOUNT.userID, text: '41 of 2,300 could buy.' };
     const toMention = { postID: '1000', authorID: '8', text: '@Lurka who could buy?' };
 
     expect(check({ repliedTo: toBot })).toEqual({ outcome: 'skipped', reason: 'botThread' });

@@ -1,6 +1,6 @@
 import 'server-only';
 import { zodMetaClaim } from '../../lib/validators';
-import { metaBulkLimit } from './cargoMetaAdapter';
+import { META_BULK_LIMIT } from './cargoMetaAdapter';
 import type {
   AttemptResult,
   CargoStoreOptions,
@@ -13,16 +13,16 @@ import type {
 import { encodeMetaKey } from './metaKeys';
 import { addToQueue, parseQueue, parseRunning, removeRunning, takeNext } from './queueLane';
 import type { ResultStore } from './resultStore.types';
-import { claimLifetimeSeconds, ResultStoreError } from './resultStoreError';
+import { CLAIM_LIFETIME_SECONDS, ResultStoreError } from './resultStoreError';
 
 /** Tries of one atomic update before it gives up on a key too busy to win. */
-const maxAttempts = 25;
+const MAX_ATTEMPTS = 25;
 /** Exponential backoff with full jitter: a burst on one key spreads out instead of colliding again. */
-const backoffBaseMilliseconds = 50;
-const backoffCapMilliseconds = 2000;
+const BACKOFF_BASE_MILLISECONDS = 50;
+const BACKOFF_CAP_MILLISECONDS = 2000;
 
 /** The largest value Cargo meta keeps under one key, as JSON. */
-export const maxValueBytes = 1024 * 1024;
+export const MAX_VALUE_BYTES = 1024 * 1024;
 
 /**
  * Results in Cargo's workspace meta, as the hosted workspace's own keys. Meta has no scripts,
@@ -44,10 +44,13 @@ export function createCargoResultStore(
   ): Promise<Value> => {
     const outcome = await attempt();
     if (outcome.outcome === 'done') return outcome.value;
-    if (tries >= maxAttempts) {
-      throw getLoggedError(`Cargo meta ${label} lost ${maxAttempts} conflicting writes in a row.`);
+    if (tries >= MAX_ATTEMPTS) {
+      throw getLoggedError(`Cargo meta ${label} lost ${MAX_ATTEMPTS} conflicting writes in a row.`);
     }
-    const ceiling = Math.min(backoffCapMilliseconds, backoffBaseMilliseconds * 2 ** (tries - 1));
+    const ceiling = Math.min(
+      BACKOFF_CAP_MILLISECONDS,
+      BACKOFF_BASE_MILLISECONDS * 2 ** (tries - 1)
+    );
     await sleep(Math.random() * ceiling);
     return retry(label, attempt, tries + 1);
   };
@@ -55,14 +58,15 @@ export function createCargoResultStore(
   const getRaw = (key: string) => adapter.get(encodeMetaKey(key));
 
   const getEntries = async (keys: string[]): Promise<(MetaEntry | null)[]> => {
-    const batches = Array.from({ length: Math.ceil(keys.length / metaBulkLimit) }, (_, index) =>
-      keys.slice(index * metaBulkLimit, (index + 1) * metaBulkLimit)
+    const batches = Array.from({ length: Math.ceil(keys.length / META_BULK_LIMIT) }, (_, index) =>
+      keys.slice(index * META_BULK_LIMIT, (index + 1) * META_BULK_LIMIT)
     );
     const found = await Promise.all(
       batches.map((batch) => adapter.getBulk(batch.map(encodeMetaKey)))
     );
     return keys.map((key, index) => {
-      const entry = found[Math.floor(index / metaBulkLimit)].get(encodeMetaKey(key));
+      const batch = found[Math.floor(index / META_BULK_LIMIT)];
+      const entry = batch !== undefined ? batch.get(encodeMetaKey(key)) : undefined;
       return entry !== undefined ? entry : null;
     });
   };
@@ -71,7 +75,7 @@ export function createCargoResultStore(
   const getClaim = (entry: MetaEntry | null, now: number): MetaClaim => {
     const parsed = zodMetaClaim.safeParse(entry !== null ? entry.value : null);
     if (parsed.success === false || parsed.data.expiresAt <= now) {
-      return { used: 0, expiresAt: now + claimLifetimeSeconds * 1000 };
+      return { used: 0, expiresAt: now + CLAIM_LIFETIME_SECONDS * 1000 };
     }
     return parsed.data;
   };
@@ -156,9 +160,9 @@ export function createCargoResultStore(
         return;
       }
       const bytes = Buffer.byteLength(JSON.stringify(value), 'utf8');
-      if (bytes > maxValueBytes) {
+      if (bytes > MAX_VALUE_BYTES) {
         throw getLoggedError(
-          `The value for ${key} is ${bytes} bytes of JSON; Cargo meta keeps at most ${maxValueBytes}.`
+          `The value for ${key} is ${bytes} bytes of JSON; Cargo meta keeps at most ${MAX_VALUE_BYTES}.`
         );
       }
       await adapter.set(encodeMetaKey(key), value, {});
@@ -203,7 +207,7 @@ export function createCargoResultStore(
     startNext: (lane, limits) =>
       retry<string | null>(`startNext ${lane.queue}`, async () => {
         const budgetKey = `claims:${lane.budget}`;
-        const [queueEntry, runningEntry, budgetEntry] = await getEntries([
+        const [queueEntry = null, runningEntry = null, budgetEntry = null] = await getEntries([
           lane.queue,
           lane.running,
           budgetKey

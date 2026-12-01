@@ -6,7 +6,7 @@ import type { AppMetaStore } from '../../../types';
 import { getLocalSignInToken } from '../../cargo/localSignIn';
 import { getCacheFolder } from '../../store/fileResultStore';
 
-const localWrites: { queue: Promise<void> } = { queue: Promise.resolve() };
+const LOCAL_WRITES: { queue: Promise<void> } = { queue: Promise.resolve() };
 
 export function getAppMetaStore(api: Api): AppMetaStore {
   if (getLocalSignInToken() === undefined) {
@@ -22,13 +22,13 @@ export function getAppMetaStore(api: Api): AppMetaStore {
   }
   return {
     get: async (key) => {
-      await localWrites.queue;
+      await LOCAL_WRITES.queue;
       return (await getLocalMeta())[key];
     },
     set: (key, value) => {
       // One write at a time, each a whole new file swapped in, so two writes never drop each
       // other's keys and a read never sees half a file.
-      const write = localWrites.queue.then(async () => {
+      const write = LOCAL_WRITES.queue.then(async () => {
         const meta = await getLocalMeta();
         await mkdir(getCacheFolder(), { recursive: true });
         const temporary = `${getLocalFile()}.${process.pid}.tmp`;
@@ -36,7 +36,7 @@ export function getAppMetaStore(api: Api): AppMetaStore {
         await rename(temporary, getLocalFile());
       });
       // A failed write is the caller's to see; the next one still runs.
-      localWrites.queue = write.catch(() => undefined);
+      LOCAL_WRITES.queue = write.catch(() => undefined);
       return write;
     }
   };

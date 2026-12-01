@@ -1,21 +1,21 @@
 import type { PeopleView } from '../types';
 
-export const homePath = '/';
+export const HOME_PATH = '/';
 
-const onboardingPath = '/app/onboarding';
+const ONBOARDING_PATH = '/app/onboarding';
 
-export const leaderboardPath = '/leaderboard';
+export const LEADERBOARD_PATH = '/leaderboard';
 
-export const appPostsPath = '/app/posts';
+export const APP_POSTS_PATH = '/app/posts';
 
-export const appPeoplePath = '/app/people';
+export const APP_PEOPLE_PATH = '/app/people';
 
-export const appSettingsPath = '/app/settings';
+export const APP_SETTINGS_PATH = '/app/settings';
 
 /** Only paths of this app are returned to: never another site. */
 export function getReturnPath(value: string | null | undefined): string {
-  if (value === null || value === undefined) return homePath;
-  return /^\/(?!\/)[\w\-/.?=&%]*$/.test(value) === true ? value : homePath;
+  if (value === null || value === undefined) return HOME_PATH;
+  return /^\/(?!\/)[\w\-/.?=&%]*$/.test(value) === true ? value : HOME_PATH;
 }
 
 /** Mounted by the proxy, so not a route Next.js knows. Cargo checks where it returns to. */
@@ -28,12 +28,12 @@ export function getAppReturnPath(value: string | null | undefined): string {
   const path = getReturnPath(value);
   const isAppPage =
     path === '/app' || path.startsWith('/app/') === true || path.startsWith('/app?') === true;
-  const isOnboarding = path === onboardingPath || path.startsWith(`${onboardingPath}?`) === true;
-  return isAppPage === true && isOnboarding === false ? path : appPostsPath;
+  const isOnboarding = path === ONBOARDING_PATH || path.startsWith(`${ONBOARDING_PATH}?`) === true;
+  return isAppPage === true && isOnboarding === false ? path : APP_POSTS_PATH;
 }
 
 export function buildOnboardingPath(returnTo: string): string {
-  return `${onboardingPath}?returnTo=${encodeURIComponent(getReturnPath(returnTo))}`;
+  return `${ONBOARDING_PATH}?returnTo=${encodeURIComponent(getReturnPath(returnTo))}`;
 }
 
 export function buildResultPath(postID: string): string {
@@ -41,7 +41,7 @@ export function buildResultPath(postID: string): string {
 }
 
 export function buildAppPostPath(postID: string): string {
-  return `${appPostsPath}/${encodeURIComponent(postID)}`;
+  return `${APP_POSTS_PATH}/${encodeURIComponent(postID)}`;
 }
 
 /** The People page, with a tab, a search, a post, and a person's panel open. */
@@ -57,7 +57,7 @@ export function buildPeoplePath(
   if (query !== '') params.set('q', query);
   if (handle !== null) params.set('person', handle);
   const search = params.toString();
-  return search !== '' ? `${appPeoplePath}?${search}` : appPeoplePath;
+  return search !== '' ? `${APP_PEOPLE_PATH}?${search}` : APP_PEOPLE_PATH;
 }
 
 /** Where a sign-in link goes: on test fixtures nobody signs in, so a cookie stands in for it. */
@@ -77,8 +77,8 @@ export function parsePeopleView(value: string): PeopleView {
 }
 
 /** Cargo's own site, where "Powered by Cargo" and the footer point. */
-export const cargoSiteURL = 'https://getcargo.ai';
+export const CARGO_SITE_URL = 'https://getcargo.ai';
 
 /** Lurka is a Cargo product: Cargo's privacy policy and terms are Lurka's. */
-export const cargoPrivacyURL = 'https://www.getcargo.ai/privacy';
-export const cargoTermsURL = 'https://www.getcargo.ai/terms';
+export const CARGO_PRIVACY_URL = 'https://www.getcargo.ai/privacy';
+export const CARGO_TERMS_URL = 'https://www.getcargo.ai/terms';

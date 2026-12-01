@@ -1,6 +1,6 @@
-import { renderShareImage, shareImageSize } from '@/server/og/shareImage';
+import { renderShareImage, SHARE_IMAGE_SIZE } from '@/server/og/shareImage';
 
-export const size = shareImageSize;
+export const size = SHARE_IMAGE_SIZE;
 export const contentType = 'image/png';
 export const alt = 'How many people engaged with the post, and how many could buy';
 

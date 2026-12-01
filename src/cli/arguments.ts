@@ -1,14 +1,14 @@
-import { peopleConfig, sellsToConfig } from '../lib/lurkaConfig';
+import { PEOPLE_CONFIG, SELLS_TO_CONFIG } from '../lib/lurkaConfig';
 import { parsePostID } from '../lib/postURL';
 import type { CheckRequest, ParsedCommand, ParsedCount } from '../types';
 
-export const defaultTopCount = 20;
-export const defaultEmailCount = 5;
+export const DEFAULT_TOP_COUNT = 20;
+export const DEFAULT_EMAIL_COUNT = 5;
 
-const notAPostMessage =
+const NOT_A_POST_MESSAGE =
   'That is not a link to a post on X. Pass one like https://x.com/name/status/123, or the post id.';
 
-const flagsWithValue = ['--sells-to', '--top', '--max-people', '--time-limit'];
+const FLAGS_WITH_VALUE = ['--sells-to', '--top', '--max-people', '--time-limit'];
 
 /** `lurka <command> [options]` into what to do, or the reason it cannot be done. */
 export function parseCommand(argv: string[]): ParsedCommand {
@@ -71,8 +71,8 @@ function buildDefaultRequest(postID: string): CheckRequest {
     emailCount: 0,
     shouldCheckPromoters: true,
     format: 'markdown',
-    topCount: defaultTopCount,
-    sortCap: peopleConfig.workspaceSortCap,
+    topCount: DEFAULT_TOP_COUNT,
+    sortCap: PEOPLE_CONFIG.workspaceSortCap,
     timeLimitMinutes: null,
     isFresh: false
   };
@@ -89,11 +89,12 @@ function parseCheck(tokens: string[]): ParsedCommand {
   while (cursor.index < tokens.length && options.failure === null) {
     const token = tokens[cursor.index];
     cursor.index += 1;
+    if (token === undefined) break;
     if (token.startsWith('-') === false) {
       positional.push(token);
       continue;
     }
-    const takesValue = flagsWithValue.includes(token);
+    const takesValue = FLAGS_WITH_VALUE.includes(token);
     const value = takesValue === true ? tokens[cursor.index] : undefined;
     if (takesValue === true) cursor.index += 1;
     // A count is short; a post id is five digits or more, so `--emails <post>` keeps the post.
@@ -106,11 +107,12 @@ function parseCheck(tokens: string[]): ParsedCommand {
   if (positional.length === 0) {
     return { outcome: 'notParsed', message: 'Pass the post: npx lurka-ai check <post link or id>' };
   }
-  if (positional.length > 1) {
+  const [postText] = positional;
+  if (positional.length > 1 || postText === undefined) {
     return { outcome: 'notParsed', message: 'Pass one post at a time.' };
   }
-  const postID = parsePostID(positional[0]);
-  if (postID === null) return { outcome: 'notParsed', message: notAPostMessage };
+  const postID = parsePostID(postText);
+  if (postID === null) return { outcome: 'notParsed', message: NOT_A_POST_MESSAGE };
   return { outcome: 'check', request: { ...buildDefaultRequest(postID), ...options.request } };
 }
 
@@ -131,7 +133,7 @@ function applyFlag(
   else if (flag === '--emails') return applyCount(request, 'emailCount', flag, value, 100);
   else if (flag === '--top') return applyCount(request, 'topCount', flag, value, 500);
   else if (flag === '--max-people') {
-    return applyCount(request, 'sortCap', flag, value, peopleConfig.workspaceSortCap);
+    return applyCount(request, 'sortCap', flag, value, PEOPLE_CONFIG.workspaceSortCap);
   } else if (flag === '--time-limit') {
     return applyCount(request, 'timeLimitMinutes', flag, value, 120);
   } else return `Unknown option "${flag}". See: npx lurka-ai check --help`;
@@ -141,8 +143,8 @@ function applyFlag(
 function applySellsTo(request: Partial<CheckRequest>, value: string | undefined): string | null {
   const sellsTo = value !== undefined ? value.trim() : '';
   if (sellsTo === '') return '--sells-to takes who you sell to, in plain words.';
-  if (sellsTo.length > sellsToConfig.maxLength) {
-    return `Keep --sells-to under ${sellsToConfig.maxLength} characters.`;
+  if (sellsTo.length > SELLS_TO_CONFIG.maxLength) {
+    return `Keep --sells-to under ${SELLS_TO_CONFIG.maxLength} characters.`;
   }
   request.sellsTo = sellsTo;
   return null;
@@ -156,7 +158,7 @@ function applyCount(
   maximum: number
 ): string | null {
   if (field === 'emailCount' && value === undefined) {
-    request.emailCount = defaultEmailCount;
+    request.emailCount = DEFAULT_EMAIL_COUNT;
     return null;
   }
   const parsed = parseCount(value, flag, maximum);

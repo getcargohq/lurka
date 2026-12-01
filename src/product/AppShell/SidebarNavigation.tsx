@@ -10,7 +10,7 @@ import {
 import { FileTextIcon, UsersIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { appPeoplePath, appPostsPath } from '@/lib/routes';
+import { APP_PEOPLE_PATH, APP_POSTS_PATH } from '@/lib/routes';
 
 type SidebarNavigationProps = {
   postCount: number;
@@ -22,8 +22,8 @@ export const SidebarNavigation = ({ postCount, peopleCount }: SidebarNavigationP
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
   const navigation = [
-    { href: appPostsPath, label: 'Posts', icon: FileTextIcon, count: postCount },
-    { href: appPeoplePath, label: 'People', icon: UsersIcon, count: peopleCount }
+    { href: APP_POSTS_PATH, label: 'Posts', icon: FileTextIcon, count: postCount },
+    { href: APP_PEOPLE_PATH, label: 'People', icon: UsersIcon, count: peopleCount }
   ];
   return (
     <SidebarMenu onClickCapture={() => setOpenMobile(false)}>

@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getAt } from '../../lib/testFixtures';
 import { getLocalSignInToken, handleLocalSignIn, hasLocalSession } from './localSignIn';
 
 function setEnvironment(values: Record<string, string>) {
@@ -15,11 +16,11 @@ function getResponse(response: Response | undefined): Response {
 function getSessionValue(): string {
   const response = handleLocalSignIn(new NextRequest('http://localhost:3100/auth/login'));
   if (response === undefined) throw new Error('Expected a response');
-  const cookie = response.headers.getSetCookie()[0];
+  const cookie = getAt(response.headers.getSetCookie(), 0);
   return cookie.slice(cookie.indexOf('=') + 1, cookie.indexOf(';'));
 }
 
-const localEnvironment = {
+const LOCAL_ENVIRONMENT = {
   AUTH_SESSION_SECRET: 'a'.repeat(64),
   LURKA_LOCAL_SIGN_IN: 'true',
   NODE_ENV: 'development',
@@ -33,27 +34,27 @@ describe('local sign-in', () => {
   });
 
   it('acts with the API token when asked for, in development, on localhost', () => {
-    setEnvironment(localEnvironment);
+    setEnvironment(LOCAL_ENVIRONMENT);
     expect(getLocalSignInToken()).toBe('token');
   });
 
   it('stays off unless asked for', () => {
-    setEnvironment({ ...localEnvironment, LURKA_LOCAL_SIGN_IN: 'false' });
+    setEnvironment({ ...LOCAL_ENVIRONMENT, LURKA_LOCAL_SIGN_IN: 'false' });
     expect(getLocalSignInToken()).toBeUndefined();
   });
 
   it('stays off in a production build', () => {
-    setEnvironment({ ...localEnvironment, NODE_ENV: 'production' });
+    setEnvironment({ ...LOCAL_ENVIRONMENT, NODE_ENV: 'production' });
     expect(getLocalSignInToken()).toBeUndefined();
   });
 
   it('stays off when the app is served anywhere but this machine', () => {
-    setEnvironment({ ...localEnvironment, APP_BASE_URL: 'https://lurka.example.com' });
+    setEnvironment({ ...LOCAL_ENVIRONMENT, APP_BASE_URL: 'https://lurka.example.com' });
     expect(getLocalSignInToken()).toBeUndefined();
   });
 
   it('counts a session only on a request made to this machine', () => {
-    setEnvironment(localEnvironment);
+    setEnvironment(LOCAL_ENVIRONMENT);
     const value = getSessionValue();
     expect(hasLocalSession(value, new Headers({ host: 'localhost:3100' }))).toBe(true);
     expect(hasLocalSession(value, new Headers({ host: 'lurka.example.com' }))).toBe(false);
@@ -67,12 +68,12 @@ describe('local sign-in', () => {
   });
 
   it('refuses a session cookie anyone could guess', () => {
-    setEnvironment(localEnvironment);
+    setEnvironment(LOCAL_ENVIRONMENT);
     expect(hasLocalSession('1', new Headers({ host: 'localhost:3100' }))).toBe(false);
   });
 
   it('stays off without a session secret to key the cookie', () => {
-    setEnvironment({ ...localEnvironment, AUTH_SESSION_SECRET: '' });
+    setEnvironment({ ...LOCAL_ENVIRONMENT, AUTH_SESSION_SECRET: '' });
     expect(getLocalSignInToken()).toBeUndefined();
   });
 

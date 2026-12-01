@@ -1,8 +1,8 @@
-import { botConfig } from '../../lib/lurkaConfig';
+import { BOT_CONFIG } from '../../lib/lurkaConfig';
 import { parsePostID } from '../../lib/postURL';
 import type { BotAccount, BotLimits, BotMention, MentionVerdict } from '../../types';
 
-const dayMilliseconds = 24 * 60 * 60 * 1000;
+const DAY_MILLISECONDS = 24 * 60 * 60 * 1000;
 
 /**
  * The rules that need nothing but the mention: never the bot's own posts, never old mentions,
@@ -17,14 +17,14 @@ export function checkMention(
 ): MentionVerdict {
   if (mention.authorID === account.userID) return { outcome: 'skipped', reason: 'ownPost' };
   const age = now - new Date(mention.createdAt).getTime();
-  if (Number.isFinite(age) === false || age > botConfig.mentionLifetimeMilliseconds) {
+  if (Number.isFinite(age) === false || age > BOT_CONFIG.mentionLifetimeMilliseconds) {
     return { outcome: 'skipped', reason: 'tooOld' };
   }
   if (mention.author === null) return { outcome: 'skipped', reason: 'unknownAuthor' };
   const accountAge = now - new Date(mention.author.createdAt).getTime();
   if (
     Number.isFinite(accountAge) === false ||
-    accountAge < limits.minAccountAgeDays * dayMilliseconds
+    accountAge < limits.minAccountAgeDays * DAY_MILLISECONDS
   ) {
     return { outcome: 'skipped', reason: 'youngAccount' };
   }

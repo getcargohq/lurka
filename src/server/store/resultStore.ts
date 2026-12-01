@@ -5,13 +5,13 @@ import { createCargoResultStore } from './cargoResultStore';
 import { createFileResultStore } from './fileResultStore';
 import type { ResultStore, StoreChoice } from './resultStore.types';
 import { ResultStoreError } from './resultStoreError';
-import { getStoreChoice, missingTokenMessage } from './storeChoice';
+import { getStoreChoice, MISSING_TOKEN_MESSAGE } from './storeChoice';
 
-const shared: { store: ResultStore | null } = { store: null };
+const SHARED: { store: ResultStore | null } = { store: null };
 
 export function getResultStore(): ResultStore {
-  if (shared.store === null) shared.store = createResultStore(getStoreChoice());
-  return shared.store;
+  if (SHARED.store === null) SHARED.store = createResultStore(getStoreChoice());
+  return SHARED.store;
 }
 
 /** A store that fails every call with `message`, so a misconfigured server says why at once. */
@@ -37,7 +37,7 @@ function createRefusingStore(message: string): ResultStore {
 function createResultStore(choice: StoreChoice): ResultStore {
   if (choice.kind === 'cargo') {
     const api = buildHostedApi();
-    if (api === undefined) return createRefusingStore(missingTokenMessage);
+    if (api === undefined) return createRefusingStore(MISSING_TOKEN_MESSAGE);
     return createCargoResultStore(createApiMetaAdapter(api));
   }
   if (choice.kind === 'refused') return createRefusingStore(choice.message);

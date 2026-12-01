@@ -6,11 +6,11 @@ import type {
   XWrittenPost
 } from '../types';
 import { parseYesProbability } from './jev';
-import { promoterConfig } from './lurkaConfig';
+import { PROMOTER_CONFIG } from './lurkaConfig';
 import { zodPromoterOutput } from './validators';
 import { normalizeHandle } from './xParsing';
 
-export const notChecked: PromoterCheck = {
+export const NOT_CHECKED: PromoterCheck = {
   wasChecked: false,
   isSetAside: false,
   reason: '',
@@ -35,7 +35,7 @@ export function getRecentActivity(
     .filter((post) => {
       const time = new Date(post.createdAt).getTime();
       if (Number.isNaN(time) === true || Number.isNaN(postTime) === true) return false;
-      return Math.abs(time - postTime) <= promoterConfig.weekMilliseconds;
+      return Math.abs(time - postTime) <= PROMOTER_CONFIG.weekMilliseconds;
     })
     .map((post) => getBoostedLaunch(post))
     .filter((handle) => handle !== '' && handle !== own);
@@ -107,17 +107,17 @@ export function decidePromoter(
     repostCount: activity.reposts.length,
     launchesBoostedThisWeek: activity.launchesBoostedThisWeek
   };
-  if (activity.launchesBoostedThisWeek >= promoterConfig.weeklyLaunchesThreshold) {
+  if (activity.launchesBoostedThisWeek >= PROMOTER_CONFIG.weeklyLaunchesThreshold) {
     return {
       ...counts,
       isSetAside: true,
       reason: `Promoted ${activity.launchesBoostedThisWeek} different launches this week`
     };
   }
-  const isLarge = followersCount >= promoterConfig.largeAccountFollowers;
+  const isLarge = followersCount >= PROMOTER_CONFIG.largeAccountFollowers;
   const isPromoter =
-    probability >= promoterConfig.threshold ||
-    (isLarge === true && probability >= promoterConfig.largeAccountThreshold);
+    probability >= PROMOTER_CONFIG.threshold ||
+    (isLarge === true && probability >= PROMOTER_CONFIG.largeAccountThreshold);
   if (isPromoter === false) return { ...counts, isSetAside: false, reason: '' };
   const level = answers.promoCount.legend[String(Math.round(answers.promoCount.score))];
   const share =
@@ -129,10 +129,10 @@ export function decidePromoter(
 
 /** The handle whose launch a repost or quote boosts, or empty when it is not a launch. */
 function getBoostedLaunch(post: XWrittenPost): string {
-  if (post.isRepost === true && promoterConfig.launchPattern.test(post.repostedText) === true) {
+  if (post.isRepost === true && PROMOTER_CONFIG.launchPattern.test(post.repostedText) === true) {
     return normalizeHandle(post.repostedHandle);
   }
-  if (post.quotedPostID !== '' && promoterConfig.launchPattern.test(post.quotedText) === true) {
+  if (post.quotedPostID !== '' && PROMOTER_CONFIG.launchPattern.test(post.quotedText) === true) {
     return normalizeHandle(post.quotedHandle);
   }
   return '';

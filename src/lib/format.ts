@@ -1,7 +1,7 @@
-const countFormat = new Intl.NumberFormat('en-US');
+const COUNT_FORMAT = new Intl.NumberFormat('en-US');
 
 export function formatCount(count: number): string {
-  return countFormat.format(Math.round(count));
+  return COUNT_FORMAT.format(Math.round(count));
 }
 
 /** `276.6K`, `1.2M`: views as X shows them. */
@@ -74,19 +74,19 @@ export function getInitials(name: string): string {
     .join('');
 }
 
-const minute = 60_000;
-const hour = 60 * minute;
-const day = 24 * hour;
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
 
 /** "now", "5m", "16h", "3d", then the date: how long ago. */
 function formatAge(date: string, now: number): string {
   const time = new Date(date).getTime();
   if (Number.isNaN(time) === true) return '';
   const elapsed = Math.max(0, now - time);
-  if (elapsed < minute) return 'now';
-  if (elapsed < hour) return `${Math.floor(elapsed / minute)}m`;
-  if (elapsed < day) return `${Math.floor(elapsed / hour)}h`;
-  if (elapsed < 30 * day) return `${Math.floor(elapsed / day)}d`;
+  if (elapsed < MINUTE) return 'now';
+  if (elapsed < HOUR) return `${Math.floor(elapsed / MINUTE)}m`;
+  if (elapsed < DAY) return `${Math.floor(elapsed / HOUR)}h`;
+  if (elapsed < 30 * DAY) return `${Math.floor(elapsed / DAY)}d`;
   return formatShortDate(date, now);
 }
 
@@ -102,11 +102,11 @@ export function describeCheckedAge(judgedAt: string, now: number): string {
   const time = new Date(judgedAt).getTime();
   if (Number.isNaN(time) === true) return '';
   const elapsed = Math.max(0, now - time);
-  if (elapsed < minute) return 'Checked just now';
-  if (elapsed < hour) return `Checked ${Math.floor(elapsed / minute)} min ago`;
-  if (elapsed < day) return `Checked ${Math.floor(elapsed / hour)} h ago`;
-  if (elapsed < 30 * day) {
-    const days = Math.floor(elapsed / day);
+  if (elapsed < MINUTE) return 'Checked just now';
+  if (elapsed < HOUR) return `Checked ${Math.floor(elapsed / MINUTE)} min ago`;
+  if (elapsed < DAY) return `Checked ${Math.floor(elapsed / HOUR)} h ago`;
+  if (elapsed < 30 * DAY) {
+    const days = Math.floor(elapsed / DAY);
     return `Checked ${days} ${days === 1 ? 'day' : 'days'} ago`;
   }
   return `Checked ${formatShortDate(judgedAt, now)}`;

@@ -3,14 +3,14 @@ import Link from 'next/link';
 import { formatCount, formatOrdinal } from '@/lib/format';
 import { getDoneJevLine, getDoneJevRows } from '@/lib/jevRows';
 import { getBreakdownGroups, getPendingGroups } from '@/lib/notBuyers';
-import { homePath } from '@/lib/routes';
+import { HOME_PATH } from '@/lib/routes';
 import { StateView } from '@/product/StateView';
 import type { PostSummary } from '@/types';
 import { CheckAgainButton } from './CheckAgainButton';
 import { RefreshAnswer } from './RefreshAnswer';
 import { SellsToChange } from './SellsToChange';
 
-const waitingNote = 'What buyers said shows when the read is done';
+const WAITING_NOTE = 'What buyers said shows when the read is done';
 
 /** Nobody on the post could buy: who was there instead, and where buyers show up. */
 export const NoBuyersState = ({
@@ -36,7 +36,7 @@ export const NoBuyersState = ({
     actions={
       <>
         <Button asChild size="lg">
-          <Link href={homePath}>Check a launch post</Link>
+          <Link href={HOME_PATH}>Check a launch post</Link>
         </Button>
         <SellsToChange
           sellsTo={summary.sellsTo}
@@ -55,9 +55,9 @@ export const NoBuyersState = ({
   />
 );
 
-const queuedMessage = 'It starts on its own; keep this tab open or come back to this link.';
+const QUEUED_MESSAGE = 'It starts on its own; keep this tab open or come back to this link.';
 
-const budgetSpentMessage =
+const BUDGET_SPENT_MESSAGE =
   'Today’s free checks are spent; yours is saved and starts after midnight UTC. Sign in to check it now in your own workspace.';
 
 /**
@@ -85,7 +85,7 @@ export const QueuedState = ({
         <span className="text-muted-foreground">in line.</span>
       </>
     }
-    text={isBudgetSpent === true ? budgetSpentMessage : queuedMessage}
+    text={isBudgetSpent === true ? BUDGET_SPENT_MESSAGE : QUEUED_MESSAGE}
     actions={
       <Button asChild variant={isBudgetSpent === true ? 'default' : 'outline'} size="lg">
         <Link href={unlockHref}>Check it in your own workspace</Link>
@@ -97,7 +97,7 @@ export const QueuedState = ({
         : `Waiting in line, place ${formatCount(place)}`
     }
     groups={getPendingGroups(null)}
-    saidNote={waitingNote}
+    saidNote={WAITING_NOTE}
   />
 );
 
@@ -118,7 +118,7 @@ export const NotReadState = ({ postID, message }: { postID: string; message: str
       <>
         <CheckAgainButton postID={postID} />
         <Button asChild variant="outline" size="lg">
-          <Link href={homePath}>Check another post</Link>
+          <Link href={HOME_PATH}>Check another post</Link>
         </Button>
       </>
     }

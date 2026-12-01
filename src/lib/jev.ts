@@ -1,20 +1,20 @@
 import type { Engager, JevQuestion, Judgement } from '../types';
 import { getWrittenTexts } from './engagement';
-import { findRoleByOption, roleDefinitions } from './roles';
+import { findRoleByOption, ROLE_DEFINITIONS } from './roles';
 import { zodAnyAnswers, zodJudgeOutput, zodNoul } from './validators';
 
 /** What buyers are sorted for when nothing better is known about the author. */
-export const genericICP = 'a B2B software product';
+export const GENERIC_ICP = 'a B2B software product';
 
 /** The three questions, as tested through the CLI on 2026-11-27. */
 export function buildJudgeQuestions(sellsToText: string): JevQuestion[] {
-  const sellsTo = sellsToText.trim() !== '' ? sellsToText.trim() : genericICP;
+  const sellsTo = sellsToText.trim() !== '' ? sellsToText.trim() : GENERIC_ICP;
   return [
     {
       type: 'choice',
       id: 'role',
       instructions: 'Which best describes this X account, from its bio, name and what it wrote?',
-      options: roleDefinitions.map((definition) => ({
+      options: ROLE_DEFINITIONS.map((definition) => ({
         option: definition.option,
         description: definition.description
       }))
@@ -37,12 +37,12 @@ export function buildJudgeQuestions(sellsToText: string): JevQuestion[] {
   ];
 }
 
-const engagementWords = { repost: 'reposted', reply: 'replied', quote: 'quoted' } as const;
+const ENGAGEMENT_WORDS = { repost: 'reposted', reply: 'replied', quote: 'quoted' } as const;
 
 /** The state Jev reads: the profile, how they engaged, what they wrote and what the post is. */
 export function buildJudgeState(engager: Engager, postDescription: string) {
   const { user } = engager;
-  const kinds = engager.engagements.map((engagement) => engagementWords[engagement.kind]);
+  const kinds = engager.engagements.map((engagement) => ENGAGEMENT_WORDS[engagement.kind]);
   return {
     handle: user.handle,
     name: user.name,

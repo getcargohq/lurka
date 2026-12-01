@@ -1,6 +1,6 @@
 import { formatLongDate } from '@/lib/format';
-import { publicConfig } from '@/lib/lurkaConfig';
-import { pageColumn } from '@/lib/styles';
+import { PUBLIC_CONFIG } from '@/lib/lurkaConfig';
+import { PAGE_COLUMN } from '@/lib/styles';
 import { BoardWindow } from '@/product/BoardWindow';
 import { SortedByJev } from '@/product/Brand';
 import { PasteBox } from '@/product/PasteBox';
@@ -17,7 +17,7 @@ type LeaderboardScreenProps = {
  * every post on the board, open spots while it is young, and the newest check.
  */
 export const LeaderboardScreen = ({ board, latest, now }: LeaderboardScreenProps) => (
-  <section className={`${pageColumn} flex flex-col gap-8 pt-8 md:pt-12`}>
+  <section className={`${PAGE_COLUMN} flex flex-col gap-8 pt-8 md:pt-12`}>
     <div className="flex flex-col items-center gap-3 text-center">
       <h1 className="max-w-3xl text-4xl leading-tight font-semibold tracking-tighter text-balance md:text-6xl">
         This week&apos;s top posts
@@ -31,7 +31,7 @@ export const LeaderboardScreen = ({ board, latest, now }: LeaderboardScreenProps
       posts={board.posts}
       latest={latest}
       now={now}
-      openSpots={Math.max(0, publicConfig.leaderboardOpenSpots - board.posts.length)}
+      openSpots={Math.max(0, PUBLIC_CONFIG.leaderboardOpenSpots - board.posts.length)}
       empty={
         <div className="flex flex-col items-start gap-5 px-4 py-8 md:px-6 md:py-10">
           <div className="flex flex-col gap-2">

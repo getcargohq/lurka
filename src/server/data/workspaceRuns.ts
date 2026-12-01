@@ -1,5 +1,5 @@
 import 'server-only';
-import { workspaceConfig } from '../../lib/lurkaConfig';
+import { WORKSPACE_CONFIG } from '../../lib/lurkaConfig';
 import { checkIsRunStale } from '../../lib/reading';
 import { zodSavedWorkspaceRead, zodWorkspaceRunStatus } from '../../lib/validators';
 import type { StoredWorkspaceRun, WorkspaceRunState } from '../../types';
@@ -53,7 +53,7 @@ export function checkIsFindingEmails(run: WorkspaceRunState | null, now: number)
     run !== null &&
     run.status === 'saved' &&
     run.isFindingEmails === true &&
-    getAge(run.updatedAt, now) < workspaceConfig.emailLookupStaleMilliseconds
+    getAge(run.updatedAt, now) < WORKSPACE_CONFIG.emailLookupStaleMilliseconds
   );
 }
 
@@ -69,7 +69,7 @@ export function checkIsSettling(
   if (run === null || run.status !== 'saved' || run.judgedAt !== judgedAt) return false;
   return (
     checkIsFindingEmails(run, now) === true ||
-    getAge(run.updatedAt, now) < workspaceConfig.recentWriteMilliseconds
+    getAge(run.updatedAt, now) < WORKSPACE_CONFIG.recentWriteMilliseconds
   );
 }
 
@@ -78,7 +78,7 @@ export function checkIsRecentFailure(run: WorkspaceRunState | null, now: number)
   return (
     run !== null &&
     run.status === 'failed' &&
-    getAge(run.failedAt, now) < workspaceConfig.failureMilliseconds
+    getAge(run.failedAt, now) < WORKSPACE_CONFIG.failureMilliseconds
   );
 }
 

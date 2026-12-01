@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { pageColumn } from '@/lib/styles';
+import { PAGE_COLUMN } from '@/lib/styles';
 import { checkPost } from '@/server/actions/posts';
 
 /**
@@ -27,7 +27,7 @@ export const StartRead = ({ postID }: { postID: string }) => {
   }, [postID, router]);
   if (error === null) return null;
   return (
-    <p role="alert" className={`${pageColumn} pb-4 text-sm text-destructive`}>
+    <p role="alert" className={`${PAGE_COLUMN} pb-4 text-sm text-destructive`}>
       {error}
     </p>
   );

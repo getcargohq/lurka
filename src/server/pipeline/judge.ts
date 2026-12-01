@@ -5,11 +5,11 @@ import {
   checkHasAnswers,
   parseJudgement
 } from '../../lib/jev';
-import { judgeConfig } from '../../lib/lurkaConfig';
+import { JUDGE_CONFIG } from '../../lib/lurkaConfig';
 import type { Engager, Judgement } from '../../types';
 import type { PipelineDependencies } from './pipeline.types';
 
-const unjudged: Judgement = {
+const UNJUDGED: Judgement = {
   role: 'unrelated',
   roleConfidence: 0,
   buyerScore: 0,
@@ -34,8 +34,8 @@ export async function judgePerson(
           questions: buildJudgeQuestions(sellsTo)
         }),
       {
-        retries: judgeConfig.retries,
-        delayMilliseconds: judgeConfig.retryDelayMilliseconds,
+        retries: JUDGE_CONFIG.retries,
+        delayMilliseconds: JUDGE_CONFIG.retryDelayMilliseconds,
         sleep,
         isAnswer: checkHasAnswers
       }
@@ -43,6 +43,6 @@ export async function judgePerson(
     return parseJudgement(output);
   } catch (error) {
     console.error(`Jev could not judge one person: ${String(error)}`);
-    return unjudged;
+    return UNJUDGED;
   }
 }

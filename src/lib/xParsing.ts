@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { XPost, XUser, XWrittenPost } from '../types';
-import { emptyXPost, emptyXUser, zodXPost, zodXUser } from './validators';
+import { EMPTY_X_POST, EMPTY_X_USER, zodXPost, zodXUser } from './validators';
 
 /** A list action's output: an array of items, anything else as none. */
 export function parseRecords(value: unknown): unknown[] {
@@ -14,12 +14,12 @@ export function normalizeHandle(handle: string): string {
 
 /** The user fields the `x` connector returns, on a reposter or on a post's `author`. */
 export function parseXUser(value: unknown): XUser {
-  return toUser(zodXUser.catch(emptyXUser).parse(value));
+  return toUser(zodXUser.catch(EMPTY_X_USER).parse(value));
 }
 
 /** `getPostDetails`, or the post itself as the first item of `getPostComments`. */
 export function parseXPost(value: unknown): XPost {
-  const raw = zodXPost.catch(emptyXPost).parse(value);
+  const raw = zodXPost.catch(EMPTY_X_POST).parse(value);
   return {
     postID: raw.tweet_id,
     text: raw.text,
@@ -35,7 +35,7 @@ export function parseXPost(value: unknown): XPost {
 
 /** One item of `getPostComments`, `getQuoteTweets` or `getUserPosts`. */
 export function parseWrittenPost(value: unknown): XWrittenPost {
-  const raw = zodXPost.catch(emptyXPost).parse(value);
+  const raw = zodXPost.catch(EMPTY_X_POST).parse(value);
   return {
     postID: raw.tweet_id,
     text: raw.text,

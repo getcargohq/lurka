@@ -17,7 +17,7 @@ export function buildProfileSearch(
 }
 
 /** Words that say what kind of company it is, not which one: "Acme, Inc." is Acme. */
-const legalWords = [
+const LEGAL_WORDS = [
   'inc',
   'llc',
   'ltd',
@@ -36,7 +36,7 @@ const legalWords = [
 function normalize(text: string): string {
   const words = text.toLowerCase().match(/[a-z0-9]+/g);
   return (words !== null ? words : [])
-    .filter((word) => legalWords.includes(word) === false)
+    .filter((word) => LEGAL_WORDS.includes(word) === false)
     .join('');
 }
 
@@ -48,7 +48,8 @@ export function checkProfileMatchesCompany(profileCompany: string, company: Comp
   const found = normalize(profileCompany);
   if (found.length < 3) return false;
   const named = normalize(company.name);
-  const domainRoot = normalize(company.domain.split('.')[0]);
+  const [domainStart = ''] = company.domain.split('.');
+  const domainRoot = normalize(domainStart);
   // The same name, never a part of one: "Meta" is not "Metabase", "AI" is not "OpenAI".
   return [named, domainRoot].some((candidate) => candidate.length >= 3 && candidate === found);
 }
@@ -63,7 +64,7 @@ export function parseProfile(runContext: unknown): { url: string; companyName: s
     : null;
 }
 
-const phonePattern = /\+?\d[\d\s().-]{6,}\d/;
+const PHONE_PATTERN = /\+?\d[\d\s().-]{6,}\d/;
 
 /** The phone `phone_waterfall` found, wherever the run put it, or empty when none. */
 export function parseWaterfallPhone(runContext: unknown): string {
@@ -72,6 +73,6 @@ export function parseWaterfallPhone(runContext: unknown): string {
     .map((place) => zodPhonePlace.safeParse(place))
     .filter((parsed) => parsed.success === true)
     .map((parsed) => parsed.data.phone.trim())
-    .find((phone) => phonePattern.test(phone) === true);
+    .find((phone) => PHONE_PATTERN.test(phone) === true);
   return structured !== undefined ? structured : '';
 }

@@ -1,8 +1,8 @@
 import { type Api, buildApi } from '@cargo-ai/api';
 import { loadCredentials, loadProjectEnv, resolveAuth } from '@cargo-ai/cdk/cli';
-import { cliVersion } from './version';
+import { CLI_VERSION } from './version';
 
-export const signedOutMessage = [
+export const SIGNED_OUT_MESSAGE = [
   'No Cargo account found. Either:',
   '- sign in once with: npx cargo-ai login',
   '- or set CARGO_API_TOKEN (and CARGO_WORKSPACE_UUID when the token reaches several workspaces).',
@@ -23,6 +23,6 @@ export function openCargoApi(): Api | null {
     workspaceUuid: auth.workspaceUuid,
     getAccessToken: auth.getAccessToken,
     retryOnUnauthorized: true,
-    origin: { name: 'lurka-cli', version: cliVersion }
+    origin: { name: 'lurka-cli', version: CLI_VERSION }
   });
 }

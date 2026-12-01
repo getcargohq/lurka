@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { formatCount } from '@/lib/format';
-import { leaderboardPath } from '@/lib/routes';
-import { pageColumn } from '@/lib/styles';
+import { LEADERBOARD_PATH } from '@/lib/routes';
+import { PAGE_COLUMN } from '@/lib/styles';
 import { BoardWindow } from '@/product/BoardWindow';
 import type { Leaderboard, PostSummary } from '@/types';
 
@@ -17,7 +17,7 @@ export const TopPosts = ({ board, latest, now }: TopPostsProps) => (
   <section
     id="board"
     aria-labelledby="board-heading"
-    className={`${pageColumn} scroll-mt-20 pt-24`}
+    className={`${PAGE_COLUMN} scroll-mt-20 pt-24`}
   >
     <h2 id="board-heading" className="mb-5 text-3xl font-semibold tracking-tight md:text-4xl">
       This week&apos;s top posts
@@ -34,7 +34,7 @@ export const TopPosts = ({ board, latest, now }: TopPostsProps) => (
       more={
         board.posts.length === 0 ? null : (
           <Link
-            href={leaderboardPath}
+            href={LEADERBOARD_PATH}
             className="shrink-0 underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground"
           >
             See all {formatCount(board.posts.length)}

@@ -1,7 +1,7 @@
 import type { BoardPerson } from '../types';
 import { getLatestSaid } from './board';
 
-const header = [
+const HEADER = [
   'name',
   'x_handle',
   'x_url',
@@ -37,7 +37,7 @@ export function buildPeopleCSV(people: BoardPerson[], postID: string | null): st
       person.reasons.join('; ')
     ];
   });
-  return [header, ...rows].map((row) => row.map(quoteCell).join(',')).join('\n');
+  return [HEADER, ...rows].map((row) => row.map(quoteCell).join(',')).join('\n');
 }
 
 function quoteCell(value: string): string {

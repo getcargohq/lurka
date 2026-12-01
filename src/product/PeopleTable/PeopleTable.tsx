@@ -13,9 +13,9 @@ import { PersonAvatar } from '@/product/PersonAvatar';
 import { WarmthMeter } from '@/product/WarmthMeter';
 import type { BoardPerson } from '@/types';
 
-const columns = 'minmax(0, 1fr) 132px 112px 196px 20px';
+const COLUMNS = 'minmax(0, 1fr) 132px 112px 196px 20px';
 
-const kindLabels = { reply: 'Replied', quote: 'Quoted', repost: 'Reposted' } as const;
+const KIND_LABELS = { reply: 'Replied', quote: 'Quoted', repost: 'Reposted' } as const;
 
 type PeopleTableProps = {
   people: BoardPerson[];
@@ -33,7 +33,7 @@ type PeopleTableProps = {
   pinnedUnder?: 'toolbar' | 'barAndToolbar';
 };
 
-const pinnedTops = { toolbar: 'sticky top-12 z-20', barAndToolbar: 'sticky top-26 z-20' };
+const PINNED_TOPS = { toolbar: 'sticky top-12 z-20', barAndToolbar: 'sticky top-26 z-20' };
 
 /**
  * People who could buy, one row each with aligned columns: who they are and what they said,
@@ -54,9 +54,9 @@ export const PeopleTable = ({
       aria-hidden="true"
       className={cn(
         'hidden h-9.5 items-center gap-5 border-b bg-card px-5 text-xs font-medium text-muted-foreground lg:grid',
-        pinnedUnder !== undefined ? pinnedTops[pinnedUnder] : null
+        pinnedUnder !== undefined ? PINNED_TOPS[pinnedUnder] : null
       )}
-      style={{ gridTemplateColumns: columns }}
+      style={{ gridTemplateColumns: COLUMNS }}
     >
       <span>Person</span>
       <span>Last engaged</span>
@@ -117,7 +117,7 @@ const PersonRow = ({ person, postID, isSelected, onOpen, now }: PersonRowProps) 
         onClick={() => onOpen(person.handle)}
         aria-haspopup="dialog"
         aria-current={isSelected === true ? 'true' : undefined}
-        style={{ gridTemplateColumns: columns }}
+        style={{ gridTemplateColumns: COLUMNS }}
       >
         <span className="flex min-w-0 flex-1 gap-3">
           <PersonAvatar
@@ -147,7 +147,7 @@ const PersonRow = ({ person, postID, isSelected, onOpen, now }: PersonRowProps) 
         <span className="hidden flex-col gap-0.5 text-sm lg:flex">
           {engagement !== undefined ? (
             <>
-              <span className="text-secondary-foreground">{kindLabels[engagement.kind]}</span>
+              <span className="text-secondary-foreground">{KIND_LABELS[engagement.kind]}</span>
               <span className="text-xs text-muted-foreground tabular-nums">
                 {describeAge(engagement.at, now)}
               </span>

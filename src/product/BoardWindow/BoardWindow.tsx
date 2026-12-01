@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { describeCheckedAge, formatCompact, formatCount } from '@/lib/format';
-import { buildResultPath, homePath } from '@/lib/routes';
+import { buildResultPath, HOME_PATH } from '@/lib/routes';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import type { PostSummary, RankedPost } from '@/types';
 
@@ -18,10 +18,10 @@ type BoardWindowProps = {
   more?: ReactNode;
 };
 
-const columns = 'flex items-center gap-3 px-3 md:px-4';
-const rankColumn = 'w-7 shrink-0';
-const figureColumn = 'hidden w-20 shrink-0 text-right md:block';
-const buyerColumn = 'w-18 shrink-0 text-right md:w-22';
+const COLUMNS = 'flex items-center gap-3 px-3 md:px-4';
+const RANK_COLUMN = 'w-7 shrink-0';
+const FIGURE_COLUMN = 'hidden w-20 shrink-0 text-right md:block';
+const BUYER_COLUMN = 'w-18 shrink-0 text-right md:w-22';
 
 /**
  * This week's board in the window look: posts ranked by the people who could buy, each row
@@ -45,14 +45,14 @@ export const BoardWindow = ({
       </span>
     </div>
     <div
-      className={`${columns} h-8 border-b border-window-edge font-mono text-xs text-muted-foreground`}
+      className={`${COLUMNS} h-8 border-b border-window-edge font-mono text-xs text-muted-foreground`}
       aria-hidden="true"
     >
-      <span className={rankColumn}>#</span>
+      <span className={RANK_COLUMN}>#</span>
       <span className="min-w-0 flex-1">Post</span>
-      <span className={figureColumn}>Views</span>
-      <span className={figureColumn}>Engaged</span>
-      <span className={buyerColumn}>Could buy</span>
+      <span className={FIGURE_COLUMN}>Views</span>
+      <span className={FIGURE_COLUMN}>Engaged</span>
+      <span className={BUYER_COLUMN}>Could buy</span>
     </div>
     {posts.length > 0 ? (
       <ol aria-label="This week's posts">
@@ -60,10 +60,10 @@ export const BoardWindow = ({
           <li key={entry.post.postID} className="border-t border-edge first:border-t-0">
             <Link
               href={buildResultPath(entry.post.postID)}
-              className={`${columns} min-h-14 py-2 transition-colors hover:bg-secondary`}
+              className={`${COLUMNS} min-h-14 py-2 transition-colors hover:bg-secondary`}
             >
               <span
-                className={`${rankColumn} font-mono text-sm text-muted-foreground tabular-nums`}
+                className={`${RANK_COLUMN} font-mono text-sm text-muted-foreground tabular-nums`}
               >
                 {entry.rank}
               </span>
@@ -91,19 +91,19 @@ export const BoardWindow = ({
                 </span>
               </span>
               <span
-                className={`${figureColumn} font-mono text-sm text-muted-foreground tabular-nums`}
+                className={`${FIGURE_COLUMN} font-mono text-sm text-muted-foreground tabular-nums`}
               >
                 {formatCompact(entry.post.viewCount)}
                 <span className="sr-only"> views</span>
               </span>
               <span
-                className={`${figureColumn} font-mono text-sm text-muted-foreground tabular-nums`}
+                className={`${FIGURE_COLUMN} font-mono text-sm text-muted-foreground tabular-nums`}
               >
                 {formatCount(entry.engaged)}
                 <span className="sr-only"> engaged</span>
               </span>
               <span
-                className={`${buyerColumn} font-mono text-lg font-semibold text-buyer-text tabular-nums`}
+                className={`${BUYER_COLUMN} font-mono text-lg font-semibold text-buyer-text tabular-nums`}
               >
                 {formatCount(entry.couldBuy)}
                 <span className="sr-only"> could buy</span>
@@ -115,8 +115,8 @@ export const BoardWindow = ({
           { length: posts.length > 0 ? openSpots : 0 },
           (_, index) => posts.length + index + 1
         ).map((rank) => (
-          <li key={rank} className={`${columns} min-h-14 border-t border-edge py-2`}>
-            <span className={`${rankColumn} font-mono text-sm text-faint tabular-nums`}>
+          <li key={rank} className={`${COLUMNS} min-h-14 border-t border-edge py-2`}>
+            <span className={`${RANK_COLUMN} font-mono text-sm text-faint tabular-nums`}>
               {rank}
             </span>
             <span
@@ -126,7 +126,7 @@ export const BoardWindow = ({
             <span className="text-sm text-muted-foreground">
               Open spot.{' '}
               <Link
-                href={homePath}
+                href={HOME_PATH}
                 className="font-medium text-foreground underline underline-offset-4"
               >
                 Check your post
@@ -141,7 +141,7 @@ export const BoardWindow = ({
     <div className="flex min-h-10 items-center gap-3 border-t border-window-edge bg-secondary px-3 font-mono text-xs text-secondary-foreground md:px-4">
       {latest !== null ? (
         <>
-          <span className={`${rankColumn} flex`} aria-hidden="true">
+          <span className={`${RANK_COLUMN} flex`} aria-hidden="true">
             <span className="size-1.5 rounded-full bg-buyer" />
           </span>
           <span className="min-w-0 flex-1 md:truncate">

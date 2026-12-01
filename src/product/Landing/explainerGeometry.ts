@@ -13,27 +13,27 @@ import type {
  */
 
 /** Milliseconds: between two faces, docking, reading, leaving, and the pause before a new round. */
-export const timing = { gap: 1150, dock: 380, read: 780, exit: 650, hold: 2900 };
-export const faceSize = 40;
-const slotSize = 56;
-const buyerCell = 36;
-const otherCell = 28;
+export const TIMING = { gap: 1150, dock: 380, read: 780, exit: 650, hold: 2900 };
+export const FACE_SIZE = 40;
+const SLOT_SIZE = 56;
+const BUYER_CELL = 36;
+const OTHER_CELL = 28;
 
 export function getTarget(geometry: ExplainerGeometry, person: ExplainerPerson, order: number) {
   if (person.isBuyer === true) {
     return {
-      x: geometry.buyers.x + buyerCell / 2 + order * (buyerCell + 8),
+      x: geometry.buyers.x + BUYER_CELL / 2 + order * (BUYER_CELL + 8),
       y: geometry.buyers.y + geometry.buyers.height / 2,
-      size: buyerCell
+      size: BUYER_CELL
     };
   }
-  const perRow = Math.max(1, Math.floor(geometry.others.width / (otherCell * 0.84)));
+  const perRow = Math.max(1, Math.floor(geometry.others.width / (OTHER_CELL * 0.84)));
   const row = Math.floor(order / perRow);
   const column = order % perRow;
   return {
-    x: geometry.others.x + otherCell / 2 + column * otherCell * 0.84 + ((order * 37) % 5) - 2,
-    y: geometry.others.y + geometry.others.height - otherCell / 2 - row * otherCell * 0.68,
-    size: otherCell
+    x: geometry.others.x + OTHER_CELL / 2 + column * OTHER_CELL * 0.84 + ((order * 37) % 5) - 2,
+    y: geometry.others.y + geometry.others.height - OTHER_CELL / 2 - row * OTHER_CELL * 0.68,
+    size: OTHER_CELL
   };
 }
 
@@ -58,7 +58,7 @@ export function getGeometry(stage: HTMLElement, elements: ExplainerElements): Ex
     buyers: getBox(stage, elements.buyers),
     others: getBox(stage, elements.others),
     isVertical,
-    travel: timing.gap * Math.max(1.4, Math.min(3, distance / 56))
+    travel: TIMING.gap * Math.max(1.4, Math.min(3, distance / 56))
   };
 }
 
@@ -103,7 +103,7 @@ export function getFaceFrame(
   t: number
 ): FaceFrame {
   const { post, jev } = geometry;
-  const slot = { x: geometry.slot.x + slotSize / 2, y: geometry.slot.y + slotSize / 2 };
+  const slot = { x: geometry.slot.x + SLOT_SIZE / 2, y: geometry.slot.y + SLOT_SIZE / 2 };
   const start =
     geometry.isVertical === true
       ? { x: post.x + post.width / 2, y: post.y + post.height + 8 }
@@ -113,37 +113,37 @@ export function getFaceFrame(
       ? { x: jev.x + jev.width / 2, y: jev.y - 30 }
       : { x: jev.x - 30, y: jev.y + jev.height / 2 };
   const docked = geometry.travel;
-  const judgeFrom = docked + timing.dock;
-  const leaveFrom = judgeFrom + timing.read;
-  const landAt = leaveFrom + timing.exit;
-  const isJudged = t - judgeFrom > timing.read * 0.42;
-  if (t < 0) return { phase: 'waiting', ...start, size: faceSize, opacity: 0, isJudged: false };
+  const judgeFrom = docked + TIMING.dock;
+  const leaveFrom = judgeFrom + TIMING.read;
+  const landAt = leaveFrom + TIMING.exit;
+  const isJudged = t - judgeFrom > TIMING.read * 0.42;
+  if (t < 0) return { phase: 'waiting', ...start, size: FACE_SIZE, opacity: 0, isJudged: false };
   if (t < docked) {
     const u = t / docked;
     return {
       phase: 'travelling',
       x: start.x + (entry.x - start.x) * u,
       y: start.y + (entry.y - start.y) * u,
-      size: faceSize,
+      size: FACE_SIZE,
       opacity: Math.min(1, t / 300),
       isJudged: false
     };
   }
   if (t < judgeFrom) {
-    const u = getEased((t - docked) / timing.dock);
+    const u = getEased((t - docked) / TIMING.dock);
     return {
       phase: 'docking',
       x: entry.x + (slot.x - entry.x) * u,
       y: entry.y + (slot.y - entry.y) * u,
-      size: faceSize + (slotSize - faceSize) * u,
+      size: FACE_SIZE + (SLOT_SIZE - FACE_SIZE) * u,
       opacity: 1,
       isJudged: false
     };
   }
-  if (t < leaveFrom) return { phase: 'reading', ...slot, size: slotSize, opacity: 1, isJudged };
+  if (t < leaveFrom) return { phase: 'reading', ...slot, size: SLOT_SIZE, opacity: 1, isJudged };
   const target = getTarget(geometry, person, order);
   if (t < landAt) {
-    const u = getEasedInOut((t - leaveFrom) / timing.exit);
+    const u = getEasedInOut((t - leaveFrom) / TIMING.exit);
     const bend =
       geometry.isVertical === true
         ? { x: (slot.x + target.x) / 2, y: jev.y + jev.height + 60 }
@@ -154,7 +154,7 @@ export function getFaceFrame(
       phase: 'leaving',
       x: (1 - u) * (1 - u) * slot.x + 2 * (1 - u) * u * bend.x + u * u * target.x,
       y: (1 - u) * (1 - u) * slot.y + 2 * (1 - u) * u * bend.y + u * u * target.y,
-      size: slotSize + (target.size - slotSize) * u,
+      size: SLOT_SIZE + (target.size - SLOT_SIZE) * u,
       opacity: 1,
       isJudged: true
     };

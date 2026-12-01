@@ -1,6 +1,6 @@
 import { mapWithConcurrency } from '../../lib/concurrency';
 import { buildEmailLookup, parseWaterfallEmail } from '../../lib/email';
-import { emailConfig } from '../../lib/lurkaConfig';
+import { EMAIL_CONFIG } from '../../lib/lurkaConfig';
 import type { JudgedPerson } from '../../types';
 import type { ActionRunner } from './pipeline.types';
 
@@ -30,7 +30,7 @@ export async function findEmails(
   onAnswer: (handle: string, email: string) => Promise<void>
 ): Promise<void> {
   const pending = people.filter((person) => person.emailStatus === 'pending');
-  await mapWithConcurrency(pending, emailConfig.concurrency, async (person) => {
+  await mapWithConcurrency(pending, EMAIL_CONFIG.concurrency, async (person) => {
     const lookup = buildEmailLookup(
       person.name,
       person.website,

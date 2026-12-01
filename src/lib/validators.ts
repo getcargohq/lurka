@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { PostAnalysis } from '../types';
-import { sellsToConfig } from './lurkaConfig';
-import { roleDefinitions } from './roles';
+import { SELLS_TO_CONFIG } from './lurkaConfig';
+import { ROLE_DEFINITIONS } from './roles';
 
 export const zodPostURLInput = z
   .string({ error: 'Paste a link to an X post.' })
@@ -12,7 +12,9 @@ export const zodPostURLInput = z
 export const zodSellsToInput = z
   .string({ error: 'Say who they sell to, in plain words.' })
   .trim()
-  .max(sellsToConfig.maxLength, { error: `Keep it under ${sellsToConfig.maxLength} characters.` });
+  .max(SELLS_TO_CONFIG.maxLength, {
+    error: `Keep it under ${SELLS_TO_CONFIG.maxLength} characters.`
+  });
 
 export const zodWorkspaceNameInput = z
   .string({ error: 'Name the workspace.' })
@@ -292,7 +294,7 @@ export const zodEngagerRow = z.object({
   website: zodStorageText,
   profile_image_url: zodStorageText,
   followers_count: zodStorageCount,
-  role: z.enum(roleDefinitions.map((definition) => definition.role)).catch('unrelated'),
+  role: z.enum(ROLE_DEFINITIONS.map((definition) => definition.role)).catch('unrelated'),
   buyer_score: zodStorageCount,
   genuine_interest: zodStorageCount,
   set_aside: zodStorageFlag,
@@ -431,7 +433,7 @@ export const zodXUser = z.object({
   website: zodXText
 });
 
-export const emptyXUser = zodXUser.parse({});
+export const EMPTY_X_USER = zodXUser.parse({});
 
 /** An X post as the `x` connector answers it, every field defaulted. */
 export const zodXPost = z.object({
@@ -444,16 +446,16 @@ export const zodXPost = z.object({
   quote_count: zodXCount,
   view_count: zodXCount,
   is_retweet: z.boolean().catch(false),
-  author: zodXUser.catch(emptyXUser),
+  author: zodXUser.catch(EMPTY_X_USER),
   quoted_tweet: z
-    .object({ tweet_id: zodXText, text: zodXText, author: zodXUser.catch(emptyXUser) })
-    .catch({ tweet_id: '', text: '', author: emptyXUser }),
+    .object({ tweet_id: zodXText, text: zodXText, author: zodXUser.catch(EMPTY_X_USER) })
+    .catch({ tweet_id: '', text: '', author: EMPTY_X_USER }),
   retweeted_tweet: z
-    .object({ text: zodXText, author: zodXUser.catch(emptyXUser) })
-    .catch({ text: '', author: emptyXUser })
+    .object({ text: zodXText, author: zodXUser.catch(EMPTY_X_USER) })
+    .catch({ text: '', author: EMPTY_X_USER })
 });
 
-export const emptyXPost = zodXPost.parse({});
+export const EMPTY_X_POST = zodXPost.parse({});
 
 /** The one line `cargo/deploy/deployFromApp.ts` writes last: what the deploy did, or why not. */
 export const zodDeployResult = z.discriminatedUnion('isDeployed', [

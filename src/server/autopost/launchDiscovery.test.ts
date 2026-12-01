@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { LaunchCandidate } from '../../types';
-import { autopostNow, buildLaunch } from './autopostFixtures';
+import { AUTOPOST_NOW, buildLaunch } from './autopostFixtures';
 import { buildLaunchQuery, getLaunchScore, getLaunchWindow, rankLaunches } from './launchDiscovery';
 
-const botID = '900';
+const BOT_ID = '900';
 
 /** Whether ranking keeps a launch, or the one reason it skips it. */
 function getVerdict(launch: LaunchCandidate) {
-  const { ranked, skipped } = rankLaunches([launch], botID, autopostNow);
+  const { ranked, skipped } = rankLaunches([launch], BOT_ID, AUTOPOST_NOW);
   if (ranked.length > 0) return { outcome: 'kept' };
   return { outcome: 'skipped', reason: Object.keys(skipped)[0] };
 }
@@ -45,7 +45,7 @@ describe('which launches are worth reading', () => {
   });
 
   it.each([
-    ['ownPost', buildLaunch({ author: buildAuthor({ userID: botID }) })],
+    ['ownPost', buildLaunch({ author: buildAuthor({ userID: BOT_ID }) })],
     ['outsideWindow', buildLaunch({ createdAt: '2026-11-28T10:00:00.000Z' })],
     ['outsideWindow', buildLaunch({ createdAt: '2026-11-25T10:00:00.000Z' })],
     ['unknownAuthor', buildLaunch({ author: null })],
@@ -79,7 +79,7 @@ describe('which launches are worth reading', () => {
     });
     const shill = buildLaunch({ postID: '2004', cashtagCount: 2 });
 
-    const { ranked, skipped } = rankLaunches([low, high, other, shill], botID, autopostNow);
+    const { ranked, skipped } = rankLaunches([low, high, other, shill], BOT_ID, AUTOPOST_NOW);
 
     expect(ranked.map((launch) => launch.postID)).toEqual(['2002', '2003']);
     expect(skipped).toEqual({ crypto: 1, sameAuthor: 1 });

@@ -1,9 +1,9 @@
 import type { Judgement, PromoterCheck } from '../types';
-import { judgeConfig } from './lurkaConfig';
+import { JUDGE_CONFIG } from './lurkaConfig';
 
 /** A likely buyer: worth the paid promoter check. */
 export function checkIsPromoterCandidate(judgement: Judgement): boolean {
-  return isPerson(judgement) === true && judgement.buyerScore >= judgeConfig.candidateThreshold;
+  return isPerson(judgement) === true && judgement.buyerScore >= JUDGE_CONFIG.candidateThreshold;
 }
 
 /**
@@ -13,7 +13,7 @@ export function checkIsPromoterCandidate(judgement: Judgement): boolean {
 export function checkIsBuyer(judgement: Judgement, promoter: PromoterCheck): boolean {
   return (
     isPerson(judgement) === true &&
-    judgement.buyerScore >= judgeConfig.buyerThreshold &&
+    judgement.buyerScore >= JUDGE_CONFIG.buyerThreshold &&
     promoter.isSetAside === false
   );
 }

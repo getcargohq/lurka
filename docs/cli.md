@@ -42,8 +42,8 @@ Post by @launcher: We shipped the thing.
 ```
 
 Reading who engaged costs next to nothing (0.02 credits per 100 people). The estimate is
-`peopleConfig.creditsPerSortedPerson` times the people it would sort, at most
-`peopleConfig.workspaceSortCap` (2,000), people who wrote something first.
+`PEOPLE_CONFIG.creditsPerSortedPerson` times the people it would sort, at most
+`PEOPLE_CONFIG.workspaceSortCap` (2,000), people who wrote something first.
 
 With `--yes`, progress on stderr and the answer on stdout as markdown: the counts, a table of
 buyers warmest first (who, role, company, what they said or how they engaged, warmth), the rest

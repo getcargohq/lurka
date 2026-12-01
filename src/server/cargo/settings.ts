@@ -1,6 +1,6 @@
-import { publicConfig } from '../../lib/lurkaConfig';
+import { PUBLIC_CONFIG } from '../../lib/lurkaConfig';
 
-const defaultApiURL = 'https://api.getcargo.io';
+const DEFAULT_API_URL = 'https://api.getcargo.io';
 
 /** `AUTH_SESSION_SECRET`: seals the session cookie. */
 export function getSessionSecret(): string | undefined {
@@ -15,7 +15,7 @@ export function getAppURL(): string | undefined {
 /** Cargo's API: `CARGO_API_URL`, else production. */
 export function getCargoApiURL(): string {
   const url = getOptional('CARGO_API_URL');
-  return (url !== undefined ? url : defaultApiURL).replace(/\/+$/, '');
+  return (url !== undefined ? url : DEFAULT_API_URL).replace(/\/+$/, '');
 }
 
 /** Cargo's OAuth server: `CARGO_AUTH_ISSUER`, else undefined for the package's production default. */
@@ -44,18 +44,18 @@ export function getHostedWorkspaceUuid(): string | undefined {
 export function getDailyReadBudget(): number {
   return getCount(
     'PUBLIC_DAILY_READ_BUDGET',
-    getCount('PUBLIC_DAILY_POST_CAP', publicConfig.dailyReadBudget)
+    getCount('PUBLIC_DAILY_POST_CAP', PUBLIC_CONFIG.dailyReadBudget)
   );
 }
 
 /** `PUBLIC_CONCURRENT_READS`: public reads the hosted workspace runs at once, at least one. */
 export function getConcurrentReads(): number {
-  return Math.max(1, getCount('PUBLIC_CONCURRENT_READS', publicConfig.concurrentReads));
+  return Math.max(1, getCount('PUBLIC_CONCURRENT_READS', PUBLIC_CONFIG.concurrentReads));
 }
 
 /** `PUBLIC_VISITOR_DAILY_CAP`: new posts one visitor can have read per UTC day. */
 export function getVisitorDailyCap(): number {
-  return getCount('PUBLIC_VISITOR_DAILY_CAP', publicConfig.visitorDailyCap);
+  return getCount('PUBLIC_VISITOR_DAILY_CAP', PUBLIC_CONFIG.visitorDailyCap);
 }
 
 /** An environment variable, with blank read as unset. */

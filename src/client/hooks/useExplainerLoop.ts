@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
 import { formatCount } from '@/lib/format';
 import {
-  faceSize,
+  FACE_SIZE,
   getFaceFrame,
   getGeometry,
   getLandedOpacity,
   getLanePaths,
   getTarget,
-  timing
+  TIMING
 } from '@/product/Landing/explainerGeometry';
 import type { ExplainerPerson, ExplainerReading, ExplainerRefs, ExplainerRun } from '@/types';
 
 /** Classes a face takes when it lands: a pink ring with the buyers, grey with everyone else. */
-const buyerLook = ['rounded-full', 'ring-2', 'ring-buyer'];
-const otherLook = ['grayscale'];
+const BUYER_LOOK = ['rounded-full', 'ring-2', 'ring-buyer'];
+const OTHER_LOOK = ['grayscale'];
 
 /**
  * Plays the explainer's round on the elements the component renders: moves each face, writes
@@ -47,7 +47,7 @@ export function useExplainerLoop({
       refs.slot.current,
       refs.buyers.current,
       refs.others.current
-    ];
+    ] as const;
     if (stage === null || elements.some((element) => element === null) === true) return;
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches === true;
     const run: ExplainerRun = {
@@ -65,10 +65,9 @@ export function useExplainerLoop({
       landed: people.map(() => false),
       geometry: null
     };
-    const orders = people.map(
-      (person, index) =>
-        people.slice(0, index).filter((earlier) => earlier.isBuyer === person.isBuyer).length
-    );
+    // A face's place in its row: how many earlier faces went the same way.
+    const getOrder = (person: (typeof people)[number], index: number) =>
+      people.slice(0, index).filter((earlier) => earlier.isBuyer === person.isBuyer).length;
     const buyerCount = people.filter((person) => person.isBuyer === true).length;
     const otherCount = people.length - buyerCount;
 
@@ -104,7 +103,7 @@ export function useExplainerLoop({
       const face = refs.faces.current[index];
       if (face === null || face === undefined) return;
       face.style.opacity = String(opacity);
-      face.style.transform = `translate(${(x - faceSize / 2).toFixed(1)}px,${(y - faceSize / 2).toFixed(1)}px) scale(${(size / faceSize).toFixed(3)})`;
+      face.style.transform = `translate(${(x - FACE_SIZE / 2).toFixed(1)}px,${(y - FACE_SIZE / 2).toFixed(1)}px) scale(${(size / FACE_SIZE).toFixed(3)})`;
     };
 
     const setCounters = (buyers: number, others: number, read: number) => {
@@ -146,8 +145,8 @@ export function useExplainerLoop({
         const frame = getFaceFrame(
           geometry,
           person,
-          orders[index],
-          run.clock - run.roundStart - index * timing.gap
+          getOrder(person, index),
+          run.clock - run.roundStart - index * TIMING.gap
         );
         if (
           frame.phase !== 'waiting' &&
@@ -207,7 +206,7 @@ export function useExplainerLoop({
         run.endedAt = run.clock;
         setReading({ person: null, isJudged: false, isDone: true });
       }
-      if (run.endedAt > 0 && run.clock - run.endedAt > timing.hold) resetRound();
+      if (run.endedAt > 0 && run.clock - run.endedAt > TIMING.hold) resetRound();
     };
 
     const settle = () => {
@@ -215,7 +214,7 @@ export function useExplainerLoop({
       const geometry = run.geometry;
       if (geometry === null) return;
       people.forEach((person, index) => {
-        const target = getTarget(geometry, person, orders[index]);
+        const target = getTarget(geometry, person, getOrder(person, index));
         const face = refs.faces.current[index];
         if (face !== null && face !== undefined) {
           face.classList.add(...getLandingLook(person));
@@ -268,7 +267,7 @@ export function useExplainerLoop({
     } else {
       measure();
       resetRound();
-      run.clock = timing.gap * 0.7;
+      run.clock = TIMING.gap * 0.7;
       run.frame = requestAnimationFrame(tick);
     }
     return () => {
@@ -283,5 +282,5 @@ export function useExplainerLoop({
 }
 
 function getLandingLook(person: ExplainerPerson): string[] {
-  return person.isBuyer === true ? buyerLook : otherLook;
+  return person.isBuyer === true ? BUYER_LOOK : OTHER_LOOK;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PostSummary } from '../types';
-import { buildExplainerRound, explainerRoundSize } from './explainer';
+import { buildExplainerRound, EXPLAINER_ROUND_SIZE } from './explainer';
 
 function buildSummary(couldBuy: number, previewCount: number): PostSummary {
   return {
@@ -31,7 +31,7 @@ function buildSummary(couldBuy: number, previewCount: number): PostSummary {
 describe('buildExplainerRound', () => {
   it('walks nine people, the buyers carrying the real paraphrases and never a name', () => {
     const round = buildExplainerRound(buildSummary(5, 4));
-    expect(round).toHaveLength(explainerRoundSize);
+    expect(round).toHaveLength(EXPLAINER_ROUND_SIZE);
     const buyers = round.filter((person) => person.isBuyer === true);
     expect(buyers.map((person) => person.said)).toEqual([
       'Role 0. Said 0',

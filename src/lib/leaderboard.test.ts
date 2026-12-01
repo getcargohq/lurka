@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PostSummary } from '../types';
 import { pickRecent, rankPosts } from './leaderboard';
+import { getAt } from './testFixtures';
 
 function buildSummary(
   postID: string,
@@ -36,13 +37,13 @@ function buildSummary(
 }
 
 // Saturday 2026-11-28: the week started on Monday 2026-11-23.
-const now = Date.parse('2026-11-28T15:00:00.000Z');
+const NOW = Date.parse('2026-11-28T15:00:00.000Z');
 
 describe('the week', () => {
   it('starts on Monday at midnight UTC, Monday included', () => {
     const getWeekStart = (at: number) => rankPosts([], at, 25).weekStart;
 
-    expect(getWeekStart(now)).toBe('2026-11-23');
+    expect(getWeekStart(NOW)).toBe('2026-11-23');
     expect(getWeekStart(Date.parse('2026-11-23T00:00:00.000Z'))).toBe('2026-11-23');
     expect(getWeekStart(Date.parse('2026-11-22T23:59:00.000Z'))).toBe('2026-11-16');
     expect(getWeekStart(Date.parse('2026-11-29T23:59:00.000Z'))).toBe('2026-11-23');
@@ -60,7 +61,7 @@ describe('the leaderboard', () => {
         buildSummary('nobody', 0, 40, '2026-11-26T10:00:00.000Z'),
         buildSummary('tie-old', 3, 10, '2026-11-23T10:00:00.000Z')
       ],
-      now,
+      NOW,
       10
     );
     expect(board.weekStart).toBe('2026-11-23');
@@ -70,17 +71,17 @@ describe('the leaderboard', () => {
       [3, 'small'],
       [4, 'tie-old']
     ]);
-    expect(board.posts[0].share).toBe(0.4);
+    expect(getAt(board.posts, 0).share).toBe(0.4);
   });
 
   it('is empty in a week nobody checked a post with buyers, and keeps to its size', () => {
-    expect(rankPosts([], now, 10).posts).toEqual([]);
+    expect(rankPosts([], NOW, 10).posts).toEqual([]);
     const many = Array.from({ length: 30 }, (_, index) =>
       buildSummary(String(index), index + 1, 100, '2026-11-26T10:00:00.000Z')
     );
-    const board = rankPosts(many, now, 25);
+    const board = rankPosts(many, NOW, 25);
     expect(board.posts).toHaveLength(25);
-    expect(board.posts[0].couldBuy).toBe(30);
+    expect(getAt(board.posts, 0).couldBuy).toBe(30);
   });
 });
 

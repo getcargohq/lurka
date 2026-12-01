@@ -50,7 +50,7 @@ function getMixed(from: RGB, to: RGB, t: number): RGB {
 function getRampColor(ramp: RGB[], t: number): RGB {
   const position = getClamped(t, 0, 0.9999) * (ramp.length - 1);
   const index = Math.floor(position);
-  return getMixed(ramp[index], ramp[index + 1], position - index);
+  return getMixed(getItem(ramp, index), getItem(ramp, index + 1), position - index);
 }
 
 /** Smooth value noise over a seeded lattice, from 0 to 1. */
@@ -60,11 +60,11 @@ function getValueNoise(seed: number): (x: number, y: number) => number {
   order.forEach((_, index) => {
     const swap = 255 - index;
     const pick = Math.floor(random() * (swap + 1));
-    const held = order[swap];
-    order[swap] = order[pick];
+    const held = getItem(order, swap);
+    order[swap] = getItem(order, pick);
     order[pick] = held;
   });
-  const lattice = Array.from({ length: 512 }, (_, index) => order[index & 255]);
+  const lattice = Array.from({ length: 512 }, (_, index) => getItem(order, index & 255));
   const values = Array.from({ length: 256 }, () => random());
   return (x, y) => {
     const xi = Math.floor(x);
@@ -73,19 +73,21 @@ function getValueNoise(seed: number): (x: number, y: number) => number {
     const yf = y - yi;
     const column = xi & 255;
     const row = yi & 255;
-    const a = values[lattice[lattice[column] + row]];
-    const b = values[lattice[lattice[column + 1] + row]];
-    const c = values[lattice[lattice[column] + row + 1]];
-    const d = values[lattice[lattice[column + 1] + row + 1]];
+    const corner = (dx: number, dy: number) =>
+      getItem(values, getItem(lattice, getItem(lattice, column + dx) + row + dy));
+    const a = corner(0, 0);
+    const b = corner(1, 0);
+    const c = corner(0, 1);
+    const d = corner(1, 1);
     const u = xf * xf * (3 - 2 * xf);
     const v = yf * yf * (3 - 2 * yf);
     return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
   };
 }
 
-const skyTop: RGB = [100, 156, 198];
-const skyLow: RGB = [114, 178, 210];
-const cloudRamp: RGB[] = [
+const SKY_TOP: RGB = [100, 156, 198];
+const SKY_LOW: RGB = [114, 178, 210];
+const CLOUD_RAMP: RGB[] = [
   [126, 112, 212],
   [178, 90, 212],
   [208, 80, 208],
@@ -121,7 +123,7 @@ export function paintSky(
     const vertical = options.isFlipped === true ? 1 - fy : fy;
     const realY = (options.isFlipped === true ? height - y : y) * options.pixelSize;
     const fade = getSmoothStep(options.fadeFrom, options.fadeTo, vertical);
-    const sky = getMixed(skyTop, skyLow, vertical);
+    const sky = getMixed(SKY_TOP, SKY_LOW, vertical);
     Array.from({ length: width }).forEach((__, x) => {
       const offset = (y * width + x) * 4;
       const realX = x * options.pixelSize;
@@ -142,7 +144,7 @@ export function paintSky(
       const lit = getClamped((density - getFractal(wx, wy - 8 * scaleY)) * 10, -1, 1);
       const base =
         isCloud === true
-          ? getRampColor(cloudRamp, 0.08 + ((density - cover) / (1 - cover)) * 1.25 + lit * 0.32)
+          ? getRampColor(CLOUD_RAMP, 0.08 + ((density - cover) / (1 - cover)) * 1.25 + lit * 0.32)
           : sky;
       const tinted = getMixed(base, options.paper, fade * 0.8);
       const grain = 0.9 + 0.2 * getCellNoise(x + 911, y + 37, seed);
@@ -159,10 +161,11 @@ export function paintSky(
 export function parseHexColor(text: string): RGB {
   const match = text.trim().match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
   if (match === null) return [255, 255, 255];
-  return [parseInt(match[1], 16), parseInt(match[2], 16), parseInt(match[3], 16)];
+  const [, red = 'ff', green = 'ff', blue = 'ff'] = match;
+  return [parseInt(red, 16), parseInt(green, 16), parseInt(blue, 16)];
 }
 
-const backgrounds: RGB[] = [
+const BACKGROUNDS: RGB[] = [
   [96, 104, 120],
   [128, 116, 104],
   [84, 112, 132],
@@ -172,7 +175,7 @@ const backgrounds: RGB[] = [
   [70, 76, 90],
   [180, 168, 156]
 ];
-const skins: RGB[] = [
+const SKINS: RGB[] = [
   [236, 196, 164],
   [214, 168, 132],
   [178, 128, 96],
@@ -180,7 +183,7 @@ const skins: RGB[] = [
   [98, 66, 48],
   [244, 214, 190]
 ];
-const hairs: RGB[] = [
+const HAIRS: RGB[] = [
   [40, 30, 26],
   [86, 58, 40],
   [150, 110, 70],
@@ -188,7 +191,7 @@ const hairs: RGB[] = [
   [24, 24, 28],
   [120, 120, 124]
 ];
-const shirts: RGB[] = [
+const SHIRTS: RGB[] = [
   [30, 30, 36],
   [52, 84, 140],
   [200, 200, 204],
@@ -203,11 +206,11 @@ const shirts: RGB[] = [
  */
 export function paintFace(seed: number, tone: FaceTone): Uint8ClampedArray<ArrayBuffer> {
   const random = getSeededRandom(seed);
-  const pickColor = (palette: RGB[]) => palette[Math.floor(random() * palette.length)];
-  const background = pickColor(backgrounds);
-  const skin = pickColor(skins);
-  const hair = pickColor(hairs);
-  const shirt = pickColor(shirts);
+  const pickColor = (palette: RGB[]) => getItem(palette, Math.floor(random() * palette.length));
+  const background = pickColor(BACKGROUNDS);
+  const skin = pickColor(SKINS);
+  const hair = pickColor(HAIRS);
+  const shirt = pickColor(SHIRTS);
   const hairLine = random() > 0.5 ? 2 : 1;
   const isWide = random() > 0.5;
   const bytes = new Uint8ClampedArray(8 * 8 * 4);
@@ -239,4 +242,14 @@ export function paintFace(seed: number, tone: FaceTone): Uint8ClampedArray<Array
     bytes[index * 4 + 3] = 255;
   });
   return bytes;
+}
+
+/**
+ * An item at an index the drawing computed itself: masked to the lattice, or within a palette.
+ * Missing means the drawing is broken, so it throws rather than paint garbage.
+ */
+function getItem<Item>(items: readonly Item[], index: number): Item {
+  const item = items[index];
+  if (item === undefined) throw new RangeError(`No item at ${index} of ${items.length}.`);
+  return item;
 }

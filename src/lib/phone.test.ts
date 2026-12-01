@@ -7,7 +7,7 @@ import {
   parseWaterfallPhone
 } from './phone';
 
-const company: Company = {
+const COMPANY: Company = {
   name: 'Acme Labs',
   key: 'acmelabs',
   domain: 'acmelabs.io',
@@ -16,27 +16,27 @@ const company: Company = {
 
 describe('buildProfileSearch', () => {
   it('asks with a plain full name and the company', () => {
-    expect(buildProfileSearch('Ada Sample', company)).toEqual({
+    expect(buildProfileSearch('Ada Sample', COMPANY)).toEqual({
       fullName: 'Ada Sample',
       companyName: 'Acme Labs'
     });
   });
 
   it('spends nothing without a full name or a company', () => {
-    expect(buildProfileSearch('ada ⚡', company)).toBeNull();
+    expect(buildProfileSearch('ada ⚡', COMPANY)).toBeNull();
     expect(buildProfileSearch('Ada Sample', null)).toBeNull();
   });
 });
 
 describe('checkProfileMatchesCompany', () => {
   it('accepts the same company written another way', () => {
-    expect(checkProfileMatchesCompany('ACME LABS, Inc.', company)).toBe(true);
-    expect(checkProfileMatchesCompany('AcmeLabs', company)).toBe(true);
+    expect(checkProfileMatchesCompany('ACME LABS, Inc.', COMPANY)).toBe(true);
+    expect(checkProfileMatchesCompany('AcmeLabs', COMPANY)).toBe(true);
   });
 
   it('rejects a namesake at another company', () => {
-    expect(checkProfileMatchesCompany('Globex', company)).toBe(false);
-    expect(checkProfileMatchesCompany('', company)).toBe(false);
+    expect(checkProfileMatchesCompany('Globex', COMPANY)).toBe(false);
+    expect(checkProfileMatchesCompany('', COMPANY)).toBe(false);
   });
 
   it('never takes part of a name for the whole', () => {
@@ -49,7 +49,7 @@ describe('checkProfileMatchesCompany', () => {
     const openai = { name: 'OpenAI', key: 'openai', domain: 'openai.com', source: 'bio' as const };
     expect(checkProfileMatchesCompany('Meta', metabase)).toBe(false);
     expect(checkProfileMatchesCompany('AI', openai)).toBe(false);
-    expect(checkProfileMatchesCompany('Acme Labs Research', company)).toBe(false);
+    expect(checkProfileMatchesCompany('Acme Labs Research', COMPANY)).toBe(false);
   });
 });
 

@@ -1,5 +1,5 @@
 import type { ContactKind, JudgedPerson, RecentContact } from '../types';
-import { workspaceConfig } from './lurkaConfig';
+import { WORKSPACE_CONFIG } from './lurkaConfig';
 
 export function buildRecentContact(
   workspaceUuid: string,
@@ -13,7 +13,7 @@ export function buildRecentContact(
     handle,
     kind,
     value,
-    expiresAt: now + workspaceConfig.recentWriteMilliseconds
+    expiresAt: now + WORKSPACE_CONFIG.recentWriteMilliseconds
   };
 }
 

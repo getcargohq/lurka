@@ -1,4 +1,4 @@
-import { metaBulkLimit } from './cargoMetaAdapter';
+import { META_BULK_LIMIT } from './cargoMetaAdapter';
 import type { FakeMeta, FakeMetaOptions, FakeMetaRow } from './fakeMeta.types';
 
 /**
@@ -34,7 +34,7 @@ export function createFakeMeta(options: FakeMetaOptions = {}): FakeMeta {
       getBulk: async (keys) => {
         await tick();
         calls.getBulk += 1;
-        if (keys.length > metaBulkLimit) throw new Error('too many keys');
+        if (keys.length > META_BULK_LIMIT) throw new Error('too many keys');
         const found = new Map<string, { value: unknown; version: number }>();
         for (const key of keys) {
           const row = getLive(key);

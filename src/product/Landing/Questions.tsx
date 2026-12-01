@@ -5,9 +5,9 @@ import {
   AccordionTrigger
 } from '@cargo-ai/ui/primitives/accordion';
 import Link from 'next/link';
-import { pageColumn } from '@/lib/styles';
+import { PAGE_COLUMN } from '@/lib/styles';
 
-const questions = [
+const QUESTIONS = [
   {
     question: 'Do I need an account?',
     answer:
@@ -42,7 +42,7 @@ export const Questions = () => (
   <section
     id="faq"
     aria-labelledby="faq-heading"
-    className={`${pageColumn} grid scroll-mt-20 items-start gap-6 pt-24 md:grid-cols-12 md:gap-14`}
+    className={`${PAGE_COLUMN} grid scroll-mt-20 items-start gap-6 pt-24 md:grid-cols-12 md:gap-14`}
   >
     <div className="flex flex-col gap-3 md:sticky md:top-24 md:col-span-5">
       <h2
@@ -72,7 +72,7 @@ export const Questions = () => (
       </p>
     </div>
     <Accordion type="single" collapsible className="w-full border-t md:col-span-7">
-      {questions.map((entry) => (
+      {QUESTIONS.map((entry) => (
         <AccordionItem key={entry.question} value={entry.question}>
           <AccordionTrigger className="-mx-3 px-3 py-5 text-base font-semibold">
             {entry.question}

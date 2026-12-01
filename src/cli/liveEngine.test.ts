@@ -2,7 +2,7 @@ import type { Api } from '@cargo-ai/api';
 import { describe, expect, it } from 'vitest';
 import { buildPerson } from '../lib/testFixtures';
 import type { PostAnalysis } from '../types';
-import { createLiveEngine, modelMissingMessage } from './liveEngine';
+import { createLiveEngine, MODEL_MISSING_MESSAGE } from './liveEngine';
 
 function buildAnalysis(): PostAnalysis {
   return {
@@ -71,7 +71,7 @@ describe('createLiveEngine save', () => {
     const { api, created } = buildApi(['contacts']);
     await expect(createLiveEngine(api).save(buildAnalysis())).resolves.toEqual({
       outcome: 'skipped',
-      message: modelMissingMessage
+      message: MODEL_MISSING_MESSAGE
     });
     expect(created).toEqual([]);
   });

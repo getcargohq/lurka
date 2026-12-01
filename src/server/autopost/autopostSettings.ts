@@ -1,4 +1,4 @@
-import { autopostConfig } from '../../lib/lurkaConfig';
+import { AUTOPOST_CONFIG } from '../../lib/lurkaConfig';
 import type { AutopostSettings } from '../../types';
 import { getCount, getSetting } from '../environment';
 import { getXAccount } from '../x/xAccount';
@@ -20,18 +20,18 @@ export function getAutopostSettings(
     credentials: xAccount.credentials,
     account: xAccount.account,
     limits: {
-      dailyReads: getCount(environment, 'LURKA_AUTOPOST_DAILY_READS', autopostConfig.dailyReads),
-      dailyPosts: getCount(environment, 'LURKA_AUTOPOST_DAILY_POSTS', autopostConfig.dailyPosts),
+      dailyReads: getCount(environment, 'LURKA_AUTOPOST_DAILY_READS', AUTOPOST_CONFIG.dailyReads),
+      dailyPosts: getCount(environment, 'LURKA_AUTOPOST_DAILY_POSTS', AUTOPOST_CONFIG.dailyPosts),
       discoverHourUTC: getHour(
         environment,
         'LURKA_AUTOPOST_DISCOVER_HOUR',
-        autopostConfig.discoverHourUTC
+        AUTOPOST_CONFIG.discoverHourUTC
       ),
-      postHourUTC: getHour(environment, 'LURKA_AUTOPOST_POST_HOUR', autopostConfig.postHourUTC),
+      postHourUTC: getHour(environment, 'LURKA_AUTOPOST_POST_HOUR', AUTOPOST_CONFIG.postHourUTC),
       digestHourUTC: getHour(
         environment,
         'LURKA_AUTOPOST_DIGEST_HOUR',
-        autopostConfig.digestHourUTC
+        AUTOPOST_CONFIG.digestHourUTC
       ),
       isDigestEnabled: getSetting(environment, 'LURKA_AUTOPOST_DIGEST') === 'true'
     }

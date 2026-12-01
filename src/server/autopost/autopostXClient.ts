@@ -1,5 +1,5 @@
 import 'server-only';
-import { autopostConfig } from '../../lib/lurkaConfig';
+import { AUTOPOST_CONFIG } from '../../lib/lurkaConfig';
 import { zodXSearch } from '../../lib/validators';
 import type {
   AutopostXClient,
@@ -24,7 +24,7 @@ export function createAutopostXClient(
         query: request.query,
         start_time: request.startTime,
         end_time: request.endTime,
-        max_results: String(autopostConfig.searchPageSize),
+        max_results: String(AUTOPOST_CONFIG.searchPageSize),
         sort_order: 'relevancy',
         expansions: 'author_id',
         'tweet.fields': 'public_metrics,created_at,author_id,entities',

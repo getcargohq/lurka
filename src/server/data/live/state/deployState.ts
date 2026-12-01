@@ -7,11 +7,11 @@ import { runDeploy } from './runDeploy';
 import { ensureState, getStateRecord, writeStateRecord } from './stateRecord';
 
 /** Computed from the project files when the app builds (next.config.ts). */
-const stateVersion =
+const STATE_VERSION =
   process.env.LURKA_STATE_VERSION !== undefined ? process.env.LURKA_STATE_VERSION : '';
 
 /** Deploys under way, by workspace: pages opened together share one. */
-const updatesInFlight = new Map<string, Promise<DeployResult>>();
+const UPDATES_IN_FLIGHT = new Map<string, Promise<DeployResult>>();
 
 /** Whether Lurka was ever deployed in the workspace. A record without a version has not finished. */
 export async function isStateDeployed(api: Api): Promise<boolean> {
@@ -22,10 +22,12 @@ export async function isStateDeployed(api: Api): Promise<boolean> {
 /** Brings the workspace to this version of the app, unless it is there already. */
 export async function updateState(session: StateSession): Promise<DeployResult | null> {
   if ((await isStateCurrent(session)) === true) return null;
-  const inFlight = updatesInFlight.get(session.workspaceUuid);
+  const inFlight = UPDATES_IN_FLIGHT.get(session.workspaceUuid);
   if (inFlight !== undefined) return inFlight;
-  const update = deployState(session).finally(() => updatesInFlight.delete(session.workspaceUuid));
-  updatesInFlight.set(session.workspaceUuid, update);
+  const update = deployState(session).finally(() =>
+    UPDATES_IN_FLIGHT.delete(session.workspaceUuid)
+  );
+  UPDATES_IN_FLIGHT.set(session.workspaceUuid, update);
   return update;
 }
 
@@ -49,7 +51,7 @@ export async function deployState(session: StateSession): Promise<DeployResult> 
     stateUuid: record.stateUuid
   });
   if (outcome.isDeployed === true) {
-    await writeStateRecord(session.api, { stateUuid: record.stateUuid, version: stateVersion });
+    await writeStateRecord(session.api, { stateUuid: record.stateUuid, version: STATE_VERSION });
   }
   return outcome;
 }
@@ -57,5 +59,5 @@ export async function deployState(session: StateSession): Promise<DeployResult> 
 /** Whether the workspace has the model this version of the app declares. */
 async function isStateCurrent(session: StateSession): Promise<boolean> {
   const record = await getStateRecord(session.api);
-  return record !== null && record.version === stateVersion;
+  return record !== null && record.version === STATE_VERSION;
 }

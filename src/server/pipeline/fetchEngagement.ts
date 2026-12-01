@@ -10,7 +10,7 @@ import type { PostEngagement, XPost } from '../../types';
 import type { PipelineDependencies } from './pipeline.types';
 import { PostNotReadableError } from './postNotReadableError';
 
-const postNotReadableMessage =
+const POST_NOT_READABLE_MESSAGE =
   'X did not return that post. Deleted, private and protected posts cannot be read.';
 
 /**
@@ -37,9 +37,10 @@ export async function fetchEngagement(
   for (const reason of failed) {
     console.warn(`A list of people who engaged was skipped: ${String(reason)}`);
   }
-  const [rawReposters, rawReplies, rawQuotes] = lists.map((list) =>
-    list.status === 'fulfilled' ? list.value : []
-  );
+  const [reposterList, replyList, quoteList] = lists;
+  const rawReposters = reposterList.status === 'fulfilled' ? reposterList.value : [];
+  const rawReplies = replyList.status === 'fulfilled' ? replyList.value : [];
+  const rawQuotes = quoteList.status === 'fulfilled' ? quoteList.value : [];
   const reposters = rawReposters.map(parseXUser).filter((user) => user.handle !== '');
   const replies = keepReplies(rawReplies.map(parseWrittenPost), post);
   const quotes = keepQuotes(rawQuotes.map(parseWrittenPost), post.postID);
@@ -70,7 +71,7 @@ async function fetchPost(dependencies: PipelineDependencies, postID: string): Pr
     .then(parseRecords)
     .catch(() => []);
   const fromComments = findPostInComments(comments, postID);
-  if (fromComments === null) throw new PostNotReadableError(postNotReadableMessage);
+  if (fromComments === null) throw new PostNotReadableError(POST_NOT_READABLE_MESSAGE);
   return fromComments;
 }
 

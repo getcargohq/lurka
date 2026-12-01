@@ -20,22 +20,22 @@ export function buildEmailLookup(name: string, website: string, domain: string) 
  * ("jk ⚡", "Ravi | Sales"): no credits go to a lookup that cannot find anyone.
  */
 export function getPlainFullName(name: string): { firstName: string; lastName: string } | null {
-  const beforeSeparator = name.split(/\s[|•·-]\s|\|/)[0];
+  const [beforeSeparator = ''] = name.split(/\s[|•·-]\s|\|/);
   const words = beforeSeparator
     .replace(/[^\p{L}\p{M}\s'-]/gu, ' ')
     .trim()
     .split(/\s+/)
     .filter((word) => word.length > 0);
-  if (words.length < 2) return null;
   const firstName = words[0];
   const lastName = words[words.length - 1];
+  if (words.length < 2 || firstName === undefined || lastName === undefined) return null;
   const isCapitalized = (word: string) => /^\p{Lu}/u.test(word);
   if (firstName.length < 2 || lastName.length < 2) return null;
   if (isCapitalized(firstName) === false || isCapitalized(lastName) === false) return null;
   return { firstName, lastName };
 }
 
-const emailPattern = /[\w.+-]+@[\w-]+(\.[\w-]+)+/;
+const EMAIL_PATTERN = /[\w.+-]+@[\w-]+(\.[\w-]+)+/;
 
 /**
  * The email in an `email_waterfall` run context. The tool ends on a variable named `email`;
@@ -49,6 +49,6 @@ export function parseWaterfallEmail(runContext: unknown): string {
     .map((parsed) => parsed.data.email.trim().toLowerCase());
   const structured = candidates.find((candidate) => zodEmail.safeParse(candidate).success === true);
   if (structured !== undefined) return structured;
-  const match = JSON.stringify(runContext === undefined ? null : runContext).match(emailPattern);
+  const match = JSON.stringify(runContext === undefined ? null : runContext).match(EMAIL_PATTERN);
   return match !== null ? match[0].toLowerCase() : '';
 }

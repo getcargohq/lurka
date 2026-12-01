@@ -8,7 +8,7 @@ import type {
   PostSummary
 } from '../../types';
 import {
-  autopostPendingKey,
+  AUTOPOST_PENDING_KEY,
   autopostTickBucket,
   dailyPostsBucket,
   dayReadsKey,
@@ -20,7 +20,7 @@ import { buildDigestText, buildQuoteText, getAutopostStep, isPostable } from './
 import type { AutopostTickDependencies } from './autopostTick.types';
 import { discoverLaunches } from './discoverLaunches';
 
-const dayMilliseconds = 24 * 60 * 60 * 1000;
+const DAY_MILLISECONDS = 24 * 60 * 60 * 1000;
 
 /**
  * One run of autopost, from the bot's minute cron: from the discover hour, the day's search
@@ -101,7 +101,7 @@ async function postReadyLaunches(
   const isoNow = new Date(now).toISOString();
   const day = isoNow.slice(0, 10);
   const isPostTime = new Date(now).getUTCHours() >= limits.postHourUTC;
-  const pending = zodAutopostPending.parse(await store.get<unknown>(autopostPendingKey));
+  const pending = zodAutopostPending.parse(await store.get<unknown>(AUTOPOST_PENDING_KEY));
   if (pending.length === 0) return;
   const postsBefore = await store.count(dailyPostsBucket(day));
   const kept: AutopostPending[] = [];
@@ -125,7 +125,7 @@ async function postReadyLaunches(
     if (outcome === 'dropped') report.dropped += 1;
     if (outcome === 'posted') report.posted += 1;
   }
-  if (isDryRun === false) await store.write(autopostPendingKey, kept);
+  if (isDryRun === false) await store.write(AUTOPOST_PENDING_KEY, kept);
 }
 
 /** The optional digest of yesterday's reads with buyers, once per UTC day from its hour. */
@@ -140,7 +140,7 @@ async function postDigest(
   const marker = digestBucket(isDryRun === true ? 'dry' : 'live', day);
   if ((await store.count(marker)) >= 1) return;
   if ((await store.claim(marker, 1)) === false) return;
-  const yesterday = new Date(now - dayMilliseconds).toISOString().slice(0, 10);
+  const yesterday = new Date(now - DAY_MILLISECONDS).toISOString().slice(0, 10);
   const postIDs = zodPostIDList.parse(await store.get<unknown>(dayReadsKey(yesterday)));
   const reads: { summary: PostSummary; answerURL: string }[] = [];
   for (const postID of postIDs) {

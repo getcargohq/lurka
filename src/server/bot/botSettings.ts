@@ -1,4 +1,4 @@
-import { botConfig } from '../../lib/lurkaConfig';
+import { BOT_CONFIG } from '../../lib/lurkaConfig';
 import type { BotSettings } from '../../types';
 import { getCount, getSetting } from '../environment';
 import { getXAccount } from '../x/xAccount';
@@ -18,18 +18,18 @@ export function getBotSettings(
     credentials: xAccount.credentials,
     account: xAccount.account,
     limits: {
-      dailyReplies: getCount(environment, 'LURKA_BOT_DAILY_REPLIES', botConfig.dailyReplies),
+      dailyReplies: getCount(environment, 'LURKA_BOT_DAILY_REPLIES', BOT_CONFIG.dailyReplies),
       authorDailyReplies: getCount(
         environment,
         'LURKA_BOT_AUTHOR_DAILY_REPLIES',
-        botConfig.authorDailyReplies
+        BOT_CONFIG.authorDailyReplies
       ),
       minAccountAgeDays: getCount(
         environment,
         'LURKA_BOT_MIN_ACCOUNT_DAYS',
-        botConfig.minAccountAgeDays
+        BOT_CONFIG.minAccountAgeDays
       ),
-      minFollowers: getCount(environment, 'LURKA_BOT_MIN_FOLLOWERS', botConfig.minFollowers)
+      minFollowers: getCount(environment, 'LURKA_BOT_MIN_FOLLOWERS', BOT_CONFIG.minFollowers)
     }
   };
 }

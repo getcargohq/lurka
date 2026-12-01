@@ -6,7 +6,7 @@ import { getAuthorPhoto } from './authorPhoto';
 import { getCardFonts } from './cardFonts';
 import { CoverCard } from './coverCard';
 
-export const shareImageSize = { width: 1200, height: 630 };
+export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 };
 
 /** The 1200 by 630 cover a shared post shows on X: its answer, or the question until there is one. */
 export async function renderShareImage(postID: string): Promise<ImageResponse> {
@@ -16,13 +16,16 @@ export async function renderShareImage(postID: string): Promise<ImageResponse> {
     cover.kind !== 'site' && cover.post !== null
       ? await getAuthorPhoto(cover.post.authorImageURL)
       : '';
-  return new ImageResponse(<CoverCard cover={cover} photo={photo} />, { ...shareImageSize, fonts });
+  return new ImageResponse(<CoverCard cover={cover} photo={photo} />, {
+    ...SHARE_IMAGE_SIZE,
+    fonts
+  });
 }
 
 /** The 1200 by 630 card the home page shows when shared. */
 export async function renderBrandImage(): Promise<ImageResponse> {
   return new ImageResponse(<CoverCard cover={{ kind: 'site' }} photo="" />, {
-    ...shareImageSize,
+    ...SHARE_IMAGE_SIZE,
     fonts: await getCardFonts()
   });
 }

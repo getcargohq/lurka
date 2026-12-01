@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { getSeededRandom, getStringSeed, paintFace, paintSky, parseHexColor } from './pixelArt';
+import { getAt } from './testFixtures';
 
-const skyOptions = {
+const SKY_OPTIONS = {
   pixelSize: 3,
   fadeFrom: 2,
   fadeTo: 3,
@@ -13,7 +14,7 @@ const skyOptions = {
 describe('pixel art', () => {
   it('draws the same thing for the same seed', () => {
     expect(paintFace(42, 'color')).toEqual(paintFace(42, 'color'));
-    expect(paintSky(20, 10, 7, skyOptions)).toEqual(paintSky(20, 10, 7, skyOptions));
+    expect(paintSky(20, 10, 7, SKY_OPTIONS)).toEqual(paintSky(20, 10, 7, SKY_OPTIONS));
     expect(getStringSeed('post:1')).toBe(getStringSeed('post:1'));
     expect(getSeededRandom(1)()).toBe(getSeededRandom(1)());
   });
@@ -23,16 +24,16 @@ describe('pixel art', () => {
   });
 
   it('paints an opaque 8 by 8 face, grey when asked', () => {
-    const face = paintFace(9, 'grey');
+    const face = Array.from(paintFace(9, 'grey'));
     expect(face).toHaveLength(8 * 8 * 4);
     Array.from({ length: 64 }).forEach((_, index) => {
       expect(face[index * 4 + 3]).toBe(255);
-      expect(Math.abs(face[index * 4] - face[index * 4 + 1])).toBeLessThanOrEqual(1);
+      expect(Math.abs(getAt(face, index * 4) - getAt(face, index * 4 + 1))).toBeLessThanOrEqual(1);
     });
   });
 
   it('fades the sky into the page color where the options ask', () => {
-    const sky = paintSky(40, 20, 3, { ...skyOptions, fadeFrom: -1, fadeTo: -0.5 });
+    const sky = paintSky(40, 20, 3, { ...SKY_OPTIONS, fadeFrom: -1, fadeTo: -0.5 });
     Array.from({ length: 40 * 20 }).forEach((_, index) => {
       expect(Array.from(sky.slice(index * 4, index * 4 + 4))).toEqual([5, 5, 6, 255]);
     });

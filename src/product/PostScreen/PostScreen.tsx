@@ -6,7 +6,7 @@ import { ArrowUpDownIcon, DownloadIcon } from 'lucide-react';
 import { useState } from 'react';
 import { checkHasSaidSomething } from '@/lib/board';
 import { formatCount } from '@/lib/format';
-import { appPostsPath } from '@/lib/routes';
+import { APP_POSTS_PATH } from '@/lib/routes';
 import { AnswerColumns } from '@/product/AnswerFrame';
 import { AnswerStage } from '@/product/AnswerStage';
 import { PageFrame } from '@/product/PageFrame';
@@ -25,7 +25,7 @@ type PostScreenProps = {
 };
 
 /** Rows shown before "Show all". */
-const firstRows = 8;
+const FIRST_ROWS = 8;
 
 /**
  * The first screen after sign-in: the post and its answer in the public page's two columns, then
@@ -51,13 +51,13 @@ export const PostScreen = ({ summary, people, now }: PostScreenProps) => {
       : [...filtered].sort((left, right) =>
           getLatestAt(right, post.postID).localeCompare(getLatestAt(left, post.postID))
         );
-  const shown = isExpanded === true ? ordered : ordered.slice(0, firstRows);
+  const shown = isExpanded === true ? ordered : ordered.slice(0, FIRST_ROWS);
   const selected = people.find((person) => person.handle === handle);
 
   return (
     <PageFrame
       section="Post"
-      back={{ href: appPostsPath, label: 'Posts' }}
+      back={{ href: APP_POSTS_PATH, label: 'Posts' }}
       actions={<PostActions postID={post.postID} judgedAt={judgedAt} now={now} />}
     >
       <AnswerColumns
@@ -116,7 +116,7 @@ export const PostScreen = ({ summary, people, now }: PostScreenProps) => {
             {order === 'warmest' ? 'Warmest first' : 'Latest first'}
           </Button>
           <Button asChild variant="outline" size="sm">
-            <a href={`${appPostsPath}/${encodeURIComponent(post.postID)}/people.csv`} download>
+            <a href={`${APP_POSTS_PATH}/${encodeURIComponent(post.postID)}/people.csv`} download>
               <DownloadIcon />
               Download CSV
             </a>
@@ -136,7 +136,7 @@ export const PostScreen = ({ summary, people, now }: PostScreenProps) => {
             : 'Nobody here yet.'
         }
         footer={
-          isExpanded === false && ordered.length > firstRows ? (
+          isExpanded === false && ordered.length > FIRST_ROWS ? (
             <Button
               variant="ghost"
               className="w-full rounded-none border-t"

@@ -7,7 +7,7 @@ import { Spinner } from '@cargo-ai/ui/primitives/spinner';
 import type { RefObject } from 'react';
 import { XLogo } from '@/product/Brand';
 
-const sizes = {
+const SIZES = {
   /** The landing's hero field; on phones the button drops below the field. */
   lg: { group: 'h-14', button: 'px-6 text-base', text: 'text-base' },
   /** The app's Posts page and the empty states. */
@@ -25,7 +25,7 @@ type PostLinkFieldProps = {
   placeholder: string;
   isPending: boolean;
   hasError: boolean;
-  size?: keyof typeof sizes;
+  size?: keyof typeof SIZES;
   /** On phones the button sits under the field at full width, where a long label fits. */
   isStackedOnPhones?: boolean;
   inputRef?: RefObject<HTMLInputElement | null>;
@@ -60,7 +60,7 @@ export const PostLinkField = ({
   isFramed = false,
   className
 }: PostLinkFieldProps) => {
-  const measures = sizes[size];
+  const measures = SIZES[size];
   const button = (buttonClassName: string) => (
     <Button
       type="submit"

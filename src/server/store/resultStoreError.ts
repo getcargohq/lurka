@@ -10,4 +10,4 @@ export class ResultStoreError extends Error {
  * Claim buckets are per UTC day, and the landing counts the last seven days of them, so a
  * bucket lives eight days from its first claim and then goes.
  */
-export const claimLifetimeSeconds = 8 * 24 * 60 * 60;
+export const CLAIM_LIFETIME_SECONDS = 8 * 24 * 60 * 60;

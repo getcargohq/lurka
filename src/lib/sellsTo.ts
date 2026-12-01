@@ -1,14 +1,14 @@
 import { z } from 'zod';
 import type { XPost } from '../types';
-import { genericICP } from './jev';
+import { GENERIC_ICP } from './jev';
 import { parseJSON } from './json';
-import { sellsToConfig } from './lurkaConfig';
+import { SELLS_TO_CONFIG } from './lurkaConfig';
 import { zodActionAnswer, zodSellsTo } from './validators';
 
 /** The model the inference runs on, through the `openAi.instruct` connector action. */
-const sellsToModel = 'gpt-5-mini';
+const SELLS_TO_MODEL = 'gpt-5-mini';
 
-const systemPrompt = [
+const SYSTEM_PROMPT = [
   'You read an X post and the profile of the account that posted it, and say in one short line who that company sells to.',
   'Write it as the object of "Could this person buy ...", for example: "a sales engagement tool for B2B outbound teams".',
   'Under 20 words, plain words, no marketing language.',
@@ -16,7 +16,7 @@ const systemPrompt = [
   'Return JSON with a single "sellsTo" field.'
 ].join(' ');
 
-const sellsToSchema = {
+const SELLS_TO_SCHEMA = {
   type: 'object',
   properties: { sellsTo: { type: 'string' } },
   required: ['sellsTo'],
@@ -33,10 +33,10 @@ export function buildSellsToRequest(post: XPost): Record<string, unknown> {
     `Post: ${post.text.slice(0, 1200)}`
   ].join('\n');
   return {
-    model: sellsToModel,
+    model: SELLS_TO_MODEL,
     prompt,
-    advancedSettings: { systemPrompt },
-    output: { responseFormat: 'json_schema', jsonSchema: sellsToSchema }
+    advancedSettings: { systemPrompt: SYSTEM_PROMPT },
+    output: { responseFormat: 'json_schema', jsonSchema: SELLS_TO_SCHEMA }
   };
 }
 
@@ -48,7 +48,7 @@ export function parseSellsTo(action: unknown): string {
   const { answer } = zodActionAnswer.parse(action);
   const text = z.string().safeParse(answer);
   const parsed = zodSellsTo.safeParse(text.success === true ? parseJSON(text.data) : answer);
-  if (parsed.success === false) return genericICP;
+  if (parsed.success === false) return GENERIC_ICP;
   const cleaned = parsed.data.sellsTo.replace(/\s+/g, ' ').trim().replace(/\.$/, '');
-  return cleaned !== '' ? cleaned.slice(0, sellsToConfig.maxLength) : genericICP;
+  return cleaned !== '' ? cleaned.slice(0, SELLS_TO_CONFIG.maxLength) : GENERIC_ICP;
 }

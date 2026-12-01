@@ -1,4 +1,4 @@
-import { facesShown, getBuyerSeeds, getFaceSize } from '@/lib/buyerFaces';
+import { FACES_SHOWN, getBuyerSeeds, getFaceSize } from '@/lib/buyerFaces';
 import { formatCount } from '@/lib/format';
 import { OutcomeWindow } from '@/product/OutcomeWindow';
 import { PixelFace } from '@/product/PixelFace';
@@ -13,7 +13,7 @@ type BuyersWallProps = {
  * for a crowd, and "+N" past it. New faces fade in as a read finds them.
  */
 export const BuyersWall = ({ postID, count }: BuyersWallProps) => {
-  const faceCount = Math.min(facesShown, count);
+  const faceCount = Math.min(FACES_SHOWN, count);
   return (
     <OutcomeWindow tone="buyer" count={count}>
       <p className="sr-only">

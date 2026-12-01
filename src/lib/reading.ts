@@ -9,12 +9,12 @@ import type {
   StoredPublicRun,
   StoredRun
 } from '../types';
-import { publicConfig } from './lurkaConfig';
+import { PUBLIC_CONFIG } from './lurkaConfig';
 import { getPublicRole } from './paraphrase';
 import { withEngagedCount } from './summary';
 
 /** The feed keeps this many lines. */
-const feedLength = 4;
+const FEED_LENGTH = 4;
 
 /** One line of the live feed: what Jev made of someone, in words that never identify them. */
 export function describeFeedItem(person: JudgedPerson): FeedItem {
@@ -39,10 +39,10 @@ export function describeFeedItem(person: JudgedPerson): FeedItem {
 }
 
 export function addFeedItem(feed: FeedItem[], item: FeedItem): FeedItem[] {
-  return [...feed, item].slice(-feedLength);
+  return [...feed, item].slice(-FEED_LENGTH);
 }
 
-export const feedLabels: Record<FeedItem['verdict'], string> = {
+export const FEED_LABELS: Record<FeedItem['verdict'], string> = {
   couldBuy: 'Could buy',
   creator: 'Creator',
   setAside: 'Set aside',
@@ -85,7 +85,7 @@ export function getReadingSteps(progress: ReadProgress | null): ReadingStep[] {
 
 /** Whether a read said nothing for so long that it died with its instance. */
 export function checkIsRunStale(run: RunningRead, now: number): boolean {
-  return now - new Date(run.startedAt).getTime() > publicConfig.staleRunMilliseconds;
+  return now - new Date(run.startedAt).getTime() > PUBLIC_CONFIG.staleRunMilliseconds;
 }
 
 /** Whether a public answer is old enough to offer reading the post again. */
@@ -93,7 +93,7 @@ export function checkIsRefreshable(judgedAt: string, now: number): boolean {
   const judged = Date.parse(judgedAt);
   return (
     Number.isFinite(judged) === true &&
-    now - judged > publicConfig.refreshAfterHours * 60 * 60 * 1000
+    now - judged > PUBLIC_CONFIG.refreshAfterHours * 60 * 60 * 1000
   );
 }
 

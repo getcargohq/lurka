@@ -5,13 +5,13 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { listStateFiles } from './stateFiles';
 
-const appRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const APP_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-const folders: string[] = [];
+const FOLDERS: string[] = [];
 
 function buildRoot(files: Record<string, string>): string {
   const root = mkdtempSync(join(tmpdir(), 'state-files-'));
-  folders.push(root);
+  FOLDERS.push(root);
   for (const [file, content] of Object.entries(files)) {
     mkdirSync(dirname(join(root, file)), { recursive: true });
     writeFileSync(join(root, file), content);
@@ -20,7 +20,7 @@ function buildRoot(files: Record<string, string>): string {
 }
 
 afterEach(() => {
-  for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
+  for (const folder of FOLDERS.splice(0)) rmSync(folder, { recursive: true, force: true });
 });
 
 describe('the files a deploy reads', () => {
@@ -42,7 +42,7 @@ describe('the files a deploy reads', () => {
   });
 
   it('includes what the real project imports from the app', async () => {
-    const files = await listStateFiles(appRoot);
+    const files = await listStateFiles(APP_ROOT);
 
     expect(files).toContain('cargo/infra/models.ts');
     expect(files).toContain('cargo/deploy/deployFromApp.ts');
