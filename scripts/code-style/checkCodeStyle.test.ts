@@ -73,6 +73,15 @@ describe('checkCodeStyle', () => {
     expect(findRules(sourceText)).toEqual(['ofName', 'conditionalSpread', 'conditionalSpread']);
   });
 
+  it('rejects reading a field off dependencies instead of destructuring it', () => {
+    const sourceText = [
+      'const { store } = dependencies;',
+      'const page = await dependencies.client.getMentions(request);'
+    ].join('\n');
+
+    expect(findRules(sourceText)).toEqual(['dependencyAccess']);
+  });
+
   it('keeps types in the types layer and schemas in validators.ts', () => {
     const typeText = 'type Row = { id: string };';
     const schemaText = "import { z } from 'zod';\nconst zodRow = z.object({ id: z.string() });";

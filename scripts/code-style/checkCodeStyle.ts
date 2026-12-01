@@ -29,7 +29,9 @@ const rules = {
     'Write the field with a ternary, or push with an if, instead of spreading a conditional.',
   typeOutsideTypes:
     'Declare types in src/types or a *.types.ts file; a component file declares only its Props.',
-  schemaOutsideValidators: 'Declare zod schemas in src/lib/validators.ts.'
+  schemaOutsideValidators: 'Declare zod schemas in src/lib/validators.ts.',
+  dependencyAccess:
+    'Destructure what a function uses from dependencies (const { store } = dependencies) instead of reading dependencies.store.'
 };
 
 const schemaBuilders = ['object', 'union', 'discriminatedUnion', 'enum', 'record'];
@@ -128,6 +130,13 @@ export function checkCodeStyle(fileName: string, sourceText: string): CodeStyleV
       isSchemaFile(fileName) === false
     ) {
       report(node, 'schemaOutsideValidators');
+    }
+    if (
+      ts.isPropertyAccessExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === 'dependencies'
+    ) {
+      report(node, 'dependencyAccess');
     }
     if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.ExclamationToken) {
       report(node, 'negation');

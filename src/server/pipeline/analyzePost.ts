@@ -33,6 +33,7 @@ export async function analyzePost(
   postID: string,
   options: AnalyzeOptions
 ): Promise<PostAnalysis> {
+  const { runner, getNow } = dependencies;
   const progress: ReadProgress = {
     stage: 'collecting',
     peopleCount: 0,
@@ -47,7 +48,7 @@ export async function analyzePost(
     if (options.onProgress !== undefined) options.onProgress({ ...progress });
   };
   report();
-  const sortUntil = dependencies.getNow().getTime() + options.sortMilliseconds;
+  const sortUntil = getNow().getTime() + options.sortMilliseconds;
   // The post shows as soon as it is read: the three lists after it take up to a minute.
   const engagement = await fetchEngagement(dependencies, postID, (read) => {
     if (options.onPost !== undefined) options.onPost(buildPostCard(read));
@@ -59,7 +60,7 @@ export async function analyzePost(
   const crowd = everyone.slice(0, options.sortCap);
   progress.peopleCount = crowd.length;
   report();
-  const sellsTo = await getSellsTo(dependencies.runner, post, options.sellsTo);
+  const sellsTo = await getSellsTo(runner, post, options.sellsTo);
   const postDescription = describePost(post.author.handle, post.author.bio, post.text);
   const limitPromoterChecks = createLimiter(promoterConfig.concurrency);
 
@@ -76,7 +77,7 @@ export async function analyzePost(
     crowd,
     judgeConfig.concurrency,
     async (engager): Promise<Promise<JudgedPerson> | null> => {
-      if (dependencies.getNow().getTime() >= sortUntil) return null;
+      if (getNow().getTime() >= sortUntil) return null;
       const judgement = await judgePerson(dependencies, engager, sellsTo, postDescription);
       progress.sortedCount += 1;
       if (options.shouldCheckPromoters === false || checkIsPromoterCandidate(judgement) === false) {
@@ -99,7 +100,7 @@ export async function analyzePost(
   );
   progress.stage = 'answer';
   report();
-  const paraphrases = await getParaphrases(dependencies.runner, people, options.shouldParaphrase);
+  const paraphrases = await getParaphrases(runner, people, options.shouldParaphrase);
   const summary = buildSummary({
     post,
     repostCount: engagement.repostCount,
@@ -109,9 +110,9 @@ export async function analyzePost(
     engagedCount: everyone.length,
     paraphrases,
     sellsTo,
-    judgedAt: dependencies.getNow()
+    judgedAt: getNow()
   });
-  return { ...summary, people, creditsUsed: dependencies.runner.getCreditsUsed() };
+  return { ...summary, people, creditsUsed: runner.getCreditsUsed() };
 }
 
 function toJudgedPerson(

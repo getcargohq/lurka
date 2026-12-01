@@ -74,6 +74,7 @@ The rules are Cargo's. Biome enforces formatting (single quotes, semicolons, no 
 - No conditional spreads: write the field with a ternary (`email: email !== undefined ? email.value : person.email`), or push with an `if`.
 - Types, interfaces and enums live in `src/types` or a `*.types.ts` file; a component file declares only its `Props`. Zod schemas (`z.object`, `z.union`, `z.enum`, `z.record`) live in `src/lib/validators.ts`, named `zod<Thing>`; test doubles (`fake*.ts`) keep their own.
 - A function that returns a value is `getXxx` or `parseXxx`, never `readXxx` or `xxxOf`.
+- A function destructures what it uses from `dependencies` (`const { store, now } = dependencies`), never `dependencies.store`.
 
 The rest is on you and on review:
 
