@@ -38,6 +38,7 @@ async function tickReplyBot(): Promise<{ body: unknown; isFailed: boolean }> {
       // Polling moves the line: a read the bot queued starts without anyone on its page.
       getResult: pollPublicResult,
       getAnswerURL: getShareURL,
+      log: (line) => console.log(line),
       now: Date.now()
     });
     return { body: report, isFailed: false };

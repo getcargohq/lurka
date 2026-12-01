@@ -10,5 +10,6 @@ export type BotTickDependencies = {
   startRead: (postID: string) => Promise<PublicStart>;
   getResult: (postID: string) => Promise<PublicResult>;
   getAnswerURL: (postID: string) => string;
+  log: (line: string) => void;
   now: number;
 };

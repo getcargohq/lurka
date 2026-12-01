@@ -103,6 +103,7 @@ async function answerPending(
       continue;
     }
     if (step.outcome === 'drop' || step.text.length > botConfig.replyLimit) {
+      dependencies.log(`Reply bot dropped mention ${entry.mentionID} about post ${entry.postID}`);
       report.dropped += 1;
       continue;
     }
@@ -113,6 +114,7 @@ async function answerPending(
     }
     try {
       await dependencies.client.postReply({ text: step.text, inReplyToID: entry.mentionID });
+      dependencies.log(`Reply bot answered mention ${entry.mentionID} about post ${entry.postID}`);
       report.replied += 1;
     } catch (error) {
       console.error(
@@ -153,10 +155,17 @@ export async function runBotTick(dependencies: BotTickDependencies): Promise<Bot
   for (const mention of [...mentions].reverse()) {
     const verdict = await acceptMention(dependencies, mention);
     if (verdict.outcome === 'skipped') {
+      // Logged per mention: a skip is silent on X, and its ID is what someone asks about.
+      dependencies.log(
+        `Reply bot skipped mention ${mention.mentionID} by ${mention.authorID}: ${verdict.reason}`
+      );
       const count = report.skipped[verdict.reason];
       report.skipped[verdict.reason] = (count !== undefined ? count : 0) + 1;
       continue;
     }
+    dependencies.log(
+      `Reply bot accepted mention ${mention.mentionID}, reading post ${verdict.postID}`
+    );
     report.accepted += 1;
     pending.push({
       mentionID: mention.mentionID,

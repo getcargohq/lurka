@@ -97,6 +97,7 @@ function buildDependencies(
     startRead: reads.startRead,
     getResult: reads.getResult,
     getAnswerURL: (postID: string) => `https://lurka.example/p/${postID}`,
+    log: () => undefined,
     now
   };
 }
@@ -183,6 +184,27 @@ describe('a tick of the reply bot', () => {
 
     expect(report).toMatchObject({ accepted: 3, skipped: { authorCap: 1 } });
     expect(reads.started).toEqual(['1000', '1001', '1002']);
+  });
+
+  it('logs each mention it skips, with the mention and the reason', async () => {
+    const store = await createStore();
+    const mentions = ['5001', '5002', '5003', '5004'].map((mentionID, index) =>
+      buildMention({ mentionID, repliedToID: `100${index}`, repliedTo: null })
+    );
+    const fakeX = createFakeX(mentions);
+    const reads = createReads(store);
+    const lines: string[] = [];
+    const dependencies = {
+      ...buildDependencies(store, fakeX.client, reads, botNow),
+      log: (line: string) => {
+        lines.push(line);
+      }
+    };
+
+    await runBotTick(dependencies);
+
+    expect(lines).toContain(`Reply bot skipped mention 5004 by ${mentions[3].authorID}: authorCap`);
+    expect(lines).toContain('Reply bot accepted mention 5001, reading post 1000');
   });
 
   it('stops at the global daily cap, before starting any read', async () => {
