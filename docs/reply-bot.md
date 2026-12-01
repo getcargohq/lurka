@@ -6,6 +6,8 @@ Vercel cron calls `/api/bot/tick` every minute (`vercel.json`). Each tick reads 
 
 The limits live in `botConfig` (`src/lib/lurkaConfig.ts`): each mention is weighed once; one author gets three answers per UTC day; a post gets one answer per UTC hour; 150 replies per UTC day in all; mentions older than 30 minutes, the bot's own posts, replies in the bot's threads, accounts younger than 30 days and accounts under 20 followers are ignored. Bot checks go through the same line and count against `PUBLIC_DAILY_READ_BUDGET`, but not against the visitor cap.
 
+Each tick logs one line per mention it weighs: accepted with the post it reads, or skipped with the rule that stopped it (`tooOld`, `authorCap`, `botThread`, …). It also logs each reply it posts or drops. To find out why a mention got no answer, search the logs for its ID.
+
 | Variable | What it is |
 | --- | --- |
 | `LURKA_BOT_ENABLED` | `true` turns the bot on. Anything else and the tick does nothing. |

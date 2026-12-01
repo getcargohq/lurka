@@ -30,7 +30,8 @@ async function getNewMentions(
   paginationToken: string | null,
   pagesLeft: number
 ): Promise<MentionsRead> {
-  const page = await dependencies.client.getMentions({ sinceID, paginationToken });
+  const { client } = dependencies;
+  const page = await client.getMentions({ sinceID, paginationToken });
   if (page.nextToken === null || pagesLeft <= 1) {
     return { mentions: page.mentions, newestID: page.newestID };
   }
@@ -47,8 +48,8 @@ async function acceptMention(
   dependencies: BotTickDependencies,
   mention: BotMention
 ): Promise<MentionVerdict> {
-  const { store, limits, now } = dependencies;
-  const verdict = checkMention(mention, dependencies.account, limits, now);
+  const { store, account, limits, startRead, now } = dependencies;
+  const verdict = checkMention(mention, account, limits, now);
   if (verdict.outcome === 'skipped') return verdict;
   if ((await store.claim(mentionBucket(mention.mentionID), 1)) === false) {
     return { outcome: 'skipped', reason: 'duplicate' };
@@ -69,7 +70,7 @@ async function acceptMention(
   if ((await store.count(buckets.daily)) >= limits.dailyReplies) {
     return { outcome: 'skipped', reason: 'dailyCap' };
   }
-  const start = await dependencies.startRead(verdict.postID);
+  const start = await startRead(verdict.postID);
   if (start.outcome === 'refused') return { outcome: 'skipped', reason: 'readRefused' };
   if ((await store.claim(buckets.post, 1)) === false) {
     return { outcome: 'skipped', reason: 'postRecentlyAnswered' };
@@ -89,34 +90,32 @@ async function answerPending(
   pending: PendingReply[],
   report: { replied: number; dropped: number }
 ): Promise<PendingReply[]> {
+  const { client, store, getResult, getAnswerURL, now } = dependencies;
   const kept: PendingReply[] = [];
   for (const entry of pending) {
-    const result = await dependencies.getResult(entry.postID);
-    const step = getPendingStep(
-      entry,
-      result,
-      dependencies.getAnswerURL(entry.postID),
-      dependencies.now
-    );
+    const result = await getResult(entry.postID);
+    const step = getPendingStep(entry, result, getAnswerURL(entry.postID), now);
     if (step.outcome === 'wait') {
       kept.push(entry);
       continue;
     }
     if (step.outcome === 'drop' || step.text.length > botConfig.replyLimit) {
+      console.info(`Reply bot dropped mention ${entry.mentionID} about post ${entry.postID}`);
       report.dropped += 1;
       continue;
     }
     // Claimed before posting: a reply that X took but answered badly is never posted twice.
-    if ((await dependencies.store.claim(replyBucket(entry.mentionID), 1)) === false) {
+    if ((await store.claim(replyBucket(entry.mentionID), 1)) === false) {
       report.dropped += 1;
       continue;
     }
     try {
-      await dependencies.client.postReply({ text: step.text, inReplyToID: entry.mentionID });
+      await client.postReply({ text: step.text, inReplyToID: entry.mentionID });
+      console.info(`Reply bot answered mention ${entry.mentionID} about post ${entry.postID}`);
       report.replied += 1;
     } catch (error) {
       console.error(
-        `The bot could not answer mention ${entry.mentionID}: ${normalizeError(error)}`
+        `Reply bot could not answer mention ${entry.mentionID}: ${normalizeError(error)}`
       );
       report.dropped += 1;
     }
@@ -153,10 +152,15 @@ export async function runBotTick(dependencies: BotTickDependencies): Promise<Bot
   for (const mention of [...mentions].reverse()) {
     const verdict = await acceptMention(dependencies, mention);
     if (verdict.outcome === 'skipped') {
+      // Logged per mention: a skip is silent on X, and its ID is what someone asks about.
+      console.info(
+        `Reply bot skipped mention ${mention.mentionID} by ${mention.authorID}: ${verdict.reason}`
+      );
       const count = report.skipped[verdict.reason];
       report.skipped[verdict.reason] = (count !== undefined ? count : 0) + 1;
       continue;
     }
+    console.info(`Reply bot accepted mention ${mention.mentionID}, reading post ${verdict.postID}`);
     report.accepted += 1;
     pending.push({
       mentionID: mention.mentionID,

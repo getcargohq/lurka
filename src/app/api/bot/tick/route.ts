@@ -25,7 +25,7 @@ async function tickReplyBot(): Promise<{ body: unknown; isFailed: boolean }> {
   const settings = getBotSettings();
   if (settings.outcome === 'off') return { body: { outcome: 'off' }, isFailed: false };
   if (settings.outcome === 'missing') {
-    console.error(`The reply bot is on but missing ${settings.names.join(', ')}.`);
+    console.error(`Reply bot is on but missing ${settings.names.join(', ')}.`);
     return { body: { outcome: 'missing', names: settings.names }, isFailed: true };
   }
   try {
@@ -42,7 +42,7 @@ async function tickReplyBot(): Promise<{ body: unknown; isFailed: boolean }> {
     });
     return { body: report, isFailed: false };
   } catch (error) {
-    console.error(`The reply bot tick failed: ${normalizeError(error)}`);
+    console.error(`Reply bot tick failed: ${normalizeError(error)}`);
     return { body: { outcome: 'failed' }, isFailed: true };
   }
 }
@@ -66,12 +66,11 @@ async function tickAutopost(): Promise<{ body: unknown; isFailed: boolean }> {
       startRead: (postID) => startPublicRead(postID, 'bot'),
       getResult: pollPublicResult,
       getAnswerURL: getShareURL,
-      log: (line) => console.log(line),
       now: Date.now()
     });
     return { body: report, isFailed: false };
   } catch (error) {
-    console.error(`The autopost tick failed: ${normalizeError(error)}`);
+    console.error(`Autopost tick failed: ${normalizeError(error)}`);
     return { body: { outcome: 'failed' }, isFailed: true };
   }
 }

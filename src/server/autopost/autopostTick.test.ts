@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { autopostLimits, autopostNow, buildLaunch } from '../../lib/autopostFixtures';
 import { buildBotSummary } from '../../lib/botFixtures';
 import type {
@@ -21,7 +21,18 @@ const hour = 60 * minute;
 
 const folders: string[] = [];
 
+beforeEach(() => {
+  vi.spyOn(console, 'info').mockImplementation(() => undefined);
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+});
+
+/** What autopost logged as it went, in order. */
+function getLoggedLines(): string[] {
+  return vi.mocked(console.info).mock.calls.map(([line]) => String(line));
+}
+
 afterEach(async () => {
+  vi.restoreAllMocks();
   await Promise.all(folders.map((folder) => rm(folder, { recursive: true, force: true })));
   folders.length = 0;
 });
@@ -86,7 +97,6 @@ function buildDependencies(
     checkLaunches?: (candidates: LaunchCandidate[]) => Promise<string[]>;
   } = {}
 ) {
-  const lines: string[] = [];
   return {
     client: fakeX.client,
     store,
@@ -100,10 +110,6 @@ function buildDependencies(
     startRead: reads.startRead,
     getResult: reads.getResult,
     getAnswerURL: (postID: string) => `https://lurka.example/p/${postID}`,
-    log: (line: string) => {
-      lines.push(line);
-    },
-    lines,
     now
   };
 }
@@ -158,7 +164,7 @@ describe('autopost discovery', () => {
     expect(checked).toEqual([['3000', '3001', '3002', '3003']]);
     expect(reads.started).toEqual(['3001', '3003']);
     expect(report).toMatchObject({ discovery: { skipped: { notLaunch: 2 } } });
-    expect(dependencies.lines.filter((line) => line.includes('launch check dropped'))).toHaveLength(
+    expect(getLoggedLines().filter((line) => line.includes('launch check dropped'))).toHaveLength(
       2
     );
   });
@@ -320,7 +326,7 @@ describe('an autopost dry run', () => {
     expect(reads.started).toEqual([]);
     expect(fakeX.posted).toEqual([]);
     expect(await store.get(autopostPendingKey)).toBeNull();
-    expect(dependencies.lines.filter((line) => line.includes('would read'))).toEqual([
+    expect(getLoggedLines().filter((line) => line.includes('would read'))).toEqual([
       expect.stringContaining('would read 3000'),
       expect.stringContaining('would read 3001')
     ]);
