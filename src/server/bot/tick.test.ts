@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   botAccount,
   botLimits,
@@ -17,7 +17,13 @@ import { pendingKey, runBotTick, sinceIDKey } from './tick';
 
 const folders: string[] = [];
 
+beforeEach(() => {
+  vi.spyOn(console, 'info').mockImplementation(() => undefined);
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+});
+
 afterEach(async () => {
+  vi.restoreAllMocks();
   await Promise.all(folders.map((folder) => rm(folder, { recursive: true, force: true })));
   folders.length = 0;
 });
@@ -97,7 +103,6 @@ function buildDependencies(
     startRead: reads.startRead,
     getResult: reads.getResult,
     getAnswerURL: (postID: string) => `https://lurka.example/p/${postID}`,
-    log: () => undefined,
     now
   };
 }
@@ -193,16 +198,10 @@ describe('a tick of the reply bot', () => {
     );
     const fakeX = createFakeX(mentions);
     const reads = createReads(store);
-    const lines: string[] = [];
-    const dependencies = {
-      ...buildDependencies(store, fakeX.client, reads, botNow),
-      log: (line: string) => {
-        lines.push(line);
-      }
-    };
 
-    await runBotTick(dependencies);
+    await runBotTick(buildDependencies(store, fakeX.client, reads, botNow));
 
+    const lines = vi.mocked(console.info).mock.calls.map(([line]) => String(line));
     expect(lines).toContain(`Reply bot skipped mention 5004 by ${mentions[3].authorID}: authorCap`);
     expect(lines).toContain('Reply bot accepted mention 5001, reading post 1000');
   });

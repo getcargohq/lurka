@@ -38,12 +38,12 @@ async function postLaunch(
   text: string,
   report: AutopostTickCounts
 ): Promise<AutopostPostOutcome> {
-  const { store, limits, isDryRun, now } = dependencies;
+  const { client, store, limits, isDryRun, now } = dependencies;
   const isoNow = new Date(now).toISOString();
   if (isDryRun === true) {
     if ((await store.claim(postedBucket('dry', entry.postID), 1)) === true) {
       report.wouldPost.push(text);
-      dependencies.log(`Autopost dry run would quote ${entry.postID}: ${text}`);
+      console.info(`Autopost dry run would quote ${entry.postID}: ${text}`);
     }
     return 'dropped';
   }
@@ -54,11 +54,11 @@ async function postLaunch(
   }
   if ((await store.claim(postedBucket('live', entry.postID), 1)) === false) return 'dropped';
   try {
-    await dependencies.client.post({ text, quotePostID: entry.postID });
-    dependencies.log(`Autopost quoted ${entry.postID}: ${text}`);
+    await client.post({ text, quotePostID: entry.postID });
+    console.info(`Autopost quoted ${entry.postID}: ${text}`);
     return 'posted';
   } catch (error) {
-    dependencies.log(`Autopost could not quote ${entry.postID}: ${normalizeError(error)}`);
+    console.error(`Autopost could not quote ${entry.postID}: ${normalizeError(error)}`);
     return 'dropped';
   }
 }
@@ -71,7 +71,7 @@ async function postReadyLaunches(
   dependencies: AutopostTickDependencies,
   report: AutopostTickCounts
 ): Promise<void> {
-  const { store, limits, now } = dependencies;
+  const { store, limits, isDryRun, getResult, getAnswerURL, now } = dependencies;
   const isoNow = new Date(now).toISOString();
   const day = isoNow.slice(0, 10);
   const isPostTime = new Date(now).getUTCHours() >= limits.postHourUTC;
@@ -80,10 +80,10 @@ async function postReadyLaunches(
   const postsBefore = await store.count(dailyPostsBucket(day));
   const kept: AutopostPending[] = [];
   for (const entry of pending) {
-    const result = await dependencies.getResult(entry.postID);
+    const result = await getResult(entry.postID);
     const postsToday = postsBefore + report.posted;
     const buildText = (summary: PostSummary) =>
-      buildQuoteText(summary, dependencies.getAnswerURL(entry.postID), day, postsToday);
+      buildQuoteText(summary, getAnswerURL(entry.postID), day, postsToday);
     const step = getAutopostStep(entry, result, buildText, now);
     const canPost = isPostTime === true && report.posted === 0 && postsToday < limits.dailyPosts;
     if (step.outcome === 'wait' || (step.outcome === 'post' && canPost === false)) {
@@ -99,7 +99,7 @@ async function postReadyLaunches(
     if (outcome === 'dropped') report.dropped += 1;
     if (outcome === 'posted') report.posted += 1;
   }
-  if (dependencies.isDryRun === false) await store.write(autopostPendingKey, kept);
+  if (isDryRun === false) await store.write(autopostPendingKey, kept);
 }
 
 /** The optional digest of yesterday's reads with buyers, once per UTC day from its hour. */
@@ -107,7 +107,7 @@ async function postDigest(
   dependencies: AutopostTickDependencies,
   report: AutopostTickCounts
 ): Promise<void> {
-  const { store, limits, isDryRun, now } = dependencies;
+  const { client, store, limits, isDryRun, getResult, getAnswerURL, now } = dependencies;
   if (limits.isDigestEnabled === false) return;
   if (new Date(now).getUTCHours() < limits.digestHourUTC) return;
   const day = new Date(now).toISOString().slice(0, 10);
@@ -118,23 +118,23 @@ async function postDigest(
   const postIDs = zodPostIDList.parse(await store.get<unknown>(dayReadsKey(yesterday)));
   const reads: { summary: PostSummary; answerURL: string }[] = [];
   for (const postID of postIDs) {
-    const result = await dependencies.getResult(postID);
+    const result = await getResult(postID);
     if (result.outcome === 'done') {
-      reads.push({ summary: result.summary, answerURL: dependencies.getAnswerURL(postID) });
+      reads.push({ summary: result.summary, answerURL: getAnswerURL(postID) });
     }
   }
   const text = buildDigestText(reads, day);
   if (text === null || isPostable(text) === false) return;
   if (isDryRun === true) {
     report.wouldPost.push(text);
-    dependencies.log(`Autopost dry run would post the digest: ${text}`);
+    console.info(`Autopost dry run would post the digest: ${text}`);
     return;
   }
   try {
-    await dependencies.client.post({ text, quotePostID: null });
+    await client.post({ text, quotePostID: null });
     report.isDigestPosted = true;
   } catch (error) {
-    dependencies.log(`Autopost could not post the digest: ${normalizeError(error)}`);
+    console.error(`Autopost could not post the digest: ${normalizeError(error)}`);
   }
 }
 
@@ -147,11 +147,11 @@ async function postDigest(
 export async function runAutopostTick(
   dependencies: AutopostTickDependencies
 ): Promise<AutopostTickReport> {
-  const { store, limits, now } = dependencies;
+  const { store, limits, isDryRun, now } = dependencies;
   const minute = new Date(now).toISOString().slice(0, 16);
   if ((await store.claim(autopostTickBucket(minute), 1)) === false) return { outcome: 'busy' };
   const report: AutopostTickCounts = {
-    isDryRun: dependencies.isDryRun,
+    isDryRun,
     discovery: null,
     discoveryFailure: null,
     posted: 0,
