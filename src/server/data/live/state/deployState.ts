@@ -11,7 +11,7 @@ const stateVersion =
   process.env.LURKA_STATE_VERSION !== undefined ? process.env.LURKA_STATE_VERSION : '';
 
 /** Whether the workspace has the model this version of the app declares. */
-export async function isStateCurrent(session: StateSession): Promise<boolean> {
+async function isStateCurrent(session: StateSession): Promise<boolean> {
   const record = await getStateRecord(session.api);
   return record !== null && record.version === stateVersion;
 }

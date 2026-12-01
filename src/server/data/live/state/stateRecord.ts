@@ -27,7 +27,7 @@ function checkHasStateMarker(contents: Record<string, unknown>): boolean {
  * The state a CLI deploy already made for Lurka in this workspace, the latest one when
  * there are several: adopting it keeps those resources instead of creating every one twice.
  */
-export function findExistingState(states: StoredState[], workspaceUuid: string): string | null {
+function findExistingState(states: StoredState[], workspaceUuid: string): string | null {
   const matching = states
     .filter((state) => state.workspaceUuid === workspaceUuid && checkHasStateMarker(state.contents))
     .sort(

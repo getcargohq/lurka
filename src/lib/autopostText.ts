@@ -32,7 +32,7 @@ function getDayNumber(day: string): number {
 }
 
 /** Which template the nth post of a day uses: the next one along, starting somewhere new each day. */
-export function getTemplateIndex(day: string, postIndex: number, templateCount: number): number {
+function getTemplateIndex(day: string, postIndex: number, templateCount: number): number {
   return (getDayNumber(day) + postIndex) % templateCount;
 }
 

@@ -1,26 +1,11 @@
 import 'server-only';
 import { buildHostedApi } from '../cargo/hosted';
-import { isTestFixtures } from '../fixturesMode';
 import { createApiMetaAdapter } from './cargoMetaAdapter';
 import { createCargoResultStore } from './cargoResultStore';
 import { createFileResultStore } from './fileResultStore';
 import type { ResultStore, StoreChoice } from './resultStore.types';
 import { ResultStoreError } from './resultStoreError';
-
-const missingTokenMessage =
-  'Lurka keeps results in the hosted workspace, so it needs CARGO_API_TOKEN.';
-
-/**
- * The hosted workspace's Cargo meta, on CARGO_API_TOKEN. Files only for the unit tests and the
- * end-to-end suite's fixtures, which never call Cargo. Without the token, every call fails with
- * the reason.
- */
-export function getStoreChoice(): StoreChoice {
-  if (isTestFixtures() === true || process.env.NODE_ENV === 'test') return { kind: 'file' };
-  return buildHostedApi() !== undefined
-    ? { kind: 'cargo' }
-    : { kind: 'refused', message: missingTokenMessage };
-}
+import { getStoreChoice, missingTokenMessage } from './storeChoice';
 
 /** A store that fails every call with `message`, so a misconfigured server says why at once. */
 function createRefusingStore(message: string): ResultStore {
@@ -42,7 +27,7 @@ function createRefusingStore(message: string): ResultStore {
   };
 }
 
-export function createResultStore(choice: StoreChoice): ResultStore {
+function createResultStore(choice: StoreChoice): ResultStore {
   if (choice.kind === 'cargo') {
     const api = buildHostedApi();
     if (api === undefined) return createRefusingStore(missingTokenMessage);

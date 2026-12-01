@@ -35,7 +35,7 @@ import { getPublicReader } from './publicReader';
 
 export { getPublicQueuePlace };
 
-export const hostedReaderOffMessage =
+const hostedReaderOffMessage =
   'Public checks are off on this server. Sign in with Cargo to check the post in your own workspace.';
 
 export const visitorCapMessage =

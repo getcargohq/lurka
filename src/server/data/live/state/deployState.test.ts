@@ -30,15 +30,21 @@ afterEach(() => {
 
 describe('whether the workspace needs a deploy', () => {
   it('needs one when nothing was ever deployed, and none after deploying this version', async () => {
-    const { isStateCurrent } = await loadStateModule();
+    vi.doMock('./runDeploy', () => ({
+      runDeploy: async () => {
+        throw new Error('Not expected to deploy');
+      }
+    }));
+    const { updateState } = await loadStateModule();
+    // A deploy that is needed starts, and stops at once on this session's missing storage.
+    const isDeployNeeded = async (stored: Record<string, unknown>) =>
+      (await updateState(buildSession(stored))) !== null;
 
-    expect(await isStateCurrent(buildSession({}))).toBe(false);
-    expect(
-      await isStateCurrent(buildSession({ project: { stateUuid: 'state-1', version: 'files-v1' } }))
-    ).toBe(true);
-    expect(
-      await isStateCurrent(buildSession({ project: { stateUuid: 'state-1', version: 'old' } }))
-    ).toBe(false);
+    expect(await isDeployNeeded({})).toBe(true);
+    expect(await isDeployNeeded({ project: { stateUuid: 'state-1', version: 'files-v1' } })).toBe(
+      false
+    );
+    expect(await isDeployNeeded({ project: { stateUuid: 'state-1', version: 'old' } })).toBe(true);
   });
 
   it('is not deployed before a first deploy finishes, and is at any version after', async () => {

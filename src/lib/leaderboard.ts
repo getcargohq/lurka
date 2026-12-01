@@ -3,7 +3,7 @@ import type { Leaderboard, PostSummary, RankedPost } from '../types';
 const dayMilliseconds = 86_400_000;
 
 /** Monday 00:00 UTC of the week `now` falls in: the leaderboard starts over every Monday. */
-export function getWeekStart(now: number): number {
+function getWeekStart(now: number): number {
   const day = new Date(now);
   const midnight = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate());
   const daysSinceMonday = (day.getUTCDay() + 6) % 7;

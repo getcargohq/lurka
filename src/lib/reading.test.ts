@@ -1,24 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import {
-  checkIsRefreshable,
-  describeFeedItem,
-  getReadingSteps,
-  planPublicRead,
-  planRead
-} from './reading';
+import { buildBotSummary } from './botFixtures';
+import { checkIsRefreshable, describeFeedItem, getReadingSteps, planPublicRead } from './reading';
 import { buildPerson } from './testFixtures';
 
 describe('a read in progress', () => {
   it('starts a read once: answered, running, or stale and started again', () => {
     const now = Date.parse('2026-11-28T12:00:00.000Z');
-    expect(planRead(null, now)).toBe('start');
-    expect(planRead({ status: 'done', result: 1 }, now)).toBe('answered');
+    expect(planPublicRead(null, now)).toBe('start');
+    expect(planPublicRead({ status: 'done', result: buildBotSummary(1, 10) }, now)).toBe(
+      'answered'
+    );
     const running = { status: 'running' as const, post: null, progress: null };
-    expect(planRead({ ...running, startedAt: '2026-11-28T11:59:00.000Z' }, now)).toBe('running');
-    expect(planRead({ ...running, startedAt: '2026-11-28T11:00:00.000Z' }, now)).toBe('start');
-    expect(planRead({ status: 'failed', reason: 'failed', message: '', failedAt: '' }, now)).toBe(
+    expect(planPublicRead({ ...running, startedAt: '2026-11-28T11:59:00.000Z' }, now)).toBe(
+      'running'
+    );
+    expect(planPublicRead({ ...running, startedAt: '2026-11-28T11:00:00.000Z' }, now)).toBe(
       'start'
     );
+    expect(
+      planPublicRead({ status: 'failed', reason: 'failed', message: '', failedAt: '' }, now)
+    ).toBe('start');
   });
 
   it('leaves a public post waiting in line where it is', () => {

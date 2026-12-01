@@ -2,10 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildPerson } from '../../lib/testFixtures';
 import type { PostAnalysis, ReadPost, RecentContact } from '../../types';
 import { createCargoResultStore } from '../store/cargoResultStore';
-import { createFakeMeta } from '../store/fakeMeta';
-import { decodeMetaKey } from '../store/metaKeys';
+import { createFakeMeta, decodeMetaKey } from '../store/fakeMeta';
 import { createFakeWorkspace } from './fakeWorkspace';
-import { buildEngagerRow } from './live/engagerRecords';
+import { buildEngagerRow } from './live/engagerRow';
 import type { WorkspaceContext } from './workspaceReads.types';
 
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }));

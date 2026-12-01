@@ -9,7 +9,7 @@ const dayMilliseconds = 24 * 60 * 60 * 1000;
  * clearest ask; otherwise the thread's first post, since "who could buy?" under a reply is
  * asked about the launch, not the reply. Null for a mention that replies to nothing.
  */
-export function getTargetPostID(mention: BotMention): string | null {
+function getTargetPostID(mention: BotMention): string | null {
   const linked = mention.linkURLs
     .map((url) => parsePostID(url))
     .find((postID) => postID !== null && postID !== mention.mentionID);

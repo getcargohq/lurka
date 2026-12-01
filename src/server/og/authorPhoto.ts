@@ -7,7 +7,7 @@ const maxBytes = 512 * 1024;
 const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
 /** The 200 by 200 version of an X profile photo, sharp at the card's 48 pixels. */
-export function getLargerPhotoURL(url: string): string {
+function getLargerPhotoURL(url: string): string {
   return url.replace(/_normal(\.[a-z]+)$/i, '_200x200$1');
 }
 

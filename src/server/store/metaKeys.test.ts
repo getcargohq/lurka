@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { autopostTickBucket, postedBucket } from '../autopost/autopostKeys';
 import { publicIndexKey, publicKey, publicPeopleKey } from '../data/publicKeys';
 import { workspaceKey } from '../data/workspaceRuns';
-import { decodeMetaKey, encodeMetaKey, metaKeyMaxLength } from './metaKeys';
+import { decodeMetaKey } from './fakeMeta';
+import { encodeMetaKey, metaKeyMaxLength } from './metaKeys';
 
 describe('store keys as Cargo meta keys', () => {
   it('turns every colon into a dot and back', () => {

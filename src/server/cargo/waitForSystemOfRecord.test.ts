@@ -1,11 +1,7 @@
 import type { Api } from '@cargo-ai/api';
 import { describe, expect, it } from 'vitest';
 import { workspaceConfig } from '../../lib/lurkaConfig';
-import {
-  checkIsSystemOfRecordMissing,
-  SystemOfRecordNotReadyError,
-  waitForSystemOfRecord
-} from './waitForSystemOfRecord';
+import { SystemOfRecordNotReadyError, waitForSystemOfRecord } from './waitForSystemOfRecord';
 
 const systemOfRecordMissing = { type: 'RequestError', status: 404, reason: 'clientNotFound' };
 
@@ -94,13 +90,16 @@ describe('waiting for the system of record', () => {
     expect(calls).toHaveLength(1);
   });
 
-  it('tells a missing system of record by its reason, not its message', () => {
-    expect(checkIsSystemOfRecordMissing(systemOfRecordMissing)).toBe(true);
-    expect(checkIsSystemOfRecordMissing({ type: 'RequestError', reason: 'modelNotFound' })).toBe(
-      false
+  it.each([
+    ['another missing thing', { type: 'RequestError', status: 404, reason: 'modelNotFound' }],
+    ['the words alone', new Error('System of record client not found.')]
+  ])('tells a missing system of record by its reason, so it rethrows %s', async (_, refused) => {
+    const { api, calls } = buildApi([refused]);
+    const { options } = buildClock();
+
+    await expect(waitForSystemOfRecord(api, 'workspace-other-refusal', options)).rejects.toBe(
+      refused
     );
-    expect(checkIsSystemOfRecordMissing(new Error('System of record client not found.'))).toBe(
-      false
-    );
+    expect(calls).toHaveLength(1);
   });
 });

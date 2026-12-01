@@ -153,13 +153,13 @@ export const zodKeptAnswer = z.object({
   analysis: z.custom<PostAnalysis>((value) => zodKeptAnalysis.safeParse(value).success === true)
 });
 
-export const zodStorageText = z
+const zodStorageText = z
   .union([z.string(), z.number().transform(String)])
   .nullable()
   .catch('')
   .transform((value) => (value === null ? '' : value));
 
-export const zodStorageCount = z.coerce.number().catch(0);
+const zodStorageCount = z.coerce.number().catch(0);
 
 /** A date column as storage SQL answers it, as an ISO string, or '' when it is not a date. */
 const zodStorageDate = z

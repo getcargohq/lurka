@@ -42,10 +42,7 @@ async function getLaunchPages(
 }
 
 /** Launches posted 12 to 72 hours ago, or why X refused the search (no search on its plan, a rate limit). */
-export async function searchLaunches(
-  client: AutopostXClient,
-  now: number
-): Promise<LaunchSearchOutcome> {
+async function searchLaunches(client: AutopostXClient, now: number): Promise<LaunchSearchOutcome> {
   const request = { query: buildLaunchQuery(), ...getLaunchWindow(now), nextToken: null };
   try {
     const candidates = await getLaunchPages(client, request, autopostConfig.searchPages);

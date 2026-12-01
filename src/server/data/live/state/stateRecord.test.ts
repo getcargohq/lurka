@@ -1,6 +1,6 @@
 import type { Api } from '@cargo-ai/api';
 import { describe, expect, it } from 'vitest';
-import { ensureState, findExistingState, getStateRecord } from './stateRecord';
+import { ensureState, getStateRecord } from './stateRecord';
 
 const workspaceUuid = 'workspace-1';
 
@@ -40,7 +40,7 @@ function buildFakeApi(stored: Record<string, unknown>, states: ReturnType<typeof
 }
 
 describe('finding the state a CLI deploy made', () => {
-  it('takes the latest Lurka state of this workspace', () => {
+  it('takes the latest Lurka state of this workspace', async () => {
     const states = [
       buildState('older'),
       buildState('latest', { updatedAt: '2026-11-20T00:00:00.000Z' }),
@@ -54,11 +54,16 @@ describe('finding the state a CLI deploy made', () => {
       })
     ];
 
-    expect(findExistingState(states, workspaceUuid)).toBe('latest');
+    const { api } = buildFakeApi({}, states);
+
+    expect(await ensureState(api, workspaceUuid)).toEqual({ stateUuid: 'latest', version: '' });
   });
 
-  it('finds none in a workspace Lurka never deployed to', () => {
-    expect(findExistingState([buildState('empty', { contents: {} })], workspaceUuid)).toBeNull();
+  it('finds none in a workspace Lurka never deployed to, and creates one', async () => {
+    const { api, created } = buildFakeApi({}, [buildState('empty', { contents: {} })]);
+
+    expect(await ensureState(api, workspaceUuid)).toEqual({ stateUuid: 'new-state', version: '' });
+    expect(created).toHaveLength(1);
   });
 });
 

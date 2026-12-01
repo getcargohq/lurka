@@ -69,7 +69,7 @@ export function rankBuyers(people: JudgedPerson[]): JudgedPerson[] {
 const buyerRoles: Role[] = ['gtm', 'executive'];
 
 /** A buyer's role as their row shows it: never a group like "Engineers" in a list of buyers. */
-export function getPreviewRole(person: JudgedPerson): string {
+function getPreviewRole(person: JudgedPerson): string {
   const role = getPublicRole(person.title, person.judgement.role);
   if (buyerRoles.includes(person.judgement.role) === true) return role;
   return role === person.title ? role : 'Works at a matching company';
@@ -79,7 +79,7 @@ export function getPreviewRole(person: JudgedPerson): string {
  * The blurred rows of a public answer, from ranked buyers and the paraphrases written for
  * them (by the same index). A missing paraphrase says how they engaged instead.
  */
-export function buildPreviews(rankedBuyers: JudgedPerson[], paraphrases: string[]): BuyerPreview[] {
+function buildPreviews(rankedBuyers: JudgedPerson[], paraphrases: string[]): BuyerPreview[] {
   return rankedBuyers.slice(0, publicConfig.previewCount).map((person, index) => {
     const engagement = getPreviewEngagement(person);
     const kind = engagement !== undefined ? engagement.kind : 'repost';

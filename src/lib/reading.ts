@@ -83,17 +83,6 @@ export function getReadingSteps(progress: ReadProgress | null): ReadingStep[] {
   ];
 }
 
-/** What to do with a request to read a post, given what is stored for it. */
-export function planRead(
-  existing: StoredRun<unknown> | null,
-  now: number
-): 'answered' | 'running' | 'start' {
-  if (existing === null) return 'start';
-  if (existing.status === 'done') return 'answered';
-  if (existing.status === 'failed') return 'start';
-  return checkIsRunStale(existing, now) === true ? 'start' : 'running';
-}
-
 /** Whether a read said nothing for so long that it died with its instance. */
 export function checkIsRunStale(run: RunningRead, now: number): boolean {
   return now - new Date(run.startedAt).getTime() > publicConfig.staleRunMilliseconds;
@@ -108,13 +97,16 @@ export function checkIsRefreshable(judgedAt: string, now: number): boolean {
   );
 }
 
-/** As `planRead`, for a public read, which may also be waiting in line. */
+/** What to do with a request to read a public post, given what is stored for it. */
 export function planPublicRead(
   existing: StoredPublicRun | null,
   now: number
 ): 'answered' | 'running' | 'queued' | 'start' {
-  if (existing !== null && existing.status === 'queued') return 'queued';
-  return planRead(existing, now);
+  if (existing === null) return 'start';
+  if (existing.status === 'queued') return 'queued';
+  if (existing.status === 'done') return 'answered';
+  if (existing.status === 'failed') return 'start';
+  return checkIsRunStale(existing, now) === true ? 'start' : 'running';
 }
 
 /** The answer of a public read that is not waiting in line; the line is read from the queue. */

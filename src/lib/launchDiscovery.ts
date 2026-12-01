@@ -85,11 +85,7 @@ function getSkipReason(
   return null;
 }
 
-export function checkLaunch(
-  candidate: LaunchCandidate,
-  accountID: string,
-  now: number
-): LaunchVerdict {
+function checkLaunch(candidate: LaunchCandidate, accountID: string, now: number): LaunchVerdict {
   const reason = getSkipReason(candidate, accountID, now);
   return reason === null ? { outcome: 'kept' } : { outcome: 'skipped', reason };
 }
