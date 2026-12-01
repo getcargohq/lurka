@@ -17,11 +17,24 @@ export async function getCredits(api: Api, workspaceUuid: string): Promise<Credi
       planIncluded: subscription.subscriptionAvailableCreditsCount,
       additional: subscription.additionalAvailableCreditsCount,
       resetsAt: String(subscription.resetAt),
-      buyURL: `${CARGO_APP_URL}/workspaces/${workspaceUuid}/settings/billing`
+      buyURL: getBuyCreditsURL(workspaceUuid)
     };
   } catch {
     return null;
   }
+}
+
+/**
+ * Cargo's page for buying credits and nothing else of billing, with a way back to Lurka's app
+ * once they are bought. Cargo only offers the way back to the origins it allows (lurka.ai).
+ */
+function getBuyCreditsURL(workspaceUuid: string): string {
+  const appBaseURL =
+    process.env.APP_BASE_URL !== undefined && process.env.APP_BASE_URL !== ''
+      ? process.env.APP_BASE_URL
+      : 'https://lurka.ai';
+  const returnTo = encodeURIComponent(`${appBaseURL}/app`);
+  return `${CARGO_APP_URL}/workspaces/${workspaceUuid}/_cli/credits/buy?returnTo=${returnTo}`;
 }
 
 /**
