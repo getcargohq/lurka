@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buildDigestText,
-  buildQuoteText,
-  getAutopostStep,
-  getTemplateIndex,
-  isPostable
-} from './autopostText';
+import { buildDigestText, buildQuoteText, getAutopostStep, isPostable } from './autopostText';
 import { buildBotSummary } from './botFixtures';
 
 const answerURL = 'https://lurka.example/p/2000';
@@ -33,7 +27,7 @@ describe('the quote post', () => {
     const today = [0, 1, 2].map((index) => buildQuoteText(summary, answerURL, day, index));
 
     expect(new Set(today).size).toBe(3);
-    expect(getTemplateIndex('2026-11-29', 0, 4)).toBe((getTemplateIndex(day, 0, 4) + 1) % 4);
+    expect(buildQuoteText(summary, answerURL, '2026-11-29', 0)).toBe(today[1]);
   });
 
   it('speaks of one buyer in the singular', () => {

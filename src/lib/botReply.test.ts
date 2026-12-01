@@ -1,27 +1,43 @@
 import { describe, expect, it } from 'vitest';
+import type { PublicResult } from '../types';
 import { buildBotSummary } from './botFixtures';
-import { buildBotReply, buildFailedReply, getPendingStep } from './botReply';
+import { getPendingStep } from './botReply';
 import { botConfig } from './lurkaConfig';
 
 const answerURL = 'https://lurka.example/p/1000';
 
 const pending = { mentionID: '5001', postID: '1000', authorID: '42', at: '2026-11-28T14:59:00Z' };
 
+const now = Date.parse('2026-11-28T15:00:00Z');
+
+/** What the bot posts once a read is done, or once it failed, under a mention. */
+function getReplyText(result: PublicResult, url = answerURL): string {
+  const step = getPendingStep(pending, result, url, now);
+  if (step.outcome !== 'reply') throw new Error(`Expected a reply, got ${step.outcome}.`);
+  return step.text;
+}
+
+function getAnswerText(couldBuy: number, engaged: number, url = answerURL): string {
+  return getReplyText({ outcome: 'done', summary: buildBotSummary(couldBuy, engaged) }, url);
+}
+
+const failed: PublicResult = { outcome: 'failed', reason: 'failed', message: 'X timed out' };
+
 describe('the bot’s reply', () => {
   it('says how many of the people who engaged could buy, then the link', () => {
-    expect(buildBotReply(buildBotSummary(41, 2300), answerURL)).toBe(
+    expect(getAnswerText(41, 2300)).toBe(
       '41 of 2,300 people who engaged could buy. See the breakdown: https://lurka.example/p/1000'
     );
   });
 
   it('says plainly when nobody looks like a buyer', () => {
-    expect(buildBotReply(buildBotSummary(0, 312), answerURL)).toBe(
+    expect(getAnswerText(0, 312)).toBe(
       'None of the 312 people who engaged look like buyers yet. See the breakdown: https://lurka.example/p/1000'
     );
   });
 
   it('says so when nobody engaged at all', () => {
-    expect(buildBotReply(buildBotSummary(0, 0), answerURL)).toBe(
+    expect(getAnswerText(0, 0)).toBe(
       'Nobody has engaged with this post yet. See the breakdown: https://lurka.example/p/1000'
     );
   });
@@ -29,14 +45,12 @@ describe('the bot’s reply', () => {
   it('stays under X’s limit with the largest counts and a long link', () => {
     const longURL = `https://lurka.example/p/${'9'.repeat(25)}`;
 
-    expect(buildBotReply(buildBotSummary(9_999_999, 99_999_999), longURL).length).toBeLessThan(
-      botConfig.replyLimit
-    );
-    expect(buildFailedReply(longURL).length).toBeLessThan(botConfig.replyLimit);
+    expect(getAnswerText(9_999_999, 99_999_999, longURL).length).toBeLessThan(botConfig.replyLimit);
+    expect(getReplyText(failed, longURL).length).toBeLessThan(botConfig.replyLimit);
   });
 
   it('never carries a handle or a name from the post', () => {
-    const reply = buildBotReply(buildBotSummary(41, 2300), answerURL);
+    const reply = getAnswerText(41, 2300);
 
     expect(reply.includes('@')).toBe(false);
     expect(reply.includes('Acme')).toBe(false);
@@ -45,27 +59,19 @@ describe('the bot’s reply', () => {
 });
 
 describe('a waiting reply', () => {
-  const now = Date.parse('2026-11-28T15:00:00Z');
-
   it('answers once the read is done', () => {
     const result = { outcome: 'done' as const, summary: buildBotSummary(41, 2300) };
 
     expect(getPendingStep(pending, result, answerURL, now)).toEqual({
       outcome: 'reply',
-      text: buildBotReply(buildBotSummary(41, 2300), answerURL)
+      text: '41 of 2,300 people who engaged could buy. See the breakdown: https://lurka.example/p/1000'
     });
   });
 
   it('says once that a read failed', () => {
-    const result = {
-      outcome: 'failed' as const,
-      reason: 'failed' as const,
-      message: 'X timed out'
-    };
-
-    expect(getPendingStep(pending, result, answerURL, now)).toEqual({
+    expect(getPendingStep(pending, failed, answerURL, now)).toEqual({
       outcome: 'reply',
-      text: buildFailedReply(answerURL)
+      text: 'I could not read this post just now. Try again in a few minutes: https://lurka.example/p/1000'
     });
   });
 

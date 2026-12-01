@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getAuthorPhoto, getLargerPhotoURL } from './authorPhoto';
+import { getAuthorPhoto } from './authorPhoto';
 
 const photoURL = 'https://pbs.twimg.com/profile_images/1/sample_normal.jpg';
 
@@ -8,8 +8,13 @@ describe('the author photo on a share card', () => {
     vi.unstubAllGlobals();
   });
 
-  it('asks X for the sharper 200 by 200 photo', () => {
-    expect(getLargerPhotoURL(photoURL)).toBe(
+  it('asks X for the sharper 200 by 200 photo', async () => {
+    const fetchSpy = vi.fn(async (_url: URL) => new Response(null, { status: 404 }));
+    vi.stubGlobal('fetch', fetchSpy);
+
+    await getAuthorPhoto(photoURL);
+
+    expect(String(fetchSpy.mock.calls[0][0])).toBe(
       'https://pbs.twimg.com/profile_images/1/sample_200x200.jpg'
     );
   });

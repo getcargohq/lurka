@@ -10,7 +10,7 @@ function describePeople(count: number): string {
  * The bot's answer under a post: counts and the link, the way the public answer says it. It
  * never carries a name or a handle, since a public answer never names anyone.
  */
-export function buildBotReply(summary: PostSummary, answerURL: string): string {
+function buildBotReply(summary: PostSummary, answerURL: string): string {
   const engaged = summary.counts.engaged;
   const couldBuy = summary.breakdown.couldBuy;
   const link = `See the breakdown: ${answerURL}`;
@@ -21,7 +21,7 @@ export function buildBotReply(summary: PostSummary, answerURL: string): string {
   return `${formatCount(couldBuy)} of ${describePeople(engaged)} who engaged could buy. ${link}`;
 }
 
-export function buildFailedReply(answerURL: string): string {
+function buildFailedReply(answerURL: string): string {
   return `I could not read this post just now. Try again in a few minutes: ${answerURL}`;
 }
 

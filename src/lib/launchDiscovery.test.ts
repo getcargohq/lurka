@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import type { LaunchCandidate } from '../types';
 import { autopostNow, buildLaunch } from './autopostFixtures';
-import {
-  buildLaunchQuery,
-  checkLaunch,
-  getLaunchScore,
-  getLaunchWindow,
-  rankLaunches
-} from './launchDiscovery';
+import { buildLaunchQuery, getLaunchScore, getLaunchWindow, rankLaunches } from './launchDiscovery';
 
 const botID = '900';
+
+/** Whether ranking keeps a launch, or the one reason it skips it. */
+function getVerdict(launch: LaunchCandidate) {
+  const { ranked, skipped } = rankLaunches([launch], botID, autopostNow);
+  if (ranked.length > 0) return { outcome: 'kept' };
+  return { outcome: 'skipped', reason: Object.keys(skipped)[0] };
+}
 
 function buildAuthor(overrides: Record<string, unknown>) {
   const author = buildLaunch().author;
@@ -39,7 +41,7 @@ describe('which launches are worth reading', () => {
   });
 
   it('keeps a well engaged launch by an established account', () => {
-    expect(checkLaunch(buildLaunch(), botID, autopostNow)).toEqual({ outcome: 'kept' });
+    expect(getVerdict(buildLaunch())).toEqual({ outcome: 'kept' });
   });
 
   it.each([
@@ -64,7 +66,7 @@ describe('which launches are worth reading', () => {
     ['lowEngagement', buildLaunch({ replyCount: 1 })],
     ['lowEngagement', buildLaunch({ replyCount: 5, repostCount: 3, quoteCount: 0 })]
   ])('skips a launch for %s', (reason, launch) => {
-    expect(checkLaunch(launch, botID, autopostNow)).toEqual({ outcome: 'skipped', reason });
+    expect(getVerdict(launch)).toEqual({ outcome: 'skipped', reason });
   });
 
   it('ranks by score, keeps each author once, and counts what it skipped', () => {

@@ -1,15 +1,22 @@
 import { describe, expect, it } from 'vitest';
+import type { BotMention } from '../types';
 import { botAccount, botLimits, botNow, buildMention } from './botFixtures';
-import { checkMention, getTargetPostID } from './botRules';
+import { checkMention } from './botRules';
+
+/** The post the bot would read for a mention, or null when the mention names none. */
+function getAskedPostID(mention: BotMention): string | null {
+  const verdict = checkMention(mention, botAccount, botLimits, botNow);
+  return verdict.outcome === 'accepted' ? verdict.postID : null;
+}
 
 describe('the post a mention asks about', () => {
   it('is the post the mention replies to', () => {
-    expect(getTargetPostID(buildMention())).toBe('1000');
+    expect(getAskedPostID(buildMention())).toBe('1000');
   });
 
   it('asks about the thread’s first post when the mention sits under a reply', () => {
     const mention = buildMention({ repliedToID: '1500', conversationID: '1000' });
-    expect(getTargetPostID(mention)).toBe('1000');
+    expect(getAskedPostID(mention)).toBe('1000');
   });
 
   it('is a linked post when the mention carries an X or Twitter status link', () => {
@@ -19,13 +26,13 @@ describe('the post a mention asks about', () => {
       linkURLs: ['https://twitter.com/acme/status/2000123']
     });
 
-    expect(getTargetPostID(mention)).toBe('2000123');
+    expect(getAskedPostID(mention)).toBe('2000123');
   });
 
   it('prefers the link over the reply, since a link is the explicit ask', () => {
     const mention = buildMention({ linkURLs: ['https://x.com/acme/status/2000123?s=20'] });
 
-    expect(getTargetPostID(mention)).toBe('2000123');
+    expect(getAskedPostID(mention)).toBe('2000123');
   });
 
   it('ignores links that are not posts', () => {
@@ -35,7 +42,7 @@ describe('the post a mention asks about', () => {
       linkURLs: ['https://acme.example/pricing']
     });
 
-    expect(getTargetPostID(mention)).toBeNull();
+    expect(getAskedPostID(mention)).toBeNull();
   });
 });
 

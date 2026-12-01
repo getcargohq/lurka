@@ -1,15 +1,35 @@
 import { describe, expect, it } from 'vitest';
+import type { BuyerPreview, JudgedPerson } from '../types';
 import { buildPeopleCSV } from './csv';
 import {
-  buildPreviews,
+  buildSummary,
   countBreakdown,
   describeSampleBrief,
   describeSellsTo,
-  getPreviewRole,
   rankBuyers,
   toSummary
 } from './summary';
-import { buildPerson } from './testFixtures';
+import { buildPerson, samplePost } from './testFixtures';
+
+/** The buyer previews a public answer shows for these people and paraphrases. */
+function getPreviews(buyers: JudgedPerson[], paraphrases: string[]): BuyerPreview[] {
+  return buildSummary({
+    post: samplePost,
+    repostCount: 0,
+    replyCount: buyers.length,
+    quoteCount: 0,
+    people: buyers,
+    engagedCount: buyers.length,
+    paraphrases,
+    sellsTo: 'a CRM',
+    judgedAt: new Date(0)
+  }).previews;
+}
+
+function getPreviewRole(person: JudgedPerson): string {
+  const [preview] = getPreviews([person], []);
+  return preview.role;
+}
 
 const people = [
   buildPerson('ada'),
@@ -64,9 +84,9 @@ describe('the public summary', () => {
   });
 
   it('previews buyers with a role and a paraphrase, never a name, a handle or their words', () => {
-    const [preview] = buildPreviews([buildPerson('ada')], ['Asked about pricing']);
+    const [preview] = getPreviews([buildPerson('ada')], ['Asked about pricing']);
     expect(preview).toEqual({ role: 'RevOps lead', kind: 'reply', said: 'Asked about pricing' });
-    const [fallback] = buildPreviews([buildPerson('ada')], []);
+    const [fallback] = getPreviews([buildPerson('ada')], []);
     expect(fallback.said).toBe('Asked a question');
     expect(JSON.stringify([preview, fallback])).not.toContain('ada');
   });
@@ -145,7 +165,7 @@ describe('the spreadsheet', () => {
   });
 });
 
-describe('getPreviewRole', () => {
+describe('the role a buyer preview shows', () => {
   const judgement = { roleConfidence: 0.9, buyerScore: 0.9, genuineInterest: 0.8 };
 
   it('keeps a buyer role as it is', () => {

@@ -14,7 +14,7 @@ export class SystemOfRecordNotReadyError extends Error {
 const readyWorkspaces = new Set<string>();
 
 /** Whether Cargo refused because the workspace has no system of record yet (404 `clientNotFound`). */
-export function checkIsSystemOfRecordMissing(error: unknown): boolean {
+function checkIsSystemOfRecordMissing(error: unknown): boolean {
   return (
     determineIfIsFetcherError(error) === true &&
     error.type === 'RequestError' &&

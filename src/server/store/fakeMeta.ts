@@ -75,3 +75,8 @@ export function createFakeMeta(options: FakeMetaOptions = {}): FakeMeta {
   };
   return fake;
 }
+
+/** The store key a meta key holds, so a test can read the fake meta back as the store wrote it. */
+export function decodeMetaKey(metaKey: string): string {
+  return metaKey.replace(/\./g, ':');
+}

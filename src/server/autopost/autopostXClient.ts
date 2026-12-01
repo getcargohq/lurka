@@ -15,7 +15,7 @@ const apiURL = 'https://api.x.com/2';
 const timeoutMilliseconds = 15_000;
 
 /** A recent search page, read into the fields autopost ranks and filters on. */
-export function parseLaunchSearchPage(json: unknown): LaunchSearchPage {
+function parseLaunchSearchPage(json: unknown): LaunchSearchPage {
   const body = zodXSearch.parse(json);
   const users = new Map(body.includes.users.map((user) => [user.id, user]));
   const candidates = body.data.map((post): LaunchCandidate => {

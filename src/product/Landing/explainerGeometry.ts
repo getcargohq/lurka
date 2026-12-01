@@ -15,7 +15,7 @@ import type {
 /** Milliseconds: between two faces, docking, reading, leaving, and the pause before a new round. */
 export const timing = { gap: 1150, dock: 380, read: 780, exit: 650, hold: 2900 };
 export const faceSize = 40;
-export const slotSize = 56;
+const slotSize = 56;
 const buyerCell = 36;
 const otherCell = 28;
 function getBox(stage: HTMLElement, element: HTMLElement): ExplainerBox {

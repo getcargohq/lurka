@@ -20,7 +20,3 @@ export function encodeMetaKey(key: string): string {
   }
   return encoded;
 }
-
-export function decodeMetaKey(metaKey: string): string {
-  return metaKey.replace(/\./g, ':');
-}

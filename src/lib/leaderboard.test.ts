@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PostSummary } from '../types';
-import { getWeekStart, pickRecent, rankPosts } from './leaderboard';
+import { pickRecent, rankPosts } from './leaderboard';
 
 function buildSummary(
   postID: string,
@@ -40,11 +40,12 @@ const now = Date.parse('2026-11-28T15:00:00.000Z');
 
 describe('the week', () => {
   it('starts on Monday at midnight UTC, Monday included', () => {
-    expect(new Date(getWeekStart(now)).toISOString()).toBe('2026-11-23T00:00:00.000Z');
-    const monday = Date.parse('2026-11-23T00:00:00.000Z');
-    expect(getWeekStart(monday)).toBe(monday);
-    const sunday = Date.parse('2026-11-29T23:59:00.000Z');
-    expect(new Date(getWeekStart(sunday)).toISOString()).toBe('2026-11-23T00:00:00.000Z');
+    const getWeekStart = (at: number) => rankPosts([], at, 25).weekStart;
+
+    expect(getWeekStart(now)).toBe('2026-11-23');
+    expect(getWeekStart(Date.parse('2026-11-23T00:00:00.000Z'))).toBe('2026-11-23');
+    expect(getWeekStart(Date.parse('2026-11-22T23:59:00.000Z'))).toBe('2026-11-16');
+    expect(getWeekStart(Date.parse('2026-11-29T23:59:00.000Z'))).toBe('2026-11-23');
   });
 });
 
