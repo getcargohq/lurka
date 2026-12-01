@@ -2,14 +2,6 @@ import type { Leaderboard, PostSummary, RankedPost } from '../types';
 
 const dayMilliseconds = 86_400_000;
 
-/** Monday 00:00 UTC of the week `now` falls in: the leaderboard starts over every Monday. */
-function getWeekStart(now: number): number {
-  const day = new Date(now);
-  const midnight = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate());
-  const daysSinceMonday = (day.getUTCDay() + 6) % 7;
-  return midnight - daysSinceMonday * dayMilliseconds;
-}
-
 /**
  * The week's public reads, most people who could buy first, ties broken by the share of them,
  * then by the newer read. A post nobody could buy from is not on the board.
@@ -55,4 +47,12 @@ export function pickRecent(
     featured,
     others: withBuyers.filter((summary) => summary !== featured)
   };
+}
+
+/** Monday 00:00 UTC of the week `now` falls in: the leaderboard starts over every Monday. */
+function getWeekStart(now: number): number {
+  const day = new Date(now);
+  const midnight = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate());
+  const daysSinceMonday = (day.getUTCDay() + 6) % 7;
+  return midnight - daysSinceMonday * dayMilliseconds;
 }

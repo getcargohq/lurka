@@ -6,18 +6,6 @@ import type { AppMetaStore } from '../../../types';
 import { getLocalSignInToken } from '../../cargo/localSignIn';
 import { getCacheFolder } from '../../store/fileResultStore';
 
-function getLocalFile(): string {
-  return join(getCacheFolder(), 'local-meta.json');
-}
-
-async function getLocalMeta(): Promise<Record<string, unknown>> {
-  try {
-    return JSON.parse(await readFile(getLocalFile(), 'utf8'));
-  } catch {
-    return {};
-  }
-}
-
 const localWrites: { queue: Promise<void> } = { queue: Promise.resolve() };
 
 export function getAppMetaStore(api: Api): AppMetaStore {
@@ -52,4 +40,16 @@ export function getAppMetaStore(api: Api): AppMetaStore {
       return write;
     }
   };
+}
+
+function getLocalFile(): string {
+  return join(getCacheFolder(), 'local-meta.json');
+}
+
+async function getLocalMeta(): Promise<Record<string, unknown>> {
+  try {
+    return JSON.parse(await readFile(getLocalFile(), 'utf8'));
+  } catch {
+    return {};
+  }
 }

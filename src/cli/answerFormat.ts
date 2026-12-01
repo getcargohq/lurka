@@ -8,6 +8,58 @@ import { formatCreditEstimate } from './costLine';
 
 const saidLimit = 100;
 
+/** The answer as markdown, for the agent to show the user as it is. */
+export function buildMarkdownAnswer(input: MarkdownAnswerInput): string {
+  const { analysis, people, topCount, csvPath, notes } = input;
+  const { post } = analysis;
+  const shown = people.slice(0, topCount);
+  const sample = describeSample(analysis.counts);
+  const lines = [
+    `## Who could buy from @${post.authorHandle}'s post`,
+    '',
+    `> ${summarizePostText(post.text, 140)}`,
+    '',
+    buildPostURL(post.authorHandle, post.postID),
+    '',
+    buildCountsLine(analysis)
+  ];
+  if (sample !== null) lines.push(sample);
+  lines.push('');
+  if (shown.length > 0) {
+    lines.push(...buildTable(shown, post.postID));
+  } else {
+    lines.push('Nobody who engaged reads as a buyer for what you sell.');
+  }
+  if (people.length > shown.length && csvPath !== null) {
+    lines.push('', `The other ${formatCount(people.length - shown.length)} are in ${csvPath}.`);
+  }
+  lines.push('', describeOthers(analysis));
+  if (notes.length > 0) lines.push('', ...notes);
+  lines.push('', 'Next, try:', ...buildNextPrompts(post.postID).map((prompt) => `- ${prompt}`));
+  return `${lines.join('\n').replace(/\n{3,}/g, '\n\n')}\n`;
+}
+
+/** The answer as JSON: the counts, and every buyer warmest first. */
+export function buildJSONAnswer(
+  analysis: PostAnalysis,
+  people: BoardPerson[],
+  notes: string[]
+): string {
+  const answer = {
+    post: analysis.post,
+    postURL: buildPostURL(analysis.post.authorHandle, analysis.post.postID),
+    counts: analysis.counts,
+    breakdown: analysis.breakdown,
+    sellsTo: analysis.sellsTo,
+    judgedAt: analysis.judgedAt,
+    creditsUsed: analysis.creditsUsed,
+    buyers: people.map((person) => toCliBuyer(person, analysis.post.postID)),
+    notes,
+    next: buildNextPrompts(analysis.post.postID)
+  };
+  return `${JSON.stringify(answer, null, 2)}\n`;
+}
+
 /** The three things to ask next, for the agent to offer the user. */
 function buildNextPrompts(postID: string): string[] {
   return [
@@ -82,37 +134,6 @@ function buildCountsLine(analysis: PostAnalysis): string {
   return `**${formatCount(counts.engaged)} engaged, ${formatCount(counts.people)} sorted, ${formatCount(breakdown.couldBuy)} could buy.** Sorted for: ${describeSellsTo(analysis.sellsTo)}.${credits}`;
 }
 
-/** The answer as markdown, for the agent to show the user as it is. */
-export function buildMarkdownAnswer(input: MarkdownAnswerInput): string {
-  const { analysis, people, topCount, csvPath, notes } = input;
-  const { post } = analysis;
-  const shown = people.slice(0, topCount);
-  const sample = describeSample(analysis.counts);
-  const lines = [
-    `## Who could buy from @${post.authorHandle}'s post`,
-    '',
-    `> ${summarizePostText(post.text, 140)}`,
-    '',
-    buildPostURL(post.authorHandle, post.postID),
-    '',
-    buildCountsLine(analysis)
-  ];
-  if (sample !== null) lines.push(sample);
-  lines.push('');
-  if (shown.length > 0) {
-    lines.push(...buildTable(shown, post.postID));
-  } else {
-    lines.push('Nobody who engaged reads as a buyer for what you sell.');
-  }
-  if (people.length > shown.length && csvPath !== null) {
-    lines.push('', `The other ${formatCount(people.length - shown.length)} are in ${csvPath}.`);
-  }
-  lines.push('', describeOthers(analysis));
-  if (notes.length > 0) lines.push('', ...notes);
-  lines.push('', 'Next, try:', ...buildNextPrompts(post.postID).map((prompt) => `- ${prompt}`));
-  return `${lines.join('\n').replace(/\n{3,}/g, '\n\n')}\n`;
-}
-
 function toCliBuyer(person: BoardPerson, postID: string): CliBuyer {
   return {
     handle: person.handle,
@@ -128,25 +149,4 @@ function toCliBuyer(person: BoardPerson, postID: string): CliBuyer {
     reasons: person.reasons,
     email: person.emailStatus === 'found' ? person.email : ''
   };
-}
-
-/** The answer as JSON: the counts, and every buyer warmest first. */
-export function buildJSONAnswer(
-  analysis: PostAnalysis,
-  people: BoardPerson[],
-  notes: string[]
-): string {
-  const answer = {
-    post: analysis.post,
-    postURL: buildPostURL(analysis.post.authorHandle, analysis.post.postID),
-    counts: analysis.counts,
-    breakdown: analysis.breakdown,
-    sellsTo: analysis.sellsTo,
-    judgedAt: analysis.judgedAt,
-    creditsUsed: analysis.creditsUsed,
-    buyers: people.map((person) => toCliBuyer(person, analysis.post.postID)),
-    notes,
-    next: buildNextPrompts(analysis.post.postID)
-  };
-  return `${JSON.stringify(answer, null, 2)}\n`;
 }

@@ -10,39 +10,6 @@ const { width, height } = xBannerSize;
 const facesShown = 7;
 const skyScale = 3;
 
-function getSkyImage(): string {
-  const sky = paintSky(width / skyScale, height / skyScale, 23, {
-    pixelSize: 3,
-    fadeFrom: 2,
-    fadeTo: 3,
-    isFlipped: false,
-    edgeClouds: 0.9,
-    paper: [246, 245, 241]
-  });
-  return encodePixelPNG(sky, width / skyScale, height / skyScale, skyScale);
-}
-
-const BannerFaces = () => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-    {Array.from({ length: facesShown }, (_, index) => getBuyerSeed('lurka.ai', index)).map(
-      (seed, index) => (
-        // biome-ignore lint/performance/noImgElement: the card renderer only draws plain img
-        <img
-          key={seed}
-          src={encodePixelPNG(paintFace(seed, index % 3 === 0 ? 'color' : 'grey'), 8, 8, 6)}
-          alt=""
-          width={44}
-          height={44}
-          style={{
-            borderRadius: 999,
-            border: `4px solid ${index % 3 === 0 ? colors.buyer : colors.windowSurface}`
-          }}
-        />
-      )
-    )}
-  </div>
-);
-
 /**
  * The bot account's header on X in the share cards' look. X lays the profile photo over the
  * bottom left, so everything that reads sits in the right two thirds.
@@ -147,5 +114,38 @@ export const XBanner = () => (
         </div>
       </div>
     </div>
+  </div>
+);
+
+function getSkyImage(): string {
+  const sky = paintSky(width / skyScale, height / skyScale, 23, {
+    pixelSize: 3,
+    fadeFrom: 2,
+    fadeTo: 3,
+    isFlipped: false,
+    edgeClouds: 0.9,
+    paper: [246, 245, 241]
+  });
+  return encodePixelPNG(sky, width / skyScale, height / skyScale, skyScale);
+}
+
+const BannerFaces = () => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+    {Array.from({ length: facesShown }, (_, index) => getBuyerSeed('lurka.ai', index)).map(
+      (seed, index) => (
+        // biome-ignore lint/performance/noImgElement: the card renderer only draws plain img
+        <img
+          key={seed}
+          src={encodePixelPNG(paintFace(seed, index % 3 === 0 ? 'color' : 'grey'), 8, 8, 6)}
+          alt=""
+          width={44}
+          height={44}
+          style={{
+            borderRadius: 999,
+            border: `4px solid ${index % 3 === 0 ? colors.buyer : colors.windowSurface}`
+          }}
+        />
+      )
+    )}
   </div>
 );

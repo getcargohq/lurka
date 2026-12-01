@@ -12,8 +12,8 @@ import type {
   AutopostDiscovery,
   AutopostXClient,
   LaunchCandidate,
-  LaunchSearchOutcome,
-  LaunchSearchRequest
+  LaunchSearchRequest,
+  LaunchSearchResult
 } from '../../types';
 import {
   autopostPendingKey,
@@ -24,6 +24,45 @@ import {
   postReadBucket
 } from './autopostKeys';
 import type { AutopostTickDependencies } from './autopostTick.types';
+
+/**
+ * The day's search, once per UTC day from the discover hour. A search X refuses (a plan without
+ * search, a rate limit) is tried again the next hour, never every minute.
+ */
+export async function discoverLaunches(
+  dependencies: AutopostTickDependencies
+): Promise<{ discovery: AutopostDiscovery | null; failure: string | null }> {
+  const { client, store, account, isDryRun, now } = dependencies;
+  const isoNow = new Date(now).toISOString();
+  const mode = isDryRun === true ? 'dry' : 'live';
+  const done = discoveredBucket(mode, isoNow.slice(0, 10));
+  if ((await store.count(done)) >= 1) return { discovery: null, failure: null };
+  if ((await store.claim(discoverTryBucket(mode, isoNow.slice(0, 13)), 1)) === false) {
+    return { discovery: null, failure: null };
+  }
+  const search = await searchLaunches(client, now);
+  if (search.outcome === 'failed') {
+    console.error(`Autopost could not search X: ${search.failure}`);
+    return { discovery: null, failure: search.failure };
+  }
+  const { candidates } = search;
+  const { ranked, skipped } = rankLaunches(candidates, account.userID, now);
+  const checked = ranked.slice(0, autopostConfig.launchCheckSize);
+  const check = await getConfirmedLaunches(dependencies, checked);
+  if (check.outcome === 'failed') {
+    console.error(`Autopost could not check the launches: ${check.failure}`);
+    return { discovery: null, failure: check.failure };
+  }
+  if ((await store.claim(done, 1)) === false) return { discovery: null, failure: null };
+  const discovery: AutopostDiscovery = {
+    searched: candidates.length,
+    picked: [],
+    skipped: { ...skipped, notLaunch: checked.length - check.kept.length },
+    readsStarted: 0
+  };
+  await startLaunchReads(dependencies, check.kept, discovery);
+  return { discovery, failure: null };
+}
 
 /** Pages of recent search for launch posts, oldest call first, up to `pagesLeft` pages. */
 async function getLaunchPages(
@@ -42,7 +81,7 @@ async function getLaunchPages(
 }
 
 /** Launches posted 12 to 72 hours ago, or why X refused the search (no search on its plan, a rate limit). */
-async function searchLaunches(client: AutopostXClient, now: number): Promise<LaunchSearchOutcome> {
+async function searchLaunches(client: AutopostXClient, now: number): Promise<LaunchSearchResult> {
   const request = { query: buildLaunchQuery(), ...getLaunchWindow(now), nextToken: null };
   try {
     const candidates = await getLaunchPages(client, request, autopostConfig.searchPages);
@@ -93,45 +132,6 @@ async function startLaunchReads(
     console.info(`Autopost started reading ${line}`);
   }
   if (isDryRun === false) await store.write(autopostPendingKey, pending);
-}
-
-/**
- * The day's search, once per UTC day from the discover hour. A search X refuses (a plan without
- * search, a rate limit) is tried again the next hour, never every minute.
- */
-export async function discoverLaunches(
-  dependencies: AutopostTickDependencies
-): Promise<{ discovery: AutopostDiscovery | null; failure: string | null }> {
-  const { client, store, account, isDryRun, now } = dependencies;
-  const isoNow = new Date(now).toISOString();
-  const mode = isDryRun === true ? 'dry' : 'live';
-  const done = discoveredBucket(mode, isoNow.slice(0, 10));
-  if ((await store.count(done)) >= 1) return { discovery: null, failure: null };
-  if ((await store.claim(discoverTryBucket(mode, isoNow.slice(0, 13)), 1)) === false) {
-    return { discovery: null, failure: null };
-  }
-  const search = await searchLaunches(client, now);
-  if (search.outcome === 'failed') {
-    console.error(`Autopost could not search X: ${search.failure}`);
-    return { discovery: null, failure: search.failure };
-  }
-  const { candidates } = search;
-  const { ranked, skipped } = rankLaunches(candidates, account.userID, now);
-  const checked = ranked.slice(0, autopostConfig.launchCheckSize);
-  const check = await getConfirmedLaunches(dependencies, checked);
-  if (check.outcome === 'failed') {
-    console.error(`Autopost could not check the launches: ${check.failure}`);
-    return { discovery: null, failure: check.failure };
-  }
-  if ((await store.claim(done, 1)) === false) return { discovery: null, failure: null };
-  const discovery: AutopostDiscovery = {
-    searched: candidates.length,
-    picked: [],
-    skipped: { ...skipped, notLaunch: checked.length - check.kept.length },
-    readsStarted: 0
-  };
-  await startLaunchReads(dependencies, check.kept, discovery);
-  return { discovery, failure: null };
 }
 
 /**

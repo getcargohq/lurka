@@ -1,16 +1,6 @@
 import type { DeletedPost, JudgedPerson, PostAnalysis, ReadPost } from '../types';
 import { countBreakdown } from './summary';
 
-function isDeleted(entry: ReadPost, deletedPosts: DeletedPost[]): boolean {
-  return (
-    deletedPosts.some(
-      (deleted) =>
-        deleted.postID === entry.post.postID &&
-        Date.parse(deleted.deletedAt) >= Date.parse(entry.judgedAt)
-    ) === true
-  );
-}
-
 /**
  * The signed-in posts list: the app's own entries, plus the posts only the workspace model
  * holds (the command line's), newest first, at most `limit`. The app's entry wins for a post
@@ -27,23 +17,6 @@ export function mergeReadPosts(
     (entry) => listed.has(entry.post.postID) === false && isDeleted(entry, deletedPosts) === false
   );
   return interleaveNewestFirst(appPosts, added).slice(0, limit);
-}
-
-/** Merges the two lists by read date and keeps the app's own order among its entries. */
-function interleaveNewestFirst(appPosts: ReadPost[], modelPosts: ReadPost[]): ReadPost[] {
-  const merged: ReadPost[] = [];
-  const pending = { app: [...appPosts], model: [...modelPosts] };
-  while (pending.app.length > 0 || pending.model.length > 0) {
-    const [nextApp] = pending.app;
-    const [nextModel] = pending.model;
-    const isModelNext =
-      nextApp === undefined ||
-      (nextModel !== undefined && Date.parse(nextModel.judgedAt) > Date.parse(nextApp.judgedAt));
-    const takenFrom = isModelNext === true ? pending.model : pending.app;
-    const taken = takenFrom.shift();
-    if (taken !== undefined) merged.push(taken);
-  }
-  return merged;
 }
 
 /** A lookup still pending once no lookup is alive for its read will not answer any more. */
@@ -75,4 +48,31 @@ export function buildAnalysisFromRead(
     people,
     creditsUsed: 0
   };
+}
+
+function isDeleted(entry: ReadPost, deletedPosts: DeletedPost[]): boolean {
+  return (
+    deletedPosts.some(
+      (deleted) =>
+        deleted.postID === entry.post.postID &&
+        Date.parse(deleted.deletedAt) >= Date.parse(entry.judgedAt)
+    ) === true
+  );
+}
+
+/** Merges the two lists by read date and keeps the app's own order among its entries. */
+function interleaveNewestFirst(appPosts: ReadPost[], modelPosts: ReadPost[]): ReadPost[] {
+  const merged: ReadPost[] = [];
+  const pending = { app: [...appPosts], model: [...modelPosts] };
+  while (pending.app.length > 0 || pending.model.length > 0) {
+    const [nextApp] = pending.app;
+    const [nextModel] = pending.model;
+    const isModelNext =
+      nextApp === undefined ||
+      (nextModel !== undefined && Date.parse(nextModel.judgedAt) > Date.parse(nextApp.judgedAt));
+    const takenFrom = isModelNext === true ? pending.model : pending.app;
+    const taken = takenFrom.shift();
+    if (taken !== undefined) merged.push(taken);
+  }
+  return merged;
 }

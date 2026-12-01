@@ -9,21 +9,10 @@ const choice: { mode: ThemeMode | undefined } = { mode: undefined };
 // The module also runs while the server renders a page, where there is no document.
 const isBrowser = (): boolean => 'document' in globalThis;
 
-const getStoredMode = (): ThemeMode => {
-  try {
-    return parseThemeMode(localStorage.getItem(themeStorageKey));
-  } catch {
-    return defaultThemeMode;
-  }
-};
-
 const getMode = (): ThemeMode => {
   if (choice.mode === undefined) choice.mode = getStoredMode();
   return choice.mode;
 };
-
-const getTheme = (): AppliedTheme =>
-  getAppliedTheme(getMode(), window.matchMedia(darkQuery).matches);
 
 const applyTheme = () => {
   document.documentElement.classList.toggle('dark', getTheme() === 'dark');
@@ -46,6 +35,24 @@ export const setThemeMode = (mode: ThemeMode) => {
   applyTheme();
 };
 
+/** The picked mode and the theme it resolves to; the class itself is set by the head script. */
+export function useTheme(): { mode: ThemeMode; theme: AppliedTheme } {
+  const mode = useSyncExternalStore(subscribe, getMode, getServerMode);
+  const theme = useSyncExternalStore(subscribe, getTheme, getServerTheme);
+  return { mode, theme };
+}
+
+const getStoredMode = (): ThemeMode => {
+  try {
+    return parseThemeMode(localStorage.getItem(themeStorageKey));
+  } catch {
+    return defaultThemeMode;
+  }
+};
+
+const getTheme = (): AppliedTheme =>
+  getAppliedTheme(getMode(), window.matchMedia(darkQuery).matches);
+
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => {
@@ -56,10 +63,3 @@ const subscribe = (listener: () => void) => {
 const getServerMode = (): ThemeMode => defaultThemeMode;
 
 const getServerTheme = (): AppliedTheme => 'light';
-
-/** The picked mode and the theme it resolves to; the class itself is set by the head script. */
-export function useTheme(): { mode: ThemeMode; theme: AppliedTheme } {
-  const mode = useSyncExternalStore(subscribe, getMode, getServerMode);
-  const theme = useSyncExternalStore(subscribe, getTheme, getServerTheme);
-  return { mode, theme };
-}

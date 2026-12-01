@@ -2,7 +2,7 @@ import 'server-only';
 import { zodMetaClaim } from '../../lib/validators';
 import { metaBulkLimit } from './cargoMetaAdapter';
 import type {
-  AttemptOutcome,
+  AttemptResult,
   CargoStoreOptions,
   MetaAdapter,
   MetaClaim,
@@ -24,11 +24,6 @@ const backoffCapMilliseconds = 2000;
 /** The largest value Cargo meta keeps under one key, as JSON. */
 export const maxValueBytes = 1024 * 1024;
 
-const waitFor = (milliseconds: number) =>
-  new Promise<void>((resolve) => {
-    setTimeout(resolve, milliseconds);
-  });
-
 /**
  * Results in Cargo's workspace meta, as the hosted workspace's own keys. Meta has no scripts,
  * so each atomic update is an optimistic loop: read the key with its version,
@@ -44,7 +39,7 @@ export function createCargoResultStore(
 
   const retry = async <Value>(
     label: string,
-    attempt: () => Promise<AttemptOutcome<Value>>,
+    attempt: () => Promise<AttemptResult<Value>>,
     tries = 1
   ): Promise<Value> => {
     const outcome = await attempt();
@@ -244,6 +239,11 @@ export function createCargoResultStore(
     }
   };
 }
+
+const waitFor = (milliseconds: number) =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, milliseconds);
+  });
 
 function getLoggedError(message: string): ResultStoreError {
   console.error(message);

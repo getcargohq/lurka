@@ -74,6 +74,7 @@ The rules are Cargo's. Biome enforces formatting (single quotes, semicolons, no 
 - No conditional spreads: write the field with a ternary (`email: email !== undefined ? email.value : person.email`), or push with an `if`.
 - Types, interfaces and enums live in `src/types` or a `*.types.ts` file; a component file declares only its `Props`. Zod schemas (`z.object`, `z.union`, `z.enum`, `z.record`) live in `src/lib/validators.ts`, named `zod<Thing>`; test doubles (`fake*.ts`) keep their own.
 - A function that returns a value is `getXxx` or `parseXxx`, never `readXxx` or `xxxOf`.
+- A type for what an operation returns is `<Thing>Result` (`DeployResult`, `LaunchSearchResult`), never `<Thing>Outcome`; its `outcome` field says which case it is.
 - A function destructures what it uses from `dependencies` (`const { store, now } = dependencies`), never `dependencies.store`.
 
 The rest is on you and on review:
@@ -91,6 +92,7 @@ The rest is on you and on review:
 - One subject per module. If a file declares something it never uses, or a test reaches past its front door, split it.
 - Types sit in `src/types` or a `*.types.ts` file, not beside the logic that uses them.
 - Validation schemas go in `src/lib/validators.ts`.
+- A module's exported functions come first, its private helpers below them.
 - One component per file. Keep files under about 200 lines and functions short, split by responsibility.
 - Search before you write; reuse what exists. No one-line helpers that only rephrase a field access.
 - Named exports only, except where Next.js requires a default export.

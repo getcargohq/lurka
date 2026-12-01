@@ -8,7 +8,7 @@ import { normalizeError } from '../../lib/errors';
 import { zodAutopostPending, zodPostIDList } from '../../lib/validators';
 import type {
   AutopostPending,
-  AutopostPostOutcome,
+  AutopostPostResult,
   AutopostTickCounts,
   AutopostTickReport,
   PostSummary
@@ -28,6 +28,37 @@ import { discoverLaunches } from './discoverLaunches';
 const dayMilliseconds = 24 * 60 * 60 * 1000;
 
 /**
+ * One run of autopost, from the bot's minute cron: from the discover hour, the day's search
+ * picks launches and starts their reads; from the post hour, finished reads with buyers are
+ * quoted, one per hour at most; the digest goes out once a day when it is on. One tick per
+ * minute at most, so two overlapping cron calls never post twice.
+ */
+export async function runAutopostTick(
+  dependencies: AutopostTickDependencies
+): Promise<AutopostTickReport> {
+  const { store, limits, isDryRun, now } = dependencies;
+  const minute = new Date(now).toISOString().slice(0, 16);
+  if ((await store.claim(autopostTickBucket(minute), 1)) === false) return { outcome: 'busy' };
+  const report: AutopostTickCounts = {
+    isDryRun,
+    discovery: null,
+    discoveryFailure: null,
+    posted: 0,
+    dropped: 0,
+    isDigestPosted: false,
+    wouldPost: []
+  };
+  if (new Date(now).getUTCHours() >= limits.discoverHourUTC) {
+    const { discovery, failure } = await discoverLaunches(dependencies);
+    report.discovery = discovery;
+    report.discoveryFailure = failure;
+  }
+  await postReadyLaunches(dependencies, report);
+  await postDigest(dependencies, report);
+  return { outcome: 'ticked', ...report };
+}
+
+/**
  * Posts one finished read as a quote of its launch. The hour's slot and the day's cap are
  * claimed first, then the post's own marker, so a retry or an overlapping tick never posts a
  * launch twice and never posts twice in one hour.
@@ -37,7 +68,7 @@ async function postLaunch(
   entry: AutopostPending,
   text: string,
   report: AutopostTickCounts
-): Promise<AutopostPostOutcome> {
+): Promise<AutopostPostResult> {
   const { client, store, limits, isDryRun, now } = dependencies;
   const isoNow = new Date(now).toISOString();
   if (isDryRun === true) {
@@ -136,35 +167,4 @@ async function postDigest(
   } catch (error) {
     console.error(`Autopost could not post the digest: ${normalizeError(error)}`);
   }
-}
-
-/**
- * One run of autopost, from the bot's minute cron: from the discover hour, the day's search
- * picks launches and starts their reads; from the post hour, finished reads with buyers are
- * quoted, one per hour at most; the digest goes out once a day when it is on. One tick per
- * minute at most, so two overlapping cron calls never post twice.
- */
-export async function runAutopostTick(
-  dependencies: AutopostTickDependencies
-): Promise<AutopostTickReport> {
-  const { store, limits, isDryRun, now } = dependencies;
-  const minute = new Date(now).toISOString().slice(0, 16);
-  if ((await store.claim(autopostTickBucket(minute), 1)) === false) return { outcome: 'busy' };
-  const report: AutopostTickCounts = {
-    isDryRun,
-    discovery: null,
-    discoveryFailure: null,
-    posted: 0,
-    dropped: 0,
-    isDigestPosted: false,
-    wouldPost: []
-  };
-  if (new Date(now).getUTCHours() >= limits.discoverHourUTC) {
-    const { discovery, failure } = await discoverLaunches(dependencies);
-    report.discovery = discovery;
-    report.discoveryFailure = failure;
-  }
-  await postReadyLaunches(dependencies, report);
-  await postDigest(dependencies, report);
-  return { outcome: 'ticked', ...report };
 }

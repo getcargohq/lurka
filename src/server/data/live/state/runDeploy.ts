@@ -3,8 +3,8 @@ import { spawn } from 'node:child_process';
 import { cp, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
-import { deployVariables, parseDeployOutcome } from '../../../../lib/stateDeploy';
-import type { DeployOutcome, DeployRequest } from '../../../../types';
+import { deployVariables, parseDeployResult } from '../../../../lib/stateDeploy';
+import type { DeployRequest, DeployResult } from '../../../../types';
 
 const deployScript = 'cargo/deploy/deployFromApp.ts';
 const timeoutMilliseconds = 4 * 60 * 1000;
@@ -16,6 +16,16 @@ const skippedFiles = [
   'cargo.state.audit.jsonl',
   'node_modules'
 ];
+
+/** Deploys the project into the workspace in a process of its own, then cleans up after it. */
+export async function runDeploy(request: DeployRequest): Promise<DeployResult> {
+  const folder = await copyRoot(request.root);
+  try {
+    return await runScript(folder, request);
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+}
 
 /**
  * A copy of the project in a temporary folder: the CDK writes beside the resource files while
@@ -35,8 +45,8 @@ async function copyRoot(root: string): Promise<string> {
   return folder;
 }
 
-function runScript(folder: string, request: DeployRequest): Promise<DeployOutcome> {
-  return new Promise((resolveOutcome) => {
+function runScript(folder: string, request: DeployRequest): Promise<DeployResult> {
+  return new Promise((resolveResult) => {
     const child = spawn(process.execPath, ['--import', 'tsx', join(folder, deployScript)], {
       cwd: join(folder, 'cargo'),
       env: {
@@ -58,29 +68,19 @@ function runScript(folder: string, request: DeployRequest): Promise<DeployOutcom
     child.stderr.on('data', (chunk: Buffer) => {
       outputs.error += chunk.toString();
     });
-    child.on('error', (error) => resolveOutcome({ isDeployed: false, error: error.message }));
+    child.on('error', (error) => resolveResult({ isDeployed: false, error: error.message }));
     child.on('close', () => {
-      const outcome = parseDeployOutcome(outputs.standard);
+      const outcome = parseDeployResult(outputs.standard);
       if (outcome !== null) {
-        resolveOutcome(outcome);
+        resolveResult(outcome);
         return;
       }
       const errorLines = outputs.error.trim().split('\n');
       const lastError = errorLines[errorLines.length - 1];
-      resolveOutcome({
+      resolveResult({
         isDeployed: false,
         error: lastError !== '' ? lastError : 'The deploy stopped.'
       });
     });
   });
-}
-
-/** Deploys the project into the workspace in a process of its own, then cleans up after it. */
-export async function runDeploy(request: DeployRequest): Promise<DeployOutcome> {
-  const folder = await copyRoot(request.root);
-  try {
-    return await runScript(folder, request);
-  } finally {
-    await rm(folder, { recursive: true, force: true });
-  }
 }

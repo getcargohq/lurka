@@ -14,10 +14,6 @@ export const recentContactsCookie = 'lurka-recent-contacts';
 /** A cookie holds about 4 KB. */
 const cookieContactLimit = 12;
 
-function sign(payload: string, secret: string): string {
-  return createHmac('sha256', secret).update(payload).digest('base64url');
-}
-
 export function encodeRecentContacts(contacts: RecentContact[], secret: string): string {
   const payload = Buffer.from(JSON.stringify(contacts)).toString('base64url');
   return `${payload}.${sign(payload, secret)}`;
@@ -51,4 +47,8 @@ export function decodeRecentContacts(
 /** The cookie's contacts with one more, the oldest dropped past what a cookie holds. */
 export function addCookieContact(contacts: RecentContact[], added: RecentContact): RecentContact[] {
   return addRecentContact(contacts, added, cookieContactLimit);
+}
+
+function sign(payload: string, secret: string): string {
+  return createHmac('sha256', secret).update(payload).digest('base64url');
 }

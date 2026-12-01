@@ -7,7 +7,7 @@ export type MetaEntry = { value: unknown; version: number };
  */
 export type MetaWriteOptions = { ifVersion?: number; expiresInSeconds?: number };
 
-export type MetaWriteOutcome =
+export type MetaWriteResult =
   | { outcome: 'written'; version: number }
   | { outcome: 'versionMismatch' };
 
@@ -19,7 +19,7 @@ export type MetaAdapter = {
   get: (key: string) => Promise<MetaEntry | null>;
   /** At most `metaBulkLimit` keys; a missing or expired key is absent from the map. */
   getBulk: (keys: string[]) => Promise<Map<string, MetaEntry>>;
-  set: (key: string, value: unknown, options: MetaWriteOptions) => Promise<MetaWriteOutcome>;
+  set: (key: string, value: unknown, options: MetaWriteOptions) => Promise<MetaWriteResult>;
   remove: (key: string) => Promise<void>;
 };
 
@@ -30,7 +30,7 @@ export type CargoStoreOptions = {
 };
 
 /** One try of an atomic update: done with its answer, or lost to a concurrent write. */
-export type AttemptOutcome<Value> = { outcome: 'done'; value: Value } | { outcome: 'conflict' };
+export type AttemptResult<Value> = { outcome: 'done'; value: Value } | { outcome: 'conflict' };
 
 /** A claim bucket kept in Cargo's meta: uses so far, and when the bucket goes (epoch ms). */
 export type MetaClaim = { used: number; expiresAt: number };

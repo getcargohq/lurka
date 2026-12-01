@@ -30,6 +30,8 @@ const rules = {
   typeOutsideTypes:
     'Declare types in src/types or a *.types.ts file; a component file declares only its Props.',
   schemaOutsideValidators: 'Declare zod schemas in src/lib/validators.ts.',
+  outcomeName:
+    'Name the type of what an operation returns <Thing>Result, never <Thing>Outcome; its outcome field names the case.',
   dependencyAccess:
     'Destructure what a function uses from dependencies (const { store } = dependencies) instead of reading dependencies.store.'
 };
@@ -130,6 +132,9 @@ export function checkCodeStyle(fileName: string, sourceText: string): CodeStyleV
       isSchemaFile(fileName) === false
     ) {
       report(node, 'schemaOutsideValidators');
+    }
+    if (ts.isTypeAliasDeclaration(node) && /Outcome$/.test(node.name.text)) {
+      report(node, 'outcomeName');
     }
     if (
       ts.isPropertyAccessExpression(node) &&

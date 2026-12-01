@@ -40,24 +40,6 @@ import {
   startWorkspaceRead as startRead
 } from './workspaceWrites';
 
-async function openWorkspace(): Promise<WorkspaceAccess> {
-  const current = await getCurrent();
-  if (current.outcome === 'fixtures') return { outcome: 'fixtures' };
-  if (current.outcome === 'signedOut') throw new AccessRefusedError(401, 'Sign in to continue.');
-  if (current.outcome === 'notPicked') throw new WorkspaceNotPickedError();
-  return {
-    outcome: 'live',
-    api: current.session.api,
-    workspaceUuid: current.session.workspaceUuid
-  };
-}
-
-/** The clock pages show ages and warmth by: the fixtures' own, so they stay put. */
-export async function getNow(): Promise<number> {
-  const workspace = await getCurrent();
-  return workspace.outcome === 'fixtures' ? fixtureNow : Date.now();
-}
-
 /** Every post the user checked, in the app or from the command line, newest first. */
 export const getReadPosts = cache(async (): Promise<ReadPost[]> => {
   const workspace = await openWorkspace();
@@ -73,18 +55,6 @@ const cookieOptions = {
   maxAge: Math.ceil(workspaceConfig.recentWriteMilliseconds / 1000)
 };
 
-async function getCookieContacts(workspaceUuid: string): Promise<RecentContact[]> {
-  const secret = getSessionSecret();
-  if (secret === undefined) return [];
-  const cookie = (await cookies()).get(recentContactsCookie);
-  return decodeRecentContacts(
-    cookie !== undefined ? cookie.value : undefined,
-    secret,
-    workspaceUuid,
-    Date.now()
-  );
-}
-
 /** The signed-in workspace as the data layer acts on it, once per request. */
 const getContext = cache(async (): Promise<WorkspaceContext | null> => {
   const workspace = await openWorkspace();
@@ -99,15 +69,6 @@ const getContext = cache(async (): Promise<WorkspaceContext | null> => {
     getNow: () => Date.now()
   };
 });
-
-export async function getWorkspaceResult(postID: string): Promise<WorkspaceResult> {
-  const context = await getContext();
-  if (context === null) {
-    const analysis = getFixtureAnalysis(postID);
-    return analysis !== undefined ? { outcome: 'done', analysis } : { outcome: 'notRead' };
-  }
-  return getReadResult(context, postID);
-}
 
 /** The board: everyone who could buy across every post read, warmest first. */
 export const getBoard = cache(async (): Promise<Board> => {
@@ -151,6 +112,21 @@ export const getShellAccount = cache(async (): Promise<ShellAccount> => {
     peopleCount: board.people.length
   };
 });
+
+/** The clock pages show ages and warmth by: the fixtures' own, so they stay put. */
+export async function getNow(): Promise<number> {
+  const workspace = await getCurrent();
+  return workspace.outcome === 'fixtures' ? fixtureNow : Date.now();
+}
+
+export async function getWorkspaceResult(postID: string): Promise<WorkspaceResult> {
+  const context = await getContext();
+  if (context === null) {
+    const analysis = getFixtureAnalysis(postID);
+    return analysis !== undefined ? { outcome: 'done', analysis } : { outcome: 'notRead' };
+  }
+  return getReadResult(context, postID);
+}
 
 /** Unlocks a post for the signed-in user, or reads it again when `isFresh`. */
 export async function startWorkspaceRead(
@@ -202,15 +178,6 @@ export async function getSettings(): Promise<Settings> {
   };
 }
 
-function pickAccount(account: ShellAccount) {
-  return {
-    isFixtures: account.isFixtures,
-    userName: account.userName,
-    workspaceName: account.workspaceName,
-    credits: account.credits
-  };
-}
-
 /** Saves what the user sells; empty goes back to a guess from each post. */
 export async function setDefaultSellsTo(sellsTo: string): Promise<void> {
   const workspace = await openWorkspace();
@@ -233,4 +200,37 @@ export async function getPostBusyMessage(postID: string): Promise<string | null>
   const context = await getContext();
   if (context === null) return null;
   return getBusyMessage(context, postID);
+}
+
+async function openWorkspace(): Promise<WorkspaceAccess> {
+  const current = await getCurrent();
+  if (current.outcome === 'fixtures') return { outcome: 'fixtures' };
+  if (current.outcome === 'signedOut') throw new AccessRefusedError(401, 'Sign in to continue.');
+  if (current.outcome === 'notPicked') throw new WorkspaceNotPickedError();
+  return {
+    outcome: 'live',
+    api: current.session.api,
+    workspaceUuid: current.session.workspaceUuid
+  };
+}
+
+async function getCookieContacts(workspaceUuid: string): Promise<RecentContact[]> {
+  const secret = getSessionSecret();
+  if (secret === undefined) return [];
+  const cookie = (await cookies()).get(recentContactsCookie);
+  return decodeRecentContacts(
+    cookie !== undefined ? cookie.value : undefined,
+    secret,
+    workspaceUuid,
+    Date.now()
+  );
+}
+
+function pickAccount(account: ShellAccount) {
+  return {
+    isFixtures: account.isFixtures,
+    userName: account.userName,
+    workspaceName: account.workspaceName,
+    credits: account.credits
+  };
 }

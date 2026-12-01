@@ -15,10 +15,6 @@ type PeopleRouteProps = {
   }>;
 };
 
-function getParam(value: string | string[] | undefined): string {
-  return value !== undefined && Array.isArray(value) === false ? value : '';
-}
-
 export default async function PeopleRoute({ searchParams }: PeopleRouteProps) {
   await requireReadyViewer();
   const [params, board, posts, now] = await Promise.all([
@@ -40,4 +36,8 @@ export default async function PeopleRoute({ searchParams }: PeopleRouteProps) {
       now={now}
     />
   );
+}
+
+function getParam(value: string | string[] | undefined): string {
+  return value !== undefined && Array.isArray(value) === false ? value : '';
 }

@@ -39,6 +39,6 @@ export type DeployRequest = {
   stateUuid: string;
 };
 
-export type DeployOutcome =
+export type DeployResult =
   | { isDeployed: true; created: number; updated: number; removed: number; started: number }
   | { isDeployed: false; error: string };

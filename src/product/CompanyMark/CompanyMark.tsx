@@ -12,11 +12,6 @@ const tones = [
   'bg-avatar-7'
 ];
 
-/** The favicon service Cargo's web app shows MCP servers with. */
-function buildFaviconURL(domain: string): string {
-  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
-}
-
 type CompanyMarkProps = {
   name: string;
   domain: string;
@@ -48,3 +43,8 @@ export const CompanyMark = ({ name, domain, seed, className }: CompanyMarkProps)
     </AvatarFallback>
   </Avatar>
 );
+
+/** The favicon service Cargo's web app shows MCP servers with. */
+function buildFaviconURL(domain: string): string {
+  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+}

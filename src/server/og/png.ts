@@ -9,23 +9,6 @@ const crcTable = Array.from({ length: 256 }, (_, index) =>
   )
 );
 
-function getCrc(bytes: Buffer): number {
-  return (
-    (bytes.reduce((crc, byte) => crcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8), 0xffffffff) ^
-      0xffffffff) >>>
-    0
-  );
-}
-
-function getChunk(type: string, data: Buffer): Buffer {
-  const length = Buffer.alloc(4);
-  length.writeUInt32BE(data.length);
-  const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(getCrc(body));
-  return Buffer.concat([length, body, crc]);
-}
-
 /**
  * RGBA bytes as a PNG data URL, each pixel scaled up `scale` times without smoothing: the card
  * renderer has no canvas, so the sky and the faces are painted in code and encoded here.
@@ -65,4 +48,21 @@ export function encodePixelPNG(
     getChunk('IEND', Buffer.alloc(0))
   ]);
   return `data:image/png;base64,${png.toString('base64')}`;
+}
+
+function getCrc(bytes: Buffer): number {
+  return (
+    (bytes.reduce((crc, byte) => crcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8), 0xffffffff) ^
+      0xffffffff) >>>
+    0
+  );
+}
+
+function getChunk(type: string, data: Buffer): Buffer {
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(getCrc(body));
+  return Buffer.concat([length, body, crc]);
 }

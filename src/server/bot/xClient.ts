@@ -8,45 +8,6 @@ const apiURL = 'https://api.x.com/2';
 
 const timeoutMilliseconds = 10_000;
 
-/** X's mentions page, read into the fields the bot's rules need. */
-function parseMentionsPage(json: unknown): MentionsPage {
-  const body = zodXMentions.parse(json);
-  const users = new Map(body.includes.users.map((user) => [user.id, user]));
-  const tweets = new Map(body.includes.tweets.map((tweet) => [tweet.id, tweet]));
-  const mentions = body.data.map((tweet): BotMention => {
-    const reference = tweet.referenced_tweets.find((entry) => entry.type === 'replied_to');
-    const repliedToID = reference !== undefined ? reference.id : null;
-    const repliedTo = repliedToID !== null ? tweets.get(repliedToID) : undefined;
-    const author = users.get(tweet.author_id);
-    return {
-      mentionID: tweet.id,
-      text: tweet.text,
-      authorID: tweet.author_id,
-      createdAt: tweet.created_at,
-      repliedToID,
-      conversationID: tweet.conversation_id,
-      repliedTo:
-        repliedTo !== undefined
-          ? { postID: repliedTo.id, authorID: repliedTo.author_id, text: repliedTo.text }
-          : null,
-      linkURLs: tweet.entities.urls.map((url) => url.expanded_url).filter((url) => url.length > 0),
-      author:
-        author !== undefined
-          ? {
-              userID: author.id,
-              createdAt: author.created_at,
-              followersCount: author.public_metrics.followers_count
-            }
-          : null
-    };
-  });
-  return {
-    mentions,
-    newestID: body.meta.newest_id !== undefined ? body.meta.newest_id : null,
-    nextToken: body.meta.next_token !== undefined ? body.meta.next_token : null
-  };
-}
-
 /** X's error answer, short enough to log; it never holds a credential. */
 export async function getXFailure(response: Response): Promise<Error> {
   const text = await response.text();
@@ -107,5 +68,44 @@ export function createXBotClient(
       if (response.ok === false) throw await getXFailure(response);
       return { postID: zodXPosted.parse(await response.json()).data.id };
     }
+  };
+}
+
+/** X's mentions page, read into the fields the bot's rules need. */
+function parseMentionsPage(json: unknown): MentionsPage {
+  const body = zodXMentions.parse(json);
+  const users = new Map(body.includes.users.map((user) => [user.id, user]));
+  const tweets = new Map(body.includes.tweets.map((tweet) => [tweet.id, tweet]));
+  const mentions = body.data.map((tweet): BotMention => {
+    const reference = tweet.referenced_tweets.find((entry) => entry.type === 'replied_to');
+    const repliedToID = reference !== undefined ? reference.id : null;
+    const repliedTo = repliedToID !== null ? tweets.get(repliedToID) : undefined;
+    const author = users.get(tweet.author_id);
+    return {
+      mentionID: tweet.id,
+      text: tweet.text,
+      authorID: tweet.author_id,
+      createdAt: tweet.created_at,
+      repliedToID,
+      conversationID: tweet.conversation_id,
+      repliedTo:
+        repliedTo !== undefined
+          ? { postID: repliedTo.id, authorID: repliedTo.author_id, text: repliedTo.text }
+          : null,
+      linkURLs: tweet.entities.urls.map((url) => url.expanded_url).filter((url) => url.length > 0),
+      author:
+        author !== undefined
+          ? {
+              userID: author.id,
+              createdAt: author.created_at,
+              followersCount: author.public_metrics.followers_count
+            }
+          : null
+    };
+  });
+  return {
+    mentions,
+    newestID: body.meta.newest_id !== undefined ? body.meta.newest_id : null,
+    nextToken: body.meta.next_token !== undefined ? body.meta.next_token : null
   };
 }

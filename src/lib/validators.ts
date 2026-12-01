@@ -456,7 +456,7 @@ export const zodXPost = z.object({
 export const emptyXPost = zodXPost.parse({});
 
 /** The one line `cargo/deploy/deployFromApp.ts` writes last: what the deploy did, or why not. */
-export const zodDeployOutcome = z.discriminatedUnion('isDeployed', [
+export const zodDeployResult = z.discriminatedUnion('isDeployed', [
   z.object({
     isDeployed: z.literal(true),
     created: z.number(),

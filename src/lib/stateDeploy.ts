@@ -1,6 +1,6 @@
-import type { DeployOutcome } from '../types';
+import type { DeployResult } from '../types';
 import { parseJSON } from './json';
-import { zodDeployOutcome } from './validators';
+import { zodDeployResult } from './validators';
 
 /**
  * How the app hands a deploy to `cargo/deploy/deployFromApp.ts`, which it runs in a child
@@ -14,8 +14,8 @@ export const deployVariables = {
 } as const;
 
 /** The outcome is the last line the deploy writes, whatever the CDK printed before it. */
-export function parseDeployOutcome(output: string): DeployOutcome | null {
+export function parseDeployResult(output: string): DeployResult | null {
   const lines = output.trim().split('\n');
-  const parsed = zodDeployOutcome.safeParse(parseJSON(lines[lines.length - 1]));
+  const parsed = zodDeployResult.safeParse(parseJSON(lines[lines.length - 1]));
   return parsed.success === true ? parsed.data : null;
 }

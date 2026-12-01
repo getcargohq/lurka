@@ -6,11 +6,6 @@ const timeoutMilliseconds = 2500;
 const maxBytes = 512 * 1024;
 const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
-/** The 200 by 200 version of an X profile photo, sharp at the card's 48 pixels. */
-function getLargerPhotoURL(url: string): string {
-  return url.replace(/_normal(\.[a-z]+)$/i, '_200x200$1');
-}
-
 /**
  * The author's X photo as a data URI, so the card renderer never waits on the network itself.
  * Empty when there is none, it is not on X's photo host, or it is slow or too large: the card
@@ -31,4 +26,9 @@ export async function getAuthorPhoto(url: string): Promise<string> {
   } catch {
     return '';
   }
+}
+
+/** The 200 by 200 version of an X profile photo, sharp at the card's 48 pixels. */
+function getLargerPhotoURL(url: string): string {
+  return url.replace(/_normal(\.[a-z]+)$/i, '_200x200$1');
 }

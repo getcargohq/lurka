@@ -3,15 +3,6 @@ import { zodXHandle } from '../../lib/validators';
 import type { AutopostSettings } from '../../types';
 import { botCredentialNames, getCount, getSetting } from '../bot/botSettings';
 
-function getHour(
-  environment: Record<string, string | undefined>,
-  name: string,
-  fallback: number
-): number {
-  const hour = getCount(environment, name, fallback);
-  return hour <= 23 ? hour : fallback;
-}
-
 /**
  * Autopost's settings: off unless LURKA_AUTOPOST_ENABLED is `true`, then the bot account's X
  * credentials are required. It runs dry, logging what it would read and post, unless
@@ -54,4 +45,13 @@ export function getAutopostSettings(
       isDigestEnabled: getSetting(environment, 'LURKA_AUTOPOST_DIGEST') === 'true'
     }
   };
+}
+
+function getHour(
+  environment: Record<string, string | undefined>,
+  name: string,
+  fallback: number
+): number {
+  const hour = getCount(environment, name, fallback);
+  return hour <= 23 ? hour : fallback;
 }

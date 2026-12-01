@@ -82,6 +82,17 @@ describe('checkCodeStyle', () => {
     expect(findRules(sourceText)).toEqual(['dependencyAccess']);
   });
 
+  it('rejects a result type named Outcome', () => {
+    const sourceText = [
+      "type SearchOutcome = { outcome: 'found' };",
+      "type SearchResult = { outcome: 'found' };"
+    ].join('\n');
+
+    expect(
+      checkCodeStyle('src/types/search.ts', sourceText).map((violation) => violation.rule)
+    ).toEqual(['outcomeName']);
+  });
+
   it('keeps types in the types layer and schemas in validators.ts', () => {
     const typeText = 'type Row = { id: string };';
     const schemaText = "import { z } from 'zod';\nconst zodRow = z.object({ id: z.string() });";

@@ -1,7 +1,11 @@
 import type { Limiter, Pacer, RetryOptions } from '../types';
 
-const wait = (milliseconds: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
+export class NoAnswerError extends Error {
+  constructor() {
+    super('The call answered without a result.');
+    this.name = 'NoAnswerError';
+  }
+}
 
 /** Runs `run` over every item with at most `limit` at once, keeping the input order. */
 export async function mapWithConcurrency<Item, Result>(
@@ -94,9 +98,5 @@ export async function runWithRetry<Result>(
   }
 }
 
-export class NoAnswerError extends Error {
-  constructor() {
-    super('The call answered without a result.');
-    this.name = 'NoAnswerError';
-  }
-}
+const wait = (milliseconds: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, milliseconds));

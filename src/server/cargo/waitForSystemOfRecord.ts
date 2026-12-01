@@ -13,19 +13,6 @@ export class SystemOfRecordNotReadyError extends Error {
 /** Workspaces whose system of record answered on this instance: it never goes away once set up. */
 const readyWorkspaces = new Set<string>();
 
-/** Whether Cargo refused because the workspace has no system of record yet (404 `clientNotFound`). */
-function checkIsSystemOfRecordMissing(error: unknown): boolean {
-  return (
-    determineIfIsFetcherError(error) === true &&
-    error.type === 'RequestError' &&
-    error.reason === 'clientNotFound'
-  );
-}
-
-function waitFor(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
-}
-
 /**
  * Resolves once the workspace's system of record answers a query. A new workspace gets one about a
  * minute after it is created; anything written to it before then is refused or lost, so the
@@ -52,4 +39,17 @@ export async function waitForSystemOfRecord(
     if (getNow() + step > giveUpAt) throw new SystemOfRecordNotReadyError();
     await sleep(step);
   }
+}
+
+/** Whether Cargo refused because the workspace has no system of record yet (404 `clientNotFound`). */
+function checkIsSystemOfRecordMissing(error: unknown): boolean {
+  return (
+    determineIfIsFetcherError(error) === true &&
+    error.type === 'RequestError' &&
+    error.reason === 'clientNotFound'
+  );
+}
+
+function waitFor(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
