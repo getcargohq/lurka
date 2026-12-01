@@ -18,9 +18,7 @@ const localHosts = ['localhost', '127.0.0.1', '[::1]'];
 
 export const localUser: CargoUser = { firstName: 'Local', name: 'Local sign-in', email: '' };
 
-function isLocalHost(url: string): boolean {
-  return URL.canParse(url) === true && localHosts.includes(new URL(url).hostname) === true;
-}
+const cookieAttributes = 'Path=/; HttpOnly; SameSite=Lax';
 
 /** The token local sign-in acts with, or undefined when it is off. */
 export function getLocalSignInToken(): string | undefined {
@@ -32,18 +30,6 @@ export function getLocalSignInToken(): string | undefined {
   return getHostedToken();
 }
 
-/**
- * The cookie's value: a keyed hash of AUTH_SESSION_SECRET, so a client that only sets Host to
- * localhost (anyone on the network, since `next dev` listens on every interface) cannot forge
- * a session. It survives restarts, unlike a value made when the server starts.
- */
-function getLocalSessionValue(): string {
-  const secret = getSessionSecret();
-  return createHmac('sha256', secret !== undefined ? secret : '')
-    .update('lurka-local-sign-in')
-    .digest('hex');
-}
-
 /** Whether this request carries a local session, on a request made to this machine. */
 export function hasLocalSession(cookieValue: string | undefined, headers: Headers): boolean {
   const host = headers.get('host');
@@ -52,22 +38,6 @@ export function hasLocalSession(cookieValue: string | undefined, headers: Header
     cookieValue === getLocalSessionValue() &&
     host !== null &&
     isLocalRequest(`http://${host}`, headers) === true
-  );
-}
-
-const cookieAttributes = 'Path=/; HttpOnly; SameSite=Lax';
-
-/**
- * Whether the request was made to this machine: Next.js builds the request URL from the
- * server's own address, so the Host and X-Forwarded-Host a tunnel would send are checked too.
- */
-function isLocalRequest(requestURL: string, headers: Headers): boolean {
-  const hosts = [headers.get('host'), headers.get('x-forwarded-host')].filter(
-    (host): host is string => host !== null
-  );
-  return (
-    isLocalHost(requestURL) === true &&
-    hosts.every((host) => isLocalHost(`http://${host}`) === true)
   );
 }
 
@@ -105,4 +75,34 @@ export function handleLocalSignIn(request: NextRequest): Response | undefined {
     return new Response(null, { status: 404 });
   }
   return undefined;
+}
+
+function isLocalHost(url: string): boolean {
+  return URL.canParse(url) === true && localHosts.includes(new URL(url).hostname) === true;
+}
+
+/**
+ * The cookie's value: a keyed hash of AUTH_SESSION_SECRET, so a client that only sets Host to
+ * localhost (anyone on the network, since `next dev` listens on every interface) cannot forge
+ * a session. It survives restarts, unlike a value made when the server starts.
+ */
+function getLocalSessionValue(): string {
+  const secret = getSessionSecret();
+  return createHmac('sha256', secret !== undefined ? secret : '')
+    .update('lurka-local-sign-in')
+    .digest('hex');
+}
+
+/**
+ * Whether the request was made to this machine: Next.js builds the request URL from the
+ * server's own address, so the Host and X-Forwarded-Host a tunnel would send are checked too.
+ */
+function isLocalRequest(requestURL: string, headers: Headers): boolean {
+  const hosts = [headers.get('host'), headers.get('x-forwarded-host')].filter(
+    (host): host is string => host !== null
+  );
+  return (
+    isLocalHost(requestURL) === true &&
+    hosts.every((host) => isLocalHost(`http://${host}`) === true)
+  );
 }

@@ -14,42 +14,6 @@ const apiURL = 'https://api.x.com/2';
 
 const timeoutMilliseconds = 15_000;
 
-/** A recent search page, read into the fields autopost ranks and filters on. */
-function parseLaunchSearchPage(json: unknown): LaunchSearchPage {
-  const body = zodXSearch.parse(json);
-  const users = new Map(body.includes.users.map((user) => [user.id, user]));
-  const candidates = body.data.map((post): LaunchCandidate => {
-    const author = users.get(post.author_id);
-    return {
-      postID: post.id,
-      text: post.text,
-      createdAt: post.created_at,
-      replyCount: post.public_metrics.reply_count,
-      repostCount: post.public_metrics.retweet_count,
-      quoteCount: post.public_metrics.quote_count,
-      likeCount: post.public_metrics.like_count,
-      cashtagCount: post.entities.cashtags.length,
-      hashtagCount: post.entities.hashtags.length,
-      mentionCount: post.entities.mentions.length,
-      author:
-        author !== undefined
-          ? {
-              userID: author.id,
-              handle: author.username,
-              description: author.description,
-              createdAt: author.created_at,
-              followersCount: author.public_metrics.followers_count,
-              followingCount: author.public_metrics.following_count
-            }
-          : null
-    };
-  });
-  return {
-    candidates,
-    nextToken: body.meta.next_token !== undefined ? body.meta.next_token : null
-  };
-}
-
 /**
  * The bot account on X API v2 for autopost, signed with OAuth 1.0a user context: recent search
  * for launches, and posts on its own timeline that may quote one.
@@ -102,5 +66,41 @@ export function createAutopostXClient(
       if (response.ok === false) throw await getXFailure(response);
       return { postID: zodXPosted.parse(await response.json()).data.id };
     }
+  };
+}
+
+/** A recent search page, read into the fields autopost ranks and filters on. */
+function parseLaunchSearchPage(json: unknown): LaunchSearchPage {
+  const body = zodXSearch.parse(json);
+  const users = new Map(body.includes.users.map((user) => [user.id, user]));
+  const candidates = body.data.map((post): LaunchCandidate => {
+    const author = users.get(post.author_id);
+    return {
+      postID: post.id,
+      text: post.text,
+      createdAt: post.created_at,
+      replyCount: post.public_metrics.reply_count,
+      repostCount: post.public_metrics.retweet_count,
+      quoteCount: post.public_metrics.quote_count,
+      likeCount: post.public_metrics.like_count,
+      cashtagCount: post.entities.cashtags.length,
+      hashtagCount: post.entities.hashtags.length,
+      mentionCount: post.entities.mentions.length,
+      author:
+        author !== undefined
+          ? {
+              userID: author.id,
+              handle: author.username,
+              description: author.description,
+              createdAt: author.created_at,
+              followersCount: author.public_metrics.followers_count,
+              followingCount: author.public_metrics.following_count
+            }
+          : null
+    };
+  });
+  return {
+    candidates,
+    nextToken: body.meta.next_token !== undefined ? body.meta.next_token : null
   };
 }

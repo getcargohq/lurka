@@ -12,26 +12,6 @@ const integrationsNeedingConnector = ['x'];
 
 const timedOut = Symbol('timedOut');
 
-/** The promise's value, or `timedOut` when it takes longer than `milliseconds`. */
-function withTimeout<Value>(
-  promise: Promise<Value>,
-  milliseconds: number
-): Promise<Value | typeof timedOut> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => resolve(timedOut), milliseconds);
-    promise.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error: unknown) => {
-        clearTimeout(timer);
-        reject(error);
-      }
-    );
-  });
-}
-
 /**
  * Runs connector actions and preset tools through the Cargo API, the call
  * `cargo-ai orchestration action execute --wait-until-finished` makes, and adds up the
@@ -117,4 +97,24 @@ export function createCargoActionRunner(api: Api): ActionRunner {
       ),
     getCreditsUsed: () => Math.round(state.credits * 1000) / 1000
   };
+}
+
+/** The promise's value, or `timedOut` when it takes longer than `milliseconds`. */
+function withTimeout<Value>(
+  promise: Promise<Value>,
+  milliseconds: number
+): Promise<Value | typeof timedOut> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => resolve(timedOut), milliseconds);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
 }

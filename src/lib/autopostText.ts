@@ -25,17 +25,6 @@ const digestHeaders = [
   'Who could buy among yesterday’s launches:'
 ];
 
-/** Days since 1970, so the rotation moves on each UTC day. */
-function getDayNumber(day: string): number {
-  const time = Date.parse(`${day}T00:00:00.000Z`);
-  return Number.isFinite(time) === true ? Math.floor(time / dayMilliseconds) : 0;
-}
-
-/** Which template the nth post of a day uses: the next one along, starting somewhere new each day. */
-function getTemplateIndex(day: string, postIndex: number, templateCount: number): number {
-  return (getDayNumber(day) + postIndex) % templateCount;
-}
-
 /** A post only goes out when it fits and tags nobody. */
 export function isPostable(text: string): boolean {
   return text.length <= autopostConfig.postLimit && text.includes('@') === false;
@@ -50,11 +39,6 @@ export function buildQuoteText(
 ): string {
   const template = quoteTemplates[getTemplateIndex(day, postIndex, quoteTemplates.length)];
   return `${template(summary.counts.engaged, summary.breakdown.couldBuy)} ${answerURL}`;
-}
-
-/** Whether a read is worth a post on our own timeline: buyers, among enough people. */
-function checkIsWorthPosting(summary: PostSummary): boolean {
-  return summary.breakdown.couldBuy > 0 && summary.counts.engaged >= autopostConfig.minPostEngaged;
 }
 
 /** The digest on our own timeline: yesterday's reads worth posting, most buyers first. */
@@ -95,4 +79,20 @@ export function getAutopostStep(
     return { outcome: 'drop' };
   }
   return { outcome: 'wait' };
+}
+
+/** Days since 1970, so the rotation moves on each UTC day. */
+function getDayNumber(day: string): number {
+  const time = Date.parse(`${day}T00:00:00.000Z`);
+  return Number.isFinite(time) === true ? Math.floor(time / dayMilliseconds) : 0;
+}
+
+/** Which template the nth post of a day uses: the next one along, starting somewhere new each day. */
+function getTemplateIndex(day: string, postIndex: number, templateCount: number): number {
+  return (getDayNumber(day) + postIndex) % templateCount;
+}
+
+/** Whether a read is worth a post on our own timeline: buyers, among enough people. */
+function checkIsWorthPosting(summary: PostSummary): boolean {
+  return summary.breakdown.couldBuy > 0 && summary.counts.engaged >= autopostConfig.minPostEngaged;
 }

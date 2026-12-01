@@ -19,6 +19,27 @@ import { getKeptAnswer, keepAnswer } from './keptAnswers';
 import { createProgressPrinter } from './progress';
 import { defaultLurkaURL, findShareLink } from './shareLink';
 
+/** `npx lurka-ai check`: answers the exit code, 0 when it did what was asked. */
+export async function runCheck(
+  request: CheckRequest,
+  environment: CliEnvironment
+): Promise<number> {
+  try {
+    const engine = await environment.openEngine();
+    if (engine === null) {
+      environment.output.writeError(`${signedOutMessage}\n`);
+      return 1;
+    }
+    const kept = await getReusableAnswer(request, engine, environment);
+    if (request.isConfirmed === false) await printCost(request, engine, kept, environment);
+    else await runConfirmed(request, engine, kept, environment);
+    return 0;
+  } catch (error) {
+    environment.output.writeError(`${normalizeError(error)}\n`);
+    return 1;
+  }
+}
+
 function getBuyers(analysis: PostAnalysis, engine: CheckEngine): BoardPerson[] {
   return getPostPeople(buildBoard([analysis], engine.getNow()), analysis.post.postID);
 }
@@ -192,25 +213,4 @@ async function getReusableAnswer(
 ): Promise<KeptAnswer | null> {
   if (request.emailCount <= 0 || request.isFresh === true) return null;
   return getKeptAnswer(environment.keptFolder, engine, request.postID, request.sellsTo);
-}
-
-/** `npx lurka-ai check`: answers the exit code, 0 when it did what was asked. */
-export async function runCheck(
-  request: CheckRequest,
-  environment: CliEnvironment
-): Promise<number> {
-  try {
-    const engine = await environment.openEngine();
-    if (engine === null) {
-      environment.output.writeError(`${signedOutMessage}\n`);
-      return 1;
-    }
-    const kept = await getReusableAnswer(request, engine, environment);
-    if (request.isConfirmed === false) await printCost(request, engine, kept, environment);
-    else await runConfirmed(request, engine, kept, environment);
-    return 0;
-  } catch (error) {
-    environment.output.writeError(`${normalizeError(error)}\n`);
-    return 1;
-  }
 }

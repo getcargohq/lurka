@@ -19,32 +19,6 @@ const costLabels: Record<ContactKind, string> = {
   phone: '3 to 7 credits'
 };
 
-function getContact(person: BoardPerson, kind: ContactKind) {
-  if (kind === 'email') {
-    const domain = person.company !== null ? person.company.domain : '';
-    return {
-      value: person.email,
-      isFound: person.emailStatus === 'found',
-      isPending: person.emailStatus === 'pending',
-      wasNotFound: person.emailStatus === 'notFound',
-      missing:
-        buildEmailLookup(person.name, person.website, domain) === null
-          ? 'Needs a full name and a company website'
-          : null
-    };
-  }
-  return {
-    value: person.phone,
-    isFound: person.phoneStatus === 'found',
-    isPending: false,
-    wasNotFound: person.phoneStatus === 'notFound',
-    missing:
-      buildProfileSearch(person.name, person.company) === null
-        ? 'Needs a full name and a company'
-        : null
-  };
-}
-
 /**
  * Someone's email or phone: the value with a copy button once found, else a button that looks
  * it up on the user's credits. Nothing is looked up until they ask, beyond buyers' emails.
@@ -87,6 +61,32 @@ export const ContactField = ({ person, kind }: { person: BoardPerson; kind: Cont
     </span>
   );
 };
+
+function getContact(person: BoardPerson, kind: ContactKind) {
+  if (kind === 'email') {
+    const domain = person.company !== null ? person.company.domain : '';
+    return {
+      value: person.email,
+      isFound: person.emailStatus === 'found',
+      isPending: person.emailStatus === 'pending',
+      wasNotFound: person.emailStatus === 'notFound',
+      missing:
+        buildEmailLookup(person.name, person.website, domain) === null
+          ? 'Needs a full name and a company website'
+          : null
+    };
+  }
+  return {
+    value: person.phone,
+    isFound: person.phoneStatus === 'found',
+    isPending: false,
+    wasNotFound: person.phoneStatus === 'notFound',
+    missing:
+      buildProfileSearch(person.name, person.company) === null
+        ? 'Needs a full name and a company'
+        : null
+  };
+}
 
 const FoundValue = ({ value, kind }: { value: string; kind: ContactKind }) => {
   const [hasCopied, setHasCopied] = useState(false);

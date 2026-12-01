@@ -2,15 +2,10 @@ import type { Company } from '../types';
 import { emailConfig } from './lurkaConfig';
 import { roleWords } from './roles';
 
-/** `https://www.acme.example/about` to `acme.example`. Empty when there is no usable domain. */
-function getDomain(website: string): string {
-  const trimmed = website.trim();
-  if (trimmed === '') return '';
-  const url = URL.parse(/^https?:\/\//i.test(trimmed) === true ? trimmed : `https://${trimmed}`);
-  if (url === null) return '';
-  const host = url.hostname.toLowerCase().replace(/^www\./, '');
-  return host.includes('.') === true ? host : '';
-}
+const mentionPattern = /(^|[^\w@-])@([A-Za-z0-9_]{2,15})\b/g;
+const pastPattern = /\b(ex|prev|previously|former|formerly|alum|alumni)\W*$/i;
+
+const titleSeparators = [' @', ' at ', ' | ', ' · ', ' - ', ', ', '. '];
 
 /** A domain that says where someone works: not a social network, a link page or a mailbox. */
 export function getCompanyDomain(website: string): string {
@@ -21,9 +16,6 @@ export function getCompanyDomain(website: string): string {
   );
   return isGeneric === true ? '' : domain;
 }
-
-const mentionPattern = /(^|[^\w@-])@([A-Za-z0-9_]{2,15})\b/g;
-const pastPattern = /\b(ex|prev|previously|former|formerly|alum|alumni)\W*$/i;
 
 /**
  * The company someone names: an @mention in the bio ("RevOps lead @northfold"), else the
@@ -50,8 +42,6 @@ export function extractCompany(bio: string, website: string): Company | null {
   return { name: key.charAt(0).toUpperCase() + key.slice(1), key, domain, source: 'website' };
 }
 
-const titleSeparators = [' @', ' at ', ' | ', ' · ', ' - ', ', ', '. '];
-
 /** The first line of a bio up to where it names a company ("Head of Growth @Acme"), when it names a job. */
 export function getTitle(bio: string): string {
   const firstLine = bio.split('\n')[0].trim();
@@ -66,6 +56,16 @@ export function getTitle(bio: string): string {
     .split(/[^a-z0-9]+/)
     .some((word) => roleWords.includes(word));
   return title.length <= 40 && namesJob === true ? title : '';
+}
+
+/** `https://www.acme.example/about` to `acme.example`. Empty when there is no usable domain. */
+function getDomain(website: string): string {
+  const trimmed = website.trim();
+  if (trimmed === '') return '';
+  const url = URL.parse(/^https?:\/\//i.test(trimmed) === true ? trimmed : `https://${trimmed}`);
+  if (url === null) return '';
+  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  return host.includes('.') === true ? host : '';
 }
 
 function getDomainKey(domain: string): string {

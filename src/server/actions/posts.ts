@@ -16,14 +16,6 @@ const notAPostMessage = 'That is not a link to a post on X. Paste one like x.com
 
 const fixtureBoardMessage = 'Test fixtures have seven posts and read no other.';
 
-function getPostID(input: unknown): ServerActionResult<string> {
-  const parsed = parseActionInput(zodPostURLInput, input);
-  if (parsed.outcome === 'notParsed') return parsed.failure;
-  const postID = parsePostID(parsed.input);
-  if (postID === null) return { isOk: false, message: notAPostMessage };
-  return { isOk: true, data: postID };
-}
-
 /** Starts the public read of a post and answers the page that shows it. */
 export async function checkPost(input: unknown): Promise<ServerActionResult<string>> {
   const postID = getPostID(input);
@@ -119,4 +111,12 @@ export async function deletePost(postIDInput: unknown): Promise<ServerActionResu
   } catch (error) {
     return { isOk: false, message: describeActionError(error) };
   }
+}
+
+function getPostID(input: unknown): ServerActionResult<string> {
+  const parsed = parseActionInput(zodPostURLInput, input);
+  if (parsed.outcome === 'notParsed') return parsed.failure;
+  const postID = parsePostID(parsed.input);
+  if (postID === null) return { isOk: false, message: notAPostMessage };
+  return { isOk: true, data: postID };
 }

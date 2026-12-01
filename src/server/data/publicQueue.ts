@@ -11,15 +11,8 @@ import { dailyBucket, getUTCDay, publicKey, publicQueueKey, publicRunningKey } f
 import { getPublicReader, runPublicRead, writeFailedRead } from './publicReader';
 import type { PublicReader } from './publicReader.types';
 
-/**
- * Public reads run a few at a time in the hosted workspace, first come first served. There is
- * no worker: a read runs in `after()` of the request that started it, and the line moves when
- * a read finishes and on every status poll of a waiting or running post.
- */
-
-function getLane(now: number): QueueLane {
-  return { queue: publicQueueKey, running: publicRunningKey, budget: dailyBucket(getUTCDay(now)) };
-}
+const diedTwiceMessage =
+  'This post was too big to read here. Sign in with Cargo to check it in your own workspace.';
 
 /** Puts a post in line, once, and says its place from 1. */
 export async function joinPublicQueue(postID: string): Promise<number> {
@@ -81,26 +74,6 @@ export async function drainPublicQueue(): Promise<void> {
   after(() => runAndPassOn(read, postID, startedAt, now));
 }
 
-async function runAndPassOn(
-  read: PublicReader,
-  postID: string,
-  startedAt: string,
-  requestStartedAt: number
-): Promise<void> {
-  try {
-    await runPublicRead(read, postID, startedAt);
-  } finally {
-    await getResultStore().release(publicRunningKey, postID);
-  }
-  // Late in the request, the next read is left to the next poll, so it gets a full request.
-  if (Date.now() - requestStartedAt < publicConfig.chainWithinMilliseconds) {
-    await drainPublicQueue();
-  }
-}
-
-const diedTwiceMessage =
-  'This post was too big to read here. Sign in with Cargo to check it in your own workspace.';
-
 /**
  * Called on every status poll of a public post: puts back in line a waiting post the list lost
  * or a read whose instance died, then moves the line.
@@ -124,4 +97,31 @@ export async function pollPublicQueue(postID: string): Promise<void> {
     await store.enqueue(publicQueueKey, postID);
   }
   await drainPublicQueue();
+}
+
+/**
+ * Public reads run a few at a time in the hosted workspace, first come first served. There is
+ * no worker: a read runs in `after()` of the request that started it, and the line moves when
+ * a read finishes and on every status poll of a waiting or running post.
+ */
+
+function getLane(now: number): QueueLane {
+  return { queue: publicQueueKey, running: publicRunningKey, budget: dailyBucket(getUTCDay(now)) };
+}
+
+async function runAndPassOn(
+  read: PublicReader,
+  postID: string,
+  startedAt: string,
+  requestStartedAt: number
+): Promise<void> {
+  try {
+    await runPublicRead(read, postID, startedAt);
+  } finally {
+    await getResultStore().release(publicRunningKey, postID);
+  }
+  // Late in the request, the next read is left to the next poll, so it gets a full request.
+  if (Date.now() - requestStartedAt < publicConfig.chainWithinMilliseconds) {
+    await drainPublicQueue();
+  }
 }

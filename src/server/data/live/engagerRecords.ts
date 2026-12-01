@@ -10,13 +10,6 @@ import { groupReadsForQueries } from './readGroups';
 
 const bulkSize = 500;
 
-async function findModelUuid(api: Api): Promise<string> {
-  const { models } = await api.storage.model.all();
-  const model = models.find((candidate) => candidate.slug === engagerModelSlug);
-  if (model === undefined) throw new Error('The Lurka model is missing. Open the app again.');
-  return model.uuid;
-}
-
 /** Appends this read's rows: a post read twice keeps both reads, told apart by judged_at. */
 export async function writeEngagers(
   api: Api,
@@ -32,14 +25,6 @@ export async function writeEngagers(
     await api.storage.record.createBulk({ modelUuid, records: batch.map((data) => ({ data })) });
   }
   await refreshEngagers(api, modelUuid);
-}
-
-function quoteText(text: string): string {
-  return `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
-}
-
-function buildReadCondition(read: ReadKey): string {
-  return `(post_id = ${quoteText(read.postID)} AND judged_at = TIMESTAMP(${quoteText(read.judgedAt)}))`;
 }
 
 /**
@@ -93,23 +78,6 @@ export async function waitForReadRows(
   return waitForReadRows(api, read, rowCount, attemptsLeft - 1, wait);
 }
 
-function waitFor(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
-}
-
-async function findRowIDs(api: Api, where: string): Promise<string[]> {
-  const { rows } = await api.storage.query.execute({
-    query: `SELECT id FROM ${engagerTable} WHERE ${where} LIMIT 10000`
-  });
-  return zodRecordIDs.parse(rows).map((row) => row.id);
-}
-
-function chunk<Item>(items: Item[]): Item[][] {
-  return Array.from({ length: Math.ceil(items.length / bulkSize) }, (_, index) =>
-    items.slice(index * bulkSize, (index + 1) * bulkSize)
-  );
-}
-
 /** Writes a contact found for someone onto every row of theirs, on every post and read. */
 export async function updateEngagerContact(
   api: Api,
@@ -136,6 +104,38 @@ export async function removePostEngagers(api: Api, postID: string): Promise<void
     await api.storage.record.removeBulk({ modelUuid, ids: batch });
   }
   await refreshEngagers(api, modelUuid);
+}
+
+async function findModelUuid(api: Api): Promise<string> {
+  const { models } = await api.storage.model.all();
+  const model = models.find((candidate) => candidate.slug === engagerModelSlug);
+  if (model === undefined) throw new Error('The Lurka model is missing. Open the app again.');
+  return model.uuid;
+}
+
+function quoteText(text: string): string {
+  return `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+}
+
+function buildReadCondition(read: ReadKey): string {
+  return `(post_id = ${quoteText(read.postID)} AND judged_at = TIMESTAMP(${quoteText(read.judgedAt)}))`;
+}
+
+function waitFor(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+async function findRowIDs(api: Api, where: string): Promise<string[]> {
+  const { rows } = await api.storage.query.execute({
+    query: `SELECT id FROM ${engagerTable} WHERE ${where} LIMIT 10000`
+  });
+  return zodRecordIDs.parse(rows).map((row) => row.id);
+}
+
+function chunk<Item>(items: Item[]): Item[][] {
+  return Array.from({ length: Math.ceil(items.length / bulkSize) }, (_, index) =>
+    items.slice(index * bulkSize, (index + 1) * bulkSize)
+  );
 }
 
 /**

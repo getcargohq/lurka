@@ -1,20 +1,6 @@
 import { markEmailLookups } from '../server/pipeline/findEmails';
 import type { CheckEngine, JudgedPerson, PostAnalysis } from '../types';
 
-/**
- * Marks the warmest buyers for an email lookup, the way the app marks every buyer after a read,
- * but only those named: each lookup costs credits, so the command looks up a few at a time.
- * People found before keep their email.
- */
-function markWarmestForEmails(people: JudgedPerson[], warmestHandles: string[]): JudgedPerson[] {
-  const marked = markEmailLookups(people);
-  return people.map((person, index) => {
-    const markedPerson = marked[index];
-    if (markedPerson.emailStatus !== 'pending') return person;
-    return warmestHandles.includes(person.handle) === true ? markedPerson : person;
-  });
-}
-
 /** Looks up the marked work emails and answers the analysis with each one written in. */
 export async function findWarmestEmails(
   engine: CheckEngine,
@@ -37,4 +23,18 @@ export async function findWarmestEmails(
     onAnswer(handle, email);
   });
   return current.analysis;
+}
+
+/**
+ * Marks the warmest buyers for an email lookup, the way the app marks every buyer after a read,
+ * but only those named: each lookup costs credits, so the command looks up a few at a time.
+ * People found before keep their email.
+ */
+function markWarmestForEmails(people: JudgedPerson[], warmestHandles: string[]): JudgedPerson[] {
+  const marked = markEmailLookups(people);
+  return people.map((person, index) => {
+    const markedPerson = marked[index];
+    if (markedPerson.emailStatus !== 'pending') return person;
+    return warmestHandles.includes(person.handle) === true ? markedPerson : person;
+  });
 }

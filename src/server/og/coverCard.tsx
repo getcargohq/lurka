@@ -9,6 +9,56 @@ import { encodePixelPNG } from './png';
 
 const coverFacesShown = 8;
 
+/**
+ * The 1200 by 630 cover a link shows on X and elsewhere: a window on the post's sky with the
+ * answer, or the question when there is none yet. Only the post's author is ever named.
+ */
+export const CoverCard = ({ cover, photo }: { cover: Cover; photo: string }) => {
+  const seedText = cover.kind === 'site' || cover.post === null ? 'lurka.ai' : cover.post.postID;
+  const label =
+    cover.kind === 'site' || cover.post === null ? 'lurka.ai' : `x.com/${cover.post.authorHandle}`;
+  return (
+    <div
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        padding: '44px 60px 56px 48px',
+        background: colors.stage,
+        color: colors.ink,
+        fontFamily: 'Inter'
+      }}
+    >
+      {/* biome-ignore lint/performance/noImgElement: the card renderer only draws plain img */}
+      <img
+        src={getSkyImage(seedText)}
+        alt=""
+        width={1200}
+        height={630}
+        style={{ position: 'absolute', top: 0, left: 0 }}
+      />
+      <CoverWindow label={label}>
+        {cover.kind === 'site' ? (
+          <span style={{ fontSize: 28, color: colors.secondary }}>For anyone who posts on X</span>
+        ) : cover.post !== null ? (
+          <Author post={cover.post} photo={photo} />
+        ) : (
+          <span style={{ fontSize: 28, color: colors.secondary }}>A post on X</span>
+        )}
+        <CoverStatement cover={cover} />
+        <Footer
+          faces={
+            cover.kind === 'answer' ? (
+              <Faces postID={cover.post.postID} count={cover.couldBuy} />
+            ) : null
+          }
+        />
+      </CoverWindow>
+    </div>
+  );
+};
+
 /** The post's own sky, the same seed as its page, painted at a third and scaled up sharp. */
 function getSkyImage(seedText: string): string {
   const width = 400;
@@ -154,56 +204,6 @@ const Faces = ({ postID, count }: { postID: string; count: number }) => {
           +{formatCount(count - shown)}
         </span>
       ) : null}
-    </div>
-  );
-};
-
-/**
- * The 1200 by 630 cover a link shows on X and elsewhere: a window on the post's sky with the
- * answer, or the question when there is none yet. Only the post's author is ever named.
- */
-export const CoverCard = ({ cover, photo }: { cover: Cover; photo: string }) => {
-  const seedText = cover.kind === 'site' || cover.post === null ? 'lurka.ai' : cover.post.postID;
-  const label =
-    cover.kind === 'site' || cover.post === null ? 'lurka.ai' : `x.com/${cover.post.authorHandle}`;
-  return (
-    <div
-      style={{
-        position: 'relative',
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        padding: '44px 60px 56px 48px',
-        background: colors.stage,
-        color: colors.ink,
-        fontFamily: 'Inter'
-      }}
-    >
-      {/* biome-ignore lint/performance/noImgElement: the card renderer only draws plain img */}
-      <img
-        src={getSkyImage(seedText)}
-        alt=""
-        width={1200}
-        height={630}
-        style={{ position: 'absolute', top: 0, left: 0 }}
-      />
-      <CoverWindow label={label}>
-        {cover.kind === 'site' ? (
-          <span style={{ fontSize: 28, color: colors.secondary }}>For anyone who posts on X</span>
-        ) : cover.post !== null ? (
-          <Author post={cover.post} photo={photo} />
-        ) : (
-          <span style={{ fontSize: 28, color: colors.secondary }}>A post on X</span>
-        )}
-        <CoverStatement cover={cover} />
-        <Footer
-          faces={
-            cover.kind === 'answer' ? (
-              <Faces postID={cover.post.postID} count={cover.couldBuy} />
-            ) : null
-          }
-        />
-      </CoverWindow>
     </div>
   );
 };

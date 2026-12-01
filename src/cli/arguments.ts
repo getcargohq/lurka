@@ -10,6 +10,27 @@ const notAPostMessage =
 
 const flagsWithValue = ['--sells-to', '--top', '--max-people', '--time-limit'];
 
+/** `lurka <command> [options]` into what to do, or the reason it cannot be done. */
+export function parseCommand(argv: string[]): ParsedCommand {
+  const tokens = splitTokens(argv);
+  if (tokens.includes('--version') === true || tokens.includes('-v') === true) {
+    return { outcome: 'version' };
+  }
+  const [command, ...rest] = tokens;
+  const isHelp = tokens.includes('--help') === true || tokens.includes('-h') === true;
+  if (command === undefined || command === 'help') return { outcome: 'help', topic: 'general' };
+  if (command !== 'check') {
+    return isHelp === true
+      ? { outcome: 'help', topic: 'general' }
+      : {
+          outcome: 'notParsed',
+          message: `Unknown command "${command}". Try: npx lurka-ai check <post>`
+        };
+  }
+  if (isHelp === true) return { outcome: 'help', topic: 'check' };
+  return parseCheck(rest);
+}
+
 /**
  * Splits `--flag=value` into the flag and its value, and keeps every other word as it is, so
  * the parser below sees one shape for both spellings.
@@ -55,27 +76,6 @@ function buildDefaultRequest(postID: string): CheckRequest {
     timeLimitMinutes: null,
     isFresh: false
   };
-}
-
-/** `lurka <command> [options]` into what to do, or the reason it cannot be done. */
-export function parseCommand(argv: string[]): ParsedCommand {
-  const tokens = splitTokens(argv);
-  if (tokens.includes('--version') === true || tokens.includes('-v') === true) {
-    return { outcome: 'version' };
-  }
-  const [command, ...rest] = tokens;
-  const isHelp = tokens.includes('--help') === true || tokens.includes('-h') === true;
-  if (command === undefined || command === 'help') return { outcome: 'help', topic: 'general' };
-  if (command !== 'check') {
-    return isHelp === true
-      ? { outcome: 'help', topic: 'general' }
-      : {
-          outcome: 'notParsed',
-          message: `Unknown command "${command}". Try: npx lurka-ai check <post>`
-        };
-  }
-  if (isHelp === true) return { outcome: 'help', topic: 'check' };
-  return parseCheck(rest);
 }
 
 /** The words after `check`: one post, then flags in any order. */

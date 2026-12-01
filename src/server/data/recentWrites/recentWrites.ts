@@ -15,11 +15,6 @@ const recent: { reads: RecentRead[]; contacts: RecentContact[] } = { reads: [], 
 /** Enough for every lookup a busy instance answers within a lifetime. */
 const contactLimit = 2000;
 
-function prune(now: number): void {
-  recent.reads = recent.reads.filter((read) => read.expiresAt > now);
-  recent.contacts = recent.contacts.filter((contact) => contact.expiresAt > now);
-}
-
 /** The rows of a read just written, until a query returns them. */
 export function rememberRecentRead(
   workspaceUuid: string,
@@ -70,4 +65,9 @@ export function rememberRecentContact(contact: RecentContact, now: number): void
 
 export function getRecentContacts(workspaceUuid: string, now: number): RecentContact[] {
   return keepLiveContacts(recent.contacts, workspaceUuid, now);
+}
+
+function prune(now: number): void {
+  recent.reads = recent.reads.filter((read) => read.expiresAt > now);
+  recent.contacts = recent.contacts.filter((contact) => contact.expiresAt > now);
 }

@@ -7,8 +7,6 @@ import { getResultStore } from './store/resultStore';
 /** Counters never refuse: the cap only has to sit above any real day. */
 const counterCap = 1_000_000_000;
 
-const getBucket = (event: LoopEvent, day: string) => `loop:${event}:${day}`;
-
 /**
  * Counts one step of the share loop for today (UTC). Counting must never break the step it
  * counts, so a store that fails is logged and ignored.
@@ -45,3 +43,5 @@ export function isStatsKey(key: string): boolean {
   const wanted = Buffer.from(expected);
   return given.length === wanted.length && timingSafeEqual(given, wanted) === true;
 }
+
+const getBucket = (event: LoopEvent, day: string) => `loop:${event}:${day}`;

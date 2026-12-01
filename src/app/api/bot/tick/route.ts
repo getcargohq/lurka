@@ -14,6 +14,23 @@ import { getResultStore } from '@/server/store/resultStore';
 // The reads a tick starts run after its response, within this route's duration.
 export const maxDuration = 800;
 
+/**
+ * The bot account's minute, called every minute by Vercel cron: the reply bot, then autopost.
+ * Each does nothing unless its flag (LURKA_BOT_ENABLED, LURKA_AUTOPOST_ENABLED) is `true`.
+ */
+export async function GET(request: Request) {
+  if (isCron(request) === false) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  const reply = await tickReplyBot();
+  const autopost = await tickAutopost();
+  const isFailed = reply.isFailed === true || autopost.isFailed === true;
+  return NextResponse.json(
+    { reply: reply.body, autopost: autopost.body },
+    { status: isFailed === true ? 500 : 200 }
+  );
+}
+
 function isCron(request: Request): boolean {
   const secret = process.env.CRON_SECRET;
   if (secret === undefined || secret.trim() === '') return false;
@@ -73,21 +90,4 @@ async function tickAutopost(): Promise<{ body: unknown; isFailed: boolean }> {
     console.error(`Autopost tick failed: ${normalizeError(error)}`);
     return { body: { outcome: 'failed' }, isFailed: true };
   }
-}
-
-/**
- * The bot account's minute, called every minute by Vercel cron: the reply bot, then autopost.
- * Each does nothing unless its flag (LURKA_BOT_ENABLED, LURKA_AUTOPOST_ENABLED) is `true`.
- */
-export async function GET(request: Request) {
-  if (isCron(request) === false) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-  const reply = await tickReplyBot();
-  const autopost = await tickAutopost();
-  const isFailed = reply.isFailed === true || autopost.isFailed === true;
-  return NextResponse.json(
-    { reply: reply.body, autopost: autopost.body },
-    { status: isFailed === true ? 500 : 200 }
-  );
 }

@@ -58,7 +58,7 @@ export type CheckRunOptions = {
   onProgress: (progress: ReadProgress) => void;
 };
 
-export type SaveOutcome =
+export type SaveResult =
   | { outcome: 'saved'; rowCount: number }
   | { outcome: 'skipped'; message: string };
 
@@ -67,7 +67,7 @@ export type CheckEngine = {
   kind: 'live' | 'fixtures';
   preview: (postID: string, sortCap: number) => Promise<PostPreview>;
   check: (postID: string, options: CheckRunOptions) => Promise<PostAnalysis>;
-  save: (analysis: PostAnalysis) => Promise<SaveOutcome>;
+  save: (analysis: PostAnalysis) => Promise<SaveResult>;
   findEmails: (
     people: JudgedPerson[],
     onAnswer: (handle: string, email: string) => Promise<void>

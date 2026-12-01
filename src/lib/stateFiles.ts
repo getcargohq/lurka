@@ -5,28 +5,6 @@ import { dirname, join, relative, resolve } from 'node:path';
 /** The folders a deploy loads: resources, run-once executions, and the deploy script itself. */
 const stateEntryFolders = ['cargo/infra', 'cargo/outputs', 'cargo/deploy'];
 
-async function listTypeScript(folder: string): Promise<string[]> {
-  if (existsSync(folder) === false) return [];
-  const files: string[] = [];
-  for (const entry of await readdir(folder)) {
-    if (entry.startsWith('.') === true) continue;
-    const path = join(folder, entry);
-    if ((await stat(path)).isDirectory() === true) {
-      files.push(...(await listTypeScript(path)));
-    } else if (entry.endsWith('.ts') === true && entry.endsWith('.test.ts') === false) {
-      files.push(path);
-    }
-  }
-  return files;
-}
-
-function resolveImport(fromFile: string, specifier: string): string | null {
-  const base = resolve(dirname(fromFile), specifier);
-  const candidates = [`${base}.ts`, `${base}.tsx`, join(base, 'index.ts')];
-  const found = candidates.find((candidate) => existsSync(candidate));
-  return found !== undefined ? found : null;
-}
-
 /**
  * Every file a deploy reads: the project's own files and the app files they import, followed
  * import by import, so a change anywhere a resource comes from changes the version.
@@ -47,4 +25,26 @@ export async function listStateFiles(root: string): Promise<string[]> {
     }
   }
   return [...seen].map((file) => relative(root, file)).sort();
+}
+
+async function listTypeScript(folder: string): Promise<string[]> {
+  if (existsSync(folder) === false) return [];
+  const files: string[] = [];
+  for (const entry of await readdir(folder)) {
+    if (entry.startsWith('.') === true) continue;
+    const path = join(folder, entry);
+    if ((await stat(path)).isDirectory() === true) {
+      files.push(...(await listTypeScript(path)));
+    } else if (entry.endsWith('.ts') === true && entry.endsWith('.test.ts') === false) {
+      files.push(path);
+    }
+  }
+  return files;
+}
+
+function resolveImport(fromFile: string, specifier: string): string | null {
+  const base = resolve(dirname(fromFile), specifier);
+  const candidates = [`${base}.ts`, `${base}.tsx`, join(base, 'index.ts')];
+  const found = candidates.find((candidate) => existsSync(candidate));
+  return found !== undefined ? found : null;
 }

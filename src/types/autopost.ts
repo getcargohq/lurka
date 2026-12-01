@@ -125,9 +125,9 @@ export type AutopostStep =
   | { outcome: 'post'; text: string };
 
 /** What one quote post attempt did with its launch. */
-export type AutopostPostOutcome = 'posted' | 'kept' | 'dropped';
+export type AutopostPostResult = 'posted' | 'kept' | 'dropped';
 
 /** The day's search: the launches found, or why X refused. */
-export type LaunchSearchOutcome =
+export type LaunchSearchResult =
   | { outcome: 'found'; candidates: LaunchCandidate[] }
   | { outcome: 'failed'; failure: string };

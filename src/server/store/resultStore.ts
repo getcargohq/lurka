@@ -7,6 +7,13 @@ import type { ResultStore, StoreChoice } from './resultStore.types';
 import { ResultStoreError } from './resultStoreError';
 import { getStoreChoice, missingTokenMessage } from './storeChoice';
 
+const shared: { store: ResultStore | null } = { store: null };
+
+export function getResultStore(): ResultStore {
+  if (shared.store === null) shared.store = createResultStore(getStoreChoice());
+  return shared.store;
+}
+
 /** A store that fails every call with `message`, so a misconfigured server says why at once. */
 function createRefusingStore(message: string): ResultStore {
   const refuse = async (): Promise<never> => {
@@ -35,11 +42,4 @@ function createResultStore(choice: StoreChoice): ResultStore {
   }
   if (choice.kind === 'refused') return createRefusingStore(choice.message);
   return createFileResultStore();
-}
-
-const shared: { store: ResultStore | null } = { store: null };
-
-export function getResultStore(): ResultStore {
-  if (shared.store === null) shared.store = createResultStore(getStoreChoice());
-  return shared.store;
 }

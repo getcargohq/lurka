@@ -17,7 +17,7 @@ import {
   removeResources
 } from '@cargo-ai/cdk/deploy';
 import { deployVariables } from '../../src/lib/stateDeploy';
-import type { DeployOutcome } from '../../src/types';
+import type { DeployResult } from '../../src/types';
 
 function getVariable(name: string): string {
   const value = process.env[name];
@@ -29,7 +29,7 @@ function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-async function deployState(): Promise<DeployOutcome> {
+async function deployState(): Promise<DeployResult> {
   const workspaceUuid = getVariable(deployVariables.workspaceUuid);
   const api = buildApi({
     baseUrl: getVariable(deployVariables.apiURL),
@@ -104,7 +104,7 @@ async function deployState(): Promise<DeployOutcome> {
 }
 
 const outcome = await deployState().catch(
-  (error: unknown): DeployOutcome => ({ isDeployed: false, error: describe(error) })
+  (error: unknown): DeployResult => ({ isDeployed: false, error: describe(error) })
 );
 process.stdout.write(`\n${JSON.stringify(outcome)}\n`);
 process.exitCode = outcome.isDeployed === true ? 0 : 1;

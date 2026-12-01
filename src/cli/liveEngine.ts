@@ -9,24 +9,10 @@ import {
   runEmailLookups,
   runPipeline
 } from '../server/pipeline/runInWorkspace';
-import type { CheckEngine, PostAnalysis, SaveOutcome } from '../types';
+import type { CheckEngine, PostAnalysis, SaveResult } from '../types';
 
 export const modelMissingMessage =
   'Not saved: this workspace has no Lurka people list yet. Sign in at https://lurka.ai/app once to set it up, then check again.';
-
-/**
- * Writes the read's people to the workspace's `lurka_engagers` model, as the signed-in app
- * does after a read. The model is deployed by the app's onboarding: a deploy needs the project
- * files and the app's own storage, which a command line token cannot reach.
- */
-async function saveEngagers(api: Api, analysis: PostAnalysis): Promise<SaveOutcome> {
-  const { models } = await api.storage.model.all();
-  if (models.some((model) => model.slug === engagerModelSlug) === false) {
-    return { outcome: 'skipped', message: modelMissingMessage };
-  }
-  await writeEngagers(api, analysis, 'cli');
-  return { outcome: 'saved', rowCount: analysis.people.length };
-}
 
 /** The same pipeline the app runs, in the workspace behind `api`, on its credits. */
 export function createLiveEngine(api: Api): CheckEngine {
@@ -54,4 +40,18 @@ export function createLiveEngine(api: Api): CheckEngine {
     findEmails: (people, onAnswer) => runEmailLookups(api, people, onAnswer),
     getNow: () => Date.now()
   };
+}
+
+/**
+ * Writes the read's people to the workspace's `lurka_engagers` model, as the signed-in app
+ * does after a read. The model is deployed by the app's onboarding: a deploy needs the project
+ * files and the app's own storage, which a command line token cannot reach.
+ */
+async function saveEngagers(api: Api, analysis: PostAnalysis): Promise<SaveResult> {
+  const { models } = await api.storage.model.all();
+  if (models.some((model) => model.slug === engagerModelSlug) === false) {
+    return { outcome: 'skipped', message: modelMissingMessage };
+  }
+  await writeEngagers(api, analysis, 'cli');
+  return { outcome: 'saved', rowCount: analysis.people.length };
 }

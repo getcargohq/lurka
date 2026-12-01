@@ -18,24 +18,6 @@ export const faceSize = 40;
 const slotSize = 56;
 const buyerCell = 36;
 const otherCell = 28;
-function getBox(stage: HTMLElement, element: HTMLElement): ExplainerBox {
-  const outer = stage.getBoundingClientRect();
-  const inner = element.getBoundingClientRect();
-  return {
-    x: inner.left - outer.left - stage.clientLeft,
-    y: inner.top - outer.top - stage.clientTop,
-    width: inner.width,
-    height: inner.height
-  };
-}
-
-function getEased(t: number): number {
-  return 1 - (1 - t) ** 3;
-}
-
-function getEasedInOut(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-}
 
 export function getTarget(geometry: ExplainerGeometry, person: ExplainerPerson, order: number) {
   if (person.isBuyer === true) {
@@ -185,4 +167,23 @@ export function getFaceFrame(
     opacity: getLandedOpacity(person),
     isJudged: true
   };
+}
+
+function getBox(stage: HTMLElement, element: HTMLElement): ExplainerBox {
+  const outer = stage.getBoundingClientRect();
+  const inner = element.getBoundingClientRect();
+  return {
+    x: inner.left - outer.left - stage.clientLeft,
+    y: inner.top - outer.top - stage.clientTop,
+    width: inner.width,
+    height: inner.height
+  };
+}
+
+function getEased(t: number): number {
+  return 1 - (1 - t) ** 3;
+}
+
+function getEasedInOut(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 }

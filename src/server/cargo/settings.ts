@@ -2,12 +2,6 @@ import { publicConfig } from '../../lib/lurkaConfig';
 
 const defaultApiURL = 'https://api.getcargo.io';
 
-/** An environment variable, with blank read as unset. */
-function getOptional(name: string): string | undefined {
-  const value = process.env[name];
-  return value !== undefined && value.length > 0 ? value : undefined;
-}
-
 /** `AUTH_SESSION_SECRET`: seals the session cookie. */
 export function getSessionSecret(): string | undefined {
   return getOptional('AUTH_SESSION_SECRET');
@@ -62,6 +56,12 @@ export function getConcurrentReads(): number {
 /** `PUBLIC_VISITOR_DAILY_CAP`: new posts one visitor can have read per UTC day. */
 export function getVisitorDailyCap(): number {
   return getCount('PUBLIC_VISITOR_DAILY_CAP', publicConfig.visitorDailyCap);
+}
+
+/** An environment variable, with blank read as unset. */
+function getOptional(name: string): string | undefined {
+  const value = process.env[name];
+  return value !== undefined && value.length > 0 ? value : undefined;
 }
 
 function getCount(name: string, fallback: number): number {

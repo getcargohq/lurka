@@ -15,10 +15,6 @@ import type { ExplainerPerson, ExplainerReading, ExplainerRefs, ExplainerRun } f
 const buyerLook = ['rounded-full', 'ring-2', 'ring-buyer'];
 const otherLook = ['grayscale'];
 
-function getLandingLook(person: ExplainerPerson): string[] {
-  return person.isBuyer === true ? buyerLook : otherLook;
-}
-
 /**
  * Plays the explainer's round on the elements the component renders: moves each face, writes
  * the counters and the bar, and tells Jev who it is reading. It runs only while the stage is on
@@ -284,4 +280,8 @@ export function useExplainerLoop({
   }, [people, couldBuy, otherTotal, peopleCount, refs]);
 
   return reading;
+}
+
+function getLandingLook(person: ExplainerPerson): string[] {
+  return person.isBuyer === true ? buyerLook : otherLook;
 }

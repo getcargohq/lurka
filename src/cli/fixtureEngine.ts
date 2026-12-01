@@ -5,12 +5,6 @@ import type { CheckEngine, PostAnalysis } from '../types';
 
 const notAFixtureMessage = 'Test fixtures have seven posts and read no other.';
 
-function getFixture(postID: string): PostAnalysis {
-  const analysis = getPublicFixture(postID);
-  if (analysis === undefined) throw new PostNotReadableError(notAFixtureMessage);
-  return analysis;
-}
-
 /**
  * The test fixtures, when `LURKA_TEST_FIXTURES=true`: the same posts the app's end-to-end suite
  * reads, answered at once, with no network and no credits.
@@ -39,4 +33,10 @@ export function createFixtureEngine(): CheckEngine {
     },
     getNow: () => fixtureNow
   };
+}
+
+function getFixture(postID: string): PostAnalysis {
+  const analysis = getPublicFixture(postID);
+  if (analysis === undefined) throw new PostNotReadableError(notAFixtureMessage);
+  return analysis;
 }

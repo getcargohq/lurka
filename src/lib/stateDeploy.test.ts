@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { parseDeployOutcome } from './stateDeploy';
+import { parseDeployResult } from './stateDeploy';
 
-describe('parseDeployOutcome', () => {
+describe('parseDeployResult', () => {
   it('reads the last line, whatever the deploy printed before it', () => {
     const output = [
       'Planning 2 resources',
@@ -9,7 +9,7 @@ describe('parseDeployOutcome', () => {
       ''
     ].join('\n');
 
-    expect(parseDeployOutcome(output)).toEqual({
+    expect(parseDeployResult(output)).toEqual({
       isDeployed: true,
       created: 1,
       updated: 0,
@@ -19,16 +19,16 @@ describe('parseDeployOutcome', () => {
   });
 
   it('reads a failed deploy with its error', () => {
-    expect(parseDeployOutcome('{"isDeployed":false,"error":"No access."}')).toEqual({
+    expect(parseDeployResult('{"isDeployed":false,"error":"No access."}')).toEqual({
       isDeployed: false,
       error: 'No access.'
     });
   });
 
   it('is null when the last line is not an outcome', () => {
-    expect(parseDeployOutcome('Deploying...\nkilled')).toBeNull();
-    expect(parseDeployOutcome('{"isDeployed":"yes"}')).toBeNull();
-    expect(parseDeployOutcome('{"isDeployed":true}')).toBeNull();
-    expect(parseDeployOutcome('')).toBeNull();
+    expect(parseDeployResult('Deploying...\nkilled')).toBeNull();
+    expect(parseDeployResult('{"isDeployed":"yes"}')).toBeNull();
+    expect(parseDeployResult('{"isDeployed":true}')).toBeNull();
+    expect(parseDeployResult('')).toBeNull();
   });
 });

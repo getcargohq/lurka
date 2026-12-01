@@ -6,10 +6,6 @@ import type { CheckEngine, KeptAnswer } from '../types';
 /** A kept answer is reused for a day: after that, people have engaged since. */
 const keptMilliseconds = 24 * 60 * 60 * 1000;
 
-function getKeptFile(folder: string, engine: CheckEngine, postID: string): string {
-  return join(folder, `${engine.kind}-${postID}.json`);
-}
-
 /**
  * The answer this machine kept for the post, when it is recent and sorted for the same buyers,
  * so `--emails` after a check looks people up without sorting everyone again.
@@ -42,4 +38,8 @@ export async function keepAnswer(
 ): Promise<void> {
   await mkdir(folder, { recursive: true });
   await writeFile(getKeptFile(folder, engine, kept.analysis.post.postID), JSON.stringify(kept));
+}
+
+function getKeptFile(folder: string, engine: CheckEngine, postID: string): string {
+  return join(folder, `${engine.kind}-${postID}.json`);
 }

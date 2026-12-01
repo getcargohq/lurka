@@ -16,11 +16,68 @@ import type { BotTickDependencies } from './tick.types';
 export const sinceIDKey = 'bot:since-id';
 export const pendingKey = 'bot:pending';
 
+/**
+ * One run of the reply bot: reads new mentions, starts a public read for each one the abuse
+ * rules let through, then answers the mentions whose reads are done. One tick per minute at
+ * most, so two overlapping cron calls never answer twice.
+ */
+export async function runBotTick(dependencies: BotTickDependencies): Promise<BotTickReport> {
+  const { store, now } = dependencies;
+  const minute = new Date(now).toISOString().slice(0, 16);
+  if ((await store.claim(tickBucket(minute), 1)) === false) return { outcome: 'busy' };
+  const sinceID = zodSinceID.parse(await store.get<unknown>(sinceIDKey));
+  const { mentions, newestID } = await getNewMentions(
+    dependencies,
+    sinceID,
+    null,
+    botConfig.mentionPages
+  );
+  // The schema's fallback list is shared between calls, so it is copied before it grows.
+  const pending = [...zodPendingReplies.parse(await store.get<unknown>(pendingKey))];
+  const report: BotTickCounts = {
+    mentionCount: mentions.length,
+    accepted: 0,
+    skipped: {},
+    replied: 0,
+    dropped: 0
+  };
+  // Oldest first, so the earliest ask takes the last slot of a cap.
+  for (const mention of [...mentions].reverse()) {
+    const verdict = await acceptMention(dependencies, mention);
+    if (verdict.outcome === 'skipped') {
+      // Logged per mention: a skip is silent on X, and its ID is what someone asks about.
+      console.info(
+        `Reply bot skipped mention ${mention.mentionID} by ${mention.authorID}: ${verdict.reason}`
+      );
+      const count = report.skipped[verdict.reason];
+      report.skipped[verdict.reason] = (count !== undefined ? count : 0) + 1;
+      continue;
+    }
+    console.info(`Reply bot accepted mention ${mention.mentionID}, reading post ${verdict.postID}`);
+    report.accepted += 1;
+    pending.push({
+      mentionID: mention.mentionID,
+      postID: verdict.postID,
+      authorID: mention.authorID,
+      at: new Date(now).toISOString()
+    });
+  }
+  if (newestID !== null) await store.write(sinceIDKey, newestID);
+  const kept = await answerPending(dependencies, pending, report);
+  await store.write(pendingKey, kept);
+  return { outcome: 'ticked', ...report };
+}
+
 const tickBucket = (minute: string) => `bot:tick:${minute}`;
+
 const mentionBucket = (mentionID: string) => `bot:mention:${mentionID}`;
+
 const replyBucket = (mentionID: string) => `bot:reply:${mentionID}`;
+
 const postBucket = (postID: string, hour: string) => `bot:post:${postID}:${hour}`;
+
 const authorBucket = (authorID: string, day: string) => `bot:author:${authorID}:${day}`;
+
 const dailyBucket = (day: string) => `bot:replies:${day}`;
 
 /** New mentions since the last tick, newest first, a few pages at most. */
@@ -121,56 +178,4 @@ async function answerPending(
     }
   }
   return kept;
-}
-
-/**
- * One run of the reply bot: reads new mentions, starts a public read for each one the abuse
- * rules let through, then answers the mentions whose reads are done. One tick per minute at
- * most, so two overlapping cron calls never answer twice.
- */
-export async function runBotTick(dependencies: BotTickDependencies): Promise<BotTickReport> {
-  const { store, now } = dependencies;
-  const minute = new Date(now).toISOString().slice(0, 16);
-  if ((await store.claim(tickBucket(minute), 1)) === false) return { outcome: 'busy' };
-  const sinceID = zodSinceID.parse(await store.get<unknown>(sinceIDKey));
-  const { mentions, newestID } = await getNewMentions(
-    dependencies,
-    sinceID,
-    null,
-    botConfig.mentionPages
-  );
-  // The schema's fallback list is shared between calls, so it is copied before it grows.
-  const pending = [...zodPendingReplies.parse(await store.get<unknown>(pendingKey))];
-  const report: BotTickCounts = {
-    mentionCount: mentions.length,
-    accepted: 0,
-    skipped: {},
-    replied: 0,
-    dropped: 0
-  };
-  // Oldest first, so the earliest ask takes the last slot of a cap.
-  for (const mention of [...mentions].reverse()) {
-    const verdict = await acceptMention(dependencies, mention);
-    if (verdict.outcome === 'skipped') {
-      // Logged per mention: a skip is silent on X, and its ID is what someone asks about.
-      console.info(
-        `Reply bot skipped mention ${mention.mentionID} by ${mention.authorID}: ${verdict.reason}`
-      );
-      const count = report.skipped[verdict.reason];
-      report.skipped[verdict.reason] = (count !== undefined ? count : 0) + 1;
-      continue;
-    }
-    console.info(`Reply bot accepted mention ${mention.mentionID}, reading post ${verdict.postID}`);
-    report.accepted += 1;
-    pending.push({
-      mentionID: mention.mentionID,
-      postID: verdict.postID,
-      authorID: mention.authorID,
-      at: new Date(now).toISOString()
-    });
-  }
-  if (newestID !== null) await store.write(sinceIDKey, newestID);
-  const kept = await answerPending(dependencies, pending, report);
-  await store.write(pendingKey, kept);
-  return { outcome: 'ticked', ...report };
 }
