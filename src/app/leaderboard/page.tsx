@@ -3,7 +3,7 @@ export const maxDuration = 800;
 
 import type { Metadata } from 'next';
 import { getNewestSummary } from '@/lib/board';
-import { leaderboardPath } from '@/lib/routes';
+import { LEADERBOARD_PATH } from '@/lib/routes';
 import { LeaderboardScreen } from '@/product/LeaderboardScreen';
 import { PublicFrame } from '@/product/PublicFrame';
 import { getPublicOverview } from '@/server/data/publicResults';
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default async function LeaderboardRoute() {
   const now = Date.now();
   const [account, overview] = await Promise.all([
-    getFrameAccount(leaderboardPath),
+    getFrameAccount(LEADERBOARD_PATH),
     getPublicOverview(now)
   ]);
   const reads =

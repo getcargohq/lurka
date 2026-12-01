@@ -3,8 +3,8 @@ import { extractCompany, getTitle } from '../../lib/company';
 import { createLimiter, mapWithConcurrency } from '../../lib/concurrency';
 import { removeHouseAccounts } from '../../lib/houseAccounts';
 import { describePost } from '../../lib/jev';
-import { judgeConfig, promoterConfig } from '../../lib/lurkaConfig';
-import { notChecked } from '../../lib/promoter';
+import { JUDGE_CONFIG, PROMOTER_CONFIG } from '../../lib/lurkaConfig';
+import { NOT_CHECKED } from '../../lib/promoter';
 import { addFeedItem, describeFeedItem } from '../../lib/reading';
 import { buildPostCard, buildSummary, rankBuyers } from '../../lib/summary';
 import type {
@@ -62,7 +62,7 @@ export async function analyzePost(
   report();
   const sellsTo = await getSellsTo(runner, post, options.sellsTo);
   const postDescription = describePost(post.author.handle, post.author.bio, post.text);
-  const limitPromoterChecks = createLimiter(promoterConfig.concurrency);
+  const limitPromoterChecks = createLimiter(PROMOTER_CONFIG.concurrency);
 
   const settle = (engager: Engager, judgement: Judgement, promoter: PromoterCheck) => {
     const person = toJudgedPerson(engager, judgement, promoter);
@@ -75,13 +75,13 @@ export async function analyzePost(
 
   const pending = await mapWithConcurrency(
     crowd,
-    judgeConfig.concurrency,
+    JUDGE_CONFIG.concurrency,
     async (engager): Promise<Promise<JudgedPerson> | null> => {
       if (getNow().getTime() >= sortUntil) return null;
       const judgement = await judgePerson(dependencies, engager, sellsTo, postDescription);
       progress.sortedCount += 1;
       if (options.shouldCheckPromoters === false || checkIsPromoterCandidate(judgement) === false) {
-        return Promise.resolve(settle(engager, judgement, notChecked));
+        return Promise.resolve(settle(engager, judgement, NOT_CHECKED));
       }
       progress.candidateCount += 1;
       report();

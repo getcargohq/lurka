@@ -1,9 +1,9 @@
 import { formatCount, pluralize } from '../lib/format';
-import { peopleConfig } from '../lib/lurkaConfig';
+import { PEOPLE_CONFIG } from '../lib/lurkaConfig';
 import type { PostPreview } from '../types';
 
 /** `email_waterfall` costs about this much per lookup, depending on which provider finds it. */
-const emailCreditsRange = { low: 1, high: 4 } as const;
+const EMAIL_CREDITS_RANGE = { low: 1, high: 4 } as const;
 
 /** "1.6" under 10 credits, "44" from there: the precision a cost estimate deserves. */
 export function formatCreditEstimate(credits: number): string {
@@ -29,8 +29,8 @@ export function buildEmailCostLine(emailCount: number, keptAt: string): string {
 /** What sorting this many people costs, from the cheapest to the dearest measured read. */
 function estimateSortCredits(sortedCount: number): { low: number; high: number } {
   return {
-    low: sortedCount * peopleConfig.creditsPerSortedPerson,
-    high: sortedCount * peopleConfig.creditsPerSortedPersonHigh
+    low: sortedCount * PEOPLE_CONFIG.creditsPerSortedPerson,
+    high: sortedCount * PEOPLE_CONFIG.creditsPerSortedPersonHigh
   };
 }
 
@@ -47,5 +47,5 @@ function describeSorting(preview: PostPreview): string {
 
 function describeEmails(emailCount: number): string {
   if (emailCount === 0) return '';
-  return ` Looking up work emails for the ${pluralize(emailCount, 'warmest buyer', 'warmest buyers')} adds about ${emailCreditsRange.low} to ${emailCreditsRange.high} credits each.`;
+  return ` Looking up work emails for the ${pluralize(emailCount, 'warmest buyer', 'warmest buyers')} adds about ${EMAIL_CREDITS_RANGE.low} to ${EMAIL_CREDITS_RANGE.high} credits each.`;
 }

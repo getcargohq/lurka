@@ -12,7 +12,7 @@ import type {
   ReadPost
 } from '../types';
 import { compareInOrder } from './compare';
-import { judgeConfig } from './lurkaConfig';
+import { JUDGE_CONFIG } from './lurkaConfig';
 import { getRoleOption } from './roles';
 import { computeWarmth } from './warmth';
 import { normalizeHandle } from './xParsing';
@@ -149,7 +149,7 @@ function buildPerson(appearances: Appearance[], now: number): BoardPerson {
         replyID: engagement.postID,
         text: engagement.text,
         at: engagement.at !== '' ? engagement.at : analysis.post.createdAt,
-        hasInterest: person.judgement.genuineInterest >= judgeConfig.interestThreshold
+        hasInterest: person.judgement.genuineInterest >= JUDGE_CONFIG.interestThreshold
       }))
     )
     .sort((left, right) => right.at.localeCompare(left.at));

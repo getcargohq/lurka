@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { claimLifetimeSeconds } from '../../src/server/store/resultStoreError';
+import { CLAIM_LIFETIME_SECONDS } from '../../src/server/store/resultStoreError';
 import { getKeyGroup, planMigration } from './planMigration';
 
 describe('copying Redis keys to Cargo meta', () => {
@@ -14,7 +14,7 @@ describe('copying Redis keys to Cargo meta', () => {
       planMigration({ key: 'claims:public:2026-12-03', raw: '7', ttlMilliseconds: 5000 }, 1000)
     ).toEqual({ kind: 'claim', key: 'claims:public:2026-12-03', used: 7, expiresAt: 6000 });
     expect(planMigration({ key: 'claims:x', raw: '1', ttlMilliseconds: -1 }, 0)).toEqual(
-      expect.objectContaining({ expiresAt: claimLifetimeSeconds * 1000 })
+      expect.objectContaining({ expiresAt: CLAIM_LIFETIME_SECONDS * 1000 })
     );
   });
 

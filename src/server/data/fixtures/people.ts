@@ -7,16 +7,16 @@ import type {
   PostAnalysis
 } from '../../../types';
 import type { FixturePost, SamplePerson, SampleProfile } from './fixtures.types';
-import { fixtureNow, fixturePosts, launchPost } from './posts';
+import { FIXTURE_NOW, FIXTURE_POSTS, LAUNCH_POST } from './posts';
 
 /**
  * Sample people for the test fixtures, as in the mockups: every name, handle, bio and email is made up.
  * Only the launch post's counts are real.
  */
 
-const [nov26, nov24, launch, nov18, nov14, nov11] = fixturePosts.map((post) => post.card.postID);
+const [nov26, nov24, launch, nov18, nov14, nov11] = FIXTURE_POSTS.map((post) => post.card.postID);
 
-const named: SamplePerson[] = [
+const NAMED: SamplePerson[] = [
   {
     name: 'Maya L.',
     handle: 'mayaops',
@@ -160,7 +160,7 @@ const named: SamplePerson[] = [
 ];
 
 /** More sample people, to fill each post to its number of buyers. */
-const profiles: SampleProfile[] = [
+const PROFILES: SampleProfile[] = [
   ['Ines V.', 'inesv', 'RevOps analyst @northfold', '', 'gtm'],
   ['Jonas Prell', 'jprell', 'Head of Sales @northfold', '', 'gtm'],
   ['Kai W.', 'kaiwrites', 'Growth @northfold. Ex-agency.', '', 'gtm'],
@@ -221,7 +221,7 @@ const profiles: SampleProfile[] = [
   ['Dan Weiss', 'danweiss', 'CEO. Sales software.', '', 'executive']
 ];
 
-const sampleTexts = [
+const SAMPLE_TEXTS = [
   'Does it work with a team of three, or is it built for bigger teams?',
   'We do this by hand every Monday. Would love to stop.',
   'How does it handle replies that come in after the run?',
@@ -233,7 +233,7 @@ const sampleTexts = [
 ];
 
 /** Each sample address, for the few sample people with an email. */
-const sampleEmails: Record<string, string> = {
+const SAMPLE_EMAILS: Record<string, string> = {
   hanasato: 'hana@ledgerline.com',
   owenhart: 'owen@gunwale.io',
   amarad: 'amara@tidewell.app'
@@ -241,8 +241,8 @@ const sampleEmails: Record<string, string> = {
 
 /** Fills every post to its number of buyers with sample people, some on more than one post. */
 function fillPosts(): SamplePerson[] {
-  const generated: SamplePerson[] = profiles.map(([name, handle, bio, website, role], index) => {
-    const email = sampleEmails[handle];
+  const generated: SamplePerson[] = PROFILES.map(([name, handle, bio, website, role], index) => {
+    const email = SAMPLE_EMAILS[handle];
     return {
       name,
       handle,
@@ -255,20 +255,23 @@ function fillPosts(): SamplePerson[] {
       engagements: []
     };
   });
-  const order: FixturePost[] = [launchPost, ...fixturePosts.filter((post) => post !== launchPost)];
+  const order: FixturePost[] = [
+    LAUNCH_POST,
+    ...FIXTURE_POSTS.filter((post) => post !== LAUNCH_POST)
+  ];
   const cursor = { next: 0, text: 0 };
   for (const post of order) {
     const postID = post.card.postID;
-    const namedCount = named.filter((person) =>
+    const namedCount = NAMED.filter((person) =>
       person.engagements.some((engagement) => engagement.postID === postID)
     ).length;
-    const daysSincePost = Math.floor((fixtureNow - Date.parse(post.card.createdAt)) / 86_400_000);
+    const daysSincePost = Math.floor((FIXTURE_NOW - Date.parse(post.card.createdAt)) / 86_400_000);
     const slots = Array.from({ length: post.breakdown.couldBuy - namedCount }, (_, slot) => slot);
     for (const slot of slots) {
       const person = generated[cursor.next % generated.length];
       cursor.next += 1;
       const isRepost = slot % 3 === 2;
-      const text = isRepost === true ? '' : sampleTexts[cursor.text % sampleTexts.length];
+      const text = isRepost === true ? '' : SAMPLE_TEXTS[cursor.text % SAMPLE_TEXTS.length];
       if (isRepost === false) cursor.text += 1;
       person.engagements.push({
         postID,
@@ -281,7 +284,7 @@ function fillPosts(): SamplePerson[] {
   return generated.filter((person) => person.engagements.length > 0);
 }
 
-const samplePeople = [...named, ...fillPosts()];
+const SAMPLE_PEOPLE = [...NAMED, ...fillPosts()];
 
 function getSampleEmailStatus(hasEmail: boolean, index: number): EmailStatus {
   if (hasEmail === true) return 'found';
@@ -301,7 +304,7 @@ function toJudgedPerson(person: SamplePerson, postID: string, index: number): Ju
       kind: engagement.kind,
       postID: '',
       text: engagement.text,
-      at: new Date(fixtureNow - engagement.daysAgo * 86_400_000).toISOString()
+      at: new Date(FIXTURE_NOW - engagement.daysAgo * 86_400_000).toISOString()
     }));
   const hasText = engagements.some((engagement) => engagement.text !== '');
   return {
@@ -337,7 +340,7 @@ function toJudgedPerson(person: SamplePerson, postID: string, index: number): Ju
 }
 
 /** The blurred rows of the launch answer, word for word from the mockup. */
-const launchPreviews: BuyerPreview[] = [
+const LAUNCH_PREVIEWS: BuyerPreview[] = [
   { role: 'RevOps lead', kind: 'reply', said: 'Asked how to version plays without breaking them' },
   { role: 'GTM engineer', kind: 'quote', said: 'Says the team loses a day a week fixing outbound' },
   { role: 'CEO, YC', kind: 'reply', said: 'Hiring a first SDR next month' },
@@ -349,9 +352,9 @@ const launchPreviews: BuyerPreview[] = [
 /** One fixture post read in full: its counts, and the sample buyers who engaged with it. */
 export function buildFixtureAnalysis(post: FixturePost): PostAnalysis {
   const postID = post.card.postID;
-  const people = samplePeople
-    .filter((person) => person.engagements.some((engagement) => engagement.postID === postID))
-    .map((person, index) => toJudgedPerson(person, postID, index));
+  const people = SAMPLE_PEOPLE.filter((person) =>
+    person.engagements.some((engagement) => engagement.postID === postID)
+  ).map((person, index) => toJudgedPerson(person, postID, index));
   return {
     post: post.card,
     counts: {
@@ -372,7 +375,7 @@ export function buildFixtureAnalysis(post: FixturePost): PostAnalysis {
         post.breakdown.others
     },
     breakdown: post.breakdown,
-    previews: postID === launchPost.card.postID ? launchPreviews : [],
+    previews: postID === LAUNCH_POST.card.postID ? LAUNCH_PREVIEWS : [],
     sellsTo: post.sellsTo,
     judgedAt: new Date(Date.parse(post.card.createdAt) + 3_600_000).toISOString(),
     people,

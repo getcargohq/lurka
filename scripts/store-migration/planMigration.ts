@@ -1,6 +1,6 @@
-import { maxValueBytes } from '../../src/server/store/cargoResultStore';
+import { MAX_VALUE_BYTES } from '../../src/server/store/cargoResultStore';
 import { encodeMetaKey } from '../../src/server/store/metaKeys';
-import { claimLifetimeSeconds } from '../../src/server/store/resultStoreError';
+import { CLAIM_LIFETIME_SECONDS } from '../../src/server/store/resultStoreError';
 import type { MigrationStep, RedisEntry } from './planMigration.types';
 
 /**
@@ -15,7 +15,7 @@ export function planMigration(entry: RedisEntry, now: number): MigrationStep {
   } catch {
     return { kind: 'skip', key: entry.key, reason: 'badKey' };
   }
-  if (Buffer.byteLength(entry.raw, 'utf8') > maxValueBytes) {
+  if (Buffer.byteLength(entry.raw, 'utf8') > MAX_VALUE_BYTES) {
     return { kind: 'skip', key: entry.key, reason: 'tooBig' };
   }
   const value = parseJson(entry.raw);
@@ -23,7 +23,7 @@ export function planMigration(entry: RedisEntry, now: number): MigrationStep {
   if (entry.key.startsWith('claims:') === true) {
     const used = Number(value);
     const lifetime =
-      entry.ttlMilliseconds > 0 ? entry.ttlMilliseconds : claimLifetimeSeconds * 1000;
+      entry.ttlMilliseconds > 0 ? entry.ttlMilliseconds : CLAIM_LIFETIME_SECONDS * 1000;
     return {
       kind: 'claim',
       key: entry.key,

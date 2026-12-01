@@ -4,12 +4,12 @@
  * means a buyer everywhere in Lurka). The app, the favicon and the share image all draw it
  * from these numbers, so they stay one mark.
  */
-export const lurkaEyes = [
+export const LURKA_EYES = [
   { cx: 8, cy: 12.5 },
   { cx: 16, cy: 12.5 }
 ];
 
-export const lurkaEye = {
+export const LURKA_EYE = {
   rx: 3.6,
   ry: 4.4,
   pupilRadius: 1.9,
@@ -18,4 +18,4 @@ export const lurkaEye = {
 };
 
 /** Outlined in the tile's color, so it reads as a badge on the corner. */
-export const lurkaSpot = { cx: 20, cy: 4, r: 2.6, outline: 1 };
+export const LURKA_SPOT = { cx: 20, cy: 4, r: 2.6, outline: 1 };

@@ -2,12 +2,12 @@ import type { Api } from '@cargo-ai/api';
 import { describe, expect, it } from 'vitest';
 import { ensureState, getStateRecord } from './stateRecord';
 
-const workspaceUuid = 'workspace-1';
+const WORKSPACE_UUID = 'workspace-1';
 
 function buildState(uuid: string, overrides: Record<string, unknown> = {}) {
   return {
     uuid,
-    workspaceUuid,
+    workspaceUuid: WORKSPACE_UUID,
     contents: { resources: { 'model:lurka_engagers': {} } },
     updatedAt: '2026-11-01T00:00:00.000Z',
     ...overrides
@@ -56,13 +56,13 @@ describe('finding the state a CLI deploy made', () => {
 
     const { api } = buildFakeApi({}, states);
 
-    expect(await ensureState(api, workspaceUuid)).toEqual({ stateUuid: 'latest', version: '' });
+    expect(await ensureState(api, WORKSPACE_UUID)).toEqual({ stateUuid: 'latest', version: '' });
   });
 
   it('finds none in a workspace Lurka never deployed to, and creates one', async () => {
     const { api, created } = buildFakeApi({}, [buildState('empty', { contents: {} })]);
 
-    expect(await ensureState(api, workspaceUuid)).toEqual({ stateUuid: 'new-state', version: '' });
+    expect(await ensureState(api, WORKSPACE_UUID)).toEqual({ stateUuid: 'new-state', version: '' });
     expect(created).toHaveLength(1);
   });
 });
@@ -74,7 +74,7 @@ describe('the state this workspace deploys into', () => {
       [buildState('existing')]
     );
 
-    expect(await ensureState(api, workspaceUuid)).toEqual({
+    expect(await ensureState(api, WORKSPACE_UUID)).toEqual({
       stateUuid: 'kept',
       version: 'v1'
     });
@@ -85,7 +85,7 @@ describe('the state this workspace deploys into', () => {
   it('adopts the state a CLI deploy made, and records it before deploying', async () => {
     const { api, writes, created } = buildFakeApi({}, [buildState('existing')]);
 
-    expect(await ensureState(api, workspaceUuid)).toEqual({
+    expect(await ensureState(api, WORKSPACE_UUID)).toEqual({
       stateUuid: 'existing',
       version: ''
     });
@@ -96,7 +96,7 @@ describe('the state this workspace deploys into', () => {
   it('creates one in a workspace with none', async () => {
     const { api, writes } = buildFakeApi({}, []);
 
-    expect(await ensureState(api, workspaceUuid)).toEqual({
+    expect(await ensureState(api, WORKSPACE_UUID)).toEqual({
       stateUuid: 'new-state',
       version: ''
     });

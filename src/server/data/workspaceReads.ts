@@ -8,7 +8,7 @@ import {
   forgetReadPost,
   getDeletedPosts,
   getReadPosts as getStoredReadPosts,
-  postsLimit,
+  POSTS_LIMIT,
   rememberDeletedPost
 } from './live/appMeta';
 import { getModelReadPosts } from './live/engagerPosts';
@@ -44,7 +44,7 @@ export async function listReadPosts(api: Api): Promise<ReadPost[]> {
     }),
     getDeletedPosts(api)
   ]);
-  return mergeReadPosts(appPosts, modelPosts, deletedPosts, postsLimit);
+  return mergeReadPosts(appPosts, modelPosts, deletedPosts, POSTS_LIMIT);
 }
 
 /**
@@ -152,9 +152,9 @@ export async function getWorkspaceBoard(context: WorkspaceContext): Promise<Boar
   return buildBoard(analyses, context.getNow());
 }
 
-const readingMessage = 'This post is still being read. Try again when it is done.';
+const READING_MESSAGE = 'This post is still being read. Try again when it is done.';
 
-export const busyMessage =
+export const BUSY_MESSAGE =
   'Work emails are still being looked up for this post. Try again in a minute.';
 
 /**
@@ -167,8 +167,8 @@ export async function getPostBusyMessage(
 ): Promise<string | null> {
   const run = await getWorkspaceRun(context.store, workspaceKey(context.workspaceUuid, postID));
   const now = context.getNow();
-  if (checkIsReading(run, now) === true) return readingMessage;
-  if (checkIsFindingEmails(run, now) === true) return busyMessage;
+  if (checkIsReading(run, now) === true) return READING_MESSAGE;
+  if (checkIsFindingEmails(run, now) === true) return BUSY_MESSAGE;
   return null;
 }
 

@@ -1,9 +1,9 @@
 import { createHmac } from 'node:crypto';
 import { type NextRequest, NextResponse } from 'next/server';
-import { getReturnPath, homePath } from '../../lib/routes';
+import { getReturnPath, HOME_PATH } from '../../lib/routes';
 import type { CargoUser } from '../../types';
 import { getAppURL, getHostedToken, getSessionSecret } from './settings';
-import { workspaceCookie } from './workspaceCookie';
+import { WORKSPACE_COOKIE } from './workspaceCookie';
 
 /**
  * Sign in with Cargo cannot run on localhost: Cargo downloads the app's client metadata from
@@ -12,13 +12,13 @@ import { workspaceCookie } from './workspaceCookie';
  * against real Cargo. It stays off in production builds and off any host but this machine.
  */
 
-export const localSessionCookie = 'lurka-local-session';
+export const LOCAL_SESSION_COOKIE = 'lurka-local-session';
 
-const localHosts = ['localhost', '127.0.0.1', '[::1]'];
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 
-export const localUser: CargoUser = { firstName: 'Local', name: 'Local sign-in', email: '' };
+export const LOCAL_USER: CargoUser = { firstName: 'Local', name: 'Local sign-in', email: '' };
 
-const cookieAttributes = 'Path=/; HttpOnly; SameSite=Lax';
+const COOKIE_ATTRIBUTES = 'Path=/; HttpOnly; SameSite=Lax';
 
 /** The token local sign-in acts with, or undefined when it is off. */
 export function getLocalSignInToken(): string | undefined {
@@ -61,14 +61,17 @@ export function handleLocalSignIn(request: NextRequest): Response | undefined {
     );
     response.headers.append(
       'set-cookie',
-      `${localSessionCookie}=${getLocalSessionValue()}; ${cookieAttributes}`
+      `${LOCAL_SESSION_COOKIE}=${getLocalSessionValue()}; ${COOKIE_ATTRIBUTES}`
     );
     return response;
   }
   if (pathname === '/auth/logout') {
-    const response = NextResponse.redirect(new URL(homePath, request.url));
-    response.headers.append('set-cookie', `${localSessionCookie}=; ${cookieAttributes}; Max-Age=0`);
-    response.headers.append('set-cookie', `${workspaceCookie}=; ${cookieAttributes}; Max-Age=0`);
+    const response = NextResponse.redirect(new URL(HOME_PATH, request.url));
+    response.headers.append(
+      'set-cookie',
+      `${LOCAL_SESSION_COOKIE}=; ${COOKIE_ATTRIBUTES}; Max-Age=0`
+    );
+    response.headers.append('set-cookie', `${WORKSPACE_COOKIE}=; ${COOKIE_ATTRIBUTES}; Max-Age=0`);
     return response;
   }
   if (pathname === '/auth/client.json' || pathname === '/auth/callback') {
@@ -78,7 +81,7 @@ export function handleLocalSignIn(request: NextRequest): Response | undefined {
 }
 
 function isLocalHost(url: string): boolean {
-  return URL.canParse(url) === true && localHosts.includes(new URL(url).hostname) === true;
+  return URL.canParse(url) === true && LOCAL_HOSTS.includes(new URL(url).hostname) === true;
 }
 
 /**

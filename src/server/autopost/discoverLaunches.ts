@@ -1,6 +1,6 @@
 import { normalizeError } from '../../lib/errors';
 import { summarizePostText } from '../../lib/format';
-import { autopostConfig } from '../../lib/lurkaConfig';
+import { AUTOPOST_CONFIG } from '../../lib/lurkaConfig';
 import { zodAutopostPending } from '../../lib/validators';
 import type {
   AutopostDiscovery,
@@ -10,7 +10,7 @@ import type {
   LaunchSearchResult
 } from '../../types';
 import {
-  autopostPendingKey,
+  AUTOPOST_PENDING_KEY,
   dailyReadsBucket,
   dayReadsKey,
   discoveredBucket,
@@ -42,7 +42,7 @@ export async function discoverLaunches(
   }
   const { candidates } = search;
   const { ranked, skipped } = rankLaunches(candidates, account.userID, now);
-  const checked = ranked.slice(0, autopostConfig.launchCheckSize);
+  const checked = ranked.slice(0, AUTOPOST_CONFIG.launchCheckSize);
   const check = await getConfirmedLaunches(dependencies, checked);
   if (check.outcome === 'failed') {
     console.error(`Autopost could not check the launches: ${check.failure}`);
@@ -79,7 +79,7 @@ async function getLaunchPages(
 async function searchLaunches(client: AutopostXClient, now: number): Promise<LaunchSearchResult> {
   const request = { query: buildLaunchQuery(), ...getLaunchWindow(now), nextToken: null };
   try {
-    const candidates = await getLaunchPages(client, request, autopostConfig.searchPages);
+    const candidates = await getLaunchPages(client, request, AUTOPOST_CONFIG.searchPages);
     return { outcome: 'found', candidates };
   } catch (error) {
     return { outcome: 'failed', failure: normalizeError(error) };
@@ -98,7 +98,7 @@ async function startLaunchReads(
   const { store, limits, isDryRun, startRead, now } = dependencies;
   const isoNow = new Date(now).toISOString();
   const day = isoNow.slice(0, 10);
-  const pending = [...zodAutopostPending.parse(await store.get<unknown>(autopostPendingKey))];
+  const pending = [...zodAutopostPending.parse(await store.get<unknown>(AUTOPOST_PENDING_KEY))];
   for (const candidate of ranked) {
     if (discovery.picked.length >= limits.dailyReads) break;
     const isPending = pending.some((entry) => entry.postID === candidate.postID);
@@ -126,7 +126,7 @@ async function startLaunchReads(
     await store.prepend(dayReadsKey(day), candidate.postID, limits.dailyReads * 4);
     console.info(`Autopost started reading ${line}`);
   }
-  if (isDryRun === false) await store.write(autopostPendingKey, pending);
+  if (isDryRun === false) await store.write(AUTOPOST_PENDING_KEY, pending);
 }
 
 /**

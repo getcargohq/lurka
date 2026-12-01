@@ -1,5 +1,5 @@
 import { formatCount } from '@/lib/format';
-import { peopleConfig } from '@/lib/lurkaConfig';
+import { PEOPLE_CONFIG } from '@/lib/lurkaConfig';
 import { describeSellsTo } from '@/lib/summary';
 import { SortedByJev } from '@/product/Brand';
 import type { PostSummary } from '@/types';
@@ -16,11 +16,11 @@ export const SortNote = ({ summary }: { summary: PostSummary }) => {
       {counts.engaged > counts.people ? (
         <p>
           The {formatCount(counts.people)} most engaged of {formatCount(counts.engaged)}. Read again
-          sorts up to {formatCount(peopleConfig.workspaceSortCap)}, about{' '}
+          sorts up to {formatCount(PEOPLE_CONFIG.workspaceSortCap)}, about{' '}
           {formatCount(
             Math.ceil(
-              Math.min(counts.engaged, peopleConfig.workspaceSortCap) *
-                peopleConfig.creditsPerSortedPerson
+              Math.min(counts.engaged, PEOPLE_CONFIG.workspaceSortCap) *
+                PEOPLE_CONFIG.creditsPerSortedPerson
             )
           )}{' '}
           credits.

@@ -10,7 +10,7 @@ import {
 } from './board';
 import { buildPerson } from './testFixtures';
 
-const now = Date.parse('2026-11-27T12:00:00.000Z');
+const NOW = Date.parse('2026-11-27T12:00:00.000Z');
 
 function buildAnalysis(
   postID: string,
@@ -46,12 +46,12 @@ function buildAnalysis(
   };
 }
 
-const northfold = { name: '@northfold', key: 'northfold', domain: '', source: 'bio' as const };
+const NORTHFOLD = { name: '@northfold', key: 'northfold', domain: '', source: 'bio' as const };
 
-const board = buildBoard(
+const BOARD = buildBoard(
   [
     buildAnalysis('1', '2026-11-20T10:00:00.000Z', [
-      buildPerson('ada', { company: northfold, emailStatus: 'notFound' }),
+      buildPerson('ada', { company: NORTHFOLD, emailStatus: 'notFound' }),
       buildPerson('ben', { emailStatus: 'found', email: 'ben@example.com' }),
       buildPerson('quiet', { isBuyer: false })
     ]),
@@ -65,35 +65,35 @@ const board = buildBoard(
       })
     ])
   ],
-  now
+  NOW
 );
 
 describe('the board', () => {
   it('is one entry per person across posts, buyers only, warmest first', () => {
-    expect(board.people.map((person) => person.handle)).toEqual(['Ada', 'ben']);
-    const [ada] = board.people;
+    expect(BOARD.people.map((person) => person.handle)).toEqual(['Ada', 'ben']);
+    const [ada] = BOARD.people;
     expect(ada.postIDs).toEqual(['2', '1']);
     expect(ada.engagements.map((engagement) => engagement.kind)).toEqual(['quote', 'reply']);
-    expect(ada.warmth).toBeGreaterThan(board.people[1].warmth);
+    expect(ada.warmth).toBeGreaterThan(BOARD.people[1].warmth);
   });
 
   it('keeps the best email news and the company named on any post', () => {
-    const [ada, ben] = board.people;
+    const [ada, ben] = BOARD.people;
     expect(ada.emailStatus).toBe('pending');
     expect(ben.email).toBe('ben@example.com');
-    expect(ada.company).toEqual(northfold);
-    expect(board.companies.map((group) => group.name)).toEqual(['@northfold']);
-    expect(board.withoutCompanyCount).toBe(1);
-    expect(describeCompanySource(board.companies[0])).toBe('named in a bio');
+    expect(ada.company).toEqual(NORTHFOLD);
+    expect(BOARD.companies.map((group) => group.name)).toEqual(['@northfold']);
+    expect(BOARD.withoutCompanyCount).toBe(1);
+    expect(describeCompanySource(BOARD.companies[0])).toBe('named in a bio');
   });
 
   it('counts the figures the People page shows', () => {
-    expect(board.stats).toEqual({ couldBuy: 2, cameBack: 1, companiesNamed: 1, workEmails: 1 });
-    expect(getPostPeople(board, '1').map((person) => person.handle)).toEqual(['Ada', 'ben']);
+    expect(BOARD.stats).toEqual({ couldBuy: 2, cameBack: 1, companiesNamed: 1, workEmails: 1 });
+    expect(getPostPeople(BOARD, '1').map((person) => person.handle)).toEqual(['Ada', 'ben']);
   });
 
   it('says why someone could buy in three lines', () => {
-    expect(board.people[0].reasons).toEqual([
+    expect(BOARD.people[0].reasons).toEqual([
       'Reads as GTM or RevOps',
       'Names @northfold in the bio',
       'Asked a question and engaged with 2 of your posts'
@@ -101,8 +101,8 @@ describe('the board', () => {
   });
 
   it('searches names, handles, bios and companies', () => {
-    expect(checkMatchesSearch(board.people[0], 'NORTHFOLD')).toBe(true);
-    expect(checkMatchesSearch(board.people[1], 'northfold')).toBe(false);
+    expect(checkMatchesSearch(BOARD.people[0], 'NORTHFOLD')).toBe(true);
+    expect(checkMatchesSearch(BOARD.people[1], 'northfold')).toBe(false);
   });
 
   it('works out the posts figures', () => {

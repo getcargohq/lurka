@@ -7,14 +7,14 @@ import type {
   XUser,
   XWrittenPost
 } from '../types';
-import { peopleConfig } from './lurkaConfig';
+import { PEOPLE_CONFIG } from './lurkaConfig';
 import { normalizeHandle } from './xParsing';
 
 /** How many items a list asks X for: a little over the count it lags behind, never past the cap. */
 export function getListLimit(count: number): number {
   return Math.min(
-    peopleConfig.listCap,
-    Math.max(1, Math.round(count * peopleConfig.listMargin) + peopleConfig.listExtra)
+    PEOPLE_CONFIG.listCap,
+    Math.max(1, Math.round(count * PEOPLE_CONFIG.listMargin) + PEOPLE_CONFIG.listExtra)
   );
 }
 
@@ -44,7 +44,7 @@ export function keepQuotes(quotes: XWrittenPost[], postID: string): XWrittenPost
  * then reposts, so a read that sorts only some of them keeps the best signal. A map, since
  * thousands of items each look up the people so far.
  */
-export function collectEngagers(sources: EngagementSources, cap: number = peopleConfig.listCap) {
+export function collectEngagers(sources: EngagementSources, cap: number = PEOPLE_CONFIG.listCap) {
   const authorHandle = normalizeHandle(sources.post.author.handle);
   const byHandle = new Map<string, Engager>();
   const items: { user: XUser; engagement: Engagement }[] = [
@@ -79,7 +79,7 @@ export function getWrittenTexts(engagements: Engagement[]): string[] {
   return engagements
     .filter((engagement) => engagement.text !== '')
     .map((engagement) => engagement.text)
-    .slice(0, peopleConfig.textsPerPerson);
+    .slice(0, PEOPLE_CONFIG.textsPerPerson);
 }
 
 function buildEngagement(kind: EngagementKind, post: XWrittenPost): Engagement {

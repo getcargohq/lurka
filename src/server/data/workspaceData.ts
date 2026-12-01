@@ -2,7 +2,7 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import { after } from 'next/server';
 import { cache } from 'react';
-import { workspaceConfig } from '../../lib/lurkaConfig';
+import { WORKSPACE_CONFIG } from '../../lib/lurkaConfig';
 import type {
   Board,
   ContactKind,
@@ -25,7 +25,7 @@ import {
   addCookieContact,
   decodeRecentContacts,
   encodeRecentContacts,
-  recentContactsCookie
+  RECENT_CONTACTS_COOKIE
 } from './recentWrites/recentContactsCookie';
 import {
   deleteWorkspacePost as deletePost,
@@ -47,12 +47,12 @@ export const getReadPosts = cache(async (): Promise<ReadPost[]> => {
   return listReadPosts(workspace.api);
 });
 
-const cookieOptions = {
+const COOKIE_OPTIONS = {
   httpOnly: true,
   sameSite: 'lax' as const,
   secure: process.env.NODE_ENV === 'production',
   path: '/',
-  maxAge: Math.ceil(workspaceConfig.recentWriteMilliseconds / 1000)
+  maxAge: Math.ceil(WORKSPACE_CONFIG.recentWriteMilliseconds / 1000)
 };
 
 /** The signed-in workspace as the data layer acts on it, once per request. */
@@ -154,9 +154,9 @@ export async function lookUpContact(handle: string, kind: ContactKind): Promise<
   if (recent !== null && secret !== undefined) {
     const contacts = addCookieContact(context.cookieContacts, recent);
     (await cookies()).set(
-      recentContactsCookie,
+      RECENT_CONTACTS_COOKIE,
       encodeRecentContacts(contacts, secret),
-      cookieOptions
+      COOKIE_OPTIONS
     );
   }
   return lookup;
@@ -217,7 +217,7 @@ async function openWorkspace(): Promise<WorkspaceAccess> {
 async function getCookieContacts(workspaceUuid: string): Promise<RecentContact[]> {
   const secret = getSessionSecret();
   if (secret === undefined) return [];
-  const cookie = (await cookies()).get(recentContactsCookie);
+  const cookie = (await cookies()).get(RECENT_CONTACTS_COOKIE);
   return decodeRecentContacts(
     cookie !== undefined ? cookie.value : undefined,
     secret,

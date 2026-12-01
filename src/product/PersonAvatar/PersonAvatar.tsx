@@ -3,7 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@cargo-ai/ui/primitives/ava
 import { getInitials, getToneIndex } from '@/lib/format';
 
 /** Dark pinks and greys, every one above 4.5:1 under white initials. */
-const tones = [
+const TONES = [
   'bg-avatar-1',
   'bg-avatar-2',
   'bg-avatar-3',
@@ -14,7 +14,7 @@ const tones = [
   'bg-avatar-8'
 ];
 
-const sizes = {
+const SIZES = {
   xs: 'size-5 text-xs',
   sm: 'size-6 text-xs',
   md: 'size-8 text-xs',
@@ -28,7 +28,7 @@ type PersonAvatarProps = {
   /** Picks the tone, so someone keeps their color on every screen. */
   seed: string;
   picture?: string;
-  size?: keyof typeof sizes;
+  size?: keyof typeof SIZES;
   /** Ink instead of a tone: the post's author, who is the user, not a lead. */
   isInk?: boolean;
   className?: string;
@@ -43,12 +43,12 @@ export const PersonAvatar = ({
   isInk = false,
   className
 }: PersonAvatarProps) => (
-  <Avatar aria-hidden="true" className={cn(sizes[size], className)}>
+  <Avatar aria-hidden="true" className={cn(SIZES[size], className)}>
     {picture !== undefined && picture !== '' ? <AvatarImage src={picture} alt="" /> : null}
     <AvatarFallback
       className={cn(
         'font-semibold text-primary-foreground',
-        isInk === true ? 'bg-foreground text-background' : tones[getToneIndex(seed, tones.length)]
+        isInk === true ? 'bg-foreground text-background' : TONES[getToneIndex(seed, TONES.length)]
       )}
     >
       {getInitials(name)}

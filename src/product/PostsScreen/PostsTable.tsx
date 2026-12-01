@@ -10,7 +10,7 @@ import {
 import { buildAppPostPath } from '@/lib/routes';
 import type { ReadPost } from '@/types';
 
-const columns = '64px minmax(0, 1fr) 90px 160px 90px 20px';
+const COLUMNS = '64px minmax(0, 1fr) 90px 160px 90px 20px';
 
 /** Every post checked, newest first, with the share of people who could buy. */
 export const PostsTable = ({ posts, now }: { posts: ReadPost[]; now: number }) => (
@@ -18,7 +18,7 @@ export const PostsTable = ({ posts, now }: { posts: ReadPost[]; now: number }) =
     <div
       aria-hidden="true"
       className="hidden h-9.5 items-center gap-5 border-b px-5 text-xs font-medium text-muted-foreground lg:grid"
-      style={{ gridTemplateColumns: columns }}
+      style={{ gridTemplateColumns: COLUMNS }}
     >
       <span>Date</span>
       <span>Post</span>
@@ -40,7 +40,7 @@ export const PostsTable = ({ posts, now }: { posts: ReadPost[]; now: number }) =
               <Link
                 href={buildAppPostPath(entry.post.postID)}
                 className="flex items-center gap-5 px-5 py-3.5 transition-colors hover:bg-accent/50 lg:grid"
-                style={{ gridTemplateColumns: columns }}
+                style={{ gridTemplateColumns: COLUMNS }}
               >
                 <span className="w-14 shrink-0 text-sm text-muted-foreground tabular-nums lg:w-auto">
                   {formatShortDate(entry.post.createdAt, now)}

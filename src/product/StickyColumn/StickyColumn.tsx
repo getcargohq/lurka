@@ -7,7 +7,7 @@ type StickyColumnProps = {
 };
 
 /** Pixels from the top of the window the column pins at: the header and some room. */
-const pinnedTop = 96;
+const PINNED_TOP = 96;
 
 /**
  * The answer page's left column on a computer: pinned under the header while the right column
@@ -20,7 +20,7 @@ export const StickyColumn = ({ children }: StickyColumnProps) => {
     const column = columnRef.current;
     if (column === null) return;
     const mark = () => {
-      if (column.offsetHeight + pinnedTop + 16 <= window.innerHeight) column.dataset.fits = 'true';
+      if (column.offsetHeight + PINNED_TOP + 16 <= window.innerHeight) column.dataset.fits = 'true';
       else delete column.dataset.fits;
     };
     mark();

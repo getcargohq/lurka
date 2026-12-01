@@ -1,17 +1,17 @@
 import type { Company } from '../types';
-import { emailConfig } from './lurkaConfig';
-import { roleWords } from './roles';
+import { EMAIL_CONFIG } from './lurkaConfig';
+import { ROLE_WORDS } from './roles';
 
-const mentionPattern = /(^|[^\w@-])@([A-Za-z0-9_]{2,15})\b/g;
-const pastPattern = /\b(ex|prev|previously|former|formerly|alum|alumni)\W*$/i;
+const MENTION_PATTERN = /(^|[^\w@-])@([A-Za-z0-9_]{2,15})\b/g;
+const PAST_PATTERN = /\b(ex|prev|previously|former|formerly|alum|alumni)\W*$/i;
 
-const titleSeparators = [' @', ' at ', ' | ', ' · ', ' - ', ', ', '. '];
+const TITLE_SEPARATORS = [' @', ' at ', ' | ', ' · ', ' - ', ', ', '. '];
 
 /** A domain that says where someone works: not a social network, a link page or a mailbox. */
 export function getCompanyDomain(website: string): string {
   const domain = getDomain(website);
   if (domain === '') return '';
-  const isGeneric = emailConfig.genericDomains.some(
+  const isGeneric = EMAIL_CONFIG.genericDomains.some(
     (generic) => domain === generic || domain.endsWith(`.${generic}`)
   );
   return isGeneric === true ? '' : domain;
@@ -24,8 +24,8 @@ export function getCompanyDomain(website: string): string {
  */
 export function extractCompany(bio: string, website: string): Company | null {
   const domain = getCompanyDomain(website);
-  const mention = [...bio.matchAll(mentionPattern)].find(
-    (match) => pastPattern.test(bio.slice(0, match.index + match[1].length)) === false
+  const mention = [...bio.matchAll(MENTION_PATTERN)].find(
+    (match) => PAST_PATTERN.test(bio.slice(0, match.index + match[1].length)) === false
   );
   if (mention !== undefined) {
     const handle = mention[2];
@@ -45,16 +45,16 @@ export function extractCompany(bio: string, website: string): Company | null {
 /** The first line of a bio up to where it names a company ("Head of Growth @Acme"), when it names a job. */
 export function getTitle(bio: string): string {
   const firstLine = bio.split('\n')[0].trim();
-  const cuts = titleSeparators
-    .map((separator) => firstLine.toLowerCase().indexOf(separator))
-    .filter((index) => index > 0);
+  const cuts = TITLE_SEPARATORS.map((separator) =>
+    firstLine.toLowerCase().indexOf(separator)
+  ).filter((index) => index > 0);
   const end = cuts.length > 0 ? Math.min(...cuts) : firstLine.length;
   const title = firstLine.slice(0, end).trim();
   // The first line is often a place or a motto, and then the job line falls back to Jev's role.
   const namesJob = title
     .toLowerCase()
     .split(/[^a-z0-9]+/)
-    .some((word) => roleWords.includes(word));
+    .some((word) => ROLE_WORDS.includes(word));
   return title.length <= 40 && namesJob === true ? title : '';
 }
 

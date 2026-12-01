@@ -7,10 +7,10 @@ import { buildPostSummary } from '../../lib/testFixtures';
 import type { BotMention, BotXClient, StoredPublicRun } from '../../types';
 import { createFileResultStore } from '../store/fileResultStore';
 import type { ResultStore } from '../store/resultStore.types';
-import { botAccount, botLimits, botNow, buildMention } from './botFixtures';
-import { pendingKey, runBotTick, sinceIDKey } from './tick';
+import { BOT_ACCOUNT, BOT_LIMITS, BOT_NOW, buildMention } from './botFixtures';
+import { PENDING_KEY, runBotTick, SINCE_ID_KEY } from './tick';
 
-const folders: string[] = [];
+const FOLDERS: string[] = [];
 
 beforeEach(() => {
   vi.spyOn(console, 'info').mockImplementation(() => undefined);
@@ -19,13 +19,13 @@ beforeEach(() => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await Promise.all(folders.map((folder) => rm(folder, { recursive: true, force: true })));
-  folders.length = 0;
+  await Promise.all(FOLDERS.map((folder) => rm(folder, { recursive: true, force: true })));
+  FOLDERS.length = 0;
 });
 
 async function createStore(): Promise<ResultStore> {
   const folder = await mkdtemp(join(tmpdir(), 'lurka-bot-'));
-  folders.push(folder);
+  FOLDERS.push(folder);
   return createFileResultStore(folder);
 }
 
@@ -64,7 +64,7 @@ function createReads(store: ResultStore) {
       if (existing !== null && existing.status === 'done') return { outcome: 'answered' as const };
       await store.write<StoredPublicRun>(`public:${postID}`, {
         status: 'running',
-        startedAt: new Date(botNow).toISOString(),
+        startedAt: new Date(BOT_NOW).toISOString(),
         post: null,
         progress: null
       });
@@ -93,8 +93,8 @@ function buildDependencies(
   return {
     client,
     store,
-    account: botAccount,
-    limits: botLimits,
+    account: BOT_ACCOUNT,
+    limits: BOT_LIMITS,
     startRead: reads.startRead,
     getResult: reads.getResult,
     getAnswerURL: (postID: string) => `https://lurka.example/p/${postID}`,
@@ -102,7 +102,7 @@ function buildDependencies(
   };
 }
 
-const minute = 60_000;
+const MINUTE = 60_000;
 
 describe('a tick of the reply bot', () => {
   it('starts the read, then answers in the mention’s thread once it is done', async () => {
@@ -110,14 +110,16 @@ describe('a tick of the reply bot', () => {
     const fakeX = createFakeX([buildMention()]);
     const reads = createReads(store);
 
-    const first = await runBotTick(buildDependencies(store, fakeX.client, reads, botNow));
+    const first = await runBotTick(buildDependencies(store, fakeX.client, reads, BOT_NOW));
 
     expect(first).toMatchObject({ outcome: 'ticked', mentionCount: 1, accepted: 1, replied: 0 });
     expect(reads.started).toEqual(['1000']);
     expect(fakeX.posted).toEqual([]);
 
     await reads.finish('1000', 41, 2300);
-    const second = await runBotTick(buildDependencies(store, fakeX.client, reads, botNow + minute));
+    const second = await runBotTick(
+      buildDependencies(store, fakeX.client, reads, BOT_NOW + MINUTE)
+    );
 
     expect(second).toMatchObject({ outcome: 'ticked', mentionCount: 0, replied: 1 });
     expect(fakeX.posted).toEqual([
@@ -127,7 +129,7 @@ describe('a tick of the reply bot', () => {
       }
     ]);
     expect(fakeX.requests[1]).toEqual({ sinceID: '5001' });
-    expect(await store.get(pendingKey)).toEqual([]);
+    expect(await store.get(PENDING_KEY)).toEqual([]);
   });
 
   it('answers in the same tick when the post was read before', async () => {
@@ -136,7 +138,7 @@ describe('a tick of the reply bot', () => {
     const reads = createReads(store);
     await reads.finish('1000', 0, 312);
 
-    await runBotTick(buildDependencies(store, fakeX.client, reads, botNow));
+    await runBotTick(buildDependencies(store, fakeX.client, reads, BOT_NOW));
 
     expect(fakeX.posted.map((reply) => reply.text)).toEqual([
       'None of the 312 people who engaged look like buyers yet. See the breakdown: https://lurka.example/p/1000'
@@ -149,9 +151,9 @@ describe('a tick of the reply bot', () => {
     const reads = createReads(store);
     await reads.finish('1000', 41, 2300);
 
-    await runBotTick(buildDependencies(store, fakeX.client, reads, botNow));
-    await store.remove(sinceIDKey);
-    const again = await runBotTick(buildDependencies(store, fakeX.client, reads, botNow + minute));
+    await runBotTick(buildDependencies(store, fakeX.client, reads, BOT_NOW));
+    await store.remove(SINCE_ID_KEY);
+    const again = await runBotTick(buildDependencies(store, fakeX.client, reads, BOT_NOW + MINUTE));
 
     expect(again).toMatchObject({ skipped: { duplicate: 1 }, replied: 0 });
     expect(fakeX.posted).toHaveLength(1);
@@ -166,7 +168,7 @@ describe('a tick of the reply bot', () => {
     const reads = createReads(store);
     await reads.finish('1000', 41, 2300);
 
-    const report = await runBotTick(buildDependencies(store, fakeX.client, reads, botNow));
+    const report = await runBotTick(buildDependencies(store, fakeX.client, reads, BOT_NOW));
 
     expect(report).toMatchObject({ accepted: 1, skipped: { postRecentlyAnswered: 1 } });
     expect(fakeX.posted.map((reply) => reply.inReplyToID)).toEqual(['5001']);
@@ -180,7 +182,7 @@ describe('a tick of the reply bot', () => {
     const fakeX = createFakeX(mentions);
     const reads = createReads(store);
 
-    const report = await runBotTick(buildDependencies(store, fakeX.client, reads, botNow));
+    const report = await runBotTick(buildDependencies(store, fakeX.client, reads, BOT_NOW));
 
     expect(report).toMatchObject({ accepted: 3, skipped: { authorCap: 1 } });
     expect(reads.started).toEqual(['1000', '1001', '1002']);
@@ -194,7 +196,7 @@ describe('a tick of the reply bot', () => {
     const fakeX = createFakeX(mentions);
     const reads = createReads(store);
 
-    await runBotTick(buildDependencies(store, fakeX.client, reads, botNow));
+    await runBotTick(buildDependencies(store, fakeX.client, reads, BOT_NOW));
 
     const lines = vi.mocked(console.info).mock.calls.map(([line]) => String(line));
     expect(lines).toContain(`Reply bot skipped mention 5004 by ${mentions[3].authorID}: authorCap`);
@@ -214,8 +216,8 @@ describe('a tick of the reply bot', () => {
     const fakeX = createFakeX(mentions);
     const reads = createReads(store);
     const dependencies = {
-      ...buildDependencies(store, fakeX.client, reads, botNow),
-      limits: { ...botLimits, dailyReplies: 1 }
+      ...buildDependencies(store, fakeX.client, reads, BOT_NOW),
+      limits: { ...BOT_LIMITS, dailyReplies: 1 }
     };
 
     const report = await runBotTick(dependencies);
@@ -227,7 +229,7 @@ describe('a tick of the reply bot', () => {
   it('skips its own posts, young or small accounts, and mentions without a post', async () => {
     const store = await createStore();
     const fakeX = createFakeX([
-      buildMention({ mentionID: '5001', authorID: botAccount.userID }),
+      buildMention({ mentionID: '5001', authorID: BOT_ACCOUNT.userID }),
       buildMention({
         mentionID: '5002',
         author: { userID: '42', createdAt: '2026-11-20T00:00:00.000Z', followersCount: 500 }
@@ -240,7 +242,7 @@ describe('a tick of the reply bot', () => {
     ]);
     const reads = createReads(store);
 
-    const report = await runBotTick(buildDependencies(store, fakeX.client, reads, botNow));
+    const report = await runBotTick(buildDependencies(store, fakeX.client, reads, BOT_NOW));
 
     expect(report).toMatchObject({
       accepted: 0,
@@ -254,13 +256,13 @@ describe('a tick of the reply bot', () => {
     const fakeX = createFakeX([buildMention()]);
     const reads = createReads(store);
 
-    await runBotTick(buildDependencies(store, fakeX.client, reads, botNow));
+    await runBotTick(buildDependencies(store, fakeX.client, reads, BOT_NOW));
     const late = await runBotTick(
-      buildDependencies(store, fakeX.client, reads, botNow + 31 * minute)
+      buildDependencies(store, fakeX.client, reads, BOT_NOW + 31 * MINUTE)
     );
 
     expect(late).toMatchObject({ dropped: 1, replied: 0 });
-    expect(await store.get(pendingKey)).toEqual([]);
+    expect(await store.get(PENDING_KEY)).toEqual([]);
   });
 
   it('runs once per minute, so an overlapping call does nothing', async () => {
@@ -268,8 +270,8 @@ describe('a tick of the reply bot', () => {
     const fakeX = createFakeX([buildMention()]);
     const reads = createReads(store);
 
-    await runBotTick(buildDependencies(store, fakeX.client, reads, botNow));
-    const overlap = await runBotTick(buildDependencies(store, fakeX.client, reads, botNow + 1000));
+    await runBotTick(buildDependencies(store, fakeX.client, reads, BOT_NOW));
+    const overlap = await runBotTick(buildDependencies(store, fakeX.client, reads, BOT_NOW + 1000));
 
     expect(overlap).toEqual({ outcome: 'busy' });
     expect(fakeX.requests).toHaveLength(1);

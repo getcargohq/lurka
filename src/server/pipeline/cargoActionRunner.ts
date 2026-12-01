@@ -1,16 +1,16 @@
 import 'server-only';
 import type { Api, Orchestration } from '@cargo-ai/api';
-import { actionConfig } from '../../lib/lurkaConfig';
+import { ACTION_CONFIG } from '../../lib/lurkaConfig';
 import { zodExecutedRun } from '../../lib/validators';
 import type { ActionRunner } from './pipeline.types';
 
-const missingXConnectorMessage =
+const MISSING_X_CONNECTOR_MESSAGE =
   'This workspace has no X connector yet. Connect X in Cargo, then check the post again.';
 
 /** Integrations that cannot run without a connector of the workspace's own. */
-const integrationsNeedingConnector = ['x'];
+const INTEGRATIONS_NEEDING_CONNECTOR = ['x'];
 
-const timedOut = Symbol('timedOut');
+const TIMED_OUT = Symbol('timedOut');
 
 /**
  * Runs connector actions and preset tools through the Cargo API, the call
@@ -47,7 +47,7 @@ export function createCargoActionRunner(api: Api): ActionRunner {
       api.orchestration.action.execute({ action, data, waitUntilFinished: true }),
       timeoutMilliseconds
     );
-    if (answer === timedOut) {
+    if (answer === TIMED_OUT) {
       if (retries > 0) {
         console.warn(`${name} gave no answer in ${timeoutMilliseconds} ms; trying again.`);
         return execute(action, data, name, timeoutMilliseconds, retries - 1);
@@ -72,9 +72,9 @@ export function createCargoActionRunner(api: Api): ActionRunner {
       const connectorUuid = await findConnectorUuid(integrationSlug);
       if (
         connectorUuid === undefined &&
-        integrationsNeedingConnector.includes(integrationSlug) === true
+        INTEGRATIONS_NEEDING_CONNECTOR.includes(integrationSlug) === true
       ) {
-        throw new Error(missingXConnectorMessage);
+        throw new Error(MISSING_X_CONNECTOR_MESSAGE);
       }
       const runContext = await execute(
         connectorUuid !== undefined
@@ -82,8 +82,8 @@ export function createCargoActionRunner(api: Api): ActionRunner {
           : { kind: 'connector', integrationSlug, actionSlug },
         data,
         `${integrationSlug}.${actionSlug}`,
-        actionConfig.connectorTimeoutMilliseconds,
-        actionConfig.connectorRetries
+        ACTION_CONFIG.connectorTimeoutMilliseconds,
+        ACTION_CONFIG.connectorRetries
       );
       return runContext.action;
     },
@@ -92,7 +92,7 @@ export function createCargoActionRunner(api: Api): ActionRunner {
         { kind: 'tool', templateSlug },
         data,
         templateSlug,
-        actionConfig.toolTimeoutMilliseconds,
+        ACTION_CONFIG.toolTimeoutMilliseconds,
         0
       ),
     getCreditsUsed: () => Math.round(state.credits * 1000) / 1000
@@ -103,9 +103,9 @@ export function createCargoActionRunner(api: Api): ActionRunner {
 function withTimeout<Value>(
   promise: Promise<Value>,
   milliseconds: number
-): Promise<Value | typeof timedOut> {
+): Promise<Value | typeof TIMED_OUT> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => resolve(timedOut), milliseconds);
+    const timer = setTimeout(() => resolve(TIMED_OUT), milliseconds);
     promise.then(
       (value) => {
         clearTimeout(timer);

@@ -1,7 +1,7 @@
 import { chmodSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { build } from 'esbuild';
-import { cliVersion } from '../../src/cli/version';
+import { CLI_VERSION } from '../../src/cli/version';
 
 /**
  * Bundles `lurka` into one file, packages/cli/dist/lurka.js, so the published package needs
@@ -17,10 +17,10 @@ function getPackage(folder: string) {
 
 const command = getPackage('packages/cli');
 const alias = getPackage('packages/lurka');
-const versions = [command.version, alias.version, alias.dependencies['@cargo-ai/lurka']];
-if (versions.some((version) => version !== cliVersion) === true) {
+const VERSIONS = [command.version, alias.version, alias.dependencies['@cargo-ai/lurka']];
+if (VERSIONS.some((version) => version !== CLI_VERSION) === true) {
   throw new Error(
-    `Versions differ: src/cli/version.ts says ${cliVersion}, packages/cli ${versions[0]}, packages/lurka ${versions[1]} depending on ${versions[2]}.`
+    `Versions differ: src/cli/version.ts says ${CLI_VERSION}, packages/cli ${VERSIONS[0]}, packages/lurka ${VERSIONS[1]} depending on ${VERSIONS[2]}.`
   );
 }
 
@@ -44,4 +44,4 @@ await build({
 });
 
 chmodSync(outputFile, 0o755);
-process.stdout.write(`Built ${outputFile.slice(root.length + 1)} (${cliVersion}).\n`);
+process.stdout.write(`Built ${outputFile.slice(root.length + 1)} (${CLI_VERSION}).\n`);

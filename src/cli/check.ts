@@ -12,12 +12,12 @@ import type {
   PostAnalysis
 } from '../types';
 import { buildJSONAnswer, buildMarkdownAnswer } from './answerFormat';
-import { signedOutMessage } from './cargoAccess';
+import { SIGNED_OUT_MESSAGE } from './cargoAccess';
 import { buildCostLine, buildEmailCostLine } from './costLine';
 import { findWarmestEmails } from './emails';
 import { getKeptAnswer, keepAnswer } from './keptAnswers';
 import { createProgressPrinter } from './progress';
-import { defaultLurkaURL, findShareLink } from './shareLink';
+import { DEFAULT_LURKA_URL, findShareLink } from './shareLink';
 
 /** `npx lurka-ai check`: answers the exit code, 0 when it did what was asked. */
 export async function runCheck(
@@ -27,7 +27,7 @@ export async function runCheck(
   try {
     const engine = await environment.openEngine();
     if (engine === null) {
-      environment.output.writeError(`${signedOutMessage}\n`);
+      environment.output.writeError(`${SIGNED_OUT_MESSAGE}\n`);
       return 1;
     }
     const kept = await getReusableAnswer(request, engine, environment);
@@ -141,7 +141,7 @@ async function findLink(engine: CheckEngine, postID: string, environment: CliEnv
   const base = environment.variables.LURKA_URL;
   const link = await findShareLink(
     postID,
-    base !== undefined && base !== '' ? base : defaultLurkaURL,
+    base !== undefined && base !== '' ? base : DEFAULT_LURKA_URL,
     environment.fetchURL
   );
   return link !== null ? `Public answer to share: ${link}` : '';

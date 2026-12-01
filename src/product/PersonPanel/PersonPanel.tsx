@@ -19,7 +19,7 @@ import { Window } from '@/product/Window';
 import type { BoardPerson } from '@/types';
 import { ContactField } from './ContactField';
 
-const kindLabels = { reply: 'Replied', quote: 'Quoted', repost: 'Reposted' } as const;
+const KIND_LABELS = { reply: 'Replied', quote: 'Quoted', repost: 'Reposted' } as const;
 
 type PersonPanelProps = {
   person: BoardPerson | null;
@@ -138,7 +138,7 @@ const PanelContent = ({ person, now }: { person: BoardPerson; now: number }) => 
                 <span className="flex min-w-0 flex-col gap-1 pb-3.5">
                   <span className="text-xs text-muted-foreground">
                     <span className="font-mono text-foreground">
-                      {kindLabels[engagement.kind].toLowerCase()}
+                      {KIND_LABELS[engagement.kind].toLowerCase()}
                     </span>{' '}
                     <span className="font-mono">{formatShortDate(engagement.at, now)}</span> · on “
                     {summarizePostText(engagement.postText, 44)}”

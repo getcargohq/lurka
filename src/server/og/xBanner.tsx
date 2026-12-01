@@ -1,14 +1,14 @@
 import 'server-only';
 import { getBuyerSeed } from '../../lib/buyerFaces';
 import { paintFace, paintSky } from '../../lib/pixelArt';
-import { colors, Mark, TypeSafe } from './cardParts';
+import { COLORS, Mark, TypeSafe } from './cardParts';
 import { encodePixelPNG } from './png';
 
-export const xBannerSize = { width: 1500, height: 500 };
+export const X_BANNER_SIZE = { width: 1500, height: 500 };
 
-const { width, height } = xBannerSize;
-const facesShown = 7;
-const skyScale = 3;
+const { width, height } = X_BANNER_SIZE;
+const FACES_SHOWN = 7;
+const SKY_SCALE = 3;
 
 /**
  * The bot account's header on X in the share cards' look. X lays the profile photo over the
@@ -24,8 +24,8 @@ export const XBanner = () => (
       justifyContent: 'flex-end',
       alignItems: 'center',
       padding: '0 80px 0 0',
-      background: colors.stage,
-      color: colors.ink,
+      background: COLORS.stage,
+      color: COLORS.ink,
       fontFamily: 'Inter'
     }}
   >
@@ -42,9 +42,9 @@ export const XBanner = () => (
         display: 'flex',
         flexDirection: 'column',
         width: 860,
-        border: `3px solid ${colors.ink}`,
-        background: colors.windowSurface,
-        boxShadow: `12px 12px 0 ${colors.ink}`
+        border: `3px solid ${COLORS.ink}`,
+        background: COLORS.windowSurface,
+        boxShadow: `12px 12px 0 ${COLORS.ink}`
       }}
     >
       <div
@@ -53,16 +53,16 @@ export const XBanner = () => (
           alignItems: 'center',
           height: 36,
           padding: '0 14px',
-          background: colors.ink,
-          color: colors.light,
+          background: COLORS.ink,
+          color: COLORS.light,
           fontFamily: 'Source Code Pro',
           fontSize: 19
         }}
       >
         <span>lurka.ai</span>
         <span style={{ display: 'flex', gap: 8, marginLeft: 'auto' }}>
-          <span style={{ width: 12, height: 12, border: `2px solid ${colors.light}` }} />
-          <span style={{ width: 12, height: 12, border: `2px solid ${colors.light}` }} />
+          <span style={{ width: 12, height: 12, border: `2px solid ${COLORS.light}` }} />
+          <span style={{ width: 12, height: 12, border: `2px solid ${COLORS.light}` }} />
         </span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 26, padding: '28px 34px' }}>
@@ -79,13 +79,13 @@ export const XBanner = () => (
           >
             <span style={{ display: 'flex' }}>
               Who could
-              <span style={{ color: colors.buyerText, marginLeft: 16 }}>buy</span>
+              <span style={{ color: COLORS.buyerText, marginLeft: 16 }}>buy</span>
             </span>
             <span>from your last post?</span>
           </div>
-          <span style={{ display: 'flex', fontSize: 26, color: colors.secondary }}>
+          <span style={{ display: 'flex', fontSize: 26, color: COLORS.secondary }}>
             Reply
-            <span style={{ color: colors.ink, fontWeight: 600, margin: '0 8px' }}>
+            <span style={{ color: COLORS.ink, fontWeight: 600, margin: '0 8px' }}>
               @lurka_ai who could buy?
             </span>
             under any post on X.
@@ -103,11 +103,11 @@ export const XBanner = () => (
                   alignItems: 'center',
                   gap: 6,
                   fontSize: 16,
-                  color: colors.secondary
+                  color: COLORS.secondary
                 }}
               >
-                Sorted by <span style={{ color: colors.ink, fontWeight: 600 }}>Jev</span> from{' '}
-                <TypeSafe color={colors.ink} />
+                Sorted by <span style={{ color: COLORS.ink, fontWeight: 600 }}>Jev</span> from{' '}
+                <TypeSafe color={COLORS.ink} />
               </span>
             </div>
           </div>
@@ -118,7 +118,7 @@ export const XBanner = () => (
 );
 
 function getSkyImage(): string {
-  const sky = paintSky(width / skyScale, height / skyScale, 23, {
+  const sky = paintSky(width / SKY_SCALE, height / SKY_SCALE, 23, {
     pixelSize: 3,
     fadeFrom: 2,
     fadeTo: 3,
@@ -126,12 +126,12 @@ function getSkyImage(): string {
     edgeClouds: 0.9,
     paper: [246, 245, 241]
   });
-  return encodePixelPNG(sky, width / skyScale, height / skyScale, skyScale);
+  return encodePixelPNG(sky, width / SKY_SCALE, height / SKY_SCALE, SKY_SCALE);
 }
 
 const BannerFaces = () => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-    {Array.from({ length: facesShown }, (_, index) => getBuyerSeed('lurka.ai', index)).map(
+    {Array.from({ length: FACES_SHOWN }, (_, index) => getBuyerSeed('lurka.ai', index)).map(
       (seed, index) => (
         // biome-ignore lint/performance/noImgElement: the card renderer only draws plain img
         <img
@@ -142,7 +142,7 @@ const BannerFaces = () => (
           height={44}
           style={{
             borderRadius: 999,
-            border: `4px solid ${index % 3 === 0 ? colors.buyer : colors.windowSurface}`
+            border: `4px solid ${index % 3 === 0 ? COLORS.buyer : COLORS.windowSurface}`
           }}
         />
       )

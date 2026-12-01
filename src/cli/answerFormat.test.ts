@@ -4,7 +4,7 @@ import { buildPerson } from '../lib/testFixtures';
 import type { JudgedPerson, PostAnalysis } from '../types';
 import { buildJSONAnswer, buildMarkdownAnswer } from './answerFormat';
 
-const now = Date.parse('2026-11-22T10:00:00.000Z');
+const NOW = Date.parse('2026-11-22T10:00:00.000Z');
 
 function buildAnalysis(people: JudgedPerson[]): PostAnalysis {
   return {
@@ -30,24 +30,24 @@ function buildAnalysis(people: JudgedPerson[]): PostAnalysis {
   };
 }
 
-const asker = buildPerson('asker', {
+const ASKER = buildPerson('asker', {
   name: 'Ada | Ops',
   engagements: [
     { kind: 'reply', postID: 'r1', text: 'How does it\nprice?', at: '2026-11-21T10:00:00.000Z' }
   ]
 });
-const reposter = buildPerson('reposter', {
+const REPOSTER = buildPerson('reposter', {
   title: '',
   judgement: { role: 'executive', roleConfidence: 0.9, buyerScore: 0.8, genuineInterest: 0.2 },
   engagements: [{ kind: 'repost', postID: '', text: '', at: '2026-11-21T09:00:00.000Z' }]
 });
 
 function getPeople(analysis: PostAnalysis) {
-  return getPostPeople(buildBoard([analysis], now), analysis.post.postID);
+  return getPostPeople(buildBoard([analysis], NOW), analysis.post.postID);
 }
 
 describe('buildMarkdownAnswer', () => {
-  const analysis = buildAnalysis([asker, reposter]);
+  const analysis = buildAnalysis([ASKER, REPOSTER]);
 
   it('lists buyers warmest first, with what they said or how they engaged', () => {
     const markdown = buildMarkdownAnswer({
@@ -106,8 +106,8 @@ describe('buildMarkdownAnswer', () => {
 
   it('adds a work email column once an email was found', () => {
     const withEmail = buildAnalysis([
-      { ...asker, email: 'ada@acme.example', emailStatus: 'found' },
-      reposter
+      { ...ASKER, email: 'ada@acme.example', emailStatus: 'found' },
+      REPOSTER
     ]);
     const markdown = buildMarkdownAnswer({
       analysis: withEmail,
@@ -123,7 +123,7 @@ describe('buildMarkdownAnswer', () => {
 
 describe('buildJSONAnswer', () => {
   it('prints every buyer with their words, warmth and reasons', () => {
-    const analysis = buildAnalysis([asker, reposter]);
+    const analysis = buildAnalysis([ASKER, REPOSTER]);
     const answer = JSON.parse(buildJSONAnswer(analysis, getPeople(analysis), ['A note']));
     expect(answer.counts).toEqual(analysis.counts);
     expect(answer.postURL).toBe('https://x.com/launcher/status/100');

@@ -1,12 +1,12 @@
-import { autopostConfig } from '../../lib/lurkaConfig';
+import { AUTOPOST_CONFIG } from '../../lib/lurkaConfig';
 import type { LaunchCandidate, LaunchSkip, LaunchVerdict } from '../../types';
 
-const hourMilliseconds = 60 * 60 * 1000;
-const dayMilliseconds = 24 * hourMilliseconds;
+const HOUR_MILLISECONDS = 60 * 60 * 1000;
+const DAY_MILLISECONDS = 24 * HOUR_MILLISECONDS;
 
 /** Recent search's query: any launch phrase, in English, never a repost or a reply. */
 export function buildLaunchQuery(
-  phrases: readonly string[] = autopostConfig.searchPhrases
+  phrases: readonly string[] = AUTOPOST_CONFIG.searchPhrases
 ): string {
   const quoted = phrases.map((phrase) => `"${phrase.replace(/"/g, '')}"`).join(' OR ');
   return `(${quoted}) lang:en -is:retweet -is:reply`;
@@ -20,14 +20,14 @@ function toSearchTime(milliseconds: number): string {
 /** The ages a launch is posted at: old enough to have settled, recent enough to be news. */
 export function getLaunchWindow(now: number): { startTime: string; endTime: string } {
   return {
-    startTime: toSearchTime(now - autopostConfig.maxAgeHours * hourMilliseconds),
-    endTime: toSearchTime(now - autopostConfig.minAgeHours * hourMilliseconds)
+    startTime: toSearchTime(now - AUTOPOST_CONFIG.maxAgeHours * HOUR_MILLISECONDS),
+    endTime: toSearchTime(now - AUTOPOST_CONFIG.minAgeHours * HOUR_MILLISECONDS)
   };
 }
 
 /** How much a launch got people talking: replies, reposts and quotes, weighted. */
 export function getLaunchScore(candidate: LaunchCandidate): number {
-  const { weights } = autopostConfig;
+  const { weights } = AUTOPOST_CONFIG;
   return (
     candidate.replyCount * weights.reply +
     candidate.repostCount * weights.repost +
@@ -39,8 +39,8 @@ function isInWindow(createdAt: string, now: number): boolean {
   const age = now - Date.parse(createdAt);
   if (Number.isFinite(age) === false) return false;
   return (
-    age >= autopostConfig.minAgeHours * hourMilliseconds &&
-    age <= autopostConfig.maxAgeHours * hourMilliseconds
+    age >= AUTOPOST_CONFIG.minAgeHours * HOUR_MILLISECONDS &&
+    age <= AUTOPOST_CONFIG.maxAgeHours * HOUR_MILLISECONDS
   );
 }
 
@@ -55,30 +55,33 @@ function getSkipReason(
   if (author.userID === accountID) return 'ownPost';
   if (isInWindow(candidate.createdAt, now) === false) return 'outsideWindow';
   const age = now - Date.parse(author.createdAt);
-  if (Number.isFinite(age) === false || age < autopostConfig.minAccountAgeDays * dayMilliseconds) {
+  if (
+    Number.isFinite(age) === false ||
+    age < AUTOPOST_CONFIG.minAccountAgeDays * DAY_MILLISECONDS
+  ) {
     return 'youngAccount';
   }
-  if (author.followersCount < autopostConfig.minFollowers) return 'fewFollowers';
+  if (author.followersCount < AUTOPOST_CONFIG.minFollowers) return 'fewFollowers';
   if (
-    autopostConfig.botHandlePattern.test(author.handle) === true ||
-    autopostConfig.botBioPattern.test(author.description) === true
+    AUTOPOST_CONFIG.botHandlePattern.test(author.handle) === true ||
+    AUTOPOST_CONFIG.botBioPattern.test(author.description) === true
   ) {
     return 'botAccount';
   }
-  if (autopostConfig.giveawayPattern.test(candidate.text) === true) return 'giveaway';
-  if (candidate.cashtagCount > 0 || autopostConfig.cryptoPattern.test(candidate.text) === true) {
+  if (AUTOPOST_CONFIG.giveawayPattern.test(candidate.text) === true) return 'giveaway';
+  if (candidate.cashtagCount > 0 || AUTOPOST_CONFIG.cryptoPattern.test(candidate.text) === true) {
     return 'crypto';
   }
-  if (autopostConfig.notProductPattern.test(candidate.text) === true) return 'notProduct';
+  if (AUTOPOST_CONFIG.notProductPattern.test(candidate.text) === true) return 'notProduct';
   if (
-    candidate.hashtagCount > autopostConfig.maxHashtags ||
-    candidate.mentionCount > autopostConfig.maxMentions
+    candidate.hashtagCount > AUTOPOST_CONFIG.maxHashtags ||
+    candidate.mentionCount > AUTOPOST_CONFIG.maxMentions
   ) {
     return 'tagSpam';
   }
   if (
-    candidate.replyCount < autopostConfig.minReplies ||
-    getLaunchScore(candidate) < autopostConfig.minScore
+    candidate.replyCount < AUTOPOST_CONFIG.minReplies ||
+    getLaunchScore(candidate) < AUTOPOST_CONFIG.minScore
   ) {
     return 'lowEngagement';
   }

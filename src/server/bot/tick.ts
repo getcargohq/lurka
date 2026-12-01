@@ -1,5 +1,5 @@
 import { normalizeError } from '../../lib/errors';
-import { botConfig } from '../../lib/lurkaConfig';
+import { BOT_CONFIG } from '../../lib/lurkaConfig';
 import { zodPendingReplies, zodSinceID } from '../../lib/validators';
 import type {
   BotMention,
@@ -13,8 +13,8 @@ import { getPendingStep } from './botReply';
 import { checkMention } from './botRules';
 import type { BotTickDependencies } from './tick.types';
 
-export const sinceIDKey = 'bot:since-id';
-export const pendingKey = 'bot:pending';
+export const SINCE_ID_KEY = 'bot:since-id';
+export const PENDING_KEY = 'bot:pending';
 
 /**
  * One run of the reply bot: reads new mentions, starts a public read for each one the abuse
@@ -25,15 +25,15 @@ export async function runBotTick(dependencies: BotTickDependencies): Promise<Bot
   const { store, now } = dependencies;
   const minute = new Date(now).toISOString().slice(0, 16);
   if ((await store.claim(tickBucket(minute), 1)) === false) return { outcome: 'busy' };
-  const sinceID = zodSinceID.parse(await store.get<unknown>(sinceIDKey));
+  const sinceID = zodSinceID.parse(await store.get<unknown>(SINCE_ID_KEY));
   const { mentions, newestID } = await getNewMentions(
     dependencies,
     sinceID,
     null,
-    botConfig.mentionPages
+    BOT_CONFIG.mentionPages
   );
   // The schema's fallback list is shared between calls, so it is copied before it grows.
-  const pending = [...zodPendingReplies.parse(await store.get<unknown>(pendingKey))];
+  const pending = [...zodPendingReplies.parse(await store.get<unknown>(PENDING_KEY))];
   const report: BotTickCounts = {
     mentionCount: mentions.length,
     accepted: 0,
@@ -62,9 +62,9 @@ export async function runBotTick(dependencies: BotTickDependencies): Promise<Bot
       at: new Date(now).toISOString()
     });
   }
-  if (newestID !== null) await store.write(sinceIDKey, newestID);
+  if (newestID !== null) await store.write(SINCE_ID_KEY, newestID);
   const kept = await answerPending(dependencies, pending, report);
-  await store.write(pendingKey, kept);
+  await store.write(PENDING_KEY, kept);
   return { outcome: 'ticked', ...report };
 }
 
@@ -156,7 +156,7 @@ async function answerPending(
       kept.push(entry);
       continue;
     }
-    if (step.outcome === 'drop' || step.text.length > botConfig.replyLimit) {
+    if (step.outcome === 'drop' || step.text.length > BOT_CONFIG.replyLimit) {
       console.info(`Reply bot dropped mention ${entry.mentionID} about post ${entry.postID}`);
       report.dropped += 1;
       continue;

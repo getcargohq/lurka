@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { defaultEmailCount, defaultTopCount, parseCommand } from './arguments';
+import { DEFAULT_EMAIL_COUNT, DEFAULT_TOP_COUNT, parseCommand } from './arguments';
 
-const postID = '2123850834622742627';
-const postLink = `https://x.com/sample/status/${postID}`;
+const POST_ID = '2123850834622742627';
+const POST_LINK = `https://x.com/sample/status/${POST_ID}`;
 
 function parseRequest(argv: string[]) {
   const parsed = parseCommand(argv);
@@ -12,15 +12,15 @@ function parseRequest(argv: string[]) {
 
 describe('parseCommand', () => {
   it('reads a post link with safe defaults: no spending, save on, everyone up to the cap', () => {
-    expect(parseRequest(['check', postLink])).toEqual({
-      postID,
+    expect(parseRequest(['check', POST_LINK])).toEqual({
+      postID: POST_ID,
       isConfirmed: false,
       sellsTo: null,
       shouldSave: true,
       emailCount: 0,
       shouldCheckPromoters: true,
       format: 'markdown',
-      topCount: defaultTopCount,
+      topCount: DEFAULT_TOP_COUNT,
       sortCap: 2000,
       timeLimitMinutes: null,
       isFresh: false
@@ -28,7 +28,7 @@ describe('parseCommand', () => {
   });
 
   it('takes a bare post id', () => {
-    expect(parseRequest(['check', postID]).postID).toBe(postID);
+    expect(parseRequest(['check', POST_ID]).postID).toBe(POST_ID);
   });
 
   it('reads every flag, in both spellings of a value', () => {
@@ -45,7 +45,7 @@ describe('parseCommand', () => {
       '--time-limit=9',
       '--json',
       '--fresh',
-      postLink
+      POST_LINK
     ]);
     expect(request).toMatchObject({
       isConfirmed: true,
@@ -61,13 +61,13 @@ describe('parseCommand', () => {
   });
 
   it('looks up the default number of emails, or the number given', () => {
-    expect(parseRequest(['check', postID, '--emails']).emailCount).toBe(defaultEmailCount);
-    expect(parseRequest(['check', postID, '--emails', '12']).emailCount).toBe(12);
-    expect(parseRequest(['check', postID, '--emails=3']).emailCount).toBe(3);
+    expect(parseRequest(['check', POST_ID, '--emails']).emailCount).toBe(DEFAULT_EMAIL_COUNT);
+    expect(parseRequest(['check', POST_ID, '--emails', '12']).emailCount).toBe(12);
+    expect(parseRequest(['check', POST_ID, '--emails=3']).emailCount).toBe(3);
   });
 
   it('keeps a post given after --emails as the post, not a count', () => {
-    expect(parseRequest(['check', '--emails', postID]).postID).toBe(postID);
+    expect(parseRequest(['check', '--emails', POST_ID]).postID).toBe(POST_ID);
   });
 
   it('refuses what is not a post, and says how to pass one', () => {
@@ -76,26 +76,26 @@ describe('parseCommand', () => {
       message: expect.stringContaining('x.com/name/status')
     });
     expect(parseCommand(['check'])).toMatchObject({ outcome: 'notParsed' });
-    expect(parseCommand(['check', postID, postID])).toMatchObject({ outcome: 'notParsed' });
+    expect(parseCommand(['check', POST_ID, POST_ID])).toMatchObject({ outcome: 'notParsed' });
   });
 
   it('refuses a sort cap above the workspace cap and unknown options', () => {
-    expect(parseCommand(['check', postID, '--max-people', '5000'])).toMatchObject({
+    expect(parseCommand(['check', POST_ID, '--max-people', '5000'])).toMatchObject({
       outcome: 'notParsed',
       message: '--max-people takes a number from 1 to 2000.'
     });
-    expect(parseCommand(['check', postID, '--top', 'many'])).toMatchObject({
+    expect(parseCommand(['check', POST_ID, '--top', 'many'])).toMatchObject({
       outcome: 'notParsed',
       message: '--top takes a whole number.'
     });
-    expect(parseCommand(['check', postID, '--loud'])).toMatchObject({ outcome: 'notParsed' });
-    expect(parseCommand(['check', postID, '--sells-to'])).toMatchObject({ outcome: 'notParsed' });
+    expect(parseCommand(['check', POST_ID, '--loud'])).toMatchObject({ outcome: 'notParsed' });
+    expect(parseCommand(['check', POST_ID, '--sells-to'])).toMatchObject({ outcome: 'notParsed' });
   });
 
   it('answers help, the version and unknown commands', () => {
     expect(parseCommand([])).toEqual({ outcome: 'help', topic: 'general' });
     expect(parseCommand(['check', '--help'])).toEqual({ outcome: 'help', topic: 'check' });
     expect(parseCommand(['--version'])).toEqual({ outcome: 'version' });
-    expect(parseCommand(['scan', postID])).toMatchObject({ outcome: 'notParsed' });
+    expect(parseCommand(['scan', POST_ID])).toMatchObject({ outcome: 'notParsed' });
   });
 });

@@ -1,7 +1,7 @@
 import { TooltipProvider } from '@cargo-ai/ui/primitives/tooltip';
 import type { Metadata, Viewport } from 'next';
 
-import { themeScript } from '@/lib/theme';
+import { THEME_SCRIPT } from '@/lib/theme';
 import { ThemeToaster } from '@/product/ThemeToaster';
 
 import './globals.css';
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       {/* Browser extensions add attributes here before React loads. */}
       <head suppressHydrationWarning>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string of ours, set before the page paints */}
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
         <a

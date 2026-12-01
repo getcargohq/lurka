@@ -1,4 +1,4 @@
-import { genericICP } from '../../lib/jev';
+import { GENERIC_ICP } from '../../lib/jev';
 import { buildSellsToRequest, parseSellsTo } from '../../lib/sellsTo';
 import type { XPost } from '../../types';
 import type { ActionRunner } from './pipeline.types';
@@ -13,6 +13,6 @@ export async function inferSellsTo(runner: ActionRunner, post: XPost): Promise<s
     return parseSellsTo(await runner.runConnector('openAi', 'instruct', buildSellsToRequest(post)));
   } catch (error) {
     console.error(`Who the author sells to was not inferred: ${String(error)}`);
-    return genericICP;
+    return GENERIC_ICP;
   }
 }

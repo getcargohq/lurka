@@ -1,7 +1,7 @@
 import type { Role, RoleDefinition } from '../types';
 
 /** In the order the breakdown lists them when counts tie. */
-export const roleDefinitions: RoleDefinition[] = [
+export const ROLE_DEFINITIONS: RoleDefinition[] = [
   {
     role: 'creator',
     option: 'Creator',
@@ -61,24 +61,24 @@ export const roleDefinitions: RoleDefinition[] = [
 ];
 
 export function findRoleByOption(option: string): Role | null {
-  const found = roleDefinitions.find(
+  const found = ROLE_DEFINITIONS.find(
     (definition) => definition.option.toLowerCase() === option.trim().toLowerCase()
   );
   return found !== undefined ? found.role : null;
 }
 
 export function getRoleOption(role: Role): string {
-  const found = roleDefinitions.find((definition) => definition.role === role);
+  const found = ROLE_DEFINITIONS.find((definition) => definition.role === role);
   return found !== undefined ? found.option : role;
 }
 
 export function getRoleGroupLabel(role: Role): string {
-  const found = roleDefinitions.find((definition) => definition.role === role);
+  const found = ROLE_DEFINITIONS.find((definition) => definition.role === role);
   return found !== undefined ? found.groupLabel : role;
 }
 
 /** Job words: a title made of them names a job, never a company. */
-export const roleWords = [
+export const ROLE_WORDS = [
   'account',
   'advisor',
   'angel',
@@ -125,4 +125,4 @@ export const roleWords = [
 ];
 
 /** Words that join job words in a title: "Head of Growth", "Sales and Marketing". */
-export const roleJoinWords = ['of', 'and'];
+export const ROLE_JOIN_WORDS = ['of', 'and'];

@@ -10,23 +10,25 @@ vi.mock('next/headers', () => ({
 }));
 vi.mock('next/server', () => ({ after: () => undefined, connection: async () => undefined }));
 
-const environment = { folder: '' };
+const ENVIRONMENT = { folder: '' };
 
 beforeAll(async () => {
-  environment.folder = await mkdtemp(join(tmpdir(), 'lurka-public-'));
-  vi.stubEnv('LURKA_CACHE_DIR', environment.folder);
+  ENVIRONMENT.folder = await mkdtemp(join(tmpdir(), 'lurka-public-'));
+  vi.stubEnv('LURKA_CACHE_DIR', ENVIRONMENT.folder);
   vi.stubEnv('LURKA_TEST_FIXTURES', 'true');
   vi.stubEnv('PUBLIC_VISITOR_DAILY_CAP', '0');
 });
 
 afterAll(async () => {
   vi.unstubAllEnvs();
-  await rm(environment.folder, { recursive: true, force: true });
+  await rm(ENVIRONMENT.folder, { recursive: true, force: true });
 });
 
 describe('starting a public read', () => {
   it('holds a visitor to their own daily cap, and lets the reply bot past it', async () => {
-    const { startPublicRead, visitorCapMessage } = await import('./publicResults');
+    const { startPublicRead, VISITOR_CAP_MESSAGE: visitorCapMessage } = await import(
+      './publicResults'
+    );
 
     expect(await startPublicRead('1111111', 'visitor')).toEqual({
       outcome: 'refused',

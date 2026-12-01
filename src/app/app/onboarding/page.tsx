@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { buildSignInPath, getAppReturnPath, homePath } from '@/lib/routes';
+import { buildSignInPath, getAppReturnPath, HOME_PATH } from '@/lib/routes';
 import { OnboardingScreen } from '@/product/Onboarding';
 import { getCargoUser } from '@/server/cargo/auth';
 import { getCurrent } from '@/server/cargo/current';
@@ -14,7 +14,7 @@ export default async function OnboardingRoute({ searchParams }: PageProps<'/app/
     returnTo !== undefined && Array.isArray(returnTo) === false ? returnTo : undefined
   );
   const current = await getCurrent();
-  if (current.outcome === 'fixtures') redirect(homePath);
+  if (current.outcome === 'fixtures') redirect(HOME_PATH);
   const signInHref = buildSignInPath(`/app/onboarding?returnTo=${encodeURIComponent(returnPath)}`);
   if (current.outcome === 'signedOut') redirect(signInHref);
   const user = await getCargoUser();

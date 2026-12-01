@@ -2,11 +2,11 @@ import { cn } from '@cargo-ai/ui/lib/utils';
 import { CheckIcon } from 'lucide-react';
 import { formatCount } from '@/lib/format';
 import { getPendingGroups } from '@/lib/notBuyers';
-import { feedLabels, getReadingSteps } from '@/lib/reading';
+import { FEED_LABELS, getReadingSteps } from '@/lib/reading';
 import { AnswerColumns, AnswerWindows } from '@/product/AnswerFrame';
 import { TypeSafeName } from '@/product/Brand';
 import { PostStatement } from '@/product/PostStatement';
-import { SaidPlaceholders, saidFooter } from '@/product/SaidList';
+import { SAID_FOOTER, SaidPlaceholders } from '@/product/SaidList';
 import { Window } from '@/product/Window';
 import type { PostCard, ReadingStep, ReadProgress } from '@/types';
 
@@ -91,14 +91,14 @@ export const ReadingView = ({ postID, post, progress, isInApp = false }: Reading
           jevRows={feed.map((item, index) => ({
             key: `${sorted - feed.length + index}-${item.description}`,
             text: item.description,
-            value: feedLabels[item.verdict],
+            value: FEED_LABELS[item.verdict],
             isBuyer: item.verdict === 'couldBuy'
           }))}
           buyerCount={buyers}
           groups={getPendingGroups(Math.max(0, sorted - buyers))}
           said={isInApp === true ? undefined : <SaidPlaceholders />}
           saidFooter={
-            <p className={cn(saidFooter, 'font-normal text-muted-foreground')}>
+            <p className={cn(SAID_FOOTER, 'font-normal text-muted-foreground')}>
               What buyers said shows when the read is done
             </p>
           }

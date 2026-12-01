@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkSource, checkStylesheet, readKitColorNames } from './checkUiKit';
 
-const kitColorNames = readKitColorNames(
+const KIT_COLOR_NAMES = readKitColorNames(
   readFileSync(
     join(import.meta.dirname, '../../node_modules/@cargo-ai/ui/build/styles.css'),
     'utf8'
@@ -11,7 +11,7 @@ const kitColorNames = readKitColorNames(
 );
 
 function findRules(sourceText: string, fileName = 'src/components/Example.tsx') {
-  return checkSource(fileName, sourceText, kitColorNames).map((violation) => violation.rule);
+  return checkSource(fileName, sourceText, KIT_COLOR_NAMES).map((violation) => violation.rule);
 }
 
 describe('class names', () => {
@@ -52,8 +52,8 @@ describe('class names', () => {
   });
 
   it('reads the color tokens from the installed kit', () => {
-    expect(kitColorNames.has('brand-text')).toBe(true);
-    expect(kitColorNames.has('surface')).toBe(false);
+    expect(KIT_COLOR_NAMES.has('brand-text')).toBe(true);
+    expect(KIT_COLOR_NAMES.has('surface')).toBe(false);
   });
 });
 

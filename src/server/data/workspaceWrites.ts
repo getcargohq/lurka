@@ -1,5 +1,5 @@
 import 'server-only';
-import { peopleConfig } from '../../lib/lurkaConfig';
+import { PEOPLE_CONFIG } from '../../lib/lurkaConfig';
 import { buildRecentContact } from '../../lib/recentContacts';
 import { rankBuyers } from '../../lib/summary';
 import { throttleLatest } from '../../lib/throttle';
@@ -22,7 +22,7 @@ import { updateEngagerContact, waitForReadRows, writeEngagers } from './live/eng
 import { getPublicAnalysis } from './publicResults';
 import { rememberRecentContact, rememberRecentRead } from './recentWrites/recentWrites';
 import { describeRunError } from './runState';
-import { busyMessage, loadReads } from './workspaceReads';
+import { BUSY_MESSAGE, loadReads } from './workspaceReads';
 import type { ContactLookupResult, WorkspaceContext } from './workspaceReads.types';
 import {
   checkIsFindingEmails,
@@ -32,7 +32,7 @@ import {
   workspaceKey
 } from './workspaceRuns';
 
-const progressGapMilliseconds = 1000;
+const PROGRESS_GAP_MILLISECONDS = 1000;
 
 /**
  * Unlocks a post for the signed-in user, in their own workspace and on their credits. When
@@ -89,7 +89,7 @@ export async function startWorkspaceRead(
       post: running.post,
       progress
     });
-  }, progressGapMilliseconds);
+  }, PROGRESS_GAP_MILLISECONDS);
   context.runInBackground(async () => {
     try {
       const read =
@@ -98,8 +98,8 @@ export async function startWorkspaceRead(
           : await runPipeline(api, postID, {
               sellsTo: wanted !== '' ? wanted : null,
               shouldParaphrase: false,
-              sortCap: peopleConfig.workspaceSortCap,
-              sortMilliseconds: peopleConfig.sortMilliseconds,
+              sortCap: PEOPLE_CONFIG.workspaceSortCap,
+              sortMilliseconds: PEOPLE_CONFIG.sortMilliseconds,
               onProgress: writeProgress,
               onPost: (post) => {
                 running.post = post;
@@ -217,7 +217,7 @@ export async function lookUpContact(
     };
   }
   if (loaded.some((read) => checkIsFindingEmails(read.run, now) === true) === true) {
-    return { lookup: { outcome: 'refused', message: busyMessage }, recent: null };
+    return { lookup: { outcome: 'refused', message: BUSY_MESSAGE }, recent: null };
   }
   const answer = await findContactInWorkspace(context.api, person, kind);
   if (answer.outcome === 'notEligible') {

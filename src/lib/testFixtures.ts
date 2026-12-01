@@ -17,7 +17,7 @@ export function buildUser(handle: string, extra: Record<string, unknown> = {}) {
   return parseXUser(buildRawUser(handle, extra));
 }
 
-export const samplePost: XPost = parseXPost({
+export const SAMPLE_POST: XPost = parseXPost({
   tweet_id: '100',
   text: 'We launched',
   created_at: '2026-11-20T16:00:00.000Z',

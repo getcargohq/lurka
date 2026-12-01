@@ -35,7 +35,7 @@ export function getPlainFullName(name: string): { firstName: string; lastName: s
   return { firstName, lastName };
 }
 
-const emailPattern = /[\w.+-]+@[\w-]+(\.[\w-]+)+/;
+const EMAIL_PATTERN = /[\w.+-]+@[\w-]+(\.[\w-]+)+/;
 
 /**
  * The email in an `email_waterfall` run context. The tool ends on a variable named `email`;
@@ -49,6 +49,6 @@ export function parseWaterfallEmail(runContext: unknown): string {
     .map((parsed) => parsed.data.email.trim().toLowerCase());
   const structured = candidates.find((candidate) => zodEmail.safeParse(candidate).success === true);
   if (structured !== undefined) return structured;
-  const match = JSON.stringify(runContext === undefined ? null : runContext).match(emailPattern);
+  const match = JSON.stringify(runContext === undefined ? null : runContext).match(EMAIL_PATTERN);
   return match !== null ? match[0].toLowerCase() : '';
 }

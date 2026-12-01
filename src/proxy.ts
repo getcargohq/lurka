@@ -2,9 +2,9 @@ import { SESSION_COOKIE } from '@cargo-ai/auth';
 import { type NextRequest, NextResponse } from 'next/server';
 import { getCargoAuth } from '@/server/cargo/auth';
 import { getLocalSignInToken, handleLocalSignIn } from '@/server/cargo/localSignIn';
-import { workspaceCookie } from '@/server/cargo/workspaceCookie';
+import { WORKSPACE_COOKIE } from '@/server/cargo/workspaceCookie';
 import { isTestFixtures } from '@/server/fixturesMode';
-import { requestPathHeader } from '@/server/requestPath';
+import { REQUEST_PATH_HEADER } from '@/server/requestPath';
 
 /**
  * Mounts Sign in with Cargo (/auth/client.json, /auth/login, /auth/callback,
@@ -18,7 +18,7 @@ import { requestPathHeader } from '@/server/requestPath';
  */
 export async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set(requestPathHeader, `${request.nextUrl.pathname}${request.nextUrl.search}`);
+  requestHeaders.set(REQUEST_PATH_HEADER, `${request.nextUrl.pathname}${request.nextUrl.search}`);
   if (isTestFixtures() === false && getLocalSignInToken() !== undefined) {
     const localResponse = handleLocalSignIn(request);
     if (localResponse !== undefined) return localResponse;
@@ -36,7 +36,7 @@ export async function proxy(request: NextRequest) {
     // Appended next to the header that clears the session, rather than through
     // NextResponse's cookie helpers, which rebuild every Set-Cookie header.
     const headers = new Headers(authResponse.headers);
-    headers.append('set-cookie', `${workspaceCookie}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax`);
+    headers.append('set-cookie', `${WORKSPACE_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax`);
     return new Response(authResponse.body, { status: authResponse.status, headers });
   }
 

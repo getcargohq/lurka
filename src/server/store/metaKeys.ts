@@ -1,7 +1,7 @@
 import { ResultStoreError } from './resultStoreError';
 
 /** The longest key Cargo's workspace meta accepts. */
-export const metaKeyMaxLength = 128;
+export const META_KEY_MAX_LENGTH = 128;
 
 /**
  * A store key as a Cargo meta key. Meta keys allow letters, digits, '.', '_' and '-', so ':'
@@ -13,9 +13,9 @@ export function encodeMetaKey(key: string): string {
     throw new ResultStoreError(`The store key ${key} has a character Cargo meta cannot hold.`);
   }
   const encoded = key.replace(/:/g, '.');
-  if (encoded.length > metaKeyMaxLength) {
+  if (encoded.length > META_KEY_MAX_LENGTH) {
     throw new ResultStoreError(
-      `The store key ${key} is longer than ${metaKeyMaxLength} characters.`
+      `The store key ${key} is longer than ${META_KEY_MAX_LENGTH} characters.`
     );
   }
   return encoded;

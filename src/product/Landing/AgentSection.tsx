@@ -1,11 +1,11 @@
-import { pageColumn } from '@/lib/styles';
+import { PAGE_COLUMN } from '@/lib/styles';
 import { AgentLogo } from '@/product/AgentLogo';
 import type { AgentName } from '@/types';
 import { AgentSession } from './AgentSession';
 
-const agentPrompt = 'Follow lurka.ai/skill.md to see who could buy from my last post on X.';
+const AGENT_PROMPT = 'Follow lurka.ai/skill.md to see who could buy from my last post on X.';
 
-const agents: { name: AgentName; label: string }[] = [
+const AGENTS: { name: AgentName; label: string }[] = [
   { name: 'claude', label: 'Claude Code' },
   { name: 'cursor', label: 'Cursor' },
   { name: 'codex', label: 'Codex' },
@@ -20,7 +20,7 @@ export const AgentSection = () => (
   <section
     id="agents"
     aria-labelledby="agent-heading"
-    className={`${pageColumn} flex scroll-mt-20 flex-col items-center gap-8 pt-24`}
+    className={`${PAGE_COLUMN} flex scroll-mt-20 flex-col items-center gap-8 pt-24`}
   >
     <div className="flex flex-col items-center gap-4 text-center">
       <h2
@@ -37,7 +37,7 @@ export const AgentSection = () => (
         className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2"
         aria-label="Works in"
       >
-        {agents.map((agent) => (
+        {AGENTS.map((agent) => (
           <li
             key={agent.name}
             className="flex items-center gap-1.5 text-sm font-medium text-secondary-foreground"
@@ -48,6 +48,6 @@ export const AgentSection = () => (
         ))}
       </ul>
     </div>
-    <AgentSession prompt={agentPrompt} />
+    <AgentSession prompt={AGENT_PROMPT} />
   </section>
 );

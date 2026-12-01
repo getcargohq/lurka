@@ -1,6 +1,6 @@
 import 'server-only';
 import { type Api, determineIfIsFetcherError } from '@cargo-ai/api';
-import { workspaceConfig } from '../../lib/lurkaConfig';
+import { WORKSPACE_CONFIG } from '../../lib/lurkaConfig';
 import type { WaitOptions } from './waitForSystemOfRecord.types';
 
 export class SystemOfRecordNotReadyError extends Error {
@@ -11,7 +11,7 @@ export class SystemOfRecordNotReadyError extends Error {
 }
 
 /** Workspaces whose system of record answered on this instance: it never goes away once set up. */
-const readyWorkspaces = new Set<string>();
+const READY_WORKSPACES = new Set<string>();
 
 /**
  * Resolves once the workspace's system of record answers a query. A new workspace gets one about a
@@ -23,15 +23,15 @@ export async function waitForSystemOfRecord(
   workspaceUuid: string,
   options: WaitOptions = {}
 ): Promise<void> {
-  if (readyWorkspaces.has(workspaceUuid) === true) return;
+  if (READY_WORKSPACES.has(workspaceUuid) === true) return;
   const sleep = options.sleep !== undefined ? options.sleep : waitFor;
   const getNow = options.now !== undefined ? options.now : Date.now;
-  const step = workspaceConfig.systemOfRecordWaitStepMilliseconds;
-  const giveUpAt = getNow() + workspaceConfig.systemOfRecordWaitMilliseconds;
+  const step = WORKSPACE_CONFIG.systemOfRecordWaitStepMilliseconds;
+  const giveUpAt = getNow() + WORKSPACE_CONFIG.systemOfRecordWaitMilliseconds;
   for (;;) {
     try {
       await api.storage.query.execute({ query: 'select 1' });
-      readyWorkspaces.add(workspaceUuid);
+      READY_WORKSPACES.add(workspaceUuid);
       return;
     } catch (error) {
       if (checkIsSystemOfRecordMissing(error) === false) throw error;

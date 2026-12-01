@@ -9,12 +9,12 @@ import { toast } from 'sonner';
 import { buildEmailLookup } from '@/lib/email';
 import { normalizeError } from '@/lib/errors';
 import { buildProfileSearch } from '@/lib/phone';
-import { copyFeedbackDuration } from '@/lib/timing';
+import { COPY_FEEDBACK_DURATION } from '@/lib/timing';
 import { findContact } from '@/server/actions/contacts';
 import type { BoardPerson, ContactKind } from '@/types';
 
 /** Credits a lookup costs, from Cargo's price for each tool (phone adds a LinkedIn search). */
-const costLabels: Record<ContactKind, string> = {
+const COST_LABELS: Record<ContactKind, string> = {
   email: '1 to 4 credits',
   phone: '3 to 7 credits'
 };
@@ -56,7 +56,7 @@ export const ContactField = ({ person, kind }: { person: BoardPerson; kind: Cont
       </Button>
       <span className="text-xs text-muted-foreground">
         {note !== null ? `${note} · ` : ''}
-        {costLabels[kind]}
+        {COST_LABELS[kind]}
       </span>
     </span>
   );
@@ -94,7 +94,7 @@ const FoundValue = ({ value, kind }: { value: string; kind: ContactKind }) => {
     try {
       await navigator.clipboard.writeText(value);
       setHasCopied(true);
-      window.setTimeout(() => setHasCopied(false), copyFeedbackDuration);
+      window.setTimeout(() => setHasCopied(false), COPY_FEEDBACK_DURATION);
     } catch (error) {
       toast.error(normalizeError(error));
     }

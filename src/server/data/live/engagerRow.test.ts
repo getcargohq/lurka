@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildPerson } from '../../../lib/testFixtures';
 import type { PostAnalysis } from '../../../types';
-import { engagerColumns } from './engagerColumns';
+import { ENGAGER_COLUMNS } from './engagerColumns';
 import { buildEngagerRow, parseEngagerRow } from './engagerRow';
 
 function buildAnalysis(): PostAnalysis {
@@ -67,9 +67,10 @@ describe('parseEngagerRow', () => {
   it('still reads a row saved before the model carried the post', () => {
     const analysis = buildAnalysis();
     const row: Record<string, unknown> = buildEngagerRow(analysis, analysis.people[0], 'app');
-    const oldSlugs = engagerColumns
-      .slice(0, engagerColumns.findIndex((column) => column.slug === 'judged_at') + 1)
-      .map((column) => column.slug as string);
+    const oldSlugs = ENGAGER_COLUMNS.slice(
+      0,
+      ENGAGER_COLUMNS.findIndex((column) => column.slug === 'judged_at') + 1
+    ).map((column) => column.slug as string);
     const oldRow = Object.fromEntries(oldSlugs.map((slug) => [slug, row[slug]]));
 
     expect(parseEngagerRow(oldRow)).toEqual(

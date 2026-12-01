@@ -3,7 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@cargo-ai/ui/primitives/ava
 import { getToneIndex } from '@/lib/format';
 
 /** Dark pinks and greys, every one above 4.5:1 under a white letter. */
-const tones = [
+const TONES = [
   'bg-avatar-2',
   'bg-avatar-1',
   'bg-avatar-4',
@@ -36,7 +36,7 @@ export const CompanyMark = ({ name, domain, seed, className }: CompanyMarkProps)
     <AvatarFallback
       className={cn(
         'rounded-lg text-sm font-bold text-primary-foreground',
-        tones[getToneIndex(seed, tones.length)]
+        TONES[getToneIndex(seed, TONES.length)]
       )}
     >
       {name.replace(/^@/, '').charAt(0).toUpperCase()}

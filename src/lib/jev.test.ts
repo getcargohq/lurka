@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkIsBuyer, checkIsPromoterCandidate } from './buyerRule';
 import { buildJudgeQuestions, checkHasAnswers, parseJudgement } from './jev';
-import { notChecked } from './promoter';
+import { NOT_CHECKED } from './promoter';
 
 describe('Jev', () => {
   it('reads its answers into a judgement, clamped to 0 to 1', () => {
@@ -36,9 +36,9 @@ describe('Jev', () => {
       genuineInterest: 0
     };
     expect(checkIsPromoterCandidate(judgement)).toBe(true);
-    expect(checkIsBuyer(judgement, notChecked)).toBe(false);
+    expect(checkIsBuyer(judgement, NOT_CHECKED)).toBe(false);
     const strong = { ...judgement, buyerScore: 0.75 };
-    expect(checkIsBuyer(strong, notChecked)).toBe(true);
-    expect(checkIsBuyer(strong, { ...notChecked, isSetAside: true })).toBe(false);
+    expect(checkIsBuyer(strong, NOT_CHECKED)).toBe(true);
+    expect(checkIsBuyer(strong, { ...NOT_CHECKED, isSetAside: true })).toBe(false);
   });
 });

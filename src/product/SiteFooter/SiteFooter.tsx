@@ -1,7 +1,7 @@
 import { PoweredByCargo } from '@cargo-ai/ui/components/powered-by-cargo';
 import Link from 'next/link';
-import { cargoSiteURL, homePath, leaderboardPath } from '@/lib/routes';
-import { pageColumn } from '@/lib/styles';
+import { CARGO_SITE_URL, HOME_PATH, LEADERBOARD_PATH } from '@/lib/routes';
+import { PAGE_COLUMN } from '@/lib/styles';
 import { LurkaMark, SortedByJev } from '@/product/Brand';
 import { PasteBox } from '@/product/PasteBox';
 
@@ -10,8 +10,8 @@ type SiteFooterProps = {
   hasCheckAgain?: boolean;
 };
 
-const links = [
-  { href: leaderboardPath, label: 'Leaderboard' },
+const LINKS = [
+  { href: LEADERBOARD_PATH, label: 'Leaderboard' },
   { href: '/skill.md', label: 'For agents' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/terms', label: 'Terms' }
@@ -26,7 +26,7 @@ export const SiteFooter = ({ hasCheckAgain = false }: SiteFooterProps) => (
     {hasCheckAgain === true ? (
       <div className="border-t">
         <div
-          className={`${pageColumn} flex flex-col items-start gap-5 py-10 md:flex-row md:items-center md:justify-between md:gap-10`}
+          className={`${PAGE_COLUMN} flex flex-col items-start gap-5 py-10 md:flex-row md:items-center md:justify-between md:gap-10`}
         >
           <div className="flex flex-col gap-1">
             <h2 className="text-2xl font-semibold tracking-tight">Who could buy from your post?</h2>
@@ -45,21 +45,21 @@ export const SiteFooter = ({ hasCheckAgain = false }: SiteFooterProps) => (
     ) : null}
     <div className="border-t">
       <div
-        className={`${pageColumn} flex flex-col gap-4 pt-7 pb-8 text-sm text-muted-foreground md:flex-row md:flex-wrap md:items-center md:gap-x-6`}
+        className={`${PAGE_COLUMN} flex flex-col gap-4 pt-7 pb-8 text-sm text-muted-foreground md:flex-row md:flex-wrap md:items-center md:gap-x-6`}
       >
         <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Link
-            href={homePath}
+            href={HOME_PATH}
             className="flex items-center gap-2 text-base font-semibold tracking-tight text-foreground"
           >
             <LurkaMark size="sm" />
             Lurka
           </Link>
-          <PoweredByCargo href={cargoSiteURL} variant="plain" className="text-xs" />
+          <PoweredByCargo href={CARGO_SITE_URL} variant="plain" className="text-xs" />
           <SortedByJev className="text-xs" />
         </span>
         <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-2 md:ml-auto">
-          {links.map((entry) => (
+          {LINKS.map((entry) => (
             <a
               key={entry.href}
               href={entry.href}

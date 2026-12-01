@@ -1,5 +1,5 @@
 import 'server-only';
-import { peopleConfig, publicConfig } from '../../lib/lurkaConfig';
+import { PEOPLE_CONFIG, PUBLIC_CONFIG } from '../../lib/lurkaConfig';
 import { toSummary } from '../../lib/summary';
 import { throttleLatest } from '../../lib/throttle';
 import type {
@@ -16,12 +16,12 @@ import { PostNotReadableError } from '../pipeline/postNotReadableError';
 import { runPipeline } from '../pipeline/runInWorkspace';
 import { getResultStore } from '../store/resultStore';
 import { getPublicFixture, runFixtureRead } from './fixtures';
-import { publicIndexKey, publicKey, publicPeopleKey, publicPreviousKey } from './publicKeys';
+import { PUBLIC_INDEX_KEY, publicKey, publicPeopleKey, publicPreviousKey } from './publicKeys';
 import type { PublicReader } from './publicReader.types';
 import { describeRunError } from './runState';
 
 /** How often a running read writes its progress. */
-const progressGapMilliseconds = 1000;
+const PROGRESS_GAP_MILLISECONDS = 1000;
 
 /** Who reads a post for a public answer: the hosted workspace, the test fixtures, or nobody. */
 export function getPublicReader(): PublicReader | undefined {
@@ -34,8 +34,8 @@ export function getPublicReader(): PublicReader | undefined {
     runPipeline(api, postID, {
       sellsTo: null,
       shouldParaphrase: true,
-      sortCap: peopleConfig.publicSortCap,
-      sortMilliseconds: peopleConfig.sortMilliseconds,
+      sortCap: PEOPLE_CONFIG.publicSortCap,
+      sortMilliseconds: PEOPLE_CONFIG.sortMilliseconds,
       ...hooks
     });
 }
@@ -85,7 +85,7 @@ export async function runPublicRead(
       post: running.post,
       progress
     });
-  }, progressGapMilliseconds);
+  }, PROGRESS_GAP_MILLISECONDS);
   try {
     const analysis = await read(postID, {
       onProgress: writeProgress,
@@ -100,7 +100,7 @@ export async function runPublicRead(
     await store.write<PostAnalysis>(publicPeopleKey(postID), analysis);
     // The public record is counts and paraphrases only: a public page never names anyone.
     await store.write<StoredPublicRun>(key, { status: 'done', result: toSummary(analysis) });
-    await store.prepend(publicIndexKey, postID, publicConfig.indexCap);
+    await store.prepend(PUBLIC_INDEX_KEY, postID, PUBLIC_CONFIG.indexCap);
     await store.remove(publicPreviousKey(postID));
   } catch (error) {
     running.isFinished = true;

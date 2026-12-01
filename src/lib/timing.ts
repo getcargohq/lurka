@@ -1,3 +1,3 @@
 /** How long a copy button says Copied. */
-export const copyFeedbackDuration = 1600;
-export const searchDebounceDelay = 250;
+export const COPY_FEEDBACK_DURATION = 1600;
+export const SEARCH_DEBOUNCE_DELAY = 250;

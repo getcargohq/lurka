@@ -13,12 +13,12 @@ type JevWindowProps = {
 };
 
 /** Rows under the bar: always this many, so the window keeps its height from reading to done. */
-const rowCount = 3;
-const emptyRows = ['first', 'second', 'third'];
+const ROW_COUNT = 3;
+const EMPTY_ROWS = ['first', 'second', 'third'];
 
 /** TypeSafe's Jev at work: one line on where it is, the bar, and the latest few rows. */
 export const JevWindow = ({ line, share, rows, rowsLabel }: JevWindowProps) => {
-  const shown = rows.slice(-rowCount);
+  const shown = rows.slice(-ROW_COUNT);
   return (
     <Window label="Jev 1.0" icon={<TypeSafeIcon className="h-2.75" />}>
       <p className="mb-2 truncate text-sm font-semibold">{line}</p>
@@ -40,7 +40,7 @@ export const JevWindow = ({ line, share, rows, rowsLabel }: JevWindowProps) => {
             </span>
           </li>
         ))}
-        {emptyRows.slice(0, rowCount - shown.length).map((key) => (
+        {EMPTY_ROWS.slice(0, ROW_COUNT - shown.length).map((key) => (
           <li key={key} className="h-5" aria-hidden="true" />
         ))}
       </ul>

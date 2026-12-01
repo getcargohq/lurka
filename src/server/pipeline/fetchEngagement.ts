@@ -10,7 +10,7 @@ import type { PostEngagement, XPost } from '../../types';
 import type { PipelineDependencies } from './pipeline.types';
 import { PostNotReadableError } from './postNotReadableError';
 
-const postNotReadableMessage =
+const POST_NOT_READABLE_MESSAGE =
   'X did not return that post. Deleted, private and protected posts cannot be read.';
 
 /**
@@ -70,7 +70,7 @@ async function fetchPost(dependencies: PipelineDependencies, postID: string): Pr
     .then(parseRecords)
     .catch(() => []);
   const fromComments = findPostInComments(comments, postID);
-  if (fromComments === null) throw new PostNotReadableError(postNotReadableMessage);
+  if (fromComments === null) throw new PostNotReadableError(POST_NOT_READABLE_MESSAGE);
   return fromComments;
 }
 

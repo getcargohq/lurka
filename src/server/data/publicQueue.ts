@@ -1,17 +1,23 @@
 import 'server-only';
 import { after } from 'next/server';
-import { publicConfig } from '../../lib/lurkaConfig';
+import { PUBLIC_CONFIG } from '../../lib/lurkaConfig';
 import { planPublicRead } from '../../lib/reading';
 import type { PublicQueueLine, StoredPublicRun } from '../../types';
 import { getConcurrentReads, getDailyReadBudget } from '../cargo/settings';
 import { parseQueue } from '../store/queueLane';
 import { getResultStore } from '../store/resultStore';
 import type { QueueLane } from '../store/resultStore.types';
-import { dailyBucket, getUTCDay, publicKey, publicQueueKey, publicRunningKey } from './publicKeys';
+import {
+  dailyBucket,
+  getUTCDay,
+  PUBLIC_QUEUE_KEY,
+  PUBLIC_RUNNING_KEY,
+  publicKey
+} from './publicKeys';
 import { getPublicReader, runPublicRead, writeFailedRead } from './publicReader';
 import type { PublicReader } from './publicReader.types';
 
-const diedTwiceMessage =
+const DIED_TWICE_MESSAGE =
   'This post was too big to read here. Sign in with Cargo to check it in your own workspace.';
 
 /** Puts a post in line, once, and says its place from 1. */
@@ -22,12 +28,12 @@ export async function joinPublicQueue(postID: string): Promise<number> {
     status: 'queued',
     queuedAt: new Date().toISOString()
   });
-  return store.enqueue(publicQueueKey, postID);
+  return store.enqueue(PUBLIC_QUEUE_KEY, postID);
 }
 
 /** A post's place in line from 1, or null when it is not waiting. */
 export async function getPublicQueuePlace(postID: string): Promise<number | null> {
-  const queue = parseQueue(await getResultStore().get(publicQueueKey));
+  const queue = parseQueue(await getResultStore().get(PUBLIC_QUEUE_KEY));
   const index = queue.indexOf(postID);
   return index !== -1 ? index + 1 : null;
 }
@@ -53,13 +59,13 @@ export async function drainPublicQueue(): Promise<void> {
   const postID = await store.startNext(getLane(now), {
     concurrency: getConcurrentReads(),
     budgetCap: getDailyReadBudget(),
-    staleBefore: now - publicConfig.staleRunMilliseconds,
+    staleBefore: now - PUBLIC_CONFIG.staleRunMilliseconds,
     now
   });
   if (postID === null) return;
   const plan = planPublicRead(await store.get<StoredPublicRun>(publicKey(postID)), now);
   if (plan === 'answered' || plan === 'running') {
-    await store.release(publicRunningKey, postID);
+    await store.release(PUBLIC_RUNNING_KEY, postID);
     await drainPublicQueue();
     return;
   }
@@ -86,15 +92,15 @@ export async function pollPublicQueue(postID: string): Promise<void> {
   // A read whose instance died gets one more try: a post that kills it twice would otherwise
   // spend the hosted workspace's credits on every poll, forever.
   if (plan === 'start' && stored.status === 'running') {
-    const mayRetry = await store.claim(`public-retry:${postID}`, publicConfig.staleRetries);
+    const mayRetry = await store.claim(`public-retry:${postID}`, PUBLIC_CONFIG.staleRetries);
     if (mayRetry === false) {
-      await writeFailedRead(postID, { reason: 'failed', message: diedTwiceMessage });
+      await writeFailedRead(postID, { reason: 'failed', message: DIED_TWICE_MESSAGE });
       return;
     }
   }
   if (plan === 'start') await joinPublicQueue(postID);
   if (plan === 'queued' && (await getPublicQueuePlace(postID)) === null) {
-    await store.enqueue(publicQueueKey, postID);
+    await store.enqueue(PUBLIC_QUEUE_KEY, postID);
   }
   await drainPublicQueue();
 }
@@ -106,7 +112,11 @@ export async function pollPublicQueue(postID: string): Promise<void> {
  */
 
 function getLane(now: number): QueueLane {
-  return { queue: publicQueueKey, running: publicRunningKey, budget: dailyBucket(getUTCDay(now)) };
+  return {
+    queue: PUBLIC_QUEUE_KEY,
+    running: PUBLIC_RUNNING_KEY,
+    budget: dailyBucket(getUTCDay(now))
+  };
 }
 
 async function runAndPassOn(
@@ -118,10 +128,10 @@ async function runAndPassOn(
   try {
     await runPublicRead(read, postID, startedAt);
   } finally {
-    await getResultStore().release(publicRunningKey, postID);
+    await getResultStore().release(PUBLIC_RUNNING_KEY, postID);
   }
   // Late in the request, the next read is left to the next poll, so it gets a full request.
-  if (Date.now() - requestStartedAt < publicConfig.chainWithinMilliseconds) {
+  if (Date.now() - requestStartedAt < PUBLIC_CONFIG.chainWithinMilliseconds) {
     await drainPublicQueue();
   }
 }

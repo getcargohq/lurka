@@ -16,7 +16,7 @@ import type { MigrationStep, RedisEntry } from './planMigration.types';
  * Without --apply it only reads Redis and says what it would write.
  */
 
-const keysPerScan = 500;
+const KEYS_PER_SCAN = 500;
 
 function getRequired(...names: string[]): string {
   for (const name of names) {
@@ -45,7 +45,7 @@ async function callRedis(commands: (string | number)[][]): Promise<unknown[]> {
 }
 
 async function getAllKeys(cursor = '0', found: string[] = []): Promise<string[]> {
-  const [answer] = await callRedis([['SCAN', cursor, 'COUNT', keysPerScan]]);
+  const [answer] = await callRedis([['SCAN', cursor, 'COUNT', KEYS_PER_SCAN]]);
   const [next, keys] = answer as [string, string[]];
   const all = [...found, ...keys];
   return next === '0' ? [...new Set(all)] : getAllKeys(next, all);

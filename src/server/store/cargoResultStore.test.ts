@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createCargoResultStore } from './cargoResultStore';
 import { createFakeMeta } from './fakeMeta';
-import { claimLifetimeSeconds } from './resultStoreError';
+import { CLAIM_LIFETIME_SECONDS } from './resultStoreError';
 
-const day = 24 * 60 * 60 * 1000;
+const DAY = 24 * 60 * 60 * 1000;
 
 function setUp(now = 1_000) {
   const meta = createFakeMeta({ now });
@@ -14,7 +14,7 @@ function setUp(now = 1_000) {
   return { meta, store };
 }
 
-const lane = { queue: 'public-queue', running: 'public-running', budget: 'public:2026-12-03' };
+const LANE = { queue: 'public-queue', running: 'public-running', budget: 'public:2026-12-03' };
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -83,11 +83,11 @@ describe('the Cargo result store', () => {
   it('gives a claim bucket its lifetime once, so later claims do not renew it', async () => {
     const { meta, store } = setUp();
     await store.claim('loop:check:2026-11-27', 99);
-    meta.clock.now += 3 * day;
+    meta.clock.now += 3 * DAY;
     await store.claim('loop:check:2026-11-27', 99);
 
     expect(await store.count('loop:check:2026-11-27')).toBe(2);
-    meta.clock.now = 1_000 + claimLifetimeSeconds * 1000;
+    meta.clock.now = 1_000 + CLAIM_LIFETIME_SECONDS * 1000;
     expect(await store.count('loop:check:2026-11-27')).toBe(0);
     expect(await store.claim('loop:check:2026-11-27', 99)).toBe(true);
     expect(await store.count('loop:check:2026-11-27')).toBe(1);
@@ -135,66 +135,66 @@ describe('the Cargo result store', () => {
   it('starts the head of the line only while a slot and the budget allow', async () => {
     const { store } = setUp();
     const limits = { concurrency: 2, budgetCap: 3, staleBefore: 0, now: 1000 };
-    for (const id of ['a', 'b', 'c', 'd']) await store.enqueue(lane.queue, id);
-    const started = await Promise.all([1, 2, 3].map(() => store.startNext(lane, limits)));
+    for (const id of ['a', 'b', 'c', 'd']) await store.enqueue(LANE.queue, id);
+    const started = await Promise.all([1, 2, 3].map(() => store.startNext(LANE, limits)));
 
     expect([...started].sort()).toEqual(['a', 'b', null]);
-    expect(await store.get(lane.running)).toEqual({ a: 1000, b: 1000 });
-    expect(await store.get(lane.queue)).toEqual(['c', 'd']);
+    expect(await store.get(LANE.running)).toEqual({ a: 1000, b: 1000 });
+    expect(await store.get(LANE.queue)).toEqual(['c', 'd']);
 
-    await store.release(lane.running, 'a');
-    expect(await store.startNext(lane, limits)).toBe('c');
-    await store.release(lane.running, 'b');
-    expect(await store.startNext(lane, limits)).toBeNull();
-    expect(await store.count(lane.budget)).toBe(3);
+    await store.release(LANE.running, 'a');
+    expect(await store.startNext(LANE, limits)).toBe('c');
+    await store.release(LANE.running, 'b');
+    expect(await store.startNext(LANE, limits)).toBeNull();
+    expect(await store.count(LANE.budget)).toBe(3);
   });
 
   it('frees the slot of a read that started before the stale line', async () => {
     const { store } = setUp();
-    await store.enqueue(lane.queue, 'a');
-    await store.enqueue(lane.queue, 'b');
-    await store.startNext(lane, { concurrency: 1, budgetCap: 9, staleBefore: 0, now: 1000 });
+    await store.enqueue(LANE.queue, 'a');
+    await store.enqueue(LANE.queue, 'b');
+    await store.startNext(LANE, { concurrency: 1, budgetCap: 9, staleBefore: 0, now: 1000 });
 
     expect(
-      await store.startNext(lane, { concurrency: 1, budgetCap: 9, staleBefore: 500, now: 2000 })
+      await store.startNext(LANE, { concurrency: 1, budgetCap: 9, staleBefore: 500, now: 2000 })
     ).toBeNull();
     expect(
-      await store.startNext(lane, { concurrency: 1, budgetCap: 9, staleBefore: 1500, now: 3000 })
+      await store.startNext(LANE, { concurrency: 1, budgetCap: 9, staleBefore: 1500, now: 3000 })
     ).toBe('b');
-    expect(await store.get(lane.running)).toEqual({ b: 3000 });
+    expect(await store.get(LANE.running)).toEqual({ b: 3000 });
   });
 
   it('skips a queued id that is already running and drops it from the line', async () => {
     const { store } = setUp();
-    await store.write(lane.running, { a: 1000 });
-    await store.write(lane.queue, ['a', 'b']);
+    await store.write(LANE.running, { a: 1000 });
+    await store.write(LANE.queue, ['a', 'b']);
 
     expect(
-      await store.startNext(lane, { concurrency: 5, budgetCap: 9, staleBefore: 0, now: 2000 })
+      await store.startNext(LANE, { concurrency: 5, budgetCap: 9, staleBefore: 0, now: 2000 })
     ).toBe('b');
-    expect(await store.get(lane.queue)).toEqual([]);
+    expect(await store.get(LANE.queue)).toEqual([]);
   });
 
   it('never starts one id twice nor more than the slots when many start at once', async () => {
     const { store } = setUp();
-    for (const id of ['a', 'b', 'c', 'd', 'e']) await store.enqueue(lane.queue, id);
+    for (const id of ['a', 'b', 'c', 'd', 'e']) await store.enqueue(LANE.queue, id);
     const limits = { concurrency: 3, budgetCap: 99, staleBefore: 0, now: 1000 };
 
     const started = await Promise.all(
-      Array.from({ length: 6 }, () => store.startNext(lane, limits))
+      Array.from({ length: 6 }, () => store.startNext(LANE, limits))
     );
     const ids = started.filter((id) => id !== null);
 
     expect(ids).toHaveLength(3);
     expect(new Set(ids).size).toBe(3);
-    expect(Object.keys((await store.get(lane.running)) as object).sort()).toEqual([...ids].sort());
-    expect(await store.count(lane.budget)).toBe(3);
+    expect(Object.keys((await store.get(LANE.running)) as object).sort()).toEqual([...ids].sort());
+    expect(await store.count(LANE.budget)).toBe(3);
   });
 
   it('tries again when another instance writes the running map first', async () => {
     const { meta, store } = setUp();
-    await store.enqueue(lane.queue, 'a');
-    await store.enqueue(lane.queue, 'b');
+    await store.enqueue(LANE.queue, 'a');
+    await store.enqueue(LANE.queue, 'b');
     const once = { done: false };
     meta.interfere = (key) => {
       if (key !== 'public-running' || once.done === true) return;
@@ -202,7 +202,7 @@ describe('the Cargo result store', () => {
       meta.rows.set(key, { value: { a: 900 }, version: 1, expiresAt: null });
     };
 
-    const started = await store.startNext(lane, {
+    const started = await store.startNext(LANE, {
       concurrency: 2,
       budgetCap: 9,
       staleBefore: 0,
@@ -211,24 +211,24 @@ describe('the Cargo result store', () => {
 
     expect(meta.calls.conflicts).toBe(1);
     expect(started).toBe('b');
-    expect(await store.get(lane.running)).toEqual({ a: 900, b: 1000 });
-    expect(await store.get(lane.queue)).toEqual([]);
+    expect(await store.get(LANE.running)).toEqual({ a: 900, b: 1000 });
+    expect(await store.get(LANE.queue)).toEqual([]);
   });
 
   it('gives the slot back when the budget filled while it started', async () => {
     const { meta, store } = setUp();
-    await store.enqueue(lane.queue, 'a');
+    await store.enqueue(LANE.queue, 'a');
     meta.interfere = (key) => {
       if (key !== 'claims.public.2026-12-03') return;
       meta.interfere = null;
       meta.rows.set(key, {
-        value: { used: 1, expiresAt: meta.clock.now + day },
+        value: { used: 1, expiresAt: meta.clock.now + DAY },
         version: 1,
         expiresAt: null
       });
     };
 
-    const started = await store.startNext(lane, {
+    const started = await store.startNext(LANE, {
       concurrency: 2,
       budgetCap: 1,
       staleBefore: 0,
@@ -236,8 +236,8 @@ describe('the Cargo result store', () => {
     });
 
     expect(started).toBeNull();
-    expect(await store.get(lane.running)).toEqual({});
-    expect(await store.get(lane.queue)).toEqual(['a']);
+    expect(await store.get(LANE.running)).toEqual({});
+    expect(await store.get(LANE.queue)).toEqual(['a']);
   });
 
   it('gives up with a clear error on a key that every attempt loses', async () => {

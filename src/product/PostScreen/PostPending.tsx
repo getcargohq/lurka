@@ -1,5 +1,5 @@
 import { getPendingGroups } from '@/lib/notBuyers';
-import { appPostsPath } from '@/lib/routes';
+import { APP_POSTS_PATH } from '@/lib/routes';
 import { PageFrame } from '@/product/PageFrame';
 import { ReadingView } from '@/product/ReadingView';
 import { StateView } from '@/product/StateView';
@@ -15,7 +15,7 @@ type PostPendingProps = {
 
 /** A post the workspace is still reading, live as on the public page, or could not read. */
 export const PostPending = ({ postID, post, progress, failure }: PostPendingProps) => (
-  <PageFrame section="Post" back={{ href: appPostsPath, label: 'Posts' }}>
+  <PageFrame section="Post" back={{ href: APP_POSTS_PATH, label: 'Posts' }}>
     {failure !== null ? (
       <StateView
         postID={postID}

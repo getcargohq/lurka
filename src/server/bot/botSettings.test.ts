@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getBotSettings } from './botSettings';
 
-const credentials = {
+const CREDENTIALS = {
   X_BOT_CONSUMER_KEY: 'key',
   X_BOT_CONSUMER_SECRET: 'secret',
   X_BOT_ACCESS_TOKEN: 'token',
@@ -12,8 +12,8 @@ const credentials = {
 
 describe('the reply bot’s settings', () => {
   it('stay off unless LURKA_BOT_ENABLED is exactly true', () => {
-    expect(getBotSettings({ ...credentials })).toEqual({ outcome: 'off' });
-    expect(getBotSettings({ ...credentials, LURKA_BOT_ENABLED: 'yes' })).toEqual({
+    expect(getBotSettings({ ...CREDENTIALS })).toEqual({ outcome: 'off' });
+    expect(getBotSettings({ ...CREDENTIALS, LURKA_BOT_ENABLED: 'yes' })).toEqual({
       outcome: 'off'
     });
   });
@@ -33,7 +33,7 @@ describe('the reply bot’s settings', () => {
 
   it('take the defaults, or the env overrides that are whole numbers', () => {
     const settings = getBotSettings({
-      ...credentials,
+      ...CREDENTIALS,
       LURKA_BOT_ENABLED: 'true',
       LURKA_BOT_DAILY_REPLIES: '40',
       LURKA_BOT_MIN_FOLLOWERS: 'many'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getSeededRandom, getStringSeed, paintFace, paintSky, parseHexColor } from './pixelArt';
 
-const skyOptions = {
+const SKY_OPTIONS = {
   pixelSize: 3,
   fadeFrom: 2,
   fadeTo: 3,
@@ -13,7 +13,7 @@ const skyOptions = {
 describe('pixel art', () => {
   it('draws the same thing for the same seed', () => {
     expect(paintFace(42, 'color')).toEqual(paintFace(42, 'color'));
-    expect(paintSky(20, 10, 7, skyOptions)).toEqual(paintSky(20, 10, 7, skyOptions));
+    expect(paintSky(20, 10, 7, SKY_OPTIONS)).toEqual(paintSky(20, 10, 7, SKY_OPTIONS));
     expect(getStringSeed('post:1')).toBe(getStringSeed('post:1'));
     expect(getSeededRandom(1)()).toBe(getSeededRandom(1)());
   });
@@ -32,7 +32,7 @@ describe('pixel art', () => {
   });
 
   it('fades the sky into the page color where the options ask', () => {
-    const sky = paintSky(40, 20, 3, { ...skyOptions, fadeFrom: -1, fadeTo: -0.5 });
+    const sky = paintSky(40, 20, 3, { ...SKY_OPTIONS, fadeFrom: -1, fadeTo: -0.5 });
     Array.from({ length: 40 * 20 }).forEach((_, index) => {
       expect(Array.from(sky.slice(index * 4, index * 4 + 4))).toEqual([5, 5, 6, 255]);
     });

@@ -2,15 +2,15 @@ import type { Breakdown } from '../../../types';
 import type { Counts, FixturePost } from './fixtures.types';
 
 /** The fixtures. clock, so ages and warmth read the same on every visit. */
-export const fixtureNow = Date.parse('2026-11-27T12:00:00.000Z');
+export const FIXTURE_NOW = Date.parse('2026-11-27T12:00:00.000Z');
 
 /** Our launch post: the counts and text are the real ones, read on 2026-11-27. */
-export const launchPostID = '2123850834622742627';
+export const LAUNCH_POST_ID = '2123850834622742627';
 
 /** A tips post where nobody could buy, for the zero state. Made up. */
-export const zeroPostID = '2124466200000000001';
+export const ZERO_POST_ID = '2124466200000000001';
 
-const sellsTo = 'GTM tools for B2B sales teams';
+const SELLS_TO = 'GTM tools for B2B sales teams';
 
 function buildPost(
   postID: string,
@@ -33,12 +33,12 @@ function buildPost(
       authorImageURL: ''
     },
     breakdown,
-    sellsTo
+    sellsTo: SELLS_TO
   };
 }
 
-export const launchPost = buildPost(
-  launchPostID,
+export const LAUNCH_POST = buildPost(
+  LAUNCH_POST_ID,
   '2026-11-20T16:00:00.000Z',
   'Never ship “Hi {first_name}” to 5,000 people again. Introducing Cargo GitHub integration. How it works: 1. An agent opens a pull request 2. Cargo comments what it will change, send and spend 3. Merge stops being the scariest button in GTM',
   { views: 276_632, replies: 109, reposts: 26, quotes: 61 },
@@ -46,7 +46,7 @@ export const launchPost = buildPost(
 );
 
 /** Every post the signed-in fixture user checked, newest first. Everything but the launch is made up. */
-export const fixturePosts: FixturePost[] = [
+export const FIXTURE_POSTS: FixturePost[] = [
   buildPost(
     '2125180000000000026',
     '2026-11-26T15:10:00.000Z',
@@ -61,7 +61,7 @@ export const fixturePosts: FixturePost[] = [
     { views: 42_000, replies: 51, reposts: 22, quotes: 15 },
     { couldBuy: 21, creators: 30, engineers: 14, botsAndPromoters: 12, others: 11 }
   ),
-  launchPost,
+  LAUNCH_POST,
   buildPost(
     '2122700000000000018',
     '2026-11-18T13:30:00.000Z',
@@ -92,8 +92,8 @@ export const fixturePosts: FixturePost[] = [
   )
 ];
 
-export const zeroPost = buildPost(
-  zeroPostID,
+export const ZERO_POST = buildPost(
+  ZERO_POST_ID,
   '2026-11-22T10:00:00.000Z',
   '5 tips for writing cold emails people actually answer.',
   { views: 8_200, replies: 26, reposts: 9, quotes: 6 },

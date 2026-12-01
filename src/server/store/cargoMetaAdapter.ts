@@ -4,7 +4,7 @@ import type { MetaAdapter } from './cargoMetaStore.types';
 import { ResultStoreError } from './resultStoreError';
 
 /** Keys per bulk read of Cargo's workspace meta. */
-export const metaBulkLimit = 100;
+export const META_BULK_LIMIT = 100;
 
 /**
  * Cargo's workspace meta through the API client, as the hosted workspace's own keys. A missing
@@ -22,8 +22,8 @@ export function createApiMetaAdapter(api: Api): MetaAdapter {
     },
     getBulk: async (keys) => {
       if (keys.length === 0) return new Map();
-      if (keys.length > metaBulkLimit) {
-        throw getLoggedError(`Cargo meta reads at most ${metaBulkLimit} keys at once.`);
+      if (keys.length > META_BULK_LIMIT) {
+        throw getLoggedError(`Cargo meta reads at most ${META_BULK_LIMIT} keys at once.`);
       }
       const { entries } = await attempt(`bulk read from ${keys[0]}`, () => meta.getBulk({ keys }));
       return new Map(

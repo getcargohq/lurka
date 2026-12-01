@@ -2,7 +2,7 @@ import 'server-only';
 import { deflateSync } from 'node:zlib';
 
 /** CRC-32 over PNG chunk bytes, from the standard polynomial. */
-const crcTable = Array.from({ length: 256 }, (_, index) =>
+const CRC_TABLE = Array.from({ length: 256 }, (_, index) =>
   Array.from({ length: 8 }).reduce<number>(
     (value) => ((value & 1) === 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1),
     index
@@ -52,7 +52,7 @@ export function encodePixelPNG(
 
 function getCrc(bytes: Buffer): number {
   return (
-    (bytes.reduce((crc, byte) => crcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8), 0xffffffff) ^
+    (bytes.reduce((crc, byte) => CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8), 0xffffffff) ^
       0xffffffff) >>>
     0
   );

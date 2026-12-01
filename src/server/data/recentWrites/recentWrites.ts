@@ -1,5 +1,5 @@
 import 'server-only';
-import { workspaceConfig } from '../../../lib/lurkaConfig';
+import { WORKSPACE_CONFIG } from '../../../lib/lurkaConfig';
 import { addRecentContact, keepLiveContacts } from '../../../lib/recentContacts';
 import type { JudgedPerson, PostAnalysis, ReadKey, RecentContact } from '../../../types';
 import type { RecentRead } from './recentWrites.types';
@@ -10,10 +10,10 @@ import type { RecentRead } from './recentWrites.types';
  * returns. A browser's own contact lookups also ride in its cookie (recentContactsCookie), which
  * reaches any instance.
  */
-const recent: { reads: RecentRead[]; contacts: RecentContact[] } = { reads: [], contacts: [] };
+const RECENT: { reads: RecentRead[]; contacts: RecentContact[] } = { reads: [], contacts: [] };
 
 /** Enough for every lookup a busy instance answers within a lifetime. */
-const contactLimit = 2000;
+const CONTACT_LIMIT = 2000;
 
 /** The rows of a read just written, until a query returns them. */
 export function rememberRecentRead(
@@ -23,15 +23,15 @@ export function rememberRecentRead(
 ): void {
   prune(now);
   const { postID } = analysis.post;
-  recent.reads = [
-    ...recent.reads.filter(
+  RECENT.reads = [
+    ...RECENT.reads.filter(
       (read) => read.workspaceUuid !== workspaceUuid || read.read.postID !== postID
     ),
     {
       workspaceUuid,
       read: { postID, judgedAt: analysis.judgedAt },
       people: analysis.people,
-      expiresAt: now + workspaceConfig.recentWriteMilliseconds
+      expiresAt: now + WORKSPACE_CONFIG.recentWriteMilliseconds
     }
   ];
 }
@@ -42,7 +42,7 @@ export function getRecentReadPeople(
   read: ReadKey,
   now: number
 ): JudgedPerson[] {
-  const found = recent.reads.find(
+  const found = RECENT.reads.find(
     (candidate) =>
       candidate.workspaceUuid === workspaceUuid &&
       candidate.read.postID === read.postID &&
@@ -53,21 +53,21 @@ export function getRecentReadPeople(
 }
 
 export function forgetRecentRead(workspaceUuid: string, postID: string): void {
-  recent.reads = recent.reads.filter(
+  RECENT.reads = RECENT.reads.filter(
     (read) => read.workspaceUuid !== workspaceUuid || read.read.postID !== postID
   );
 }
 
 export function rememberRecentContact(contact: RecentContact, now: number): void {
   prune(now);
-  recent.contacts = addRecentContact(recent.contacts, contact, contactLimit);
+  RECENT.contacts = addRecentContact(RECENT.contacts, contact, CONTACT_LIMIT);
 }
 
 export function getRecentContacts(workspaceUuid: string, now: number): RecentContact[] {
-  return keepLiveContacts(recent.contacts, workspaceUuid, now);
+  return keepLiveContacts(RECENT.contacts, workspaceUuid, now);
 }
 
 function prune(now: number): void {
-  recent.reads = recent.reads.filter((read) => read.expiresAt > now);
-  recent.contacts = recent.contacts.filter((contact) => contact.expiresAt > now);
+  RECENT.reads = RECENT.reads.filter((read) => read.expiresAt > now);
+  RECENT.contacts = RECENT.contacts.filter((contact) => contact.expiresAt > now);
 }

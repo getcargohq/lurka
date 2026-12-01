@@ -6,18 +6,18 @@ import {
   keepQuotes,
   keepReplies
 } from './engagement';
-import { buildUser, buildWritten, samplePost } from './testFixtures';
+import { buildUser, buildWritten, SAMPLE_POST } from './testFixtures';
 import { findPostInComments, parseRecords, parseXPost } from './xParsing';
 
 describe('replies and quotes to keep', () => {
   it('drops the post itself, replies older than the post and replies with no author', () => {
     const replies = [
-      buildWritten('ben', samplePost.postID, samplePost.createdAt),
+      buildWritten('ben', SAMPLE_POST.postID, SAMPLE_POST.createdAt),
       buildWritten('ada', 'r1', '2026-11-20T17:00:00.000Z'),
       buildWritten('old', 'r2', '2026-10-01T00:00:00.000Z'),
       buildWritten('', 'r3', '2026-11-21T00:00:00.000Z')
     ];
-    expect(keepReplies(replies, samplePost).map((reply) => reply.author.handle)).toEqual(['ada']);
+    expect(keepReplies(replies, SAMPLE_POST).map((reply) => reply.author.handle)).toEqual(['ada']);
   });
 
   it('keeps only quotes of this post', () => {
@@ -32,7 +32,7 @@ describe('replies and quotes to keep', () => {
 describe('people who engaged', () => {
   it('dedupes by handle in any case, keeps every engagement and drops the author', () => {
     const people = collectEngagers({
-      post: samplePost,
+      post: SAMPLE_POST,
       reposters: [buildUser('Ada'), buildUser('launcher')],
       replies: [buildWritten('ada', 'r1', '2026-11-20T17:00:00.000Z')],
       quotes: [buildWritten('ben', 'q1', '2026-11-20T18:00:00.000Z')]
@@ -45,7 +45,7 @@ describe('people who engaged', () => {
   it('stops at the cap, keeping people who wrote something before reposters', () => {
     const people = collectEngagers(
       {
-        post: samplePost,
+        post: SAMPLE_POST,
         reposters: [buildUser('a'), buildUser('b'), buildUser('c')],
         replies: [buildWritten('writer', 'r1', '2026-11-20T17:00:00.000Z')],
         quotes: [buildWritten('quoter', 'q1', '2026-11-20T18:00:00.000Z')]

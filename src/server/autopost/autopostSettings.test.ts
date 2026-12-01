@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getAutopostSettings } from './autopostSettings';
 
-const credentials = {
+const CREDENTIALS = {
   X_BOT_CONSUMER_KEY: 'key',
   X_BOT_CONSUMER_SECRET: 'secret',
   X_BOT_ACCESS_TOKEN: 'token',
@@ -12,8 +12,8 @@ const credentials = {
 
 describe('autopost settings', () => {
   it('stay off unless LURKA_AUTOPOST_ENABLED is exactly true', () => {
-    expect(getAutopostSettings({ ...credentials })).toEqual({ outcome: 'off' });
-    expect(getAutopostSettings({ ...credentials, LURKA_AUTOPOST_ENABLED: 'yes' })).toEqual({
+    expect(getAutopostSettings({ ...CREDENTIALS })).toEqual({ outcome: 'off' });
+    expect(getAutopostSettings({ ...CREDENTIALS, LURKA_AUTOPOST_ENABLED: 'yes' })).toEqual({
       outcome: 'off'
     });
   });
@@ -32,7 +32,7 @@ describe('autopost settings', () => {
   });
 
   it('run dry with the defaults unless told otherwise', () => {
-    expect(getAutopostSettings({ ...credentials, LURKA_AUTOPOST_ENABLED: 'true' })).toMatchObject({
+    expect(getAutopostSettings({ ...CREDENTIALS, LURKA_AUTOPOST_ENABLED: 'true' })).toMatchObject({
       outcome: 'on',
       isDryRun: true,
       account: { userID: '900', handle: 'lurka' },
@@ -49,7 +49,7 @@ describe('autopost settings', () => {
 
   it('go live and take whole-number overrides, ignoring hours past 23', () => {
     const settings = getAutopostSettings({
-      ...credentials,
+      ...CREDENTIALS,
       LURKA_AUTOPOST_ENABLED: 'true',
       LURKA_AUTOPOST_DRY_RUN: 'false',
       LURKA_AUTOPOST_DAILY_READS: '2',

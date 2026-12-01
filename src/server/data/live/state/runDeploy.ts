@@ -3,14 +3,14 @@ import { spawn } from 'node:child_process';
 import { cp, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
-import { deployVariables, parseDeployResult } from '../../../../lib/stateDeploy';
+import { DEPLOY_VARIABLES, parseDeployResult } from '../../../../lib/stateDeploy';
 import type { DeployRequest, DeployResult } from '../../../../types';
 
-const deployScript = 'cargo/deploy/deployFromApp.ts';
-const timeoutMilliseconds = 4 * 60 * 1000;
+const DEPLOY_SCRIPT = 'cargo/deploy/deployFromApp.ts';
+const TIMEOUT_MILLISECONDS = 4 * 60 * 1000;
 
 // The CLI's own files are a deployment's, not the app's: the app keeps its state in the meta.
-const skippedFiles = [
+const SKIPPED_FILES = [
   'cargo.state.json',
   'cargo.state.cache.json',
   'cargo.state.audit.jsonl',
@@ -34,7 +34,7 @@ export async function runDeploy(request: DeployRequest): Promise<DeployResult> {
  */
 async function copyRoot(root: string): Promise<string> {
   const folder = await mkdtemp(join(tmpdir(), 'lurka-deploy-'));
-  const keep = (source: string) => skippedFiles.includes(basename(source)) === false;
+  const keep = (source: string) => SKIPPED_FILES.includes(basename(source)) === false;
   await Promise.all([
     cp(join(root, 'cargo'), join(folder, 'cargo'), { recursive: true, filter: keep }),
     cp(join(root, 'src'), join(folder, 'src'), { recursive: true }),
@@ -47,19 +47,19 @@ async function copyRoot(root: string): Promise<string> {
 
 function runScript(folder: string, request: DeployRequest): Promise<DeployResult> {
   return new Promise((resolveResult) => {
-    const child = spawn(process.execPath, ['--import', 'tsx', join(folder, deployScript)], {
+    const child = spawn(process.execPath, ['--import', 'tsx', join(folder, DEPLOY_SCRIPT)], {
       cwd: join(folder, 'cargo'),
       env: {
         PATH: process.env.PATH,
         HOME: process.env.HOME,
         NODE_ENV: process.env.NODE_ENV,
-        [deployVariables.apiURL]: request.apiURL,
-        [deployVariables.accessToken]: request.accessToken,
-        [deployVariables.workspaceUuid]: request.workspaceUuid,
-        [deployVariables.stateUuid]: request.stateUuid
+        [DEPLOY_VARIABLES.apiURL]: request.apiURL,
+        [DEPLOY_VARIABLES.accessToken]: request.accessToken,
+        [DEPLOY_VARIABLES.workspaceUuid]: request.workspaceUuid,
+        [DEPLOY_VARIABLES.stateUuid]: request.stateUuid
       },
       stdio: ['ignore', 'pipe', 'pipe'],
-      timeout: timeoutMilliseconds
+      timeout: TIMEOUT_MILLISECONDS
     });
     const outputs = { standard: '', error: '' };
     child.stdout.on('data', (chunk: Buffer) => {

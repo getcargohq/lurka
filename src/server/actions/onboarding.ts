@@ -16,7 +16,7 @@ import { deployState, isStateDeployed } from '../data/live/state/deployState';
 import { recordLoopEvent } from '../loopStats';
 import { parseActionInput } from './parseActionInput';
 
-const notSignedIn: DeployResult = { isDeployed: false, error: 'Sign in and pick a workspace.' };
+const NOT_SIGNED_IN: DeployResult = { isDeployed: false, error: 'Sign in and pick a workspace.' };
 
 /** The workspaces the signed-in person may open Lurka in, and the one picked. */
 export async function listWorkspaces(search: string): Promise<ListedWorkspaces> {
@@ -68,6 +68,6 @@ export async function createWorkspace(name: unknown): Promise<CreatedWorkspace> 
 /** Adds the model Lurka needs to the picked workspace. */
 export async function setUpWorkspace(): Promise<DeployResult> {
   const current = await getCurrent();
-  if (current.outcome !== 'picked') return notSignedIn;
+  if (current.outcome !== 'picked') return NOT_SIGNED_IN;
   return deployState(current.session);
 }

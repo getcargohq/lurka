@@ -16,7 +16,7 @@ import {
   loadResourcesCollecting,
   removeResources
 } from '@cargo-ai/cdk/deploy';
-import { deployVariables } from '../../src/lib/stateDeploy';
+import { DEPLOY_VARIABLES } from '../../src/lib/stateDeploy';
 import type { DeployResult } from '../../src/types';
 
 function getVariable(name: string): string {
@@ -30,17 +30,17 @@ function describe(error: unknown): string {
 }
 
 async function deployState(): Promise<DeployResult> {
-  const workspaceUuid = getVariable(deployVariables.workspaceUuid);
+  const workspaceUuid = getVariable(DEPLOY_VARIABLES.workspaceUuid);
   const api = buildApi({
-    baseUrl: getVariable(deployVariables.apiURL),
-    accessToken: getVariable(deployVariables.accessToken),
+    baseUrl: getVariable(DEPLOY_VARIABLES.apiURL),
+    accessToken: getVariable(DEPLOY_VARIABLES.accessToken),
     workspaceUuid,
     origin: { name: 'lurka', version: '0.1.0' }
   });
   const root = fileURLToPath(new URL('../infra', import.meta.url));
   const backend = cloudStateBackend({
     api,
-    stateUuid: getVariable(deployVariables.stateUuid),
+    stateUuid: getVariable(DEPLOY_VARIABLES.stateUuid),
     root
   });
   const lease = await backend.acquireLock('deploy');

@@ -9,12 +9,12 @@ import {
   rankBuyers,
   toSummary
 } from './summary';
-import { buildPerson, samplePost } from './testFixtures';
+import { buildPerson, SAMPLE_POST } from './testFixtures';
 
 /** The buyer previews a public answer shows for these people and paraphrases. */
 function getPreviews(buyers: JudgedPerson[], paraphrases: string[]): BuyerPreview[] {
   return buildSummary({
-    post: samplePost,
+    post: SAMPLE_POST,
     repostCount: 0,
     replyCount: buyers.length,
     quoteCount: 0,
@@ -31,7 +31,7 @@ function getPreviewRole(person: JudgedPerson): string {
   return preview.role;
 }
 
-const people = [
+const PEOPLE = [
   buildPerson('ada'),
   buildPerson('ben', {
     isBuyer: false,
@@ -64,7 +64,7 @@ const people = [
 
 describe('the public summary', () => {
   it('puts everyone in one group, adding up to everyone', () => {
-    expect(countBreakdown(people)).toEqual({
+    expect(countBreakdown(PEOPLE)).toEqual({
       couldBuy: 1,
       creators: 1,
       engineers: 1,
@@ -106,11 +106,11 @@ describe('the public summary', () => {
         authorImageURL: ''
       },
       counts: { reposts: 0, replies: 1, quotes: 0, engaged: 6, people: 6 },
-      breakdown: countBreakdown(people),
+      breakdown: countBreakdown(PEOPLE),
       previews: [],
       sellsTo: 'a CRM',
       judgedAt: '',
-      people,
+      people: PEOPLE,
       creditsUsed: 2
     };
     const summary = toSummary(analysis);

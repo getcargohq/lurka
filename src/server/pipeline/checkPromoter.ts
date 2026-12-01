@@ -1,12 +1,12 @@
 import { NoAnswerError, runWithRetry } from '../../lib/concurrency';
 import { checkHasAnswers } from '../../lib/jev';
-import { promoterConfig } from '../../lib/lurkaConfig';
+import { PROMOTER_CONFIG } from '../../lib/lurkaConfig';
 import {
   buildPromoterQuestions,
   buildPromoterState,
   decidePromoter,
   getRecentActivity,
-  notChecked
+  NOT_CHECKED
 } from '../../lib/promoter';
 import { parseRecords, parseWrittenPost } from '../../lib/xParsing';
 import type { PromoterCheck, XUser } from '../../types';
@@ -24,8 +24,8 @@ export async function checkPromoter(
   postCreatedAt: string
 ): Promise<PromoterCheck> {
   const retry = {
-    retries: promoterConfig.retries,
-    delayMilliseconds: promoterConfig.retryDelayMilliseconds,
+    retries: PROMOTER_CONFIG.retries,
+    delayMilliseconds: PROMOTER_CONFIG.retryDelayMilliseconds,
     sleep
   };
   try {
@@ -34,7 +34,7 @@ export async function checkPromoter(
         await waitForX();
         return runner.runConnector('x', 'getUserPosts', {
           handle: user.handle,
-          limit: promoterConfig.postLimit
+          limit: PROMOTER_CONFIG.postLimit
         });
       },
       { ...retry, isAnswer: (result) => Array.isArray(result) }
@@ -56,6 +56,6 @@ export async function checkPromoter(
   } catch (error) {
     const reason = error instanceof NoAnswerError ? 'no posts from X' : String(error);
     console.error(`The promoter check skipped one person: ${reason}`);
-    return notChecked;
+    return NOT_CHECKED;
   }
 }

@@ -6,7 +6,7 @@ import { Label } from '@cargo-ai/ui/primitives/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@cargo-ai/ui/primitives/popover';
 import { PencilIcon } from 'lucide-react';
 import { useId } from 'react';
-import { sellsToConfig } from '@/lib/lurkaConfig';
+import { SELLS_TO_CONFIG } from '@/lib/lurkaConfig';
 import { describeSellsTo } from '@/lib/summary';
 
 type SellsToChangeProps = {
@@ -64,7 +64,7 @@ export const SellsToChange = ({
             id={inputID}
             name="sellsTo"
             defaultValue={sellsTo}
-            maxLength={sellsToConfig.maxLength}
+            maxLength={SELLS_TO_CONFIG.maxLength}
             required
           />
           <p className="text-xs text-muted-foreground">

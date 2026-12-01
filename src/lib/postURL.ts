@@ -1,6 +1,6 @@
-const postIDPattern = /^\d{5,25}$/;
+const POST_ID_PATTERN = /^\d{5,25}$/;
 
-const statusPattern =
+const STATUS_PATTERN =
   /^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/(?:[^/]+|i(?:\/web)?)\/status(?:es)?\/(\d{5,25})(?:[/?#].*)?$/i;
 
 /**
@@ -9,9 +9,9 @@ const statusPattern =
  */
 export function parsePostID(input: string): string | null {
   const trimmed = input.trim();
-  if (postIDPattern.test(trimmed) === true) return trimmed;
+  if (POST_ID_PATTERN.test(trimmed) === true) return trimmed;
   const withScheme = /^https?:\/\//i.test(trimmed) === true ? trimmed : `https://${trimmed}`;
-  const match = withScheme.match(statusPattern);
+  const match = withScheme.match(STATUS_PATTERN);
   if (match === null || match[1] === undefined) return null;
   return match[1];
 }

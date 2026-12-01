@@ -1,11 +1,11 @@
 import 'server-only';
 import { timingSafeEqual } from 'node:crypto';
-import { getLastDays, loopSteps } from '../lib/loopStats';
+import { getLastDays, LOOP_STEPS } from '../lib/loopStats';
 import type { LoopDay, LoopEvent } from '../types';
 import { getResultStore } from './store/resultStore';
 
 /** Counters never refuse: the cap only has to sit above any real day. */
-const counterCap = 1_000_000_000;
+const COUNTER_CAP = 1_000_000_000;
 
 /**
  * Counts one step of the share loop for today (UTC). Counting must never break the step it
@@ -15,7 +15,7 @@ export async function recordLoopEvent(event: LoopEvent): Promise<void> {
   try {
     await getResultStore().claim(
       getBucket(event, new Date().toISOString().slice(0, 10)),
-      counterCap
+      COUNTER_CAP
     );
   } catch (error) {
     console.error(`Could not count ${event}: ${String(error)}`);
@@ -28,7 +28,7 @@ export async function getLoopDays(now: number, days: number): Promise<LoopDay[]>
   return Promise.all(
     getLastDays(now, days).map(async (day) => {
       const counts = await Promise.all(
-        loopSteps.map(async ({ event }) => [event, await store.count(getBucket(event, day))])
+        LOOP_STEPS.map(async ({ event }) => [event, await store.count(getBucket(event, day))])
       );
       return { day, counts: Object.fromEntries(counts) as Record<LoopEvent, number> };
     })

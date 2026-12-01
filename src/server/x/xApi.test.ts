@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createXApi } from './xApi';
 
-const credentials = {
+const CREDENTIALS = {
   consumerKey: 'consumer-key',
   consumerSecret: 'consumer-secret',
   accessToken: 'access-token',
@@ -13,7 +13,7 @@ describe('the bot account on X', () => {
     const send = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
       Response.json({ data: [] })
     );
-    const api = createXApi(credentials, send);
+    const api = createXApi(CREDENTIALS, send);
 
     expect(await api.get('/tweets/search/recent', { query: 'launched' })).toEqual({ data: [] });
     const [url, init] = send.mock.calls[0];
@@ -27,7 +27,7 @@ describe('the bot account on X', () => {
     const send = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
       Response.json({ data: { id: '3000', text: 'Hello' } })
     );
-    const api = createXApi(credentials, send);
+    const api = createXApi(CREDENTIALS, send);
 
     expect(await api.post({ text: 'Hello' })).toEqual({ postID: '3000' });
     const [, init] = send.mock.calls[0];
@@ -36,7 +36,7 @@ describe('the bot account on X', () => {
 
   it('fails with X’s status and the start of its answer', async () => {
     const send = vi.fn(async () => new Response('x'.repeat(500), { status: 429 }));
-    const api = createXApi(credentials, send);
+    const api = createXApi(CREDENTIALS, send);
 
     await expect(api.get('/users/1/mentions', {})).rejects.toThrow(/^X answered HTTP 429: x{300}$/);
   });

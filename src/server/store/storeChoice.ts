@@ -3,7 +3,7 @@ import { buildHostedApi } from '../cargo/hosted';
 import { isTestFixtures } from '../fixturesMode';
 import type { StoreChoice } from './resultStore.types';
 
-export const missingTokenMessage =
+export const MISSING_TOKEN_MESSAGE =
   'Lurka keeps results in the hosted workspace, so it needs CARGO_API_TOKEN.';
 
 /**
@@ -15,5 +15,5 @@ export function getStoreChoice(): StoreChoice {
   if (isTestFixtures() === true || process.env.NODE_ENV === 'test') return { kind: 'file' };
   return buildHostedApi() !== undefined
     ? { kind: 'cargo' }
-    : { kind: 'refused', message: missingTokenMessage };
+    : { kind: 'refused', message: MISSING_TOKEN_MESSAGE };
 }

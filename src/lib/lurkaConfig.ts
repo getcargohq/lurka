@@ -3,7 +3,7 @@
  * calibrated on real posts read on 2026-11-27 and 2026-11-28: change them here, nowhere else.
  */
 
-export const peopleConfig = {
+export const PEOPLE_CONFIG = {
   /**
    * The most people a list reads. Lists are cheap (0.02 credits per 100 people on Cargo's X
    * connector, which allows 10,000), so "engaged" counts everyone on any real post.
@@ -38,7 +38,7 @@ export const peopleConfig = {
   xCallsPerSecond: 10
 } as const;
 
-export const actionConfig = {
+export const ACTION_CONFIG = {
   /**
    * How long one Cargo action may take before it counts as hung. On 2026-11-29 a call got no
    * answer for 5 minutes and sank a whole check; X calls answer in seconds, tools like the email
@@ -50,7 +50,7 @@ export const actionConfig = {
   connectorRetries: 1
 } as const;
 
-export const judgeConfig = {
+export const JUDGE_CONFIG = {
   /** Jev answers in about 1.8 s; ten at once keeps a 200-person post near a minute. */
   concurrency: 10,
   /** A buyer: potentialBuyer at or above this, and not set aside as a paid promoter. */
@@ -63,7 +63,7 @@ export const judgeConfig = {
   retryDelayMilliseconds: 1500
 } as const;
 
-export const promoterConfig = {
+export const PROMOTER_CONFIG = {
   /** Recent posts read with `x.getUserPosts`. */
   postLimit: 20,
   /** `getUserPosts` hit rate limits at 8 at once before; 6 with backoff stays under them. */
@@ -83,7 +83,7 @@ export const promoterConfig = {
     /\b(introducing|launch(ed|ing)?|now live|just shipped|we shipped|product ?hunt|is live|out now|announcing|beta is open|waitlist)\b/i
 } as const;
 
-export const emailConfig = {
+export const EMAIL_CONFIG = {
   /** `email_waterfall` takes about 89 s; a few at once keeps the board filling in. */
   concurrency: 5,
   /** Domains that say nothing about where someone works. */
@@ -109,12 +109,12 @@ export const emailConfig = {
   ]
 } as const;
 
-export const sellsToConfig = {
+export const SELLS_TO_CONFIG = {
   /** The longest "who they sell to" line a person may write, or inference may keep. */
   maxLength: 160
 } as const;
 
-export const workspaceConfig = {
+export const WORKSPACE_CONFIG = {
   /**
    * Cargo reads lag writes by 20 to 60 seconds: the rows and contacts the app just wrote are
    * shown from memory for this long, and a read just saved still counts as answered.
@@ -148,7 +148,7 @@ export const workspaceConfig = {
   systemOfRecordWaitMilliseconds: 150_000
 } as const;
 
-export const warmthConfig = {
+export const WARMTH_CONFIG = {
   /** Points per engagement: writing something counts more than a repost. */
   weights: { reply: 3, quote: 3, repost: 1 },
   /** Extra share of the points when Jev saw interest in the product itself. */
@@ -161,7 +161,7 @@ export const warmthConfig = {
   fitFloor: 0.6
 } as const;
 
-export const publicConfig = {
+export const PUBLIC_CONFIG = {
   /**
    * New posts the hosted workspace starts reading per UTC day, unless PUBLIC_DAILY_READ_BUDGET
    * (or its older name PUBLIC_DAILY_POST_CAP) says. Past it, posts wait in line for the next day.
@@ -202,7 +202,7 @@ export const publicConfig = {
   leaderboardOpenSpots: 3
 } as const;
 
-export const botConfig = {
+export const BOT_CONFIG = {
   /** Replies the bot posts per UTC day, unless LURKA_BOT_DAILY_REPLIES says. */
   dailyReplies: 150,
   /** Mentions answered for one author per UTC day, unless LURKA_BOT_AUTHOR_DAILY_REPLIES says. */
@@ -222,7 +222,7 @@ export const botConfig = {
   replyLimit: 280
 } as const;
 
-export const autopostConfig = {
+export const AUTOPOST_CONFIG = {
   /**
    * Launches read per UTC day, unless LURKA_AUTOPOST_DAILY_READS says. Each public read costs
    * about 11 to 25 hosted credits, so the default spends at most about 125 a day. Counted apart

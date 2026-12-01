@@ -15,13 +15,13 @@ export const publicPreviousKey = (postID: string) => `public-previous:${postID}`
 export const dailyBucket = (day: string) => `public:${day}`;
 
 /** Every finished public read, newest first: the landing and the leaderboard list from it. */
-export const publicIndexKey = 'public-index';
+export const PUBLIC_INDEX_KEY = 'public-index';
 
 /** The posts waiting for a slot, first in line first. */
-export const publicQueueKey = 'public-queue';
+export const PUBLIC_QUEUE_KEY = 'public-queue';
 
 /** The posts being read now, each with when it started. */
-export const publicRunningKey = 'public-running';
+export const PUBLIC_RUNNING_KEY = 'public-running';
 
 /** `2026-12-03`: the UTC day of `now`, as the daily buckets name it. */
 export function getUTCDay(now: number): string {

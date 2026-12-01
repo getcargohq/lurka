@@ -3,7 +3,7 @@ import { getFixtureProgress } from '../server/data/fixtures/reading';
 import { PostNotReadableError } from '../server/pipeline/postNotReadableError';
 import type { CheckEngine, PostAnalysis } from '../types';
 
-const notAFixtureMessage = 'Test fixtures have seven posts and read no other.';
+const NOT_A_FIXTURE_MESSAGE = 'Test fixtures have seven posts and read no other.';
 
 /**
  * The test fixtures, when `LURKA_TEST_FIXTURES=true`: the same posts the app's end-to-end suite
@@ -37,6 +37,6 @@ export function createFixtureEngine(): CheckEngine {
 
 function getFixture(postID: string): PostAnalysis {
   const analysis = getPublicFixture(postID);
-  if (analysis === undefined) throw new PostNotReadableError(notAFixtureMessage);
+  if (analysis === undefined) throw new PostNotReadableError(NOT_A_FIXTURE_MESSAGE);
   return analysis;
 }

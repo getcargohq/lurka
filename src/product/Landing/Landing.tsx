@@ -1,6 +1,6 @@
 import { getNewestSummary } from '@/lib/board';
-import { exampleSummary } from '@/lib/explainer';
-import { pageColumn } from '@/lib/styles';
+import { EXAMPLE_SUMMARY } from '@/lib/explainer';
+import { PAGE_COLUMN } from '@/lib/styles';
 import { SortedByJev } from '@/product/Brand';
 import { PasteBox } from '@/product/PasteBox';
 import { PixelSky } from '@/product/PixelSky';
@@ -29,7 +29,7 @@ export const Landing = ({ featured, others, board, now }: LandingProps) => {
   const latest = getNewestSummary(recent);
   return (
     <>
-      <section className={`${pageColumn} flex flex-col items-center pt-8 text-center md:pt-12`}>
+      <section className={`${PAGE_COLUMN} flex flex-col items-center pt-8 text-center md:pt-12`}>
         <h1 className="max-w-3xl text-5xl leading-none font-semibold tracking-tighter text-balance md:text-7xl">
           Find buyers engaged with your X posts
         </h1>
@@ -40,7 +40,7 @@ export const Landing = ({ featured, others, board, now }: LandingProps) => {
         <PasteBox placeholder="Paste a link to your post" isFramed className="text-left" />
         <SortedByJev className="mt-4 text-sm" />
       </section>
-      <section id="how" aria-label="How it works" className={`${pageColumn} mt-12 scroll-mt-20`}>
+      <section id="how" aria-label="How it works" className={`${PAGE_COLUMN} mt-12 scroll-mt-20`}>
         <p
           className={
             featured !== null ? 'sr-only' : 'mb-3 text-center text-sm text-muted-foreground'
@@ -50,12 +50,12 @@ export const Landing = ({ featured, others, board, now }: LandingProps) => {
             ? 'Lurka reads everyone who replied to, reposted or quoted a post, and Jev sorts out who could buy.'
             : 'An example, until the first post is checked here.'}
         </p>
-        <ExplainerMachine summary={featured !== null ? featured : exampleSummary} />
+        <ExplainerMachine summary={featured !== null ? featured : EXAMPLE_SUMMARY} />
       </section>
       <TopPosts board={board} latest={latest} now={now} />
       <AgentSection />
       <Questions />
-      <section className={`${pageColumn} mt-28`}>
+      <section className={`${PAGE_COLUMN} mt-28`}>
         <div className="relative isolate flex flex-col items-center gap-7 overflow-hidden border-2 border-window-edge bg-secondary px-4.5 py-20 text-center shadow-window-lg md:py-24">
           <PixelSky
             seed={23}

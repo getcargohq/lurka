@@ -3,7 +3,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 
 /** The folders a deploy loads: resources, run-once executions, and the deploy script itself. */
-const stateEntryFolders = ['cargo/infra', 'cargo/outputs', 'cargo/deploy'];
+const STATE_ENTRY_FOLDERS = ['cargo/infra', 'cargo/outputs', 'cargo/deploy'];
 
 /**
  * Every file a deploy reads: the project's own files and the app files they import, followed
@@ -11,7 +11,7 @@ const stateEntryFolders = ['cargo/infra', 'cargo/outputs', 'cargo/deploy'];
  */
 export async function listStateFiles(root: string): Promise<string[]> {
   const pending = (
-    await Promise.all(stateEntryFolders.map((folder) => listTypeScript(join(root, folder))))
+    await Promise.all(STATE_ENTRY_FOLDERS.map((folder) => listTypeScript(join(root, folder))))
   ).flat();
   const seen = new Set<string>();
   while (pending.length > 0) {

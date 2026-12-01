@@ -5,9 +5,9 @@ import { checkText } from './checkPublicText';
 import type { TextToCheck } from './checkPublicText.types';
 
 const repositoryRoot = join(import.meta.dirname, '..', '..');
-const checkedFilePattern = /\.(md|mdx|ts|tsx|mts|json|ya?ml|example)$/;
-const skippedFilePatterns = [/^package-lock\.json$/, /^scripts\/public-text\//];
-const commitSeparator = '\u001e';
+const CHECKED_FILE_PATTERN = /\.(md|mdx|ts|tsx|mts|json|ya?ml|example)$/;
+const SKIPPED_FILE_PATTERNS = [/^package-lock\.json$/, /^scripts\/public-text\//];
+const COMMIT_SEPARATOR = '\u001e';
 
 function runGit(argumentsList: string[]): string {
   return execFileSync('git', argumentsList, { cwd: repositoryRoot, encoding: 'utf8' });
@@ -17,8 +17,8 @@ function listTrackedFiles(): TextToCheck[] {
   return (
     runGit(['ls-files'])
       .split('\n')
-      .filter((path) => checkedFilePattern.test(path))
-      .filter((path) => !skippedFilePatterns.some((pattern) => pattern.test(path)))
+      .filter((path) => CHECKED_FILE_PATTERN.test(path))
+      .filter((path) => !SKIPPED_FILE_PATTERNS.some((pattern) => pattern.test(path)))
       // A file deleted in the working tree is still tracked until the deletion is committed.
       .filter((path) => existsSync(join(repositoryRoot, path)))
       .map((path) => ({
@@ -34,10 +34,10 @@ function listCommits(baseSHA: string | undefined, headSHA: string | undefined): 
   return runGit([
     'log',
     '--no-merges',
-    `--format=%h%n%B${commitSeparator}`,
+    `--format=%h%n%B${COMMIT_SEPARATOR}`,
     `${baseSHA}..${headSHA}`
   ])
-    .split(commitSeparator)
+    .split(COMMIT_SEPARATOR)
     .map((entry) => entry.trim())
     .filter((entry) => entry.length > 0)
     .map((entry) => {
@@ -59,9 +59,9 @@ function readPullRequest(eventPath: string | undefined): TextToCheck[] {
   return [{ source: `pull request #${pullRequest.number}`, kind: 'pull-request', text }];
 }
 
-const scope = process.env.PUBLIC_TEXT_SCOPE ?? 'files';
+const SCOPE = process.env.PUBLIC_TEXT_SCOPE ?? 'files';
 const items =
-  scope === 'pull-request'
+  SCOPE === 'pull-request'
     ? [
         ...readPullRequest(process.env.GITHUB_EVENT_PATH),
         ...listCommits(process.env.PUBLIC_TEXT_BASE_SHA, process.env.PUBLIC_TEXT_HEAD_SHA)

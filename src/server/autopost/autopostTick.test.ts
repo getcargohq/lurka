@@ -12,14 +12,14 @@ import type {
 } from '../../types';
 import { createFileResultStore } from '../store/fileResultStore';
 import type { ResultStore } from '../store/resultStore.types';
-import { autopostLimits, autopostNow, buildLaunch } from './autopostFixtures';
-import { autopostPendingKey, dayReadsKey, postReadBucket } from './autopostKeys';
+import { AUTOPOST_LIMITS, AUTOPOST_NOW, buildLaunch } from './autopostFixtures';
+import { AUTOPOST_PENDING_KEY, dayReadsKey, postReadBucket } from './autopostKeys';
 import { runAutopostTick } from './autopostTick';
 
-const minute = 60_000;
-const hour = 60 * minute;
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
 
-const folders: string[] = [];
+const FOLDERS: string[] = [];
 
 beforeEach(() => {
   vi.spyOn(console, 'info').mockImplementation(() => undefined);
@@ -33,13 +33,13 @@ function getLoggedLines(): string[] {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await Promise.all(folders.map((folder) => rm(folder, { recursive: true, force: true })));
-  folders.length = 0;
+  await Promise.all(FOLDERS.map((folder) => rm(folder, { recursive: true, force: true })));
+  FOLDERS.length = 0;
 });
 
 async function createStore(): Promise<ResultStore> {
   const folder = await mkdtemp(join(tmpdir(), 'lurka-autopost-'));
-  folders.push(folder);
+  FOLDERS.push(folder);
   return createFileResultStore(folder);
 }
 
@@ -101,7 +101,7 @@ function buildDependencies(
     client: fakeX.client,
     store,
     account: { userID: '900', handle: 'lurka' },
-    limits: options.limits !== undefined ? options.limits : autopostLimits,
+    limits: options.limits !== undefined ? options.limits : AUTOPOST_LIMITS,
     isDryRun: options.isDryRun === true,
     checkLaunches:
       options.checkLaunches !== undefined
@@ -134,8 +134,8 @@ describe('autopost discovery', () => {
     const fakeX = createFakeX(buildLaunches(7));
     const reads = createReads();
 
-    const first = await runAutopostTick(buildDependencies(store, fakeX, reads, autopostNow));
-    await runAutopostTick(buildDependencies(store, fakeX, reads, autopostNow + minute));
+    const first = await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW));
+    await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW + MINUTE));
 
     expect(first).toMatchObject({
       outcome: 'ticked',
@@ -143,7 +143,7 @@ describe('autopost discovery', () => {
     });
     expect(reads.started).toEqual(['3000', '3001', '3002', '3003', '3004']);
     expect(fakeX.searches).toHaveLength(1);
-    expect(await store.get(autopostPendingKey)).toHaveLength(5);
+    expect(await store.get(AUTOPOST_PENDING_KEY)).toHaveLength(5);
     expect(await store.get(dayReadsKey('2026-11-28'))).toHaveLength(5);
   });
 
@@ -152,7 +152,7 @@ describe('autopost discovery', () => {
     const fakeX = createFakeX(buildLaunches(4));
     const reads = createReads();
     const checked: string[][] = [];
-    const dependencies = buildDependencies(store, fakeX, reads, autopostNow, {
+    const dependencies = buildDependencies(store, fakeX, reads, AUTOPOST_NOW, {
       checkLaunches: async (candidates) => {
         checked.push(candidates.map(({ postID }) => postID));
         return ['3001', '3003'];
@@ -178,12 +178,12 @@ describe('autopost discovery', () => {
     };
 
     const first = await runAutopostTick(
-      buildDependencies(store, fakeX, reads, autopostNow, { checkLaunches: failing })
+      buildDependencies(store, fakeX, reads, AUTOPOST_NOW, { checkLaunches: failing })
     );
     await runAutopostTick(
-      buildDependencies(store, fakeX, reads, autopostNow + minute, { checkLaunches: failing })
+      buildDependencies(store, fakeX, reads, AUTOPOST_NOW + MINUTE, { checkLaunches: failing })
     );
-    await runAutopostTick(buildDependencies(store, fakeX, reads, autopostNow + hour));
+    await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW + HOUR));
 
     expect(first).toMatchObject({ discovery: null, discoveryFailure: 'The model timed out' });
     expect(fakeX.searches).toHaveLength(2);
@@ -194,7 +194,7 @@ describe('autopost discovery', () => {
     const store = await createStore();
     const fakeX = createFakeX(buildLaunches(2));
 
-    await runAutopostTick(buildDependencies(store, fakeX, createReads(), autopostNow - 3 * hour));
+    await runAutopostTick(buildDependencies(store, fakeX, createReads(), AUTOPOST_NOW - 3 * HOUR));
 
     expect(fakeX.searches).toEqual([]);
   });
@@ -205,7 +205,7 @@ describe('autopost discovery', () => {
     const reads = createReads();
 
     const report = await runAutopostTick(
-      buildDependencies(store, createFakeX(buildLaunches(2)), reads, autopostNow)
+      buildDependencies(store, createFakeX(buildLaunches(2)), reads, AUTOPOST_NOW)
     );
 
     expect(reads.started).toEqual(['3001']);
@@ -217,9 +217,9 @@ describe('autopost discovery', () => {
     const fakeX = createFakeX([], 'X answered HTTP 403: client-not-enrolled');
     const reads = createReads();
 
-    const first = await runAutopostTick(buildDependencies(store, fakeX, reads, autopostNow));
-    await runAutopostTick(buildDependencies(store, fakeX, reads, autopostNow + minute));
-    await runAutopostTick(buildDependencies(store, fakeX, reads, autopostNow + hour));
+    const first = await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW));
+    await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW + MINUTE));
+    await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW + HOUR));
 
     expect(first).toMatchObject({
       discovery: null,
@@ -235,12 +235,12 @@ describe('autopost quote posts', () => {
     const store = await createStore();
     const fakeX = createFakeX(buildLaunches(5));
     const reads = createReads();
-    await runAutopostTick(buildDependencies(store, fakeX, reads, autopostNow));
+    await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW));
     for (const postID of reads.started) reads.finish(postID, 37, 1240);
 
-    const ticks = [minute, 2 * minute, hour + minute, 2 * hour + minute, 3 * hour + minute];
+    const ticks = [MINUTE, 2 * MINUTE, HOUR + MINUTE, 2 * HOUR + MINUTE, 3 * HOUR + MINUTE];
     for (const offset of ticks) {
-      await runAutopostTick(buildDependencies(store, fakeX, reads, autopostNow + offset));
+      await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW + offset));
     }
 
     expect(fakeX.posted.map((post) => post.quotePostID)).toEqual(['3000', '3001', '3002']);
@@ -256,32 +256,32 @@ describe('autopost quote posts', () => {
     const store = await createStore();
     const fakeX = createFakeX(buildLaunches(3));
     const reads = createReads();
-    await runAutopostTick(buildDependencies(store, fakeX, reads, autopostNow));
+    await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW));
     reads.finish('3000', 0, 500);
     reads.fail('3001');
     reads.finish('3002', 4, 90);
 
     const report = await runAutopostTick(
-      buildDependencies(store, fakeX, reads, autopostNow + minute)
+      buildDependencies(store, fakeX, reads, AUTOPOST_NOW + MINUTE)
     );
 
     expect(report).toMatchObject({ posted: 1, dropped: 2 });
     expect(fakeX.posted.map((post) => post.quotePostID)).toEqual(['3002']);
-    expect(await store.get(autopostPendingKey)).toEqual([]);
+    expect(await store.get(AUTOPOST_PENDING_KEY)).toEqual([]);
   });
 
   it('waits for the post hour before quoting', async () => {
     const store = await createStore();
     const fakeX = createFakeX(buildLaunches(1));
     const reads = createReads();
-    const early = autopostNow - hour;
+    const early = AUTOPOST_NOW - HOUR;
     await runAutopostTick(buildDependencies(store, fakeX, reads, early));
     reads.finish('3000', 3, 60);
 
-    await runAutopostTick(buildDependencies(store, fakeX, reads, early + minute));
+    await runAutopostTick(buildDependencies(store, fakeX, reads, early + MINUTE));
     expect(fakeX.posted).toEqual([]);
 
-    await runAutopostTick(buildDependencies(store, fakeX, reads, autopostNow + minute));
+    await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW + MINUTE));
     expect(fakeX.posted.map((post) => post.quotePostID)).toEqual(['3000']);
   });
 
@@ -289,14 +289,14 @@ describe('autopost quote posts', () => {
     const store = await createStore();
     const fakeX = createFakeX(buildLaunches(1));
     const reads = createReads();
-    await runAutopostTick(buildDependencies(store, fakeX, reads, autopostNow));
-    const pending = await store.get(autopostPendingKey);
+    await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW));
+    const pending = await store.get(AUTOPOST_PENDING_KEY);
     reads.finish('3000', 3, 60);
-    await runAutopostTick(buildDependencies(store, fakeX, reads, autopostNow + minute));
+    await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW + MINUTE));
 
     // A retry that lost the write of the pending list sees the launch again the next hour.
-    await store.write(autopostPendingKey, pending);
-    await runAutopostTick(buildDependencies(store, fakeX, reads, autopostNow + hour + minute));
+    await store.write(AUTOPOST_PENDING_KEY, pending);
+    await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW + HOUR + MINUTE));
 
     expect(fakeX.posted).toHaveLength(1);
   });
@@ -306,8 +306,8 @@ describe('autopost quote posts', () => {
     const fakeX = createFakeX(buildLaunches(1));
     const reads = createReads();
 
-    await runAutopostTick(buildDependencies(store, fakeX, reads, autopostNow));
-    const second = await runAutopostTick(buildDependencies(store, fakeX, reads, autopostNow));
+    await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW));
+    const second = await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW));
 
     expect(second).toEqual({ outcome: 'busy' });
   });
@@ -318,14 +318,14 @@ describe('an autopost dry run', () => {
     const store = await createStore();
     const fakeX = createFakeX(buildLaunches(2));
     const reads = createReads();
-    const dependencies = buildDependencies(store, fakeX, reads, autopostNow, { isDryRun: true });
+    const dependencies = buildDependencies(store, fakeX, reads, AUTOPOST_NOW, { isDryRun: true });
 
     const report = await runAutopostTick(dependencies);
 
     expect(report).toMatchObject({ isDryRun: true, discovery: { picked: ['3000', '3001'] } });
     expect(reads.started).toEqual([]);
     expect(fakeX.posted).toEqual([]);
-    expect(await store.get(autopostPendingKey)).toBeNull();
+    expect(await store.get(AUTOPOST_PENDING_KEY)).toBeNull();
     expect(getLoggedLines().filter((line) => line.includes('would read'))).toEqual([
       expect.stringContaining('would read 3000'),
       expect.stringContaining('would read 3001')
@@ -342,11 +342,11 @@ describe('the autopost digest', () => {
     await store.prepend(dayReadsKey('2026-11-27'), '3001', 20);
     reads.finish('3000', 12, 400);
     reads.finish('3001', 0, 80);
-    const limits = { ...autopostLimits, isDigestEnabled: true, discoverHourUTC: 23 };
+    const limits = { ...AUTOPOST_LIMITS, isDigestEnabled: true, discoverHourUTC: 23 };
     const morning = Date.parse('2026-11-28T09:00:00.000Z');
 
     await runAutopostTick(buildDependencies(store, fakeX, reads, morning, { limits }));
-    await runAutopostTick(buildDependencies(store, fakeX, reads, morning + minute, { limits }));
+    await runAutopostTick(buildDependencies(store, fakeX, reads, morning + MINUTE, { limits }));
 
     expect(fakeX.posted).toHaveLength(1);
     expect(fakeX.posted[0].quotePostID).toBeNull();

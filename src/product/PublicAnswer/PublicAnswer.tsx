@@ -3,7 +3,7 @@ import { formatCount } from '@/lib/format';
 import { buildShareText } from '@/lib/share';
 import { AnswerColumns } from '@/product/AnswerFrame';
 import { AnswerStage } from '@/product/AnswerStage';
-import { saidFooter } from '@/product/SaidList';
+import { SAID_FOOTER } from '@/product/SaidList';
 import { ShareActions } from '@/product/ShareActions';
 import type { PostSummary } from '@/types';
 import { AnswerSummary } from './AnswerSummary';
@@ -56,7 +56,7 @@ export const PublicAnswer = ({
               hidden > 0 ? (
                 <UnlockLink
                   href={unlockHref}
-                  className={cn(saidFooter, 'transition-colors hover:bg-buyer-subtle')}
+                  className={cn(SAID_FOOTER, 'transition-colors hover:bg-buyer-subtle')}
                 >
                   <span className="tabular-nums">{formatCount(hidden)}</span> more, with names and
                   how to reach them

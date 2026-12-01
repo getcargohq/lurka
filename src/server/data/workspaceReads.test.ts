@@ -10,13 +10,13 @@ import type { WorkspaceContext } from './workspaceReads.types';
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
 vi.mock('next/server', () => ({ after: () => undefined, connection: async () => undefined }));
 
-const workspaceUuid = 'workspace-1';
-const judgedAt = '2026-11-21T12:00:00.000Z';
-const company = { name: 'Acme', key: 'acme', domain: 'acme.example', source: 'website' as const };
+const WORKSPACE_UUID = 'workspace-1';
+const JUDGED_AT = '2026-11-21T12:00:00.000Z';
+const COMPANY = { name: 'Acme', key: 'acme', domain: 'acme.example', source: 'website' as const };
 
 function buildAnalysis(
   postID: string,
-  people = [buildPerson('asker', { name: 'Ada Sample', company })]
+  people = [buildPerson('asker', { name: 'Ada Sample', company: COMPANY })]
 ): PostAnalysis {
   return {
     post: {
@@ -41,7 +41,7 @@ function buildAnalysis(
     },
     previews: [],
     sellsTo: 'a CRM for small agencies',
-    judgedAt,
+    judgedAt: JUDGED_AT,
     people,
     creditsUsed: 0
   };
@@ -59,11 +59,11 @@ function buildEntry(analysis: PostAnalysis): ReadPost {
 }
 
 /** The hosted workspace's meta, shared by every instance a test opens, as Cargo's would be. */
-const environment = { meta: createFakeMeta({ now: Date.now() }) };
+const ENVIRONMENT = { meta: createFakeMeta({ now: Date.now() }) };
 
 beforeEach(() => {
   vi.resetModules();
-  environment.meta = createFakeMeta({ now: Date.now() });
+  ENVIRONMENT.meta = createFakeMeta({ now: Date.now() });
 });
 
 afterEach(() => {
@@ -77,14 +77,14 @@ async function openInstance(
   cookieContacts: RecentContact[] = []
 ) {
   vi.resetModules();
-  const store = createCargoResultStore(environment.meta.adapter, { sleep: async () => undefined });
+  const store = createCargoResultStore(ENVIRONMENT.meta.adapter, { sleep: async () => undefined });
   vi.doMock('../store/resultStore', () => ({ getResultStore: () => store }));
   const reads = await import('./workspaceReads');
   const writes = await import('./workspaceWrites');
   const tasks: Promise<void>[] = [];
   const context: WorkspaceContext = {
     api: workspace.api,
-    workspaceUuid,
+    workspaceUuid: WORKSPACE_UUID,
     store,
     getReadPosts: () => reads.listReadPosts(workspace.api),
     cookieContacts,
@@ -97,7 +97,7 @@ async function openInstance(
 }
 
 function getWorkspaceValues(): [string, string][] {
-  return [...environment.meta.rows.entries()]
+  return [...ENVIRONMENT.meta.rows.entries()]
     .map(([key, row]): [string, string] => [decodeMetaKey(key), JSON.stringify(row.value)])
     .filter(([key]) => key.startsWith('workspace:'));
 }
@@ -130,10 +130,10 @@ describe('a signed-in read', () => {
       expect.objectContaining({ email: 'asker@acme.example', email_status: 'found' })
     );
     const stored = getWorkspaceValues();
-    expect(stored.map(([key]) => key)).toEqual([`workspace:${workspaceUuid}:100`]);
+    expect(stored.map(([key]) => key)).toEqual([`workspace:${WORKSPACE_UUID}:100`]);
     expect(JSON.parse(stored[0][1])).toEqual({
       status: 'saved',
-      judgedAt,
+      judgedAt: JUDGED_AT,
       updatedAt: expect.any(String),
       isFindingEmails: false
     });
@@ -145,7 +145,7 @@ describe('a signed-in read', () => {
     expect(result).toEqual({
       outcome: 'done',
       analysis: expect.objectContaining({
-        judgedAt,
+        judgedAt: JUDGED_AT,
         people: [expect.objectContaining({ handle: 'asker', email: 'asker@acme.example' })]
       })
     });
@@ -186,7 +186,7 @@ describe('a signed-in read', () => {
     const analysis = buildAnalysis('100');
     seedRead(workspace, analysis);
     const { context, reads } = await openInstance(workspace);
-    await context.store.write(`workspace:${workspaceUuid}:100`, {
+    await context.store.write(`workspace:${WORKSPACE_UUID}:100`, {
       status: 'done',
       result: analysis
     });
@@ -297,15 +297,15 @@ describe('a post busy finding emails', () => {
   it('is told from the store marker alone, and frees itself once the lookups go quiet', async () => {
     const workspace = createFakeWorkspace({ isLagging: false, emails: {} });
     const analysis = buildAnalysis('100', [
-      buildPerson('asker', { name: 'Ada Sample', company, emailStatus: 'pending' })
+      buildPerson('asker', { name: 'Ada Sample', company: COMPANY, emailStatus: 'pending' })
     ]);
     seedRead(workspace, analysis);
     const { context, reads } = await openInstance(workspace);
-    const key = `workspace:${workspaceUuid}:100`;
-    const marker = { status: 'saved', judgedAt, isFindingEmails: true };
+    const key = `workspace:${WORKSPACE_UUID}:100`;
+    const marker = { status: 'saved', judgedAt: JUDGED_AT, isFindingEmails: true };
     await context.store.write(key, { ...marker, updatedAt: new Date().toISOString() });
 
-    expect(await reads.getPostBusyMessage(context, '100')).toBe(reads.busyMessage);
+    expect(await reads.getPostBusyMessage(context, '100')).toBe(reads.BUSY_MESSAGE);
     expect(await reads.getWorkspaceResult(context, '100')).toEqual({
       outcome: 'done',
       analysis: expect.objectContaining({

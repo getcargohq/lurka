@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getAuthorPhoto } from './authorPhoto';
 
-const photoURL = 'https://pbs.twimg.com/profile_images/1/sample_normal.jpg';
+const PHOTO_URL = 'https://pbs.twimg.com/profile_images/1/sample_normal.jpg';
 
 describe('the author photo on a share card', () => {
   afterEach(() => {
@@ -12,7 +12,7 @@ describe('the author photo on a share card', () => {
     const fetchSpy = vi.fn(async (_url: URL) => new Response(null, { status: 404 }));
     vi.stubGlobal('fetch', fetchSpy);
 
-    await getAuthorPhoto(photoURL);
+    await getAuthorPhoto(PHOTO_URL);
 
     expect(String(fetchSpy.mock.calls[0][0])).toBe(
       'https://pbs.twimg.com/profile_images/1/sample_200x200.jpg'
@@ -27,7 +27,7 @@ describe('the author photo on a share card', () => {
           new Response(new Uint8Array([1, 2, 3]), { headers: { 'content-type': 'image/jpeg' } })
       )
     );
-    expect(await getAuthorPhoto(photoURL)).toBe('data:image/jpeg;base64,AQID');
+    expect(await getAuthorPhoto(PHOTO_URL)).toBe('data:image/jpeg;base64,AQID');
   });
 
   it('never fetches from anywhere but X', async () => {
@@ -45,11 +45,11 @@ describe('the author photo on a share card', () => {
         throw new Error('timeout');
       })
     );
-    expect(await getAuthorPhoto(photoURL)).toBe('');
+    expect(await getAuthorPhoto(PHOTO_URL)).toBe('');
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => new Response('<html>', { headers: { 'content-type': 'text/html' } }))
     );
-    expect(await getAuthorPhoto(photoURL)).toBe('');
+    expect(await getAuthorPhoto(PHOTO_URL)).toBe('');
   });
 });

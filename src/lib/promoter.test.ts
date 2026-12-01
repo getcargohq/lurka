@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildPromoterState, decidePromoter, getRecentActivity } from './promoter';
 import { buildWritten } from './testFixtures';
 
-const postAt = '2026-11-20T16:00:00.000Z';
+const POST_AT = '2026-11-20T16:00:00.000Z';
 
 function repost(author: string, text: string, at: string) {
   return buildWritten('sam', `rt-${author}-${at}`, at, {
@@ -21,9 +21,9 @@ const answer = (launchPromoter: number, score = 0) => ({
 describe('recent activity', () => {
   it('counts reposts apart from what they wrote', () => {
     const activity = getRecentActivity(
-      [buildWritten('sam', 'p1', postAt), repost('acme', 'Our new office', postAt)],
+      [buildWritten('sam', 'p1', POST_AT), repost('acme', 'Our new office', POST_AT)],
       'sam',
-      postAt
+      POST_AT
     );
     expect(activity.originals).toHaveLength(1);
     expect(activity.reposts).toHaveLength(1);
@@ -45,7 +45,7 @@ describe('recent activity', () => {
         })
       ],
       'sam',
-      postAt
+      POST_AT
     );
     expect(activity.launchesBoostedThisWeek).toBe(3);
   });

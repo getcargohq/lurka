@@ -1,5 +1,5 @@
 /** Every result store key autopost uses, under `autopost:`. `mode` keeps dry runs apart. */
-export const autopostPendingKey = 'autopost:pending';
+export const AUTOPOST_PENDING_KEY = 'autopost:pending';
 
 export const autopostTickBucket = (minute: string) => `autopost:tick:${minute}`;
 export const discoveredBucket = (mode: string, day: string) => `autopost:discovered:${mode}:${day}`;

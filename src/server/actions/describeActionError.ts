@@ -3,7 +3,7 @@ import { normalizeError } from '../../lib/errors';
 import { zodErrorStatus } from '../../lib/validators';
 import { AccessRefusedError, WorkspaceNotPickedError } from '../cargo/errors';
 
-const accessErrorMessage =
+const ACCESS_ERROR_MESSAGE =
   "You don't have access to this. Sign in again, or pick another workspace.";
 
 export function describeActionError(error: unknown): string {
@@ -11,7 +11,7 @@ export function describeActionError(error: unknown): string {
     return error.message;
   }
   console.error(normalizeError(error));
-  return checkIsAccessDenied(error) === true ? accessErrorMessage : normalizeError(error);
+  return checkIsAccessDenied(error) === true ? ACCESS_ERROR_MESSAGE : normalizeError(error);
 }
 
 function checkIsAccessDenied(error: unknown): boolean {

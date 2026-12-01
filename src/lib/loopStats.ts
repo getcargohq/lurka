@@ -1,7 +1,7 @@
 import type { LoopEvent } from '../types';
 
 /** Each step and how the stats page names it. */
-export const loopSteps: { event: LoopEvent; label: string }[] = [
+export const LOOP_STEPS: { event: LoopEvent; label: string }[] = [
   { event: 'checked', label: 'Posts checked' },
   { event: 'shareClicked', label: 'Share clicks' },
   { event: 'unlockClicked', label: 'Unlock clicks' },

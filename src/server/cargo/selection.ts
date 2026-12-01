@@ -1,8 +1,8 @@
 import 'server-only';
 import { cookies } from 'next/headers';
-import { workspaceCookie } from './workspaceCookie';
+import { WORKSPACE_COOKIE } from './workspaceCookie';
 
-const cookieOptions = {
+const COOKIE_OPTIONS = {
   httpOnly: true,
   sameSite: 'lax',
   secure: process.env.NODE_ENV === 'production',
@@ -12,11 +12,11 @@ const cookieOptions = {
 
 export async function getSelectedWorkspaceUuid(): Promise<string | undefined> {
   const cookieStore = await cookies();
-  const workspace = cookieStore.get(workspaceCookie);
+  const workspace = cookieStore.get(WORKSPACE_COOKIE);
   return workspace === undefined ? undefined : workspace.value;
 }
 
 export async function selectWorkspace(workspaceUuid: string): Promise<void> {
   const cookieStore = await cookies();
-  cookieStore.set(workspaceCookie, workspaceUuid, cookieOptions);
+  cookieStore.set(WORKSPACE_COOKIE, workspaceUuid, COOKIE_OPTIONS);
 }

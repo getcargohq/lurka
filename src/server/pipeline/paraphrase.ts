@@ -1,4 +1,4 @@
-import { publicConfig } from '../../lib/lurkaConfig';
+import { PUBLIC_CONFIG } from '../../lib/lurkaConfig';
 import {
   buildParaphraseRequest,
   checkIsParaphraseSafe,
@@ -17,7 +17,7 @@ export async function paraphraseBuyers(
   runner: ActionRunner,
   rankedBuyers: JudgedPerson[]
 ): Promise<string[]> {
-  const texts = rankedBuyers.slice(0, publicConfig.paraphraseCount).map((person) => {
+  const texts = rankedBuyers.slice(0, PUBLIC_CONFIG.paraphraseCount).map((person) => {
     const engagement = getPreviewEngagement(person);
     return engagement !== undefined ? engagement.text : '';
   });

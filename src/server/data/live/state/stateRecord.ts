@@ -4,23 +4,23 @@ import { zodStateContents, zodStateRecord } from '../../../../lib/validators';
 import type { StateRecord, StoredState } from '../../../../types';
 import { getAppMetaStore } from '../appMetaStore';
 
-const stateRecordKey = 'project';
+const STATE_RECORD_KEY = 'project';
 
 /** A resource only Lurka declares, which marks a state as a Lurka one. */
-const stateMarker = 'model:lurka_engagers';
+const STATE_MARKER = 'model:lurka_engagers';
 
 export async function getStateRecord(api: Api): Promise<StateRecord | null> {
-  const parsed = zodStateRecord.safeParse(await getAppMetaStore(api).get(stateRecordKey));
+  const parsed = zodStateRecord.safeParse(await getAppMetaStore(api).get(STATE_RECORD_KEY));
   return parsed.success === true ? parsed.data : null;
 }
 
 export function writeStateRecord(api: Api, record: StateRecord): Promise<void> {
-  return getAppMetaStore(api).set(stateRecordKey, record);
+  return getAppMetaStore(api).set(STATE_RECORD_KEY, record);
 }
 
 function checkHasStateMarker(contents: Record<string, unknown>): boolean {
   const parsed = zodStateContents.safeParse(contents);
-  return parsed.success === true && stateMarker in parsed.data.resources;
+  return parsed.success === true && STATE_MARKER in parsed.data.resources;
 }
 
 /**

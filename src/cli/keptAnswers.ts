@@ -4,7 +4,7 @@ import { zodKeptAnswer } from '../lib/validators';
 import type { CheckEngine, KeptAnswer } from '../types';
 
 /** A kept answer is reused for a day: after that, people have engaged since. */
-const keptMilliseconds = 24 * 60 * 60 * 1000;
+const KEPT_MILLISECONDS = 24 * 60 * 60 * 1000;
 
 /**
  * The answer this machine kept for the post, when it is recent and sorted for the same buyers,
@@ -23,7 +23,7 @@ export async function getKeptAnswer(
     if (parsed.success === false) return null;
     const kept = parsed.data;
     const age = Date.now() - new Date(kept.keptAt).getTime();
-    if (Number.isNaN(age) === true || age > keptMilliseconds) return null;
+    if (Number.isNaN(age) === true || age > KEPT_MILLISECONDS) return null;
     if (sellsTo !== null && sellsTo !== kept.analysis.sellsTo) return null;
     return kept;
   } catch {

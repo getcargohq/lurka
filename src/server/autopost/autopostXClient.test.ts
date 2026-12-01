@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createAutopostXClient } from './autopostXClient';
 
-const credentials = {
+const CREDENTIALS = {
   consumerKey: 'consumer-key',
   consumerSecret: 'consumer-secret',
   accessToken: 'access-token',
@@ -10,7 +10,7 @@ const credentials = {
 
 // Shaped after the recent search response in X's API v2 reference, with the expansions and
 // fields autopost asks for. Not yet observed live: the bot's plan was not tried from here.
-const searchBody = {
+const SEARCH_BODY = {
   data: [
     {
       id: '2000',
@@ -49,8 +49,8 @@ const searchBody = {
 
 describe('autopost’s X client', () => {
   it('searches recent posts in the window, signed, into the fields the ranking needs', async () => {
-    const send = vi.fn(async () => new Response(JSON.stringify(searchBody), { status: 200 }));
-    const client = createAutopostXClient(credentials, send);
+    const send = vi.fn(async () => new Response(JSON.stringify(SEARCH_BODY), { status: 200 }));
+    const client = createAutopostXClient(CREDENTIALS, send);
 
     const page = await client.searchRecent({
       query: '("is live") lang:en -is:retweet -is:reply',
@@ -84,7 +84,7 @@ describe('autopost’s X client', () => {
       async () =>
         new Response(JSON.stringify({ data: { id: '7000', text: 'ok' } }), { status: 201 })
     );
-    const client = createAutopostXClient(credentials, send);
+    const client = createAutopostXClient(CREDENTIALS, send);
 
     await client.post({ text: '37 could buy.', quotePostID: '2000' });
     await client.post({ text: 'Digest', quotePostID: null });
@@ -98,7 +98,7 @@ describe('autopost’s X client', () => {
 
   it('throws with X’s answer when search is refused', async () => {
     const send = vi.fn(async () => new Response('{"title":"Forbidden"}', { status: 403 }));
-    const client = createAutopostXClient(credentials, send);
+    const client = createAutopostXClient(CREDENTIALS, send);
 
     await expect(
       client.searchRecent({ query: 'x', startTime: '', endTime: '', nextToken: null })

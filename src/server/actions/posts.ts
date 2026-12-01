@@ -1,7 +1,7 @@
 'use server';
 
 import { parsePostID } from '../../lib/postURL';
-import { appPostsPath, buildAppPostPath, buildResultPath } from '../../lib/routes';
+import { APP_POSTS_PATH, buildAppPostPath, buildResultPath } from '../../lib/routes';
 import { zodPostURLInput, zodSellsToInput } from '../../lib/validators';
 import type { ServerActionResult } from '../../types';
 import { getFixtureAnalysis } from '../data/fixtures';
@@ -12,9 +12,10 @@ import { recordLoopEvent } from '../loopStats';
 import { describeActionError } from './describeActionError';
 import { parseActionInput } from './parseActionInput';
 
-const notAPostMessage = 'That is not a link to a post on X. Paste one like x.com/name/status/123.';
+const NOT_A_POST_MESSAGE =
+  'That is not a link to a post on X. Paste one like x.com/name/status/123.';
 
-const fixtureBoardMessage = 'Test fixtures have seven posts and read no other.';
+const FIXTURE_BOARD_MESSAGE = 'Test fixtures have seven posts and read no other.';
 
 /** Starts the public read of a post and answers the page that shows it. */
 export async function checkPost(input: unknown): Promise<ServerActionResult<string>> {
@@ -52,7 +53,7 @@ export async function checkPostInWorkspace(input: unknown): Promise<ServerAction
   const postID = getPostID(input);
   if (postID.isOk === false) return postID;
   if (isTestFixtures() === true && getFixtureAnalysis(postID.data) === undefined) {
-    return { isOk: false, message: fixtureBoardMessage };
+    return { isOk: false, message: FIXTURE_BOARD_MESSAGE };
   }
   try {
     await startWorkspaceRead(postID.data, null);
@@ -107,7 +108,7 @@ export async function deletePost(postIDInput: unknown): Promise<ServerActionResu
     const busy = await getPostBusyMessage(postID.data);
     if (busy !== null) return { isOk: false, message: busy };
     await deleteWorkspacePost(postID.data);
-    return { isOk: true, data: appPostsPath };
+    return { isOk: true, data: APP_POSTS_PATH };
   } catch (error) {
     return { isOk: false, message: describeActionError(error) };
   }
@@ -117,6 +118,6 @@ function getPostID(input: unknown): ServerActionResult<string> {
   const parsed = parseActionInput(zodPostURLInput, input);
   if (parsed.outcome === 'notParsed') return parsed.failure;
   const postID = parsePostID(parsed.input);
-  if (postID === null) return { isOk: false, message: notAPostMessage };
+  if (postID === null) return { isOk: false, message: NOT_A_POST_MESSAGE };
   return { isOk: true, data: postID };
 }

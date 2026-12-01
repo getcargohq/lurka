@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
 import { formatCount } from '@/lib/format';
 import {
-  faceSize,
+  FACE_SIZE,
   getFaceFrame,
   getGeometry,
   getLandedOpacity,
   getLanePaths,
   getTarget,
-  timing
+  TIMING
 } from '@/product/Landing/explainerGeometry';
 import type { ExplainerPerson, ExplainerReading, ExplainerRefs, ExplainerRun } from '@/types';
 
 /** Classes a face takes when it lands: a pink ring with the buyers, grey with everyone else. */
-const buyerLook = ['rounded-full', 'ring-2', 'ring-buyer'];
-const otherLook = ['grayscale'];
+const BUYER_LOOK = ['rounded-full', 'ring-2', 'ring-buyer'];
+const OTHER_LOOK = ['grayscale'];
 
 /**
  * Plays the explainer's round on the elements the component renders: moves each face, writes
@@ -104,7 +104,7 @@ export function useExplainerLoop({
       const face = refs.faces.current[index];
       if (face === null || face === undefined) return;
       face.style.opacity = String(opacity);
-      face.style.transform = `translate(${(x - faceSize / 2).toFixed(1)}px,${(y - faceSize / 2).toFixed(1)}px) scale(${(size / faceSize).toFixed(3)})`;
+      face.style.transform = `translate(${(x - FACE_SIZE / 2).toFixed(1)}px,${(y - FACE_SIZE / 2).toFixed(1)}px) scale(${(size / FACE_SIZE).toFixed(3)})`;
     };
 
     const setCounters = (buyers: number, others: number, read: number) => {
@@ -147,7 +147,7 @@ export function useExplainerLoop({
           geometry,
           person,
           orders[index],
-          run.clock - run.roundStart - index * timing.gap
+          run.clock - run.roundStart - index * TIMING.gap
         );
         if (
           frame.phase !== 'waiting' &&
@@ -207,7 +207,7 @@ export function useExplainerLoop({
         run.endedAt = run.clock;
         setReading({ person: null, isJudged: false, isDone: true });
       }
-      if (run.endedAt > 0 && run.clock - run.endedAt > timing.hold) resetRound();
+      if (run.endedAt > 0 && run.clock - run.endedAt > TIMING.hold) resetRound();
     };
 
     const settle = () => {
@@ -268,7 +268,7 @@ export function useExplainerLoop({
     } else {
       measure();
       resetRound();
-      run.clock = timing.gap * 0.7;
+      run.clock = TIMING.gap * 0.7;
       run.frame = requestAnimationFrame(tick);
     }
     return () => {
@@ -283,5 +283,5 @@ export function useExplainerLoop({
 }
 
 function getLandingLook(person: ExplainerPerson): string[] {
-  return person.isBuyer === true ? buyerLook : otherLook;
+  return person.isBuyer === true ? BUYER_LOOK : OTHER_LOOK;
 }

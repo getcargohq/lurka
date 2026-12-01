@@ -9,7 +9,7 @@ type AgentSessionProps = {
 };
 
 /** A made-up session: roles and companies only, never anyone's name. */
-const sampleBuyers = [
+const SAMPLE_BUYERS = [
   {
     role: 'RevOps lead',
     company: 'Northwind',
@@ -25,7 +25,7 @@ const sampleBuyers = [
   { role: 'Growth lead', company: 'Brightline', said: 'Reposted it', warmth: 41 }
 ];
 
-const bubble = 'rounded-2xl rounded-tl-sm bg-card font-sans text-sm';
+const BUBBLE = 'rounded-2xl rounded-tl-sm bg-card font-sans text-sm';
 
 /** The sample session in a coding agent, shown in full: the prompt, the cost, yes, the buyers. */
 export const AgentSession = ({ prompt }: AgentSessionProps) => (
@@ -45,7 +45,7 @@ export const AgentSession = ({ prompt }: AgentSessionProps) => (
       aria-label="A sample conversation: you ask your agent, it shows the cost, you say yes, it lists who could buy"
     >
       <Turn speaker="you">
-        <span className={`${bubble} relative w-fit max-w-full py-2.5 pr-20 pl-3.5`}>
+        <span className={`${BUBBLE} relative w-fit max-w-full py-2.5 pr-20 pl-3.5`}>
           {prompt}
           <span className="absolute top-1.5 right-1.5">
             <CopyButton text={prompt} label="Copy" accessibleLabel="Copy the prompt" />
@@ -59,14 +59,14 @@ export const AgentSession = ({ prompt }: AgentSessionProps) => (
         </span>
       </Turn>
       <Turn speaker="you">
-        <span className={`${bubble} w-fit px-3.5 py-2`}>Yes</span>
+        <span className={`${BUBBLE} w-fit px-3.5 py-2`}>Yes</span>
       </Turn>
       <Turn speaker="agent">
         <span className="font-sans text-lg font-semibold">
           <span className="text-buyer-text">29 could buy</span>, of 121 who engaged. The warmest:
         </span>
         <ul className="flex flex-col border border-window-edge bg-card">
-          {sampleBuyers.map((buyer) => (
+          {SAMPLE_BUYERS.map((buyer) => (
             <li
               key={buyer.role}
               className="flex items-center gap-3 border-b border-foreground/15 px-3 py-2 last:border-b-0"

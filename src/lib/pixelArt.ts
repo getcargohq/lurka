@@ -83,9 +83,9 @@ function getValueNoise(seed: number): (x: number, y: number) => number {
   };
 }
 
-const skyTop: RGB = [100, 156, 198];
-const skyLow: RGB = [114, 178, 210];
-const cloudRamp: RGB[] = [
+const SKY_TOP: RGB = [100, 156, 198];
+const SKY_LOW: RGB = [114, 178, 210];
+const CLOUD_RAMP: RGB[] = [
   [126, 112, 212],
   [178, 90, 212],
   [208, 80, 208],
@@ -121,7 +121,7 @@ export function paintSky(
     const vertical = options.isFlipped === true ? 1 - fy : fy;
     const realY = (options.isFlipped === true ? height - y : y) * options.pixelSize;
     const fade = getSmoothStep(options.fadeFrom, options.fadeTo, vertical);
-    const sky = getMixed(skyTop, skyLow, vertical);
+    const sky = getMixed(SKY_TOP, SKY_LOW, vertical);
     Array.from({ length: width }).forEach((__, x) => {
       const offset = (y * width + x) * 4;
       const realX = x * options.pixelSize;
@@ -142,7 +142,7 @@ export function paintSky(
       const lit = getClamped((density - getFractal(wx, wy - 8 * scaleY)) * 10, -1, 1);
       const base =
         isCloud === true
-          ? getRampColor(cloudRamp, 0.08 + ((density - cover) / (1 - cover)) * 1.25 + lit * 0.32)
+          ? getRampColor(CLOUD_RAMP, 0.08 + ((density - cover) / (1 - cover)) * 1.25 + lit * 0.32)
           : sky;
       const tinted = getMixed(base, options.paper, fade * 0.8);
       const grain = 0.9 + 0.2 * getCellNoise(x + 911, y + 37, seed);
@@ -162,7 +162,7 @@ export function parseHexColor(text: string): RGB {
   return [parseInt(match[1], 16), parseInt(match[2], 16), parseInt(match[3], 16)];
 }
 
-const backgrounds: RGB[] = [
+const BACKGROUNDS: RGB[] = [
   [96, 104, 120],
   [128, 116, 104],
   [84, 112, 132],
@@ -172,7 +172,7 @@ const backgrounds: RGB[] = [
   [70, 76, 90],
   [180, 168, 156]
 ];
-const skins: RGB[] = [
+const SKINS: RGB[] = [
   [236, 196, 164],
   [214, 168, 132],
   [178, 128, 96],
@@ -180,7 +180,7 @@ const skins: RGB[] = [
   [98, 66, 48],
   [244, 214, 190]
 ];
-const hairs: RGB[] = [
+const HAIRS: RGB[] = [
   [40, 30, 26],
   [86, 58, 40],
   [150, 110, 70],
@@ -188,7 +188,7 @@ const hairs: RGB[] = [
   [24, 24, 28],
   [120, 120, 124]
 ];
-const shirts: RGB[] = [
+const SHIRTS: RGB[] = [
   [30, 30, 36],
   [52, 84, 140],
   [200, 200, 204],
@@ -204,10 +204,10 @@ const shirts: RGB[] = [
 export function paintFace(seed: number, tone: FaceTone): Uint8ClampedArray<ArrayBuffer> {
   const random = getSeededRandom(seed);
   const pickColor = (palette: RGB[]) => palette[Math.floor(random() * palette.length)];
-  const background = pickColor(backgrounds);
-  const skin = pickColor(skins);
-  const hair = pickColor(hairs);
-  const shirt = pickColor(shirts);
+  const background = pickColor(BACKGROUNDS);
+  const skin = pickColor(SKINS);
+  const hair = pickColor(HAIRS);
+  const shirt = pickColor(SHIRTS);
   const hairLine = random() > 0.5 ? 2 : 1;
   const isWide = random() > 0.5;
   const bytes = new Uint8ClampedArray(8 * 8 * 4);

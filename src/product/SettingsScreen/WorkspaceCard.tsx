@@ -4,7 +4,7 @@ import { formatCredits, formatDay } from '@/lib/format';
 import { Window } from '@/product/Window';
 import type { Credits } from '@/types';
 
-const cargoAppURL = 'https://app.getcargo.io';
+const CARGO_APP_URL = 'https://app.getcargo.io';
 
 /**
  * The workspace at a glance, as in Olna: its name, what it has left to spend, the way to
@@ -20,7 +20,7 @@ export const WorkspaceCard = ({ name, credits }: { name: string; credits: Credit
         </p>
       </div>
       <Button asChild variant="outline" size="sm">
-        <a href={cargoAppURL} target="_blank" rel="noreferrer">
+        <a href={CARGO_APP_URL} target="_blank" rel="noreferrer">
           Open in Cargo <ExternalLinkIcon className="size-3.5" />
         </a>
       </Button>

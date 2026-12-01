@@ -1,6 +1,6 @@
 import type { Leaderboard, PostSummary, RankedPost } from '../types';
 
-const dayMilliseconds = 86_400_000;
+const DAY_MILLISECONDS = 86_400_000;
 
 /**
  * The week's public reads, most people who could buy first, ties broken by the share of them,
@@ -54,5 +54,5 @@ function getWeekStart(now: number): number {
   const day = new Date(now);
   const midnight = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate());
   const daysSinceMonday = (day.getUTCDay() + 6) % 7;
-  return midnight - daysSinceMonday * dayMilliseconds;
+  return midnight - daysSinceMonday * DAY_MILLISECONDS;
 }

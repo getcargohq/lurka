@@ -4,9 +4,9 @@ import type { ReadProgress } from '../../types';
 import { analyzePost } from './analyzePost';
 import type { ActionRunner } from './pipeline.types';
 
-const postID = '100';
-const post = {
-  tweet_id: postID,
+const POST_ID = '100';
+const POST = {
+  tweet_id: POST_ID,
   text: 'Introducing our CRM',
   created_at: '2026-11-20T16:00:00.000Z',
   retweet_count: 2,
@@ -32,7 +32,7 @@ function buildRunner(options: {
       if (actionSlug === 'getPostDetails') {
         if (options.isDetailsBroken === true)
           throw new Error('x.getPostDetails did not finish: No post');
-        return post;
+        return POST;
       }
       if (actionSlug === 'getRetweeters') {
         return [
@@ -42,7 +42,7 @@ function buildRunner(options: {
       }
       if (actionSlug === 'getPostComments') {
         return [
-          post,
+          POST,
           {
             tweet_id: 'r1',
             text: 'How does it price for a team of five?',
@@ -73,7 +73,7 @@ function buildRunner(options: {
             text: 'Big launch!',
             created_at: '2026-11-20T19:00:00.000Z',
             author: buildRawUser('cy'),
-            quoted_tweet: { tweet_id: postID }
+            quoted_tweet: { tweet_id: POST_ID }
           },
           {
             tweet_id: 'q2',
@@ -146,7 +146,7 @@ async function analyze(
       sleep: async () => {},
       getNow: () => new Date('2026-11-21T00:00:00.000Z')
     },
-    postID,
+    POST_ID,
     {
       sellsTo: null,
       shouldParaphrase: true,

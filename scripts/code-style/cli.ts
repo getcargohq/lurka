@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { checkCodeStyle } from './checkCodeStyle';
 
 const repositoryRoot = join(import.meta.dirname, '..', '..');
-const checkedRoots = ['src', 'cargo/infra'];
+const CHECKED_ROOTS = ['src', 'cargo/infra'];
 
 function listFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -12,8 +12,7 @@ function listFiles(directory: string): string[] {
   });
 }
 
-const violations = checkedRoots
-  .flatMap((root) => listFiles(join(repositoryRoot, root)))
+const violations = CHECKED_ROOTS.flatMap((root) => listFiles(join(repositoryRoot, root)))
   .filter((path) => /\.tsx?$/.test(path) && /\.test\.tsx?$/.test(path) === false)
   .flatMap((path) => checkCodeStyle(relative(repositoryRoot, path), readFileSync(path, 'utf8')));
 

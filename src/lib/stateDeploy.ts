@@ -6,7 +6,7 @@ import { zodDeployResult } from './validators';
  * How the app hands a deploy to `cargo/deploy/deployFromApp.ts`, which it runs in a child
  * process: these variables in, one outcome line out.
  */
-export const deployVariables = {
+export const DEPLOY_VARIABLES = {
   apiURL: 'LURKA_DEPLOY_API_URL',
   accessToken: 'LURKA_DEPLOY_ACCESS_TOKEN',
   workspaceUuid: 'LURKA_DEPLOY_WORKSPACE_UUID',

@@ -1,5 +1,5 @@
 import { formatCount } from '../../lib/format';
-import { botConfig } from '../../lib/lurkaConfig';
+import { BOT_CONFIG } from '../../lib/lurkaConfig';
 import type { PendingReply, PendingStep, PostSummary, PublicResult } from '../../types';
 
 /**
@@ -21,7 +21,7 @@ export function getPendingStep(
     return { outcome: 'reply', text: buildFailedReply(answerURL) };
   }
   const waited = now - new Date(pending.at).getTime();
-  if (Number.isFinite(waited) === false || waited > botConfig.pendingLifetimeMilliseconds) {
+  if (Number.isFinite(waited) === false || waited > BOT_CONFIG.pendingLifetimeMilliseconds) {
     return { outcome: 'drop' };
   }
   return { outcome: 'wait' };

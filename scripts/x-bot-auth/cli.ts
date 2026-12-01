@@ -15,7 +15,7 @@ import { encodeOAuth, signOAuthRequest } from '../../src/server/x/oauth';
  *   3. `npm run x-bot:auth -- <PIN>` with the PIN X shows.
  */
 
-const expectedHandle = 'lurka_ai';
+const EXPECTED_HANDLE = 'lurka_ai';
 const root = join(import.meta.dirname, '../..');
 const keysFile = join(root, '.env.bot.local');
 const pendingFile = join(root, '.cache', 'x-bot-auth.json');
@@ -108,7 +108,7 @@ async function start(): Promise<void> {
   if (token === null || secret === null) throw new Error('X gave no request token.');
   writeFileSync(pendingFile, JSON.stringify({ token, secret }));
   chmodSync(pendingFile, 0o600);
-  console.log(`Open this link signed in to X as @${expectedHandle}, authorize, and note the PIN:`);
+  console.log(`Open this link signed in to X as @${EXPECTED_HANDLE}, authorize, and note the PIN:`);
   console.log(`https://api.x.com/oauth/authorize?oauth_token=${encodeURIComponent(token)}`);
   console.log('Then run: npm run x-bot:auth -- <PIN>');
 }
@@ -134,9 +134,9 @@ async function finish(pin: string): Promise<void> {
   if (accessToken === null || accessSecret === null || userID === null || handle === null) {
     throw new Error('X gave no access token.');
   }
-  if (handle.toLowerCase() !== expectedHandle) {
+  if (handle.toLowerCase() !== EXPECTED_HANDLE) {
     throw new Error(
-      `That PIN authorized @${handle}, not @${expectedHandle}. Sign in as @${expectedHandle} and start again.`
+      `That PIN authorized @${handle}, not @${EXPECTED_HANDLE}. Sign in as @${EXPECTED_HANDLE} and start again.`
     );
   }
   setVercelVariable('X_BOT_CONSUMER_KEY', keys.consumerKey);

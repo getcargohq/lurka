@@ -15,14 +15,14 @@ type Run = {
   fetched: string[];
 };
 
-const folders: { kept: string } = { kept: '' };
+const FOLDERS: { kept: string } = { kept: '' };
 
 beforeEach(async () => {
-  folders.kept = await mkdtemp(join(tmpdir(), 'lurka-cli-test-'));
+  FOLDERS.kept = await mkdtemp(join(tmpdir(), 'lurka-cli-test-'));
 });
 
 afterEach(async () => {
-  await rm(folders.kept, { recursive: true, force: true });
+  await rm(FOLDERS.kept, { recursive: true, force: true });
 });
 
 /** The command over the test fixtures, the way the binary runs it with LURKA_TEST_FIXTURES. */
@@ -49,18 +49,18 @@ async function run(
       result.fetched.push(url);
       throw new TypeError('The tests have no network.');
     },
-    keptFolder: folders.kept,
+    keptFolder: FOLDERS.kept,
     workingFolder: '/work'
   };
   result.exitCode = await runCli(argv, environment);
   return result;
 }
 
-const launchLink = `https://x.com/sample/status/${launchPostID}`;
+const LAUNCH_LINK = `https://x.com/sample/status/${launchPostID}`;
 
 describe('npx lurka-ai check over the test fixtures', () => {
   it('without --yes prints the post and the cost, and sorts nobody', async () => {
-    const result = await run(['check', launchLink]);
+    const result = await run(['check', LAUNCH_LINK]);
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain('Post by @aureeaubert:');
     expect(result.stdout).toContain(
@@ -71,7 +71,7 @@ describe('npx lurka-ai check over the test fixtures', () => {
   });
 
   it('with --yes prints the buyers warmest first and writes the rest to a CSV', async () => {
-    const result = await run(['check', launchLink, '--yes', '--top', '5']);
+    const result = await run(['check', LAUNCH_LINK, '--yes', '--top', '5']);
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain('**121 engaged, 121 sorted, 20 could buy.**');
     const rows = result.stdout.split('\n').filter((line) => /^\| \d+ \|/.test(line));

@@ -32,7 +32,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { setThemeMode, useTheme } from '@/client/useTheme';
-import { appPostsPath, appSettingsPath, cargoSiteURL, homePath } from '@/lib/routes';
+import { APP_POSTS_PATH, APP_SETTINGS_PATH, CARGO_SITE_URL, HOME_PATH } from '@/lib/routes';
 import { LurkaMark, XLogo } from '@/product/Brand';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import type { ShellAccount } from '@/types';
@@ -77,7 +77,7 @@ export const AppSidebar = ({ account, signOutHref }: AppSidebarProps) => (
                 </DropdownMenuItem>
               ) : null}
               <DropdownMenuItem asChild>
-                <Link href={homePath}>
+                <Link href={HOME_PATH}>
                   <GlobeIcon />
                   Public site
                 </Link>
@@ -87,7 +87,7 @@ export const AppSidebar = ({ account, signOutHref }: AppSidebarProps) => (
         </SidebarMenuItem>
       </SidebarMenu>
       <Button asChild className="mx-0.5 mt-1">
-        <Link href={`${appPostsPath}#check`}>
+        <Link href={`${APP_POSTS_PATH}#check`}>
           <XLogo className="size-3 text-primary-foreground" />
           Check a post
         </Link>
@@ -110,14 +110,14 @@ export const AppSidebar = ({ account, signOutHref }: AppSidebarProps) => (
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start" className="w-60">
           <DropdownMenuItem asChild>
-            <Link href={appSettingsPath}>
+            <Link href={APP_SETTINGS_PATH}>
               <SettingsIcon />
               Settings
             </Link>
           </DropdownMenuItem>
           <ThemeToggleItem />
           <DropdownMenuItem asChild>
-            <a href={cargoAppURL} target="_blank" rel="noreferrer">
+            <a href={CARGO_APP_URL} target="_blank" rel="noreferrer">
               <ExternalLinkIcon />
               Open Cargo
             </a>
@@ -131,12 +131,12 @@ export const AppSidebar = ({ account, signOutHref }: AppSidebarProps) => (
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <PoweredByCargo href={cargoSiteURL} variant="plain" className="px-2" />
+      <PoweredByCargo href={CARGO_SITE_URL} variant="plain" className="px-2" />
     </SidebarFooter>
   </Sidebar>
 );
 
-const cargoAppURL = 'https://app.getcargo.io';
+const CARGO_APP_URL = 'https://app.getcargo.io';
 
 /** Light or dark in one click, as in Olna: the item names the mode it switches to. */
 const ThemeToggleItem = () => {

@@ -1,7 +1,7 @@
 import { getStringSeed } from './pixelArt';
 
 /** Faces shown for people who could buy before the rest become "+N". */
-export const facesShown = 17;
+export const FACES_SHOWN = 17;
 
 /** The made-up faces for a post's buyers: the same on the reading page and on the answer. */
 export function getBuyerSeeds(postID: string, count: number): number[] {

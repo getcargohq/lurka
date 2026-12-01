@@ -2,20 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { buildPostSummary } from '../../lib/testFixtures';
 import { buildDigestText, buildQuoteText, getAutopostStep, isPostable } from './autopostText';
 
-const answerURL = 'https://lurka.example/p/2000';
-const day = '2026-11-28';
-const pending = { postID: '2000', day, pickedAt: '2026-11-28T14:00:00.000Z' };
-const now = Date.parse('2026-11-28T16:00:00.000Z');
+const ANSWER_URL = 'https://lurka.example/p/2000';
+const DAY = '2026-11-28';
+const PENDING = { postID: '2000', day: DAY, pickedAt: '2026-11-28T14:00:00.000Z' };
+const NOW = Date.parse('2026-11-28T16:00:00.000Z');
 
 describe('the quote post', () => {
   it('says the counts and the link, and tags nobody', () => {
     const summary = buildPostSummary(37, 1240);
-    const texts = [0, 1, 2, 3].map((index) => buildQuoteText(summary, answerURL, day, index));
+    const texts = [0, 1, 2, 3].map((index) => buildQuoteText(summary, ANSWER_URL, DAY, index));
 
     for (const text of texts) {
       expect(text).toContain('1,240');
       expect(text).toContain('37');
-      expect(text.endsWith(answerURL)).toBe(true);
+      expect(text.endsWith(ANSWER_URL)).toBe(true);
       expect(text).not.toContain('@');
       expect(text).not.toContain('acme');
       expect(isPostable(text)).toBe(true);
@@ -24,15 +24,15 @@ describe('the quote post', () => {
 
   it('never says the same thing twice in a row, and starts somewhere new each day', () => {
     const summary = buildPostSummary(37, 1240);
-    const today = [0, 1, 2].map((index) => buildQuoteText(summary, answerURL, day, index));
+    const today = [0, 1, 2].map((index) => buildQuoteText(summary, ANSWER_URL, DAY, index));
 
     expect(new Set(today).size).toBe(3);
-    expect(buildQuoteText(summary, answerURL, '2026-11-29', 0)).toBe(today[1]);
+    expect(buildQuoteText(summary, ANSWER_URL, '2026-11-29', 0)).toBe(today[1]);
   });
 
   it('speaks of one buyer in the singular', () => {
     const texts = [0, 1, 2, 3].map((index) =>
-      buildQuoteText(buildPostSummary(1, 80), answerURL, day, index)
+      buildQuoteText(buildPostSummary(1, 80), ANSWER_URL, DAY, index)
     );
 
     expect(texts.join(' ')).not.toContain('1 of them look like');
@@ -49,7 +49,7 @@ describe('what a picked launch does on a tick', () => {
 
   it('posts a finished read with buyers', () => {
     const result = { outcome: 'done' as const, summary: buildPostSummary(12, 300) };
-    expect(getAutopostStep(pending, result, text, now)).toEqual({
+    expect(getAutopostStep(PENDING, result, text, NOW)).toEqual({
       outcome: 'post',
       text: 'post text'
     });
@@ -59,16 +59,16 @@ describe('what a picked launch does on a tick', () => {
     const empty = { outcome: 'done' as const, summary: buildPostSummary(0, 300) };
     const failed = { outcome: 'failed' as const, reason: 'notReadable' as const, message: '' };
 
-    expect(getAutopostStep(pending, empty, text, now)).toEqual({ outcome: 'drop' });
-    expect(getAutopostStep(pending, failed, text, now)).toEqual({ outcome: 'drop' });
+    expect(getAutopostStep(PENDING, empty, text, NOW)).toEqual({ outcome: 'drop' });
+    expect(getAutopostStep(PENDING, failed, text, NOW)).toEqual({ outcome: 'drop' });
   });
 
   it('drops a read with buyers among fewer than 20 people who engaged', () => {
     const small = { outcome: 'done' as const, summary: buildPostSummary(2, 19) };
     const enough = { outcome: 'done' as const, summary: buildPostSummary(2, 20) };
 
-    expect(getAutopostStep(pending, small, text, now)).toEqual({ outcome: 'drop' });
-    expect(getAutopostStep(pending, enough, text, now)).toEqual({
+    expect(getAutopostStep(PENDING, small, text, NOW)).toEqual({ outcome: 'drop' });
+    expect(getAutopostStep(PENDING, enough, text, NOW)).toEqual({
       outcome: 'post',
       text: 'post text'
     });
@@ -77,8 +77,8 @@ describe('what a picked launch does on a tick', () => {
   it('waits for a running read, and drops one that waited more than 30 hours', () => {
     const running = { outcome: 'queued' as const, place: 2, isBudgetSpent: false };
 
-    expect(getAutopostStep(pending, running, text, now)).toEqual({ outcome: 'wait' });
-    expect(getAutopostStep(pending, running, text, now + 31 * 60 * 60 * 1000)).toEqual({
+    expect(getAutopostStep(PENDING, running, text, NOW)).toEqual({ outcome: 'wait' });
+    expect(getAutopostStep(PENDING, running, text, NOW + 31 * 60 * 60 * 1000)).toEqual({
       outcome: 'drop'
     });
   });
@@ -94,7 +94,7 @@ describe('the digest', () => {
       { summary: buildPostSummary(2, 50), answerURL: 'https://lurka.example/p/5' }
     ];
 
-    const text = buildDigestText(reads, day);
+    const text = buildDigestText(reads, DAY);
 
     expect(text).not.toBeNull();
     const lines = String(text).split('\n').slice(2);
@@ -112,7 +112,7 @@ describe('the digest', () => {
         { summary: buildPostSummary(7, 7), answerURL: 'https://lurka.example/p/6' },
         { summary: buildPostSummary(3, 80), answerURL: 'https://lurka.example/p/7' }
       ],
-      day
+      DAY
     );
 
     expect(String(text).split('\n').slice(2)).toEqual([
@@ -121,6 +121,8 @@ describe('the digest', () => {
   });
 
   it('is skipped when no read found a buyer', () => {
-    expect(buildDigestText([{ summary: buildPostSummary(0, 10), answerURL }], day)).toBeNull();
+    expect(
+      buildDigestText([{ summary: buildPostSummary(0, 10), answerURL: ANSWER_URL }], DAY)
+    ).toBeNull();
   });
 });

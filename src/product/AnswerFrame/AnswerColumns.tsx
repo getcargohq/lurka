@@ -1,6 +1,6 @@
 import { cn } from '@cargo-ai/ui/lib/utils';
 import type { ReactNode } from 'react';
-import { pageColumn } from '@/lib/styles';
+import { PAGE_COLUMN } from '@/lib/styles';
 import { StickyColumn } from '@/product/StickyColumn';
 
 type AnswerColumnsProps = {
@@ -23,7 +23,7 @@ export const AnswerColumns = ({ left, right, isInApp = false, status }: AnswerCo
   <section
     className={cn(
       'grid items-start gap-8 md:grid-cols-12 md:gap-10 lg:gap-12',
-      isInApp === true ? 'py-2' : `${pageColumn} pt-2 pb-16 md:pt-8`
+      isInApp === true ? 'py-2' : `${PAGE_COLUMN} pt-2 pb-16 md:pt-8`
     )}
   >
     {isInApp === true ? (

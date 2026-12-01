@@ -4,11 +4,11 @@ import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { computeStateVersion } from './stateVersion';
 
-const folders: string[] = [];
+const FOLDERS: string[] = [];
 
 function buildRoot(files: Record<string, string>): string {
   const root = mkdtempSync(join(tmpdir(), 'project-version-'));
-  folders.push(root);
+  FOLDERS.push(root);
   const withPackage = {
     'node_modules/@cargo-ai/cdk/package.json': '{"version":"1.0.0"}',
     ...files
@@ -21,7 +21,7 @@ function buildRoot(files: Record<string, string>): string {
 }
 
 afterEach(() => {
-  for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
+  for (const folder of FOLDERS.splice(0)) rmSync(folder, { recursive: true, force: true });
 });
 
 describe('the project version', () => {

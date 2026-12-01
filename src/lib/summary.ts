@@ -12,7 +12,7 @@ import type {
 } from '../types';
 import { compareInOrder } from './compare';
 import { formatCount } from './format';
-import { publicConfig } from './lurkaConfig';
+import { PUBLIC_CONFIG } from './lurkaConfig';
 import { describeWithoutWords, getPreviewEngagement, getPublicRole } from './paraphrase';
 
 export function buildPostCard(post: XPost): PostCard {
@@ -66,12 +66,12 @@ export function rankBuyers(people: JudgedPerson[]): JudgedPerson[] {
 }
 
 /** Roles that name a buyer on their own. Anyone else in the buyers list is there for their company. */
-const buyerRoles: Role[] = ['gtm', 'executive'];
+const BUYER_ROLES: Role[] = ['gtm', 'executive'];
 
 /** A buyer's role as their row shows it: never a group like "Engineers" in a list of buyers. */
 function getPreviewRole(person: JudgedPerson): string {
   const role = getPublicRole(person.title, person.judgement.role);
-  if (buyerRoles.includes(person.judgement.role) === true) return role;
+  if (BUYER_ROLES.includes(person.judgement.role) === true) return role;
   return role === person.title ? role : 'Works at a matching company';
 }
 
@@ -80,7 +80,7 @@ function getPreviewRole(person: JudgedPerson): string {
  * them (by the same index). A missing paraphrase says how they engaged instead.
  */
 function buildPreviews(rankedBuyers: JudgedPerson[], paraphrases: string[]): BuyerPreview[] {
-  return rankedBuyers.slice(0, publicConfig.previewCount).map((person, index) => {
+  return rankedBuyers.slice(0, PUBLIC_CONFIG.previewCount).map((person, index) => {
     const engagement = getPreviewEngagement(person);
     const kind = engagement !== undefined ? engagement.kind : 'repost';
     const text = engagement !== undefined ? engagement.text : '';

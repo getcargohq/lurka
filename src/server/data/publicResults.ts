@@ -1,7 +1,7 @@
 import 'server-only';
 import { connection } from 'next/server';
 import { pickRecent, rankPosts } from '../../lib/leaderboard';
-import { publicConfig } from '../../lib/lurkaConfig';
+import { PUBLIC_CONFIG } from '../../lib/lurkaConfig';
 import { checkIsRefreshable, planPublicRead, toPublicResult } from '../../lib/reading';
 import { withEngagedCount } from '../../lib/summary';
 import type {
@@ -18,11 +18,11 @@ import { getResultStore } from '../store/resultStore';
 import { getVisitorKey } from '../visitor';
 import {
   getUTCDay,
-  publicIndexKey,
+  PUBLIC_INDEX_KEY,
+  PUBLIC_QUEUE_KEY,
   publicKey,
   publicPeopleKey,
-  publicPreviousKey,
-  publicQueueKey
+  publicPreviousKey
 } from './publicKeys';
 import {
   drainPublicQueue,
@@ -35,10 +35,10 @@ import { getPublicReader } from './publicReader';
 
 export { getPublicQueuePlace };
 
-const hostedReaderOffMessage =
+const HOSTED_READER_OFF_MESSAGE =
   'Public checks are off on this server. Sign in with Cargo to check the post in your own workspace.';
 
-export const visitorCapMessage =
+export const VISITOR_CAP_MESSAGE =
   'You have used today’s free checks. Sign in with Cargo to check more posts in your own workspace.';
 
 /** The sorted people of a public read, so signing in unlocks them without reading again. */
@@ -73,9 +73,9 @@ export async function pollPublicResult(postID: string): Promise<PublicResult> {
  */
 async function ensureIndexed(postID: string): Promise<void> {
   const store = getResultStore();
-  const index = await store.get<string[]>(publicIndexKey);
+  const index = await store.get<string[]>(PUBLIC_INDEX_KEY);
   if (index !== null && index.includes(postID) === true) return;
-  await store.prepend(publicIndexKey, postID, publicConfig.indexCap);
+  await store.prepend(PUBLIC_INDEX_KEY, postID, PUBLIC_CONFIG.indexCap);
 }
 
 /**
@@ -83,17 +83,17 @@ async function ensureIndexed(postID: string): Promise<void> {
  * read with the index they came from, and reads them again only when the index changed, so a
  * busy page costs the store one small read per view. A finished answer never changes.
  */
-const indexedCache: { key: string; summaries: PostSummary[] } = { key: '', summaries: [] };
+const INDEXED_CACHE: { key: string; summaries: PostSummary[] } = { key: '', summaries: [] };
 
 async function getIndexedSummaries(limit: number): Promise<PostSummary[]> {
   // Live reads: the page renders per request, never from a snapshot taken at build time.
   await connection();
   const store = getResultStore();
-  const index = await store.get<string[]>(publicIndexKey);
+  const index = await store.get<string[]>(PUBLIC_INDEX_KEY);
   if (index === null) return [];
-  const postIDs = index.slice(0, publicConfig.indexCap);
+  const postIDs = index.slice(0, PUBLIC_CONFIG.indexCap);
   const key = postIDs.join(',');
-  if (key !== indexedCache.key) {
+  if (key !== INDEXED_CACHE.key) {
     const results = await store.getMany<StoredPublicRun>(postIDs.map(publicKey));
     // A post being refreshed keeps its previous answer on the board until the new one lands.
     const refreshing = postIDs.filter((_postID, index) => {
@@ -104,20 +104,20 @@ async function getIndexedSummaries(limit: number): Promise<PostSummary[]> {
       refreshing.length > 0
         ? await store.getMany<PostSummary>(refreshing.map(publicPreviousKey))
         : [];
-    indexedCache.summaries = postIDs.flatMap((postID, index) => {
+    INDEXED_CACHE.summaries = postIDs.flatMap((postID, index) => {
       const result = results[index];
       if (result !== null && result.status === 'done') return [withEngagedCount(result.result)];
       const kept = previous[refreshing.indexOf(postID)];
       return kept !== undefined && kept !== null ? [withEngagedCount(kept)] : [];
     });
-    indexedCache.key = key;
+    INDEXED_CACHE.key = key;
   }
-  return indexedCache.summaries.slice(0, limit);
+  return INDEXED_CACHE.summaries.slice(0, limit);
 }
 
 /** Every answered public post, newest first, with when it was answered: the sitemap's posts. */
 export async function getAnsweredPublicPosts(): Promise<{ postID: string; judgedAt: string }[]> {
-  const summaries = await getIndexedSummaries(publicConfig.indexCap);
+  const summaries = await getIndexedSummaries(PUBLIC_CONFIG.indexCap);
   return summaries.map((summary) => ({
     postID: summary.post.postID,
     judgedAt: summary.judgedAt
@@ -133,10 +133,10 @@ export async function getPublicOverview(now: number): Promise<{
   others: PostSummary[];
   board: Leaderboard;
 }> {
-  const summaries = await getIndexedSummaries(publicConfig.indexCap);
+  const summaries = await getIndexedSummaries(PUBLIC_CONFIG.indexCap);
   return {
-    ...pickRecent(summaries, publicConfig.recentCount),
-    board: rankPosts(summaries, now, publicConfig.leaderboardSize)
+    ...pickRecent(summaries, PUBLIC_CONFIG.recentCount),
+    board: rankPosts(summaries, now, PUBLIC_CONFIG.leaderboardSize)
   };
 }
 
@@ -155,13 +155,13 @@ export async function startPublicRead(
   if (plan === 'answered') return { outcome: 'answered' };
   if (plan === 'running') return { outcome: 'started' };
   if (plan === 'queued') {
-    return { outcome: 'queued', place: await store.enqueue(publicQueueKey, postID) };
+    return { outcome: 'queued', place: await store.enqueue(PUBLIC_QUEUE_KEY, postID) };
   }
   if (getPublicReader() === undefined) {
-    return { outcome: 'refused', message: hostedReaderOffMessage };
+    return { outcome: 'refused', message: HOSTED_READER_OFF_MESSAGE };
   }
   if (source === 'visitor' && (await claimVisitorCheck()) === false) {
-    return { outcome: 'refused', message: visitorCapMessage };
+    return { outcome: 'refused', message: VISITOR_CAP_MESSAGE };
   }
   return startInLine(postID);
 }
@@ -180,10 +180,10 @@ export async function refreshPublicRead(postID: string): Promise<PublicStart> {
     return { outcome: 'answered' };
   }
   if (getPublicReader() === undefined) {
-    return { outcome: 'refused', message: hostedReaderOffMessage };
+    return { outcome: 'refused', message: HOSTED_READER_OFF_MESSAGE };
   }
   if ((await claimVisitorCheck()) === false) {
-    return { outcome: 'refused', message: visitorCapMessage };
+    return { outcome: 'refused', message: VISITOR_CAP_MESSAGE };
   }
   await store.write<PostSummary>(publicPreviousKey(postID), stored.result);
   return startInLine(postID);
