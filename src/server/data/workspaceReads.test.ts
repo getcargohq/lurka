@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildPerson } from '../../lib/testFixtures';
+import { buildPerson, getAt } from '../../lib/testFixtures';
 import type { PostAnalysis, ReadPost, RecentContact } from '../../types';
 import { createCargoResultStore } from '../store/cargoResultStore';
 import { createFakeMeta, decodeMetaKey } from '../store/fakeMeta';
@@ -126,19 +126,19 @@ describe('a signed-in read', () => {
     await finishBackground();
 
     expect(workspace.records.map((record) => record.data.handle)).toEqual(['asker']);
-    expect(workspace.records[0].data).toEqual(
+    expect(getAt(workspace.records, 0).data).toEqual(
       expect.objectContaining({ email: 'asker@acme.example', email_status: 'found' })
     );
     const stored = getWorkspaceValues();
     expect(stored.map(([key]) => key)).toEqual([`workspace:${WORKSPACE_UUID}:100`]);
-    expect(JSON.parse(stored[0][1])).toEqual({
+    expect(JSON.parse(getAt(stored, 0)[1])).toEqual({
       status: 'saved',
       judgedAt: JUDGED_AT,
       updatedAt: expect.any(String),
       isFindingEmails: false
     });
-    expect(stored[0][1]).not.toContain('asker');
-    expect(stored[0][1]).not.toContain('acme.example');
+    expect(getAt(stored, 0)[1]).not.toContain('asker');
+    expect(getAt(stored, 0)[1]).not.toContain('acme.example');
 
     const later = await openInstance(workspace);
     const result = await later.reads.getWorkspaceResult(later.context, '100');
@@ -234,7 +234,7 @@ describe('looking up a contact', () => {
     await finishBackground();
 
     expect(lookup).toEqual({ outcome: 'found', value: 'asker@acme.example' });
-    expect(workspace.records[0].data.email).toBe('');
+    expect(getAt(workspace.records, 0).data.email).toBe('');
     const shown = await reads.getWorkspaceResult(context, '100');
     expect(shown).toEqual({
       outcome: 'done',
@@ -250,7 +250,7 @@ describe('looking up a contact', () => {
     expect(board.people.map((person) => person.email)).toEqual(['asker@acme.example']);
 
     workspace.catchUp();
-    expect(workspace.records[0].data.email).toBe('asker@acme.example');
+    expect(getAt(workspace.records, 0).data.email).toBe('asker@acme.example');
   });
 });
 

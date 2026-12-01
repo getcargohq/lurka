@@ -2,6 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getAt } from '../../lib/testFixtures';
 import type { PublicStart } from '../../types';
 
 // Reads run in `after()`: the tests hold them, so a held read is a read still running, and one
@@ -20,7 +21,7 @@ vi.mock('next/headers', () => ({
 }));
 
 // Posts with no fixture fail half a second into their read, which is enough to finish one.
-const POSTS = ['9000000000001', '9000000000002', '9000000000003', '9000000000004'];
+const POSTS = ['9000000000001', '9000000000002', '9000000000003', '9000000000004'] as const;
 const NOON = Date.parse('2026-12-03T12:00:00.000Z');
 const STATE = { folder: '' };
 
@@ -183,7 +184,7 @@ describe('the public read queue', () => {
     const { getResultStore } = await import('../store/resultStore');
     const { getFixtureAnalysis, getFixtureReadPosts } = await import('./fixtures');
     const { toSummary } = await import('../../lib/summary');
-    const fixture = getFixtureAnalysis(getFixtureReadPosts()[0].post.postID);
+    const fixture = getFixtureAnalysis(getAt(getFixtureReadPosts(), 0).post.postID);
     if (fixture === undefined) throw new Error('No fixture post.');
     // A post with no fixture fails its read, which is the path a failed refresh takes.
     const postID = POSTS[0];

@@ -79,7 +79,7 @@ function runScript(folder: string, request: DeployRequest): Promise<DeployResult
       const lastError = errorLines[errorLines.length - 1];
       resolveResult({
         isDeployed: false,
-        error: lastError !== '' ? lastError : 'The deploy stopped.'
+        error: lastError !== undefined && lastError !== '' ? lastError : 'The deploy stopped.'
       });
     });
   });

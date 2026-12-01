@@ -34,7 +34,7 @@ function markWarmestForEmails(people: JudgedPerson[], warmestHandles: string[]):
   const marked = markEmailLookups(people);
   return people.map((person, index) => {
     const markedPerson = marked[index];
-    if (markedPerson.emailStatus !== 'pending') return person;
+    if (markedPerson === undefined || markedPerson.emailStatus !== 'pending') return person;
     return warmestHandles.includes(person.handle) === true ? markedPerson : person;
   });
 }

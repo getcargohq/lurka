@@ -16,6 +16,8 @@ export const DEPLOY_VARIABLES = {
 /** The outcome is the last line the deploy writes, whatever the CDK printed before it. */
 export function parseDeployResult(output: string): DeployResult | null {
   const lines = output.trim().split('\n');
-  const parsed = zodDeployResult.safeParse(parseJSON(lines[lines.length - 1]));
+  const lastLine = lines[lines.length - 1];
+  if (lastLine === undefined) return null;
+  const parsed = zodDeployResult.safeParse(parseJSON(lastLine));
   return parsed.success === true ? parsed.data : null;
 }

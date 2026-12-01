@@ -50,7 +50,7 @@ function getMixed(from: RGB, to: RGB, t: number): RGB {
 function getRampColor(ramp: RGB[], t: number): RGB {
   const position = getClamped(t, 0, 0.9999) * (ramp.length - 1);
   const index = Math.floor(position);
-  return getMixed(ramp[index], ramp[index + 1], position - index);
+  return getMixed(getItem(ramp, index), getItem(ramp, index + 1), position - index);
 }
 
 /** Smooth value noise over a seeded lattice, from 0 to 1. */
@@ -60,11 +60,11 @@ function getValueNoise(seed: number): (x: number, y: number) => number {
   order.forEach((_, index) => {
     const swap = 255 - index;
     const pick = Math.floor(random() * (swap + 1));
-    const held = order[swap];
-    order[swap] = order[pick];
+    const held = getItem(order, swap);
+    order[swap] = getItem(order, pick);
     order[pick] = held;
   });
-  const lattice = Array.from({ length: 512 }, (_, index) => order[index & 255]);
+  const lattice = Array.from({ length: 512 }, (_, index) => getItem(order, index & 255));
   const values = Array.from({ length: 256 }, () => random());
   return (x, y) => {
     const xi = Math.floor(x);
@@ -73,10 +73,12 @@ function getValueNoise(seed: number): (x: number, y: number) => number {
     const yf = y - yi;
     const column = xi & 255;
     const row = yi & 255;
-    const a = values[lattice[lattice[column] + row]];
-    const b = values[lattice[lattice[column + 1] + row]];
-    const c = values[lattice[lattice[column] + row + 1]];
-    const d = values[lattice[lattice[column + 1] + row + 1]];
+    const corner = (dx: number, dy: number) =>
+      getItem(values, getItem(lattice, getItem(lattice, column + dx) + row + dy));
+    const a = corner(0, 0);
+    const b = corner(1, 0);
+    const c = corner(0, 1);
+    const d = corner(1, 1);
     const u = xf * xf * (3 - 2 * xf);
     const v = yf * yf * (3 - 2 * yf);
     return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
@@ -159,7 +161,8 @@ export function paintSky(
 export function parseHexColor(text: string): RGB {
   const match = text.trim().match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
   if (match === null) return [255, 255, 255];
-  return [parseInt(match[1], 16), parseInt(match[2], 16), parseInt(match[3], 16)];
+  const [, red = 'ff', green = 'ff', blue = 'ff'] = match;
+  return [parseInt(red, 16), parseInt(green, 16), parseInt(blue, 16)];
 }
 
 const BACKGROUNDS: RGB[] = [
@@ -203,7 +206,7 @@ const SHIRTS: RGB[] = [
  */
 export function paintFace(seed: number, tone: FaceTone): Uint8ClampedArray<ArrayBuffer> {
   const random = getSeededRandom(seed);
-  const pickColor = (palette: RGB[]) => palette[Math.floor(random() * palette.length)];
+  const pickColor = (palette: RGB[]) => getItem(palette, Math.floor(random() * palette.length));
   const background = pickColor(BACKGROUNDS);
   const skin = pickColor(SKINS);
   const hair = pickColor(HAIRS);
@@ -239,4 +242,14 @@ export function paintFace(seed: number, tone: FaceTone): Uint8ClampedArray<Array
     bytes[index * 4 + 3] = 255;
   });
   return bytes;
+}
+
+/**
+ * An item at an index the drawing computed itself: masked to the lattice, or within a palette.
+ * Missing means the drawing is broken, so it throws rather than paint garbage.
+ */
+function getItem<Item>(items: readonly Item[], index: number): Item {
+  const item = items[index];
+  if (item === undefined) throw new RangeError(`No item at ${index} of ${items.length}.`);
+  return item;
 }

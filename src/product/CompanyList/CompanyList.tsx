@@ -39,8 +39,9 @@ export const CompanyList = ({
   onOpenPerson,
   onSeeAll
 }: CompanyListProps) => {
+  const [firstCompany] = companies;
   const [openKey, setOpenKey] = useState<string | null>(
-    companies.length > 0 ? companies[0].key : null
+    firstCompany !== undefined ? firstCompany.key : null
   );
   return (
     <>
@@ -150,7 +151,7 @@ export const CompanyList = ({
                           </span>
                         </span>
                         <span className="hidden text-xs text-muted-foreground lg:block">
-                          {person.engagements.length > 0
+                          {person.engagements[0] !== undefined
                             ? KIND_LABELS[person.engagements[0].kind]
                             : ''}
                         </span>

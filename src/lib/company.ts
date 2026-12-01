@@ -25,10 +25,13 @@ export function getCompanyDomain(website: string): string {
 export function extractCompany(bio: string, website: string): Company | null {
   const domain = getCompanyDomain(website);
   const mention = [...bio.matchAll(MENTION_PATTERN)].find(
-    (match) => PAST_PATTERN.test(bio.slice(0, match.index + match[1].length)) === false
+    (match) =>
+      PAST_PATTERN.test(
+        bio.slice(0, match.index + (match[1] !== undefined ? match[1].length : 0))
+      ) === false
   );
-  if (mention !== undefined) {
-    const handle = mention[2];
+  const handle = mention !== undefined ? mention[2] : undefined;
+  if (handle !== undefined) {
     const key = handle.toLowerCase().replace(/_/g, '');
     return {
       name: `@${handle}`,
@@ -44,7 +47,8 @@ export function extractCompany(bio: string, website: string): Company | null {
 
 /** The first line of a bio up to where it names a company ("Head of Growth @Acme"), when it names a job. */
 export function getTitle(bio: string): string {
-  const firstLine = bio.split('\n')[0].trim();
+  const [lineOne = ''] = bio.split('\n');
+  const firstLine = lineOne.trim();
   const cuts = TITLE_SEPARATORS.map((separator) =>
     firstLine.toLowerCase().indexOf(separator)
   ).filter((index) => index > 0);
@@ -69,5 +73,6 @@ function getDomain(website: string): string {
 }
 
 function getDomainKey(domain: string): string {
-  return domain.split('.')[0].replace(/[^a-z0-9]/g, '');
+  const [root = ''] = domain.split('.');
+  return root.replace(/[^a-z0-9]/g, '');
 }

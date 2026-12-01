@@ -47,7 +47,7 @@ export function useExplainerLoop({
       refs.slot.current,
       refs.buyers.current,
       refs.others.current
-    ];
+    ] as const;
     if (stage === null || elements.some((element) => element === null) === true) return;
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches === true;
     const run: ExplainerRun = {
@@ -65,10 +65,9 @@ export function useExplainerLoop({
       landed: people.map(() => false),
       geometry: null
     };
-    const orders = people.map(
-      (person, index) =>
-        people.slice(0, index).filter((earlier) => earlier.isBuyer === person.isBuyer).length
-    );
+    // A face's place in its row: how many earlier faces went the same way.
+    const getOrder = (person: (typeof people)[number], index: number) =>
+      people.slice(0, index).filter((earlier) => earlier.isBuyer === person.isBuyer).length;
     const buyerCount = people.filter((person) => person.isBuyer === true).length;
     const otherCount = people.length - buyerCount;
 
@@ -146,7 +145,7 @@ export function useExplainerLoop({
         const frame = getFaceFrame(
           geometry,
           person,
-          orders[index],
+          getOrder(person, index),
           run.clock - run.roundStart - index * TIMING.gap
         );
         if (
@@ -215,7 +214,7 @@ export function useExplainerLoop({
       const geometry = run.geometry;
       if (geometry === null) return;
       people.forEach((person, index) => {
-        const target = getTarget(geometry, person, orders[index]);
+        const target = getTarget(geometry, person, getOrder(person, index));
         const face = refs.faces.current[index];
         if (face !== null && face !== undefined) {
           face.classList.add(...getLandingLook(person));

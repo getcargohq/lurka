@@ -27,7 +27,7 @@ function buildBoardPerson(overrides: Partial<BoardPerson>): BoardPerson {
 
 describe('buildPeopleCSV', () => {
   it('writes a header and one row per person, with found contacts only', () => {
-    const [header, row] = buildPeopleCSV(
+    const [header = '', row] = buildPeopleCSV(
       [buildBoardPerson({ phone: '+1 555 0100', phoneStatus: 'notFound' })],
       null
     ).split('\n');
@@ -39,7 +39,7 @@ describe('buildPeopleCSV', () => {
   });
 
   it('quotes commas and quotes, and never lets a cell run as a formula', () => {
-    const [, row] = buildPeopleCSV(
+    const [, row = ''] = buildPeopleCSV(
       [buildBoardPerson({ name: '=HYPERLINK("x")', title: 'Sales, EMEA' })],
       null
     ).split('\n');

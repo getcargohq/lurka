@@ -38,6 +38,7 @@ export function buildQuoteText(
   postIndex: number
 ): string {
   const template = QUOTE_TEMPLATES[getTemplateIndex(day, postIndex, QUOTE_TEMPLATES.length)];
+  if (template === undefined) throw new RangeError('The template index wraps the template list.');
   return `${template(summary.counts.engaged, summary.breakdown.couldBuy)} ${answerURL}`;
 }
 

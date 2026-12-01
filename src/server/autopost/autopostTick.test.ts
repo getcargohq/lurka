@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildPostSummary } from '../../lib/testFixtures';
+import { buildPostSummary, getAt } from '../../lib/testFixtures';
 import type {
   AutopostLimits,
   AutopostXClient,
@@ -349,8 +349,10 @@ describe('the autopost digest', () => {
     await runAutopostTick(buildDependencies(store, fakeX, reads, morning + MINUTE, { limits }));
 
     expect(fakeX.posted).toHaveLength(1);
-    expect(fakeX.posted[0].quotePostID).toBeNull();
-    expect(fakeX.posted[0].text).toContain('12 of 400 could buy: https://lurka.example/p/3000');
-    expect(fakeX.posted[0].text).not.toContain('/p/3001');
+    expect(getAt(fakeX.posted, 0).quotePostID).toBeNull();
+    expect(getAt(fakeX.posted, 0).text).toContain(
+      '12 of 400 could buy: https://lurka.example/p/3000'
+    );
+    expect(getAt(fakeX.posted, 0).text).not.toContain('/p/3001');
   });
 });

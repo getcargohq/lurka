@@ -16,7 +16,8 @@ export function buildExplainerRound(summary: PostSummary): ExplainerPerson[] {
   const random = getSeededRandom(getStringSeed(summary.post.postID));
   const { breakdown, counts, previews } = summary;
   const buyerCount = previews.length > 0 ? Math.min(3, breakdown.couldBuy, previews.length) : 0;
-  const places = buyerCount > 0 ? BUYER_PLACES[buyerCount - 1] : [];
+  const buyerPlaces = BUYER_PLACES[buyerCount - 1];
+  const places = buyerPlaces !== undefined ? buyerPlaces : [];
   const groups: [ExplainerVerdict, number][] = [
     ['creator', breakdown.creators],
     ['engineer', breakdown.engineers],
@@ -45,8 +46,8 @@ export function buildExplainerRound(summary: PostSummary): ExplainerPerson[] {
   return Array.from({ length: EXPLAINER_ROUND_SIZE }, (_, index) => {
     const buyerIndex = places.indexOf(index);
     const seed = getStringSeed(`${summary.post.postID}:${index}`);
-    if (buyerIndex >= 0) {
-      const preview = previews[buyerIndex];
+    const preview = previews[buyerIndex];
+    if (preview !== undefined) {
       return {
         seed,
         kind: preview.kind,

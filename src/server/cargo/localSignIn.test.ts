@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getAt } from '../../lib/testFixtures';
 import { getLocalSignInToken, handleLocalSignIn, hasLocalSession } from './localSignIn';
 
 function setEnvironment(values: Record<string, string>) {
@@ -15,7 +16,7 @@ function getResponse(response: Response | undefined): Response {
 function getSessionValue(): string {
   const response = handleLocalSignIn(new NextRequest('http://localhost:3100/auth/login'));
   if (response === undefined) throw new Error('Expected a response');
-  const cookie = response.headers.getSetCookie()[0];
+  const cookie = getAt(response.headers.getSetCookie(), 0);
   return cookie.slice(cookie.indexOf('=') + 1, cookie.indexOf(';'));
 }
 

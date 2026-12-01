@@ -14,13 +14,10 @@ export async function mapWithConcurrency<Item, Result>(
   run: (item: Item, index: number) => Promise<Result>
 ): Promise<Result[]> {
   const results: Result[] = new Array(items.length);
-  const cursor = { next: 0 };
+  // Every worker pulls from the same iterator, so each item runs once, in order of start.
+  const queue = items.entries();
   const work = async (): Promise<void> => {
-    const index = cursor.next;
-    if (index >= items.length) return;
-    cursor.next += 1;
-    results[index] = await run(items[index], index);
-    await work();
+    for (const [index, item] of queue) results[index] = await run(item, index);
   };
   const workerCount = Math.max(1, Math.min(limit, items.length));
   await Promise.all(Array.from({ length: workerCount }, () => work()));

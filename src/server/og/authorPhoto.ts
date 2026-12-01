@@ -18,7 +18,7 @@ export async function getAuthorPhoto(url: string): Promise<string> {
   try {
     const response = await fetch(parsed, { signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS) });
     const header = response.headers.get('content-type');
-    const type = (header !== null ? header : '').split(';')[0];
+    const [type = ''] = (header !== null ? header : '').split(';');
     if (response.ok === false || ALLOWED_TYPES.includes(type) === false) return '';
     const bytes = await response.arrayBuffer();
     if (bytes.byteLength > MAX_BYTES) return '';

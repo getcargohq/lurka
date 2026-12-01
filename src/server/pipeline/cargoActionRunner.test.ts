@@ -1,6 +1,7 @@
 import type { Api } from '@cargo-ai/api';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ACTION_CONFIG } from '../../lib/lurkaConfig';
+import { getAt } from '../../lib/testFixtures';
 import { createCargoActionRunner } from './cargoActionRunner';
 
 const FINISHED = {
@@ -19,7 +20,7 @@ function buildApi(answers: (() => Promise<unknown>)[]) {
     orchestration: {
       action: {
         execute: () => {
-          const answer = answers[Math.min(calls.count, answers.length - 1)];
+          const answer = getAt(answers, Math.min(calls.count, answers.length - 1));
           calls.count += 1;
           return answer();
         }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getSeededRandom, getStringSeed, paintFace, paintSky, parseHexColor } from './pixelArt';
+import { getAt } from './testFixtures';
 
 const SKY_OPTIONS = {
   pixelSize: 3,
@@ -23,11 +24,11 @@ describe('pixel art', () => {
   });
 
   it('paints an opaque 8 by 8 face, grey when asked', () => {
-    const face = paintFace(9, 'grey');
+    const face = Array.from(paintFace(9, 'grey'));
     expect(face).toHaveLength(8 * 8 * 4);
     Array.from({ length: 64 }).forEach((_, index) => {
       expect(face[index * 4 + 3]).toBe(255);
-      expect(Math.abs(face[index * 4] - face[index * 4 + 1])).toBeLessThanOrEqual(1);
+      expect(Math.abs(getAt(face, index * 4) - getAt(face, index * 4 + 1))).toBeLessThanOrEqual(1);
     });
   });
 

@@ -6,7 +6,7 @@ import {
   keepQuotes,
   keepReplies
 } from './engagement';
-import { buildUser, buildWritten, SAMPLE_POST } from './testFixtures';
+import { buildUser, buildWritten, getAt, SAMPLE_POST } from './testFixtures';
 import { findPostInComments, parseRecords, parseXPost } from './xParsing';
 
 describe('replies and quotes to keep', () => {
@@ -38,8 +38,11 @@ describe('people who engaged', () => {
       quotes: [buildWritten('ben', 'q1', '2026-11-20T18:00:00.000Z')]
     });
     expect(people.map((person) => person.user.handle)).toEqual(['ada', 'ben']);
-    expect(people[0].engagements.map((engagement) => engagement.kind)).toEqual(['reply', 'repost']);
-    expect(people[0].engagements[0].postID).toBe('r1');
+    expect(getAt(people, 0).engagements.map((engagement) => engagement.kind)).toEqual([
+      'reply',
+      'repost'
+    ]);
+    expect(getAt(getAt(people, 0).engagements, 0).postID).toBe('r1');
   });
 
   it('stops at the cap, keeping people who wrote something before reposters', () => {

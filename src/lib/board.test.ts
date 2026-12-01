@@ -8,7 +8,7 @@ import {
   getPostPeople,
   getPostsStats
 } from './board';
-import { buildPerson } from './testFixtures';
+import { buildPerson, getAt } from './testFixtures';
 
 const NOW = Date.parse('2026-11-27T12:00:00.000Z');
 
@@ -71,20 +71,21 @@ const BOARD = buildBoard(
 describe('the board', () => {
   it('is one entry per person across posts, buyers only, warmest first', () => {
     expect(BOARD.people.map((person) => person.handle)).toEqual(['Ada', 'ben']);
-    const [ada] = BOARD.people;
+    const ada = getAt(BOARD.people, 0);
     expect(ada.postIDs).toEqual(['2', '1']);
     expect(ada.engagements.map((engagement) => engagement.kind)).toEqual(['quote', 'reply']);
-    expect(ada.warmth).toBeGreaterThan(BOARD.people[1].warmth);
+    expect(ada.warmth).toBeGreaterThan(getAt(BOARD.people, 1).warmth);
   });
 
   it('keeps the best email news and the company named on any post', () => {
-    const [ada, ben] = BOARD.people;
+    const ada = getAt(BOARD.people, 0);
+    const ben = getAt(BOARD.people, 1);
     expect(ada.emailStatus).toBe('pending');
     expect(ben.email).toBe('ben@example.com');
     expect(ada.company).toEqual(NORTHFOLD);
     expect(BOARD.companies.map((group) => group.name)).toEqual(['@northfold']);
     expect(BOARD.withoutCompanyCount).toBe(1);
-    expect(describeCompanySource(BOARD.companies[0])).toBe('named in a bio');
+    expect(describeCompanySource(getAt(BOARD.companies, 0))).toBe('named in a bio');
   });
 
   it('counts the figures the People page shows', () => {
@@ -93,7 +94,7 @@ describe('the board', () => {
   });
 
   it('says why someone could buy in three lines', () => {
-    expect(BOARD.people[0].reasons).toEqual([
+    expect(getAt(BOARD.people, 0).reasons).toEqual([
       'Reads as GTM or RevOps',
       'Names @northfold in the bio',
       'Asked a question and engaged with 2 of your posts'
@@ -101,8 +102,8 @@ describe('the board', () => {
   });
 
   it('searches names, handles, bios and companies', () => {
-    expect(checkMatchesSearch(BOARD.people[0], 'NORTHFOLD')).toBe(true);
-    expect(checkMatchesSearch(BOARD.people[1], 'northfold')).toBe(false);
+    expect(checkMatchesSearch(getAt(BOARD.people, 0), 'NORTHFOLD')).toBe(true);
+    expect(checkMatchesSearch(getAt(BOARD.people, 1), 'northfold')).toBe(false);
   });
 
   it('works out the posts figures', () => {

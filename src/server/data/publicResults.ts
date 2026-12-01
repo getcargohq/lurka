@@ -98,7 +98,7 @@ async function getIndexedSummaries(limit: number): Promise<PostSummary[]> {
     // A post being refreshed keeps its previous answer on the board until the new one lands.
     const refreshing = postIDs.filter((_postID, index) => {
       const result = results[index];
-      return result !== null && result.status !== 'done';
+      return result !== undefined && result !== null && result.status !== 'done';
     });
     const previous =
       refreshing.length > 0
@@ -106,7 +106,9 @@ async function getIndexedSummaries(limit: number): Promise<PostSummary[]> {
         : [];
     INDEXED_CACHE.summaries = postIDs.flatMap((postID, index) => {
       const result = results[index];
-      if (result !== null && result.status === 'done') return [withEngagedCount(result.result)];
+      if (result !== undefined && result !== null && result.status === 'done') {
+        return [withEngagedCount(result.result)];
+      }
       const kept = previous[refreshing.indexOf(postID)];
       return kept !== undefined && kept !== null ? [withEngagedCount(kept)] : [];
     });

@@ -33,7 +33,8 @@ function findExistingState(states: StoredState[], workspaceUuid: string): string
     .sort(
       (left, right) => new Date(right.updatedAt).getTime() - new Date(left.updatedAt).getTime()
     );
-  return matching.length > 0 ? matching[0].uuid : null;
+  const [latest] = matching;
+  return latest !== undefined ? latest.uuid : null;
 }
 
 /** The state this workspace deploys into: the one in the meta, an existing one, or a new one. */

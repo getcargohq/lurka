@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkIsRefreshable, describeFeedItem, getReadingSteps, planPublicRead } from './reading';
-import { buildPerson, buildPostSummary } from './testFixtures';
+import { buildPerson, buildPostSummary, getAt } from './testFixtures';
 
 describe('a read in progress', () => {
   it('starts a read once: answered, running, or stale and started again', () => {
@@ -41,7 +41,7 @@ describe('a read in progress', () => {
       feed: []
     });
     expect(steps.map((step) => step.state)).toEqual(['done', 'now', 'next', 'next']);
-    expect(steps[1].note).toBe('87 / 214');
+    expect(getAt(steps, 1).note).toBe('87 / 214');
   });
 
   it('describes each person in the feed without naming them', () => {

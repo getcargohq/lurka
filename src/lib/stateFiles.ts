@@ -20,7 +20,8 @@ export async function listStateFiles(root: string): Promise<string[]> {
     seen.add(file);
     const source = await readFile(file, 'utf8');
     for (const match of source.matchAll(/from '(\.{1,2}\/[^']+)'/g)) {
-      const imported = resolveImport(file, match[1]);
+      const [, specifier] = match;
+      const imported = specifier !== undefined ? resolveImport(file, specifier) : null;
       if (imported !== null) pending.push(imported);
     }
   }

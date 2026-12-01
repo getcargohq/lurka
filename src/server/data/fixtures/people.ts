@@ -14,7 +14,12 @@ import { FIXTURE_NOW, FIXTURE_POSTS, LAUNCH_POST } from './posts';
  * Only the launch post's counts are real.
  */
 
-const [nov26, nov24, launch, nov18, nov14, nov11] = FIXTURE_POSTS.map((post) => post.card.postID);
+const nov26 = getFixturePostID(0);
+const nov24 = getFixturePostID(1);
+const launch = getFixturePostID(2);
+const nov18 = getFixturePostID(3);
+const nov14 = getFixturePostID(4);
+const nov11 = getFixturePostID(5);
 
 const NAMED: SamplePerson[] = [
   {
@@ -270,8 +275,10 @@ function fillPosts(): SamplePerson[] {
     for (const slot of slots) {
       const person = generated[cursor.next % generated.length];
       cursor.next += 1;
+      if (person === undefined) continue;
       const isRepost = slot % 3 === 2;
-      const text = isRepost === true ? '' : SAMPLE_TEXTS[cursor.text % SAMPLE_TEXTS.length];
+      const sampleText = SAMPLE_TEXTS[cursor.text % SAMPLE_TEXTS.length];
+      const text = isRepost === true || sampleText === undefined ? '' : sampleText;
       if (isRepost === false) cursor.text += 1;
       person.engagements.push({
         postID,
@@ -381,4 +388,11 @@ export function buildFixtureAnalysis(post: FixturePost): PostAnalysis {
     people,
     creditsUsed: 0
   };
+}
+
+/** The id of a fixture post, newest first: the people below engage with these six. */
+function getFixturePostID(index: number): string {
+  const post = FIXTURE_POSTS[index];
+  if (post === undefined) throw new RangeError(`There is no fixture post ${index}.`);
+  return post.card.postID;
 }

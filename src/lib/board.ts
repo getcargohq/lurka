@@ -23,7 +23,7 @@ import { normalizeHandle } from './xParsing';
  * post looks up the people so far.
  */
 export function buildBoard(analyses: PostAnalysis[], now: number): Board {
-  const byHandle = new Map<string, Appearance[]>();
+  const byHandle = new Map<string, [Appearance, ...Appearance[]]>();
   const newestFirst = [...analyses].sort((left, right) =>
     right.judgedAt.localeCompare(left.judgedAt)
   );
@@ -138,7 +138,7 @@ function buildReasons(person: BoardPerson): string[] {
   ].filter((reason) => reason !== '');
 }
 
-function buildPerson(appearances: Appearance[], now: number): BoardPerson {
+function buildPerson(appearances: [Appearance, ...Appearance[]], now: number): BoardPerson {
   const [newest] = appearances;
   const engagements = appearances
     .flatMap(({ analysis, person }) =>

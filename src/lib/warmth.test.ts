@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getAt } from './testFixtures';
 import { computeWarmth } from './warmth';
 
 const NOW = Date.parse('2026-11-27T12:00:00.000Z');
@@ -30,7 +31,7 @@ describe('warmth', () => {
 
   it('grows with every post someone comes back to, and stays within 0 to 100', () => {
     const one = [{ kind: 'quote' as const, at: daysAgo(2), hasInterest: true }];
-    const many = Array.from({ length: 10 }, () => one[0]);
+    const many = Array.from({ length: 10 }, () => getAt(one, 0));
     expect(computeWarmth(many, 1, NOW)).toBeGreaterThan(computeWarmth(one, 1, NOW));
     expect(computeWarmth(many, 1, NOW)).toBeLessThanOrEqual(100);
     expect(computeWarmth([], 1, NOW)).toBe(0);

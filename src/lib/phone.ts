@@ -48,7 +48,8 @@ export function checkProfileMatchesCompany(profileCompany: string, company: Comp
   const found = normalize(profileCompany);
   if (found.length < 3) return false;
   const named = normalize(company.name);
-  const domainRoot = normalize(company.domain.split('.')[0]);
+  const [domainStart = ''] = company.domain.split('.');
+  const domainRoot = normalize(domainStart);
   // The same name, never a part of one: "Meta" is not "Metabase", "AI" is not "OpenAI".
   return [named, domainRoot].some((candidate) => candidate.length >= 3 && candidate === found);
 }

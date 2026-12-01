@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getAt } from '../../lib/testFixtures';
 import { getAuthorPhoto } from './authorPhoto';
 
 const PHOTO_URL = 'https://pbs.twimg.com/profile_images/1/sample_normal.jpg';
@@ -14,7 +15,7 @@ describe('the author photo on a share card', () => {
 
     await getAuthorPhoto(PHOTO_URL);
 
-    expect(String(fetchSpy.mock.calls[0][0])).toBe(
+    expect(String(getAt(fetchSpy.mock.calls, 0)[0])).toBe(
       'https://pbs.twimg.com/profile_images/1/sample_200x200.jpg'
     );
   });

@@ -48,9 +48,9 @@ export function getFixtureProgress(analysis: PostAnalysis, share: number): ReadP
   const buyers = analysis.breakdown.couldBuy;
   const candidates = Math.round(buyers * 1.4);
   const feedEnd = Math.floor(share * 24);
-  const feed = Array.from({ length: Math.min(4, feedEnd) }, (_, index) => {
+  const feed = Array.from({ length: Math.min(4, feedEnd) }).flatMap((_, index) => {
     const item = FIXTURE_FEED[(feedEnd - Math.min(4, feedEnd) + index) % FIXTURE_FEED.length];
-    return item !== undefined ? item : FIXTURE_FEED[0];
+    return item !== undefined ? [item] : [];
   });
   if (share < 0.12) {
     return {

@@ -65,7 +65,8 @@ export function createCargoResultStore(
       batches.map((batch) => adapter.getBulk(batch.map(encodeMetaKey)))
     );
     return keys.map((key, index) => {
-      const entry = found[Math.floor(index / META_BULK_LIMIT)].get(encodeMetaKey(key));
+      const batch = found[Math.floor(index / META_BULK_LIMIT)];
+      const entry = batch !== undefined ? batch.get(encodeMetaKey(key)) : undefined;
       return entry !== undefined ? entry : null;
     });
   };
@@ -206,7 +207,7 @@ export function createCargoResultStore(
     startNext: (lane, limits) =>
       retry<string | null>(`startNext ${lane.queue}`, async () => {
         const budgetKey = `claims:${lane.budget}`;
-        const [queueEntry, runningEntry, budgetEntry] = await getEntries([
+        const [queueEntry = null, runningEntry = null, budgetEntry = null] = await getEntries([
           lane.queue,
           lane.running,
           budgetKey

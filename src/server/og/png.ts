@@ -30,9 +30,7 @@ export function encodePixelPNG(
     }
     Array.from({ length: outWidth }).forEach((__, outX) => {
       const from = (y * width + Math.floor(outX / scale)) * 4;
-      row[1 + outX * 3] = rgba[from];
-      row[2 + outX * 3] = rgba[from + 1];
-      row[3 + outX * 3] = rgba[from + 2];
+      row.set(rgba.subarray(from, from + 3), 1 + outX * 3);
     });
     return row;
   });
@@ -52,7 +50,7 @@ export function encodePixelPNG(
 
 function getCrc(bytes: Buffer): number {
   return (
-    (bytes.reduce((crc, byte) => CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8), 0xffffffff) ^
+    (bytes.reduce((crc, byte) => getCrcEntry((crc ^ byte) & 0xff) ^ (crc >>> 8), 0xffffffff) ^
       0xffffffff) >>>
     0
   );
@@ -65,4 +63,11 @@ function getChunk(type: string, data: Buffer): Buffer {
   const crc = Buffer.alloc(4);
   crc.writeUInt32BE(getCrc(body));
   return Buffer.concat([length, body, crc]);
+}
+
+/** The table holds all 256 bytes, so a byte masked to 0xff always has an entry. */
+function getCrcEntry(byte: number): number {
+  const entry = CRC_TABLE[byte];
+  if (entry === undefined) throw new RangeError(`No CRC entry for ${byte}.`);
+  return entry;
 }

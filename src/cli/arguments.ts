@@ -89,6 +89,7 @@ function parseCheck(tokens: string[]): ParsedCommand {
   while (cursor.index < tokens.length && options.failure === null) {
     const token = tokens[cursor.index];
     cursor.index += 1;
+    if (token === undefined) break;
     if (token.startsWith('-') === false) {
       positional.push(token);
       continue;
@@ -106,10 +107,11 @@ function parseCheck(tokens: string[]): ParsedCommand {
   if (positional.length === 0) {
     return { outcome: 'notParsed', message: 'Pass the post: npx lurka-ai check <post link or id>' };
   }
-  if (positional.length > 1) {
+  const [postText] = positional;
+  if (positional.length > 1 || postText === undefined) {
     return { outcome: 'notParsed', message: 'Pass one post at a time.' };
   }
-  const postID = parsePostID(positional[0]);
+  const postID = parsePostID(postText);
   if (postID === null) return { outcome: 'notParsed', message: NOT_A_POST_MESSAGE };
   return { outcome: 'check', request: { ...buildDefaultRequest(postID), ...options.request } };
 }

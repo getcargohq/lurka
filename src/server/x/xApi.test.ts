@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { getAt } from '../../lib/testFixtures';
 import { createXApi } from './xApi';
 
 const CREDENTIALS = {
@@ -16,7 +17,7 @@ describe('the bot account on X', () => {
     const api = createXApi(CREDENTIALS, send);
 
     expect(await api.get('/tweets/search/recent', { query: 'launched' })).toEqual({ data: [] });
-    const [url, init] = send.mock.calls[0];
+    const [url, init] = getAt(send.mock.calls, 0);
     expect(String(url)).toBe('https://api.x.com/2/tweets/search/recent?query=launched');
     expect(new Headers(init !== undefined ? init.headers : {}).get('authorization')).toMatch(
       /^OAuth /
@@ -30,7 +31,7 @@ describe('the bot account on X', () => {
     const api = createXApi(CREDENTIALS, send);
 
     expect(await api.post({ text: 'Hello' })).toEqual({ postID: '3000' });
-    const [, init] = send.mock.calls[0];
+    const [, init] = getAt(send.mock.calls, 0);
     expect(init !== undefined ? init.body : null).toBe('{"text":"Hello"}');
   });
 

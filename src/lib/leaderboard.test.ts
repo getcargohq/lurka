@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PostSummary } from '../types';
 import { pickRecent, rankPosts } from './leaderboard';
+import { getAt } from './testFixtures';
 
 function buildSummary(
   postID: string,
@@ -70,7 +71,7 @@ describe('the leaderboard', () => {
       [3, 'small'],
       [4, 'tie-old']
     ]);
-    expect(board.posts[0].share).toBe(0.4);
+    expect(getAt(board.posts, 0).share).toBe(0.4);
   });
 
   it('is empty in a week nobody checked a post with buyers, and keeps to its size', () => {
@@ -80,7 +81,7 @@ describe('the leaderboard', () => {
     );
     const board = rankPosts(many, NOW, 25);
     expect(board.posts).toHaveLength(25);
-    expect(board.posts[0].couldBuy).toBe(30);
+    expect(getAt(board.posts, 0).couldBuy).toBe(30);
   });
 });
 

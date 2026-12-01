@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
+import { getAt } from '../../../lib/testFixtures';
 import { getFixtureAnalysis, getFixtureBoard, getPublicFixture, launchPostID, zeroPostID } from '.';
 import { runFixtureRead } from './reading';
 
@@ -43,9 +44,9 @@ describe('the test fixtures', () => {
   it('builds a board whose every person engaged with a fixture post', () => {
     const board = getFixtureBoard();
     expect(board.people.length).toBeGreaterThan(40);
-    expect(board.people[0].handle).toBe('mayaops');
+    expect(getAt(board.people, 0).handle).toBe('mayaops');
     expect(board.stats.cameBack).toBeGreaterThan(5);
-    expect(board.companies[0].name).toBe('@northfold');
+    expect(getAt(board.companies, 0).name).toBe('@northfold');
   });
 });
 
@@ -54,7 +55,7 @@ describe('the avatar tones', () => {
     const css = readFileSync(join(import.meta.dirname, '../../../app/globals.css'), 'utf8');
     const matches = [...css.matchAll(/--(avatar-\d): (#[0-9a-f]{6});/g)];
     expect(new Set(matches.map((match) => match[1])).size).toBe(8);
-    const tones = matches.map((match) => match[2]);
+    const tones = matches.map((match) => getAt(match, 2));
     for (const tone of tones) expect(getContrast(tone, '#fafafa')).toBeGreaterThanOrEqual(4.5);
   });
 });
@@ -64,11 +65,13 @@ function getContrast(first: string, second: string): number {
     const channels = [1, 3, 5].map(
       (start) => Number.parseInt(hex.slice(start, start + 2), 16) / 255
     );
-    const [red, green, blue] = channels.map((channel) =>
+    const [red = 0, green = 0, blue = 0] = channels.map((channel) =>
       channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
     );
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
   };
-  const [light, dark] = [luminance(first), luminance(second)].sort((left, right) => right - left);
+  const [light = 0, dark = 0] = [luminance(first), luminance(second)].sort(
+    (left, right) => right - left
+  );
   return (light + 0.05) / (dark + 0.05);
 }

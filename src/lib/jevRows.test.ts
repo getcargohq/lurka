@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PostSummary } from '../types';
 import { getDoneJevLine, getDoneJevRows } from './jevRows';
+import { getAt } from './testFixtures';
 
 function buildSummary(people: number, engaged: number): PostSummary {
   return {
@@ -38,7 +39,7 @@ describe('Jev once the sort is done', () => {
   });
 
   it('says when only the most engaged were sorted', () => {
-    expect(getDoneJevRows(buildSummary(500, 4753))[0].text).toBe(
+    expect(getAt(getDoneJevRows(buildSummary(500, 4753)), 0).text).toBe(
       'the 500 most engaged, writers first'
     );
   });

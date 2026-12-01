@@ -20,15 +20,15 @@ export function buildEmailLookup(name: string, website: string, domain: string) 
  * ("jk ⚡", "Ravi | Sales"): no credits go to a lookup that cannot find anyone.
  */
 export function getPlainFullName(name: string): { firstName: string; lastName: string } | null {
-  const beforeSeparator = name.split(/\s[|•·-]\s|\|/)[0];
+  const [beforeSeparator = ''] = name.split(/\s[|•·-]\s|\|/);
   const words = beforeSeparator
     .replace(/[^\p{L}\p{M}\s'-]/gu, ' ')
     .trim()
     .split(/\s+/)
     .filter((word) => word.length > 0);
-  if (words.length < 2) return null;
   const firstName = words[0];
   const lastName = words[words.length - 1];
+  if (words.length < 2 || firstName === undefined || lastName === undefined) return null;
   const isCapitalized = (word: string) => /^\p{Lu}/u.test(word);
   if (firstName.length < 2 || lastName.length < 2) return null;
   if (isCapitalized(firstName) === false || isCapitalized(lastName) === false) return null;

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toPublicResult } from '../../lib/reading';
-import { buildPostSummary } from '../../lib/testFixtures';
+import { buildPostSummary, getAt } from '../../lib/testFixtures';
 import type { BotMention, BotXClient, StoredPublicRun } from '../../types';
 import { createFileResultStore } from '../store/fileResultStore';
 import type { ResultStore } from '../store/resultStore.types';
@@ -41,7 +41,7 @@ function createFakeX(mentions: BotMention[]) {
         .sort((left, right) => (left.mentionID < right.mentionID ? 1 : -1));
       return {
         mentions: fresh,
-        newestID: fresh.length > 0 ? fresh[0].mentionID : null,
+        newestID: fresh.length > 0 ? getAt(fresh, 0).mentionID : null,
         nextToken: null
       };
     },
@@ -199,7 +199,9 @@ describe('a tick of the reply bot', () => {
     await runBotTick(buildDependencies(store, fakeX.client, reads, BOT_NOW));
 
     const lines = vi.mocked(console.info).mock.calls.map(([line]) => String(line));
-    expect(lines).toContain(`Reply bot skipped mention 5004 by ${mentions[3].authorID}: authorCap`);
+    expect(lines).toContain(
+      `Reply bot skipped mention 5004 by ${getAt(mentions, 3).authorID}: authorCap`
+    );
     expect(lines).toContain('Reply bot accepted mention 5001, reading post 1000');
   });
 
