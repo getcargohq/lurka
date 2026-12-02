@@ -1,6 +1,13 @@
 import { formatCount, pluralize } from '../../lib/format';
 import { AUTOPOST_CONFIG } from '../../lib/lurkaConfig';
-import type { AutopostPending, AutopostStep, PostSummary, PublicResult } from '../../types';
+import type {
+  AutopostDigest,
+  AutopostDigestRead,
+  AutopostPending,
+  AutopostStep,
+  PostSummary,
+  PublicResult
+} from '../../types';
 
 const DAY_MILLISECONDS = 24 * 60 * 60 * 1000;
 // X's own handle rule: anything else in a handle field is not a handle we will tag.
@@ -50,27 +57,27 @@ export function buildQuoteText(
 }
 
 /**
- * The digest on our own timeline: yesterday's reads worth posting, most buyers first, each
- * tagging the author of the launch. Lines drop from the bottom until the post fits.
+ * The digest on our own timeline: yesterday's biggest reads with buyers, most buyers first,
+ * each tagging the author of the launch. Lines drop from the bottom until the post fits; with
+ * fewer than two lines left there is no digest, since a list of one reads as a broken post.
  */
-export function buildDigestText(
-  reads: { summary: PostSummary; answerURL: string }[],
-  day: string
-): string | null {
-  const lines = reads
-    .filter((read) => checkIsWorthPosting(read.summary))
+export function buildDigest(reads: AutopostDigestRead[], day: string): AutopostDigest | null {
+  const listed = reads
+    .filter((read) => checkIsWorthDigest(read.summary))
     .filter((read) => HANDLE_PATTERN.test(read.summary.post.authorHandle) === true)
     .sort((left, right) => right.summary.breakdown.couldBuy - left.summary.breakdown.couldBuy)
-    .slice(0, AUTOPOST_CONFIG.digestSize)
-    .map(
+    .slice(0, AUTOPOST_CONFIG.digestSize);
+  const header = DIGEST_HEADERS[getTemplateIndex(day, 0, DIGEST_HEADERS.length)];
+  while (listed.length >= AUTOPOST_CONFIG.digestMinReads) {
+    const lines = listed.map(
       (read) =>
         `@${read.summary.post.authorHandle}: ${formatCount(read.summary.breakdown.couldBuy)} of ${formatCount(read.summary.counts.engaged)} could buy: ${read.answerURL}`
     );
-  const header = DIGEST_HEADERS[getTemplateIndex(day, 0, DIGEST_HEADERS.length)];
-  while (lines.length > 0) {
     const text = `${header}\n\n${lines.join('\n')}`;
-    if (checkFitsPost(text) === true) return text;
-    lines.pop();
+    if (checkFitsPost(text) === true) {
+      return { text, postIDs: listed.map((read) => read.postID) };
+    }
+    listed.pop();
   }
   return null;
 }
@@ -108,7 +115,14 @@ function getTemplateIndex(day: string, postIndex: number, templateCount: number)
   return (getDayNumber(day) + postIndex) % templateCount;
 }
 
-/** Whether a read is worth a post on our own timeline: buyers, among enough people. */
+/** Whether a read is big enough for the digest's scoreboard. */
+function checkIsWorthDigest(summary: PostSummary): boolean {
+  return (
+    summary.breakdown.couldBuy > 0 && summary.counts.engaged >= AUTOPOST_CONFIG.digestMinEngaged
+  );
+}
+
+/** Whether a read is worth a quote post on our own timeline: buyers, among enough people. */
 function checkIsWorthPosting(summary: PostSummary): boolean {
   return summary.breakdown.couldBuy > 0 && summary.counts.engaged >= AUTOPOST_CONFIG.minPostEngaged;
 }

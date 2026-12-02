@@ -1,6 +1,7 @@
 import { normalizeError } from '../../lib/errors';
 import { zodAutopostPending, zodPostIDList } from '../../lib/validators';
 import type {
+  AutopostDigestRead,
   AutopostPending,
   AutopostPostResult,
   AutopostTickCounts,
@@ -16,13 +17,7 @@ import {
   hourSlotBucket,
   postedBucket
 } from './autopostKeys';
-import {
-  buildDigestText,
-  buildQuoteText,
-  checkFitsPost,
-  getAutopostStep,
-  isPostable
-} from './autopostText';
+import { buildDigest, buildQuoteText, getAutopostStep, isPostable } from './autopostText';
 import type { AutopostTickDependencies } from './autopostTick.types';
 import { discoverLaunches } from './discoverLaunches';
 
@@ -79,6 +74,8 @@ async function postLaunch(
     }
     return 'dropped';
   }
+  // The digest marks the launches it lists, so a launch is never both listed and quoted.
+  if ((await store.count(postedBucket('live', entry.postID))) >= 1) return 'dropped';
   if ((await store.count(hourSlotBucket(isoNow.slice(0, 13)))) >= 1) return 'kept';
   if ((await store.claim(hourSlotBucket(isoNow.slice(0, 13)), 1)) === false) return 'kept';
   if ((await store.claim(dailyPostsBucket(isoNow.slice(0, 10)), limits.dailyPosts)) === false) {
@@ -135,8 +132,9 @@ async function postReadyLaunches(
 }
 
 /**
- * The optional digest of yesterday's reads with buyers, once per UTC day from its hour. Unlike
- * the quote posts it tags the author of each launch it lists.
+ * The optional digest of yesterday's biggest reads with buyers, once per UTC day from its hour.
+ * Unlike the quote posts it tags the author of each launch it lists. It leaves out launches
+ * already quoted, and marks the ones it lists so they are never quoted after.
  */
 async function postDigest(
   dependencies: AutopostTickDependencies,
@@ -156,29 +154,28 @@ async function postDigest(
     console.info(`Autopost skipped the ${day} digest: no launches were read on ${yesterday}`);
     return;
   }
-  const reads: { summary: PostSummary; answerURL: string }[] = [];
+  const reads: AutopostDigestRead[] = [];
   for (const postID of postIDs) {
+    if ((await store.count(postedBucket('live', postID))) >= 1) continue;
     const result = await getResult(postID);
     if (result.outcome === 'done') {
-      reads.push({ summary: result.summary, answerURL: getAnswerURL(postID) });
+      reads.push({ postID, summary: result.summary, answerURL: getAnswerURL(postID) });
     }
   }
-  const text = buildDigestText(reads, day);
-  if (text === null) {
+  const digest = buildDigest(reads, day);
+  if (digest === null) {
     console.info(
-      `Autopost skipped the ${day} digest: none of the ${postIDs.length} launches read on ${yesterday} had a finished read worth posting (${reads.length} finished)`
+      `Autopost skipped the ${day} digest: fewer than two of the ${postIDs.length} launches read on ${yesterday} were big enough, not quoted yet, and fit in one post (${reads.length} finished and not quoted)`
     );
     return;
   }
-  if (checkFitsPost(text) === false) {
-    console.info(`Autopost skipped the ${day} digest: too long: ${text}`);
-    return;
-  }
+  const { text } = digest;
   if (isDryRun === true) {
     report.wouldPost.push(text);
     console.info(`Autopost dry run would post the digest: ${text}`);
     return;
   }
+  for (const postID of digest.postIDs) await store.claim(postedBucket('live', postID), 1);
   try {
     await client.post({ text, quotePostID: null });
     report.isDigestPosted = true;

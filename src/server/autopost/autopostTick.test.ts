@@ -13,7 +13,7 @@ import type {
 import { createFileResultStore } from '../store/fileResultStore';
 import type { ResultStore } from '../store/resultStore.types';
 import { AUTOPOST_LIMITS, AUTOPOST_NOW, buildLaunch } from './autopostFixtures';
-import { AUTOPOST_PENDING_KEY, dayReadsKey, postReadBucket } from './autopostKeys';
+import { AUTOPOST_PENDING_KEY, dayReadsKey, postedBucket, postReadBucket } from './autopostKeys';
 import { runAutopostTick } from './autopostTick';
 
 const MINUTE = 60_000;
@@ -338,10 +338,12 @@ describe('the autopost digest', () => {
     const store = await createStore();
     const fakeX = createFakeX([]);
     const reads = createReads();
-    await store.prepend(dayReadsKey('2026-11-27'), '3000', 20);
-    await store.prepend(dayReadsKey('2026-11-27'), '3001', 20);
+    for (const postID of ['3000', '3001', '3002']) {
+      await store.prepend(dayReadsKey('2026-11-27'), postID, 20);
+    }
     reads.finish('3000', 12, 400);
-    reads.finish('3001', 0, 80);
+    reads.finish('3001', 0, 800);
+    reads.finish('3002', 5, 150);
     const limits = { ...AUTOPOST_LIMITS, isDigestEnabled: true, discoverHourUTC: 23 };
     const morning = Date.parse('2026-11-28T09:00:00.000Z');
 
@@ -350,13 +352,52 @@ describe('the autopost digest', () => {
 
     expect(fakeX.posted).toHaveLength(1);
     expect(getAt(fakeX.posted, 0).quotePostID).toBeNull();
-    expect(getAt(fakeX.posted, 0).text).toContain(
-      '@acme: 12 of 400 could buy: https://lurka.example/p/3000'
-    );
-    expect(getAt(fakeX.posted, 0).text).not.toContain('/p/3001');
+    expect(getAt(fakeX.posted, 0).text.split('\n').slice(2)).toEqual([
+      '@acme: 12 of 400 could buy: https://lurka.example/p/3000',
+      '@acme: 5 of 150 could buy: https://lurka.example/p/3002'
+    ]);
     expect(getLoggedLines()).toContainEqual(
       expect.stringContaining('Autopost posted the 2026-11-28 digest')
     );
+  });
+
+  it('never lists a launch already quoted, and a launch it lists is never quoted after', async () => {
+    const store = await createStore();
+    const fakeX = createFakeX([]);
+    const reads = createReads();
+    for (const postID of ['3000', '3001', '3002', '3003']) {
+      await store.prepend(dayReadsKey('2026-11-27'), postID, 20);
+      reads.finish(postID, 10, 300);
+    }
+    await store.claim(postedBucket('live', '3000'), 1);
+    const pickedAt = '2026-11-27T14:00:00.000Z';
+    await store.write(AUTOPOST_PENDING_KEY, [{ postID: '3001', day: '2026-11-27', pickedAt }]);
+    const limits = { ...AUTOPOST_LIMITS, isDigestEnabled: true, discoverHourUTC: 23 };
+    const digestTime = Date.parse('2026-11-28T15:00:00.000Z');
+
+    await runAutopostTick(buildDependencies(store, fakeX, reads, digestTime, { limits }));
+    await runAutopostTick(buildDependencies(store, fakeX, reads, digestTime + HOUR, { limits }));
+
+    expect(fakeX.posted).toHaveLength(1);
+    expect(getAt(fakeX.posted, 0).text).not.toContain('/p/3000');
+    expect(getAt(fakeX.posted, 0).text).toContain('/p/3001');
+    expect(await store.get(AUTOPOST_PENDING_KEY)).toEqual([]);
+  });
+
+  it('posts nothing when only one read is worth listing', async () => {
+    const store = await createStore();
+    const fakeX = createFakeX([]);
+    const reads = createReads();
+    await store.prepend(dayReadsKey('2026-11-27'), '3000', 20);
+    await store.prepend(dayReadsKey('2026-11-27'), '3001', 20);
+    reads.finish('3000', 6, 340);
+    reads.finish('3001', 6, 34);
+    const limits = { ...AUTOPOST_LIMITS, isDigestEnabled: true, discoverHourUTC: 23 };
+    const morning = Date.parse('2026-11-28T09:00:00.000Z');
+
+    await runAutopostTick(buildDependencies(store, fakeX, reads, morning, { limits }));
+
+    expect(fakeX.posted).toEqual([]);
   });
 
   it('logs once that no launches were read yesterday, and posts nothing', async () => {
@@ -390,7 +431,7 @@ describe('the autopost digest', () => {
 
     expect(fakeX.posted).toEqual([]);
     expect(getLoggedLines()).toEqual([
-      'Autopost skipped the 2026-11-28 digest: none of the 2 launches read on 2026-11-27 had a finished read worth posting (1 finished)'
+      'Autopost skipped the 2026-11-28 digest: fewer than two of the 2 launches read on 2026-11-27 were big enough, not quoted yet, and fit in one post (1 finished and not quoted)'
     ]);
   });
 });
