@@ -142,6 +142,11 @@ async function postDigest(
   if ((await store.claim(marker, 1)) === false) return;
   const yesterday = new Date(now - DAY_MILLISECONDS).toISOString().slice(0, 10);
   const postIDs = zodPostIDList.parse(await store.get<unknown>(dayReadsKey(yesterday)));
+  // Each skip is logged once: the day's marker is already claimed, so no later tick says why.
+  if (postIDs.length === 0) {
+    console.info(`Autopost skipped the ${day} digest: no launches were read on ${yesterday}`);
+    return;
+  }
   const reads: { summary: PostSummary; answerURL: string }[] = [];
   for (const postID of postIDs) {
     const result = await getResult(postID);
@@ -150,7 +155,16 @@ async function postDigest(
     }
   }
   const text = buildDigestText(reads, day);
-  if (text === null || isPostable(text) === false) return;
+  if (text === null) {
+    console.info(
+      `Autopost skipped the ${day} digest: none of the ${postIDs.length} launches read on ${yesterday} had a finished read worth posting (${reads.length} finished)`
+    );
+    return;
+  }
+  if (isPostable(text) === false) {
+    console.info(`Autopost skipped the ${day} digest: too long or tags someone: ${text}`);
+    return;
+  }
   if (isDryRun === true) {
     report.wouldPost.push(text);
     console.info(`Autopost dry run would post the digest: ${text}`);
@@ -159,6 +173,7 @@ async function postDigest(
   try {
     await client.post({ text, quotePostID: null });
     report.isDigestPosted = true;
+    console.info(`Autopost posted the ${day} digest: ${text}`);
   } catch (error) {
     console.error(`Autopost could not post the digest: ${normalizeError(error)}`);
   }

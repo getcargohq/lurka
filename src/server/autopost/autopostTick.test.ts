@@ -354,5 +354,43 @@ describe('the autopost digest', () => {
       '12 of 400 could buy: https://lurka.example/p/3000'
     );
     expect(getAt(fakeX.posted, 0).text).not.toContain('/p/3001');
+    expect(getLoggedLines()).toContainEqual(
+      expect.stringContaining('Autopost posted the 2026-11-28 digest')
+    );
+  });
+
+  it('logs once that no launches were read yesterday, and posts nothing', async () => {
+    const store = await createStore();
+    const fakeX = createFakeX([]);
+    const limits = { ...AUTOPOST_LIMITS, isDigestEnabled: true, discoverHourUTC: 23 };
+    const morning = Date.parse('2026-11-28T09:00:00.000Z');
+
+    await runAutopostTick(buildDependencies(store, fakeX, createReads(), morning, { limits }));
+    await runAutopostTick(
+      buildDependencies(store, fakeX, createReads(), morning + MINUTE, { limits })
+    );
+
+    expect(fakeX.posted).toEqual([]);
+    expect(getLoggedLines()).toEqual([
+      'Autopost skipped the 2026-11-28 digest: no launches were read on 2026-11-27'
+    ]);
+  });
+
+  it('logs that yesterday’s reads had nothing worth posting, and posts nothing', async () => {
+    const store = await createStore();
+    const fakeX = createFakeX([]);
+    const reads = createReads();
+    await store.prepend(dayReadsKey('2026-11-27'), '3000', 20);
+    await store.prepend(dayReadsKey('2026-11-27'), '3001', 20);
+    reads.finish('3000', 0, 400);
+    const limits = { ...AUTOPOST_LIMITS, isDigestEnabled: true, discoverHourUTC: 23 };
+    const morning = Date.parse('2026-11-28T09:00:00.000Z');
+
+    await runAutopostTick(buildDependencies(store, fakeX, reads, morning, { limits }));
+
+    expect(fakeX.posted).toEqual([]);
+    expect(getLoggedLines()).toEqual([
+      'Autopost skipped the 2026-11-28 digest: none of the 2 launches read on 2026-11-27 had a finished read worth posting (1 finished)'
+    ]);
   });
 });
