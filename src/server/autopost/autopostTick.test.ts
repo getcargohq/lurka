@@ -334,7 +334,7 @@ describe('an autopost dry run', () => {
 });
 
 describe('the autopost digest', () => {
-  it('posts yesterday’s reads with buyers once, quoting nothing', async () => {
+  it('posts yesterday’s reads with buyers once, tagging their authors and quoting nothing', async () => {
     const store = await createStore();
     const fakeX = createFakeX([]);
     const reads = createReads();
@@ -351,7 +351,7 @@ describe('the autopost digest', () => {
     expect(fakeX.posted).toHaveLength(1);
     expect(getAt(fakeX.posted, 0).quotePostID).toBeNull();
     expect(getAt(fakeX.posted, 0).text).toContain(
-      '12 of 400 could buy: https://lurka.example/p/3000'
+      '@acme: 12 of 400 could buy: https://lurka.example/p/3000'
     );
     expect(getAt(fakeX.posted, 0).text).not.toContain('/p/3001');
     expect(getLoggedLines()).toContainEqual(

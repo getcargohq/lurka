@@ -16,7 +16,13 @@ import {
   hourSlotBucket,
   postedBucket
 } from './autopostKeys';
-import { buildDigestText, buildQuoteText, getAutopostStep, isPostable } from './autopostText';
+import {
+  buildDigestText,
+  buildQuoteText,
+  checkFitsPost,
+  getAutopostStep,
+  isPostable
+} from './autopostText';
 import type { AutopostTickDependencies } from './autopostTick.types';
 import { discoverLaunches } from './discoverLaunches';
 
@@ -128,7 +134,10 @@ async function postReadyLaunches(
   if (isDryRun === false) await store.write(AUTOPOST_PENDING_KEY, kept);
 }
 
-/** The optional digest of yesterday's reads with buyers, once per UTC day from its hour. */
+/**
+ * The optional digest of yesterday's reads with buyers, once per UTC day from its hour. Unlike
+ * the quote posts it tags the author of each launch it lists.
+ */
 async function postDigest(
   dependencies: AutopostTickDependencies,
   report: AutopostTickCounts
@@ -161,8 +170,8 @@ async function postDigest(
     );
     return;
   }
-  if (isPostable(text) === false) {
-    console.info(`Autopost skipped the ${day} digest: too long or tags someone: ${text}`);
+  if (checkFitsPost(text) === false) {
+    console.info(`Autopost skipped the ${day} digest: too long: ${text}`);
     return;
   }
   if (isDryRun === true) {

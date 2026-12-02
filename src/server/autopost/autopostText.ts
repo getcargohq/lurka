@@ -3,6 +3,8 @@ import { AUTOPOST_CONFIG } from '../../lib/lurkaConfig';
 import type { AutopostPending, AutopostStep, PostSummary, PublicResult } from '../../types';
 
 const DAY_MILLISECONDS = 24 * 60 * 60 * 1000;
+// X's own handle rule: anything else in a handle field is not a handle we will tag.
+const HANDLE_PATTERN = /^[A-Za-z0-9_]{1,15}$/;
 
 /**
  * Ways to say one read, written from its numbers only. They rotate, so two posts in a row never
@@ -25,9 +27,14 @@ const DIGEST_HEADERS = [
   'Who could buy among yesterday’s launches:'
 ];
 
-/** A post only goes out when it fits and tags nobody. */
+/** A quote post only goes out when it fits and tags nobody. */
 export function isPostable(text: string): boolean {
-  return text.length <= AUTOPOST_CONFIG.postLimit && text.includes('@') === false;
+  return checkFitsPost(text) === true && text.includes('@') === false;
+}
+
+/** Whether a text fits in one post. */
+export function checkFitsPost(text: string): boolean {
+  return text.length <= AUTOPOST_CONFIG.postLimit;
 }
 
 /** The quote post for one finished read: its counts and the link to the answer. */
@@ -42,22 +49,30 @@ export function buildQuoteText(
   return `${template(summary.counts.engaged, summary.breakdown.couldBuy)} ${answerURL}`;
 }
 
-/** The digest on our own timeline: yesterday's reads worth posting, most buyers first. */
+/**
+ * The digest on our own timeline: yesterday's reads worth posting, most buyers first, each
+ * tagging the author of the launch. Lines drop from the bottom until the post fits.
+ */
 export function buildDigestText(
   reads: { summary: PostSummary; answerURL: string }[],
   day: string
 ): string | null {
   const lines = reads
     .filter((read) => checkIsWorthPosting(read.summary))
+    .filter((read) => HANDLE_PATTERN.test(read.summary.post.authorHandle) === true)
     .sort((left, right) => right.summary.breakdown.couldBuy - left.summary.breakdown.couldBuy)
     .slice(0, AUTOPOST_CONFIG.digestSize)
     .map(
       (read) =>
-        `${formatCount(read.summary.breakdown.couldBuy)} of ${formatCount(read.summary.counts.engaged)} could buy: ${read.answerURL}`
+        `@${read.summary.post.authorHandle}: ${formatCount(read.summary.breakdown.couldBuy)} of ${formatCount(read.summary.counts.engaged)} could buy: ${read.answerURL}`
     );
-  if (lines.length === 0) return null;
   const header = DIGEST_HEADERS[getTemplateIndex(day, 0, DIGEST_HEADERS.length)];
-  return `${header}\n\n${lines.join('\n')}`;
+  while (lines.length > 0) {
+    const text = `${header}\n\n${lines.join('\n')}`;
+    if (checkFitsPost(text) === true) return text;
+    lines.pop();
+  }
+  return null;
 }
 
 /**

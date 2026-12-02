@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { buildPostSummary } from '../../lib/testFixtures';
-import { buildDigestText, buildQuoteText, getAutopostStep, isPostable } from './autopostText';
+import {
+  buildDigestText,
+  buildQuoteText,
+  checkFitsPost,
+  getAutopostStep,
+  isPostable
+} from './autopostText';
 
 const ANSWER_URL = 'https://lurka.example/p/2000';
 const DAY = '2026-11-28';
@@ -99,11 +105,44 @@ describe('the digest', () => {
     expect(text).not.toBeNull();
     const lines = String(text).split('\n').slice(2);
     expect(lines).toEqual([
-      '40 of 2,000 could buy: https://lurka.example/p/3',
-      '9 of 300 could buy: https://lurka.example/p/4',
-      '5 of 100 could buy: https://lurka.example/p/1'
+      '@acme: 40 of 2,000 could buy: https://lurka.example/p/3',
+      '@acme: 9 of 300 could buy: https://lurka.example/p/4',
+      '@acme: 5 of 100 could buy: https://lurka.example/p/1'
     ]);
-    expect(isPostable(String(text))).toBe(true);
+    expect(checkFitsPost(String(text))).toBe(true);
+  });
+
+  it('tags the author of each launch it lists, and leaves out a handle X would not allow', () => {
+    const tagged = buildPostSummary(4, 60);
+    tagged.post.authorHandle = 'founder_one';
+    const broken = buildPostSummary(9, 90);
+    broken.post.authorHandle = 'not a handle';
+
+    const text = buildDigestText(
+      [
+        { summary: tagged, answerURL: 'https://lurka.example/p/8' },
+        { summary: broken, answerURL: 'https://lurka.example/p/9' }
+      ],
+      DAY
+    );
+
+    expect(String(text).split('\n').slice(2)).toEqual([
+      '@founder_one: 4 of 60 could buy: https://lurka.example/p/8'
+    ]);
+  });
+
+  it('drops its last lines until it fits in one post', () => {
+    const longURL = `https://lurka.example/p/${'1'.repeat(90)}`;
+    const reads = [30, 20, 10].map((couldBuy) => ({
+      summary: buildPostSummary(couldBuy, 500),
+      answerURL: `${longURL}${couldBuy}`
+    }));
+
+    const text = String(buildDigestText(reads, DAY));
+
+    expect(checkFitsPost(text)).toBe(true);
+    expect(text).toContain(`${longURL}30`);
+    expect(text).not.toContain(`${longURL}10`);
   });
 
   it('leaves out reads with fewer than 20 people who engaged', () => {
@@ -116,7 +155,7 @@ describe('the digest', () => {
     );
 
     expect(String(text).split('\n').slice(2)).toEqual([
-      '3 of 80 could buy: https://lurka.example/p/7'
+      '@acme: 3 of 80 could buy: https://lurka.example/p/7'
     ]);
   });
 
