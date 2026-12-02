@@ -27,7 +27,7 @@ export type Credits = {
   additional: number;
   /** When the plan's credits refill. */
   resetsAt: string;
-  /** Cargo's billing settings, where more are bought. */
+  /** Cargo's buy page without a token, opened when none can be minted. */
   buyURL: string;
 };
 

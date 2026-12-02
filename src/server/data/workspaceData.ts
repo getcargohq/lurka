@@ -20,7 +20,7 @@ import { getSessionSecret } from '../cargo/settings';
 import { getResultStore } from '../store/resultStore';
 import { fixtureNow, getFixtureAnalysis, getFixtureBoard, getFixtureReadPosts } from './fixtures';
 import { getDefaultSellsTo, saveDefaultSellsTo } from './live/appMeta';
-import { getCredits } from './live/credits';
+import { getCredits, getMintedBuyCreditsURL } from './live/credits';
 import {
   addCookieContact,
   decodeRecentContacts,
@@ -200,6 +200,13 @@ export async function getPostBusyMessage(postID: string): Promise<string | null>
   const context = await getContext();
   if (context === null) return null;
   return getBusyMessage(context, postID);
+}
+
+/** Where Buy credits goes: Cargo's buy page with a short-lived token, minted on the click. */
+export async function getBuyCreditsURL(): Promise<string> {
+  const workspace = await openWorkspace();
+  if (workspace.outcome === 'fixtures') return 'https://app.getcargo.io';
+  return getMintedBuyCreditsURL(workspace.api, workspace.workspaceUuid);
 }
 
 async function openWorkspace(): Promise<WorkspaceAccess> {
