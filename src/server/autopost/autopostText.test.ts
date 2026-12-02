@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { buildPostSummary } from '../../lib/testFixtures';
-import { buildDigestText, buildQuoteText, getAutopostStep, isPostable } from './autopostText';
+import {
+  buildDigest,
+  buildQuoteText,
+  checkFitsPost,
+  getAutopostStep,
+  isPostable
+} from './autopostText';
 
 const ANSWER_URL = 'https://lurka.example/p/2000';
 const DAY = '2026-11-28';
@@ -85,44 +91,65 @@ describe('what a picked launch does on a tick', () => {
 });
 
 describe('the digest', () => {
-  it('lists yesterday’s reads with buyers, most first, three at most', () => {
+  function buildRead(postID: string, couldBuy: number, engaged: number, handle = 'acme') {
+    const summary = buildPostSummary(couldBuy, engaged);
+    summary.post.authorHandle = handle;
+    return { postID, summary, answerURL: `https://lurka.example/p/${postID}` };
+  }
+
+  function getDigest(reads: ReturnType<typeof buildRead>[]) {
+    const digest = buildDigest(reads, DAY);
+    if (digest === null) throw new Error('Expected a digest.');
+    return digest;
+  }
+
+  it('lists yesterday’s big reads with buyers, most first, three at most, tagging each author', () => {
     const reads = [
-      { summary: buildPostSummary(5, 100), answerURL: 'https://lurka.example/p/1' },
-      { summary: buildPostSummary(0, 900), answerURL: 'https://lurka.example/p/2' },
-      { summary: buildPostSummary(40, 2000), answerURL: 'https://lurka.example/p/3' },
-      { summary: buildPostSummary(9, 300), answerURL: 'https://lurka.example/p/4' },
-      { summary: buildPostSummary(2, 50), answerURL: 'https://lurka.example/p/5' }
+      buildRead('1', 5, 100, 'one'),
+      buildRead('2', 0, 900, 'two'),
+      buildRead('3', 40, 2000, 'three'),
+      buildRead('4', 9, 300, 'four'),
+      buildRead('5', 2, 150, 'five')
     ];
 
-    const text = buildDigestText(reads, DAY);
+    const digest = getDigest(reads);
 
-    expect(text).not.toBeNull();
-    const lines = String(text).split('\n').slice(2);
-    expect(lines).toEqual([
-      '40 of 2,000 could buy: https://lurka.example/p/3',
-      '9 of 300 could buy: https://lurka.example/p/4',
-      '5 of 100 could buy: https://lurka.example/p/1'
+    expect(digest.text.split('\n').slice(2)).toEqual([
+      '@three: 40 of 2,000 could buy: https://lurka.example/p/3',
+      '@four: 9 of 300 could buy: https://lurka.example/p/4',
+      '@one: 5 of 100 could buy: https://lurka.example/p/1'
     ]);
-    expect(isPostable(String(text))).toBe(true);
+    expect(digest.postIDs).toEqual(['3', '4', '1']);
+    expect(checkFitsPost(digest.text)).toBe(true);
   });
 
-  it('leaves out reads with fewer than 20 people who engaged', () => {
-    const text = buildDigestText(
-      [
-        { summary: buildPostSummary(7, 7), answerURL: 'https://lurka.example/p/6' },
-        { summary: buildPostSummary(3, 80), answerURL: 'https://lurka.example/p/7' }
-      ],
-      DAY
-    );
-
-    expect(String(text).split('\n').slice(2)).toEqual([
-      '3 of 80 could buy: https://lurka.example/p/7'
+  it('leaves out reads with fewer than 100 people who engaged, and handles X would not allow', () => {
+    const digest = getDigest([
+      buildRead('6', 30, 99),
+      buildRead('7', 9, 400, 'not a handle'),
+      buildRead('8', 4, 100),
+      buildRead('9', 3, 200)
     ]);
+
+    expect(digest.postIDs).toEqual(['8', '9']);
   });
 
-  it('is skipped when no read found a buyer', () => {
+  it('is skipped when fewer than two reads are worth listing', () => {
+    expect(buildDigest([buildRead('1', 6, 340), buildRead('2', 0, 900)], DAY)).toBeNull();
+    expect(buildDigest([], DAY)).toBeNull();
+  });
+
+  it('drops its last lines until it fits, and is skipped when fewer than two fit', () => {
+    const long = '1'.repeat(50);
+    const reads = [30, 20, 10].map((couldBuy) => buildRead(`${long}${couldBuy}`, couldBuy, 500));
+
+    const digest = getDigest(reads);
+    expect(digest.postIDs).toEqual([`${long}30`, `${long}20`]);
+    expect(checkFitsPost(digest.text)).toBe(true);
+
+    const longer = '1'.repeat(150);
     expect(
-      buildDigestText([{ summary: buildPostSummary(0, 10), answerURL: ANSWER_URL }], DAY)
+      buildDigest([buildRead(`${longer}a`, 3, 500), buildRead(`${longer}b`, 2, 500)], DAY)
     ).toBeNull();
   });
 });

@@ -8,16 +8,19 @@ Once a day the bot account reads a few launches posted on X a day or two earlier
 2. **Rank and filter.** Each post scores replies x2, reposts x1 and quotes x3, and needs a score of 15 and 2 replies. Skipped: the bot's own posts, authors under 500 followers or younger than 90 days, handles or bios that say bot, giveaway wording, crypto wording or any cashtag, more than 4 hashtags or mentions, and posts already read. Each author appears once, with their best post.
 3. **Check.** The 20 best ranked posts go to a language model in one call (`gpt-5-mini` through Cargo's managed OpenAI, on the hosted workspace): is this the author announcing a software or B2B product they built, available now? News about someone else's product, crypto, tokens and trading, consumer hardware, cars, food, events and media, posts asking others to share their launches, and giveaways are dropped. A post the answer leaves out counts as dropped. Each verdict is logged, in a dry run too. If the call fails, nothing is read that day until the next hour's try succeeds. It is one short call a day, a small fraction of a credit.
 4. **Read** the top `LURKA_AUTOPOST_DAILY_READS` (5) through the public read pipeline, the same one the board and the reply bot use. A read costs about 11 to 25 hosted credits, so the default ceiling is about 125 credits a day. The cap is counted on its own (`claims:autopost:reads:<day>`), never against the visitor cap; the reads still join the public line and count against `PUBLIC_DAILY_READ_BUDGET`. Each post is read once (`claims:autopost:read:<postID>`).
-5. **Post**, from `LURKA_AUTOPOST_POST_HOUR` (16 UTC): each tick polls the picked reads, and quotes at most one finished read, at most one per UTC hour and `LURKA_AUTOPOST_DAILY_POSTS` (3) per day. A read with no buyers or fewer than 20 people who engaged, a failed read, or one still waiting after 30 hours is dropped.
-6. **Digest**, optional (`LURKA_AUTOPOST_DIGEST=true`): one post a day at `LURKA_AUTOPOST_DIGEST_HOUR` (15 UTC) on the bot's timeline, listing the previous day's reads with buyers among at least 20 people who engaged (three at most) and their links. It quotes nothing. When it posts nothing, it logs why once that day: no launches read the day before, none worth posting, or a text too long to post.
+5. **Post**, from `LURKA_AUTOPOST_POST_HOUR` (16 UTC): each tick polls the picked reads, and quotes at most one finished read, at most one per UTC hour and `LURKA_AUTOPOST_DAILY_POSTS` (3) per day. A read with no buyers or fewer than 20 people who engaged, a failed read, one still waiting after 30 hours, or one the digest already listed is dropped.
+6. **Digest**, optional (`LURKA_AUTOPOST_DIGEST=true`): one post a day at `LURKA_AUTOPOST_DIGEST_HOUR` (15 UTC) on the bot's timeline, listing the previous day's reads with buyers among at least 100 people who engaged, most buyers first, three at most, each as `@author: 12 of 400 could buy: <link>`. It quotes nothing and tags the author of each launch it lists. It needs at least two reads to list: one alone would read as a broken list, and is left to the quote posts. It leaves out launches already quoted, and marks the ones it lists (`autopost:posted:live:<postID>`) so they are never quoted after. Lines drop from the bottom until it fits in one post. When it posts nothing, it logs why once that day: no launches read the day before, or fewer than two big enough, not quoted yet, and fitting in one post.
 
-## What it never does
+## What it does and does not do on X
 
-X's automation rules allow automated posts on our own timeline and automated quote posts for informational purposes; they forbid automated replies and mentions to people who did not ask, and duplicative posts. So:
+X's automation rules allow automated posts on our own timeline and automated quote posts for informational purposes. They forbid automated replies, automated mentions of people who did not ask, and duplicate posts. So:
 
-- It never replies under a launch and never @mentions anyone. A post containing `@` is refused before it is sent; the quoted post shows whose launch it is.
-- Post text is templated from the read's numbers only. No language model writes it; one only checks which posts are launches.
-- Four wordings rotate so two posts in a row never read the same, and each day starts on a different one.
+- It never replies under a launch.
+- A quote post never @mentions anyone: one containing `@` is refused before it is sent, and the quoted post shows whose launch it is.
+- **The digest tags the authors it lists, by choice.** Each tag is an automated mention of someone who did not ask, which X's rules forbid. It tags only the author of each launch it lists, never anyone else, at most three a day. If X restricts the account, the reply bot goes down with it: turn the digest off (`LURKA_AUTOPOST_DIGEST` unset) at the first warning.
+- A launch is listed in the digest or quoted, never both.
+- Post text is templated from the read's numbers and the author's handle only. No language model writes it; one only checks which posts are launches.
+- Four wordings rotate so two quote posts in a row never read the same, and each day starts on a different one.
 - It never posts about trending topics, and quotes three launches a day at most.
 
 ## Safety

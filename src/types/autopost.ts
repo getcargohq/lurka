@@ -1,3 +1,4 @@
+import type { PostSummary } from './analysis';
 import type { BotAccount, BotCredentials } from './bot';
 
 /** The author of a launch post, as X's recent search expands it. */
@@ -123,6 +124,19 @@ export type AutopostStep =
   | { outcome: 'wait' }
   | { outcome: 'drop' }
   | { outcome: 'post'; text: string };
+
+/** One of yesterday's finished reads, as the digest weighs it. */
+export type AutopostDigestRead = {
+  postID: string;
+  summary: PostSummary;
+  answerURL: string;
+};
+
+/** The digest's text, and the launches it lists. */
+export type AutopostDigest = {
+  text: string;
+  postIDs: string[];
+};
 
 /** What one quote post attempt did with its launch. */
 export type AutopostPostResult = 'posted' | 'kept' | 'dropped';
