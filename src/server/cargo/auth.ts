@@ -21,17 +21,16 @@ import { getAppURL, getCargoApiURL, getCargoAuthIssuer, getSessionSecret } from 
 /**
  * Write on what the app changes: engager records, the model it deploys, the state and its
  * folder, and the runs it starts (X reads, Jev, email finding). Connections are read to find
- * the X connector. Read on the credits left, and buying credits and saving a card, so Buy
- * credits can hand Cargo's buy page a short-lived token that cannot change the plan.
+ * the X connector. Write on billing, so Buy credits can mint Cargo's buy page a short-lived
+ * token (Cargo's OAuth scopes are per domain; the token itself holds only buying credits and
+ * saving a card).
  */
 const SCOPE = [
   'storage:write',
   'orchestration:write',
   'connection:read',
   'workspaceManagement:write',
-  'billing:read',
-  'billing:credits:write',
-  'billing:paymentMethod:write'
+  'billing:write'
 ];
 
 const SHARED: { auth: Auth | undefined } = { auth: undefined };
