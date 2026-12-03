@@ -140,7 +140,7 @@ export async function getWorkspaceResult(
     }
   }
   if (run !== null && run.status === 'failed' && checkIsRecentFailure(run, now) === true) {
-    return { outcome: 'failed', message: run.message };
+    return { outcome: 'failed', reason: run.reason, message: run.message };
   }
   return { outcome: 'notRead' };
 }

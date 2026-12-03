@@ -2,12 +2,12 @@ import type { Metadata } from 'next';
 import { getPostPeople } from '@/lib/board';
 import { AutoRefresh } from '@/product/AutoRefresh';
 import { PostPending, PostScreen, UnlockPost } from '@/product/PostScreen';
-import { getBoard, getNow, getWorkspaceResult } from '@/server/data/workspaceData';
+import { getBoard, getNow, getShellAccount, getWorkspaceResult } from '@/server/data/workspaceData';
 import { requireReadyViewer } from '@/server/guard';
 
 export const metadata: Metadata = { title: 'Post' };
 
-// Unlocking a post reads it and looks up emails after the response: up to a few minutes.
+// Unlocking a post may read it after the response: up to a few minutes.
 export const maxDuration = 800;
 
 type PostRouteProps = {
@@ -19,10 +19,11 @@ export default async function PostRoute({ params, searchParams }: PostRouteProps
   await requireReadyViewer();
   const [{ postId }, { sellsTo }] = await Promise.all([params, searchParams]);
   const wanted = sellsTo !== undefined && Array.isArray(sellsTo) === false ? sellsTo : '';
-  const [result, board, now] = await Promise.all([
+  const [result, board, now, account] = await Promise.all([
     getWorkspaceResult(postId),
     getBoard(),
-    getNow()
+    getNow(),
+    getShellAccount()
   ]);
 
   if (result.outcome === 'done') {
@@ -58,6 +59,8 @@ export default async function PostRoute({ params, searchParams }: PostRouteProps
         post={result.outcome === 'running' ? result.post : null}
         progress={result.outcome === 'running' ? result.progress : null}
         failure={result.outcome === 'failed' ? result.message : null}
+        isOutOfCredits={result.outcome === 'failed' && result.reason === 'noCredits'}
+        buyURL={account.credits !== null ? account.credits.buyURL : null}
       />
     </>
   );

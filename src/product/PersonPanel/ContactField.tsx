@@ -21,7 +21,7 @@ const COST_LABELS: Record<ContactKind, string> = {
 
 /**
  * Someone's email or phone: the value with a copy button once found, else a button that looks
- * it up on the user's credits. Nothing is looked up until they ask, beyond buyers' emails.
+ * it up on the user's credits. Nothing is looked up until they ask.
  */
 export const ContactField = ({ person, kind }: { person: BoardPerson; kind: ContactKind }) => {
   const router = useRouter();

@@ -11,7 +11,8 @@ vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
 vi.mock('next/server', () => ({ after: () => undefined, connection: async () => undefined }));
 
 const WORKSPACE_UUID = 'workspace-1';
-const JUDGED_AT = '2026-11-21T12:00:00.000Z';
+// Read publicly a few minutes ago, so an unlock reuses it.
+const JUDGED_AT = new Date(Date.now() - 5 * 60 * 1000).toISOString();
 const COMPANY = { name: 'Acme', key: 'acme', domain: 'acme.example', source: 'website' as const };
 
 function buildAnalysis(
@@ -126,8 +127,9 @@ describe('a signed-in read', () => {
     await finishBackground();
 
     expect(workspace.records.map((record) => record.data.handle)).toEqual(['asker']);
-    expect(getAt(workspace.records, 0).data).toEqual(
-      expect.objectContaining({ email: 'asker@acme.example', email_status: 'found' })
+    // Nobody's email is looked up until the user asks.
+    expect(getAt(workspace.records, 0).data).not.toEqual(
+      expect.objectContaining({ email: 'asker@acme.example' })
     );
     const stored = getWorkspaceValues();
     expect(stored.map(([key]) => key)).toEqual([`workspace:${WORKSPACE_UUID}:100`]);
@@ -146,9 +148,23 @@ describe('a signed-in read', () => {
       outcome: 'done',
       analysis: expect.objectContaining({
         judgedAt: JUDGED_AT,
-        people: [expect.objectContaining({ handle: 'asker', email: 'asker@acme.example' })]
+        people: [expect.objectContaining({ handle: 'asker' })]
       })
     });
+  });
+
+  it('reads the post again when the public read is over an hour old', async () => {
+    const workspace = createFakeWorkspace({ isLagging: false, emails: {} });
+    const { context, writes } = await openInstance(workspace);
+    const hourAgo = new Date(Date.now() - 61 * 60 * 1000).toISOString();
+    await context.store.write('public-people:100', { ...buildAnalysis('100'), judgedAt: hourAgo });
+
+    await writes.startWorkspaceRead(context, '100', null, false);
+
+    expect(workspace.records).toEqual([]);
+    expect(JSON.parse(getAt(getWorkspaceValues(), 0)[1])).toEqual(
+      expect.objectContaining({ status: 'running' })
+    );
   });
 
   it('shows a read just saved before the model returns its rows', async () => {
