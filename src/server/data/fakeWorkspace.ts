@@ -14,7 +14,6 @@ export function createFakeWorkspace(options: FakeWorkspaceOptions) {
   const records: FakeRecord[] = [];
   const pendingUpdates: { id: string; data: Record<string, unknown> }[] = [];
   const queries: string[] = [];
-  const refreshes: string[] = [];
   const meta = new Map<string, unknown>();
   const counter = { next: 1 };
 
@@ -50,13 +49,7 @@ export function createFakeWorkspace(options: FakeWorkspaceOptions) {
   const api = {
     storage: {
       model: {
-        all: async () => ({ models: [{ uuid: 'model-1', slug: 'lurka_engagers' }] }),
-        // As Cargo's refresh: it merges what was staged, so queries see every write after it.
-        refresh: async (uuid: string) => {
-          refreshes.push(uuid);
-          if (options.isRefreshStuck !== true) catchUp();
-          return {};
-        }
+        all: async () => ({ models: [{ uuid: 'model-1', slug: 'lurka_engagers' }] })
       },
       record: {
         createBulk: async (payload: { records: { data: Record<string, unknown> }[] }) => {
@@ -125,5 +118,5 @@ export function createFakeWorkspace(options: FakeWorkspaceOptions) {
     }
   }
 
-  return { api, records, queries, refreshes, meta, catchUp };
+  return { api, records, queries, meta, catchUp };
 }

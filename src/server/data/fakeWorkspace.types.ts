@@ -5,6 +5,4 @@ export type FakeWorkspaceOptions = {
   isLagging: boolean;
   /** The work email `email_waterfall` answers, by first name. */
   emails: Record<string, string>;
-  /** A refresh that does not merge in time, as when Cargo's merge runs long or fails. */
-  isRefreshStuck?: boolean;
 };

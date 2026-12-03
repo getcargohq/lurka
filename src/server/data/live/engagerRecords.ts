@@ -10,7 +10,11 @@ import { groupReadsForQueries } from './readGroups';
 
 const BULK_SIZE = 500;
 
-/** Appends this read's rows: a post read twice keeps both reads, told apart by judged_at. */
+/**
+ * Appends this read's rows: a post read twice keeps both reads, told apart by judged_at. Cargo
+ * starts merging them into the model on its own a second after the write, so queries see them
+ * a few seconds later; the app covers that gap with its recent writes.
+ */
 export async function writeEngagers(
   api: Api,
   analysis: PostAnalysis,
@@ -24,12 +28,11 @@ export async function writeEngagers(
   for (const batch of batches) {
     await api.storage.record.createBulk({ modelUuid, records: batch.map((data) => ({ data })) });
   }
-  await refreshEngagers(api, modelUuid);
 }
 
 /**
  * The people of several reads, from the model, by post: one query for all of them unless their
- * rows pass `workspaceConfig.rowsPerQuery`. Cargo reads lag writes by up to a minute.
+ * rows pass `workspaceConfig.rowsPerQuery`. Cargo reads lag writes by seconds, a minute at worst.
  */
 export async function getReadsEngagers(
   api: Api,
@@ -91,7 +94,6 @@ export async function updateEngagerContact(
   for (const batch of chunk(ids)) {
     await api.storage.record.updateBulk({ modelUuid, records: batch.map((id) => ({ id, data })) });
   }
-  await refreshEngagers(api, modelUuid);
 }
 
 /** Removes every read of a post from the model. */
@@ -103,7 +105,6 @@ export async function removePostEngagers(api: Api, postID: string): Promise<void
   for (const batch of chunk(ids)) {
     await api.storage.record.removeBulk({ modelUuid, ids: batch });
   }
-  await refreshEngagers(api, modelUuid);
 }
 
 async function findModelUuid(api: Api): Promise<string> {
@@ -136,29 +137,4 @@ function chunk<Item>(items: Item[]): Item[][] {
   return Array.from({ length: Math.ceil(items.length / BULK_SIZE) }, (_, index) =>
     items.slice(index * BULK_SIZE, (index + 1) * BULK_SIZE)
   );
-}
-
-/**
- * Asks Cargo to merge what was just written into the model, so the next query sees it. Cargo
- * stages writes and merges them only when someone reads, and a query never waits for that
- * merge, so without this a new read stays invisible to queries for 20 to 60 seconds. The write
- * already happened: a refresh that fails or runs long is logged and the app goes on.
- */
-async function refreshEngagers(api: Api, modelUuid: string): Promise<void> {
-  const timer = { handle: setTimeout(() => undefined, 0) };
-  const timedOut = new Promise<'timedOut'>((resolve) => {
-    timer.handle = setTimeout(() => resolve('timedOut'), WORKSPACE_CONFIG.modelRefreshMilliseconds);
-  });
-  try {
-    const outcome = await Promise.race([api.storage.model.refresh(modelUuid), timedOut]);
-    if (outcome === 'timedOut') {
-      console.warn(
-        `The Lurka model took over ${WORKSPACE_CONFIG.modelRefreshMilliseconds} ms to refresh.`
-      );
-    }
-  } catch (error) {
-    console.warn(`Could not refresh the Lurka model: ${String(error)}`);
-  } finally {
-    clearTimeout(timer.handle);
-  }
 }
