@@ -474,3 +474,6 @@ export const zodStoredMap = z.record(z.string(), z.unknown()).catch({});
 
 /** A claim bucket kept in Cargo's meta: uses so far, and when the bucket goes (epoch ms). */
 export const zodMetaClaim = z.object({ used: z.number(), expiresAt: z.number() });
+
+/** The one field of GitHub's repository answer the header shows: its stars. */
+export const zodGitHubRepo = z.object({ stargazers_count: z.number() });
