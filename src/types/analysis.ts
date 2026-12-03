@@ -164,7 +164,12 @@ export type PublicResult =
   | { outcome: 'notRead' };
 
 export type WorkspaceResult =
-  | { outcome: 'done'; analysis: PostAnalysis }
+  | {
+      outcome: 'done';
+      analysis: PostAnalysis;
+      /** Set when reading it again failed lately: the answer shown is the one before. */
+      refreshFailure: { reason: ReadFailure; message: string } | null;
+    }
   | {
       outcome: 'running';
       startedAt: string;

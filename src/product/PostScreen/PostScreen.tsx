@@ -3,7 +3,7 @@
 import { Button } from '@cargo-ai/ui/primitives/button';
 import { Tabs, TabsList, TabsTrigger } from '@cargo-ai/ui/primitives/tabs';
 import { ArrowUpDownIcon, DownloadIcon } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { checkHasSaidSomething } from '@/lib/board';
 import { formatCount } from '@/lib/format';
 import { APP_POSTS_PATH } from '@/lib/routes';
@@ -22,6 +22,8 @@ type PostScreenProps = {
   summary: PostSummary;
   people: BoardPerson[];
   now: number;
+  /** Shown above the answer, such as why reading it again failed. */
+  notice?: ReactNode;
 };
 
 /** Rows shown before "Show all". */
@@ -32,7 +34,7 @@ const FIRST_ROWS = 8;
  * everyone on it who could buy, with what they said, warmth, and how to reach them. Emails fill in
  * as they are found.
  */
-export const PostScreen = ({ summary, people, now }: PostScreenProps) => {
+export const PostScreen = ({ summary, people, now, notice }: PostScreenProps) => {
   const { post, breakdown, counts, judgedAt } = summary;
   const [filter, setFilter] = useState<PostFilter>('all');
   const [order, setOrder] = useState<PostOrder>('warmest');
@@ -60,6 +62,7 @@ export const PostScreen = ({ summary, people, now }: PostScreenProps) => {
       back={{ href: APP_POSTS_PATH, label: 'Posts' }}
       actions={<PostActions postID={post.postID} judgedAt={judgedAt} now={now} />}
     >
+      {notice}
       <AnswerColumns
         isInApp
         left={

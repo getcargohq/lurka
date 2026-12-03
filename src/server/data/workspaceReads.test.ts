@@ -146,6 +146,7 @@ describe('a signed-in read', () => {
     const result = await later.reads.getWorkspaceResult(later.context, '100');
     expect(result).toEqual({
       outcome: 'done',
+      refreshFailure: null,
       analysis: expect.objectContaining({
         judgedAt: JUDGED_AT,
         people: [expect.objectContaining({ handle: 'asker' })]
@@ -180,6 +181,7 @@ describe('a signed-in read', () => {
     const sameInstance = await reads.getWorkspaceResult(context, '100');
     expect(sameInstance).toEqual({
       outcome: 'done',
+      refreshFailure: null,
       analysis: expect.objectContaining({ people: [expect.objectContaining({ handle: 'asker' })] })
     });
 
@@ -194,6 +196,25 @@ describe('a signed-in read', () => {
     workspace.catchUp();
     expect(await otherInstance.reads.getWorkspaceResult(otherInstance.context, '100')).toEqual(
       expect.objectContaining({ outcome: 'done' })
+    );
+  });
+
+  it('keeps the answer when reading it again fails, and says why', async () => {
+    const workspace = createFakeWorkspace({ isLagging: false, emails: {} });
+    seedRead(workspace, buildAnalysis('100'));
+    const { context, reads } = await openInstance(workspace);
+    await context.store.write(`workspace:${WORKSPACE_UUID}:100`, {
+      status: 'failed',
+      reason: 'noCredits',
+      message: 'No credits left.',
+      failedAt: new Date().toISOString()
+    });
+
+    expect(await reads.getWorkspaceResult(context, '100')).toEqual(
+      expect.objectContaining({
+        outcome: 'done',
+        refreshFailure: { reason: 'noCredits', message: 'No credits left.' }
+      })
     );
   });
 
@@ -254,6 +275,7 @@ describe('looking up a contact', () => {
     const shown = await reads.getWorkspaceResult(context, '100');
     expect(shown).toEqual({
       outcome: 'done',
+      refreshFailure: null,
       analysis: expect.objectContaining({
         people: [expect.objectContaining({ email: 'asker@acme.example', emailStatus: 'found' })]
       })
@@ -324,6 +346,7 @@ describe('a post busy finding emails', () => {
     expect(await reads.getPostBusyMessage(context, '100')).toBe(reads.BUSY_MESSAGE);
     expect(await reads.getWorkspaceResult(context, '100')).toEqual({
       outcome: 'done',
+      refreshFailure: null,
       analysis: expect.objectContaining({
         people: [expect.objectContaining({ emailStatus: 'pending' })]
       })
@@ -333,6 +356,7 @@ describe('a post busy finding emails', () => {
     expect(await reads.getPostBusyMessage(context, '100')).toBeNull();
     expect(await reads.getWorkspaceResult(context, '100')).toEqual({
       outcome: 'done',
+      refreshFailure: null,
       analysis: expect.objectContaining({
         people: [expect.objectContaining({ emailStatus: 'notFound' })]
       })

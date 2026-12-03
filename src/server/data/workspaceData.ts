@@ -123,7 +123,9 @@ export async function getWorkspaceResult(postID: string): Promise<WorkspaceResul
   const context = await getContext();
   if (context === null) {
     const analysis = getFixtureAnalysis(postID);
-    return analysis !== undefined ? { outcome: 'done', analysis } : { outcome: 'notRead' };
+    return analysis !== undefined
+      ? { outcome: 'done', analysis, refreshFailure: null }
+      : { outcome: 'notRead' };
   }
   return getReadResult(context, postID);
 }
