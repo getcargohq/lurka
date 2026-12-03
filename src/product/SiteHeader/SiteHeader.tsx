@@ -6,6 +6,7 @@ import { PAGE_COLUMN } from '@/lib/styles';
 import { LurkaMark } from '@/product/Brand';
 import { ThemeToggle } from '@/product/ThemeToggle';
 import type { FrameAccount } from '@/types';
+import { GitHubLink } from './GitHubLink';
 import { StickyHeader } from './StickyHeader';
 
 type SiteHeaderProps = {
@@ -18,7 +19,7 @@ const NAVIGATION = [
   { href: '/#faq', label: 'FAQ' }
 ];
 
-/** The public site's header, in the page column and pinned to the top: Lurka, the links, sign-in. */
+/** The public site's header, in the page column and pinned to the top: Lurka, the links, GitHub, sign-in. */
 export const SiteHeader = ({ account }: SiteHeaderProps) => (
   <StickyHeader>
     <header className={`${PAGE_COLUMN} flex h-16 items-center gap-5`}>
@@ -48,6 +49,7 @@ export const SiteHeader = ({ account }: SiteHeaderProps) => (
         ))}
       </nav>
       <div className="ml-auto flex items-center gap-1.5">
+        <GitHubLink />
         <ThemeToggle />
         {account.isSignedIn === true ? (
           <Button asChild variant="outline" size="sm">
