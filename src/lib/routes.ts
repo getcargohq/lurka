@@ -76,6 +76,9 @@ export function parsePeopleView(value: string): PeopleView {
   return 'warmest';
 }
 
+/** Lurka's source, open under the MIT license. */
+export const LURKA_REPO_URL = 'https://github.com/getcargohq/lurka';
+
 /** Cargo's own site, where "Powered by Cargo" and the footer point. */
 export const CARGO_SITE_URL = 'https://getcargo.ai';
 
