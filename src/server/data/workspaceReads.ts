@@ -132,7 +132,11 @@ export async function getWorkspaceResult(
     if (checkIsDisposable(run, loaded.entry.judgedAt, now) === true) {
       await context.store.remove(key);
     }
-    return { outcome: 'done', analysis: loaded.analysis };
+    const refreshFailure =
+      run !== null && run.status === 'failed' && checkIsRecentFailure(run, now) === true
+        ? { reason: run.reason, message: run.message }
+        : null;
+    return { outcome: 'done', analysis: loaded.analysis, refreshFailure };
   }
   if (loaded !== undefined && run !== null && run.status === 'saved') {
     if (checkIsSettling(run, loaded.entry.judgedAt, now) === true) {

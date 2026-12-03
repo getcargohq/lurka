@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getPostPeople } from '@/lib/board';
 import { AutoRefresh } from '@/product/AutoRefresh';
-import { PostPending, PostScreen, UnlockPost } from '@/product/PostScreen';
+import { PostPending, PostScreen, RefreshFailure, UnlockPost } from '@/product/PostScreen';
 import { getBoard, getNow, getShellAccount, getWorkspaceResult } from '@/server/data/workspaceData';
 import { requireReadyViewer } from '@/server/guard';
 
@@ -46,6 +46,15 @@ export default async function PostRoute({ params, searchParams }: PostRouteProps
           }}
           people={people}
           now={now}
+          notice={
+            result.refreshFailure !== null ? (
+              <RefreshFailure
+                reason={result.refreshFailure.reason}
+                message={result.refreshFailure.message}
+                buyURL={account.credits !== null ? account.credits.buyURL : null}
+              />
+            ) : undefined
+          }
         />
       </>
     );
