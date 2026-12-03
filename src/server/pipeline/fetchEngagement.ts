@@ -7,6 +7,7 @@ import {
   parseXUser
 } from '../../lib/xParsing';
 import type { PostEngagement, XPost } from '../../types';
+import { checkIsOutOfCredits } from '../cargo/outOfCredits';
 import type { PipelineDependencies } from './pipeline.types';
 import { PostNotReadableError } from './postNotReadableError';
 
@@ -55,7 +56,8 @@ export async function fetchEngagement(
 
 /**
  * `getPostDetails`, and when it fails or answers without the post (it answered "No post" for
- * every post on 2026-11-28), the post as the first item of `getPostComments`.
+ * every post on 2026-11-28), the post as the first item of `getPostComments`. Cargo refusing
+ * for want of credits is not X failing, so it goes up as it is rather than as unreadable.
  */
 async function fetchPost(dependencies: PipelineDependencies, postID: string): Promise<XPost> {
   const { runner, waitForX } = dependencies;
@@ -63,13 +65,19 @@ async function fetchPost(dependencies: PipelineDependencies, postID: string): Pr
   const details = await runner
     .runConnector('x', 'getPostDetails', { tweetId: postID })
     .then(parseXPost)
-    .catch(() => null);
+    .catch((error: unknown) => {
+      if (checkIsOutOfCredits(error) === true) throw error;
+      return null;
+    });
   if (details !== null && details.postID === postID) return details;
   await waitForX();
   const comments = await runner
     .runConnector('x', 'getPostComments', { tweetId: postID, limit: 5 })
     .then(parseRecords)
-    .catch(() => []);
+    .catch((error: unknown) => {
+      if (checkIsOutOfCredits(error) === true) throw error;
+      return [];
+    });
   const fromComments = findPostInComments(comments, postID);
   if (fromComments === null) throw new PostNotReadableError(POST_NOT_READABLE_MESSAGE);
   return fromComments;

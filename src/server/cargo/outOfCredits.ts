@@ -1,4 +1,3 @@
-import 'server-only';
 import { determineIfIsFetcherError } from '@cargo-ai/api';
 
 const OUT_OF_CREDITS_REASONS = ['notEnoughCredits', 'userCreditsLimitReached'];
