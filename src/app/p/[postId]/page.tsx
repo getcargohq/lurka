@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { formatCount } from '@/lib/format';
 import { buildAppPostPath, buildResultPath, chooseSignInPath } from '@/lib/routes';
+import { buildShareDescription } from '@/lib/share';
 import { AutoRefresh } from '@/product/AutoRefresh';
 import {
   NoBuyersState,
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: ResultRouteProps): Promise<Me
   if (result.outcome !== 'done') return { title: 'Who could buy' };
   const { summary } = result;
   const title = `${formatCount(summary.counts.engaged)} engaged. ${formatCount(summary.breakdown.couldBuy)} could buy.`;
-  const description = `@${summary.post.authorHandle}'s post on X: ${formatCount(summary.post.viewCount)} views, ${formatCount(summary.counts.engaged)} people engaged, ${formatCount(summary.breakdown.couldBuy)} could buy. Sorted by TypeSafe.`;
+  const description = buildShareDescription(summary);
   return {
     title,
     description,
