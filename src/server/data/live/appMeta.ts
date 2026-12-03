@@ -9,7 +9,7 @@ import {
 import type { DeletedPost, ReadPost } from '../../../types';
 import { getAppMetaStore } from './appMetaStore';
 
-/** The signed-in list of posts, kept in the Cargo app meta, as Tiltly keeps its settings. */
+/** The signed-in list of posts, kept in the Cargo app meta. */
 const POSTS_KEY = 'posts';
 
 /** The posts list keeps the latest ones only. */
