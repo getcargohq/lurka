@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@cargo-ai/ui/primitives/button';
 import { CoinsIcon } from 'lucide-react';
 import { formatCredits } from '@/lib/format';
 import type { Credits } from '@/types';
@@ -12,9 +13,14 @@ export const CreditsMeter = ({ credits }: { credits: Credits }) => {
     <div className="flex flex-col gap-2 rounded-xl border bg-card p-3">
       <div className="flex items-center justify-between text-sm">
         <span className="text-muted-foreground">Credits</span>
-        <button type="button" onClick={buy} className="font-medium text-foreground hover:underline">
+        <Button
+          variant="link"
+          size="sm"
+          onClick={buy}
+          className="h-auto p-0 font-medium text-foreground"
+        >
           Buy credits
-        </button>
+        </Button>
       </div>
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <CoinsIcon className="size-3.5 shrink-0" aria-hidden="true" />
