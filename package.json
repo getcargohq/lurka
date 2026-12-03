@@ -24,7 +24,7 @@
     "x-banner": "node --conditions=react-server --import tsx scripts/x-banner/cli.tsx"
   },
   "dependencies": {
-    "@cargo-ai/api": "^1.0.148",
+    "@cargo-ai/api": "^1.0.152",
     "@cargo-ai/auth": "^1.0.4",
     "@cargo-ai/cdk": "1.0.150",
     "@cargo-ai/ui": "^1.0.2",

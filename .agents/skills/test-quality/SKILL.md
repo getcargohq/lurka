@@ -29,7 +29,7 @@ Use the smallest existing interface that exercises the mechanism: a pure mapper 
 ## Mocks and the Cargo boundary
 
 - Mock at the Cargo API boundary (`@cargo-ai/api` calls), never inside Lurka' own logic. A test that mocks the function it is testing proves nothing.
-- Build fixtures from real Cargo row shapes (for example a `cargo_signals` row with `contact`, `company` and `data` objects, or an `object.tiltly_organizations` row), not invented shapes that happen to make the mapper pass.
+- Build fixtures from real Cargo row shapes (for example a `cargo_signals` row with `contact`, `company` and `data` objects, or a `lurka_engagers` row), not invented shapes that happen to make the mapper pass.
 - Tests never call a live Cargo workspace, deploy, or spend credits. Anything that would needs explicit approval first.
 
 ## Prove the regression and fix

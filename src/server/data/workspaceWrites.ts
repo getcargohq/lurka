@@ -1,22 +1,22 @@
 import 'server-only';
 import { PEOPLE_CONFIG } from '../../lib/lurkaConfig';
 import { buildRecentContact } from '../../lib/recentContacts';
-import { rankBuyers } from '../../lib/summary';
 import { throttleLatest } from '../../lib/throttle';
 import type {
   ContactKind,
   JudgedPerson,
   PostAnalysis,
   PostCard,
+  ReadFailure,
   ReadKey,
   ReadProgress,
   RecentContact,
   StoredWorkspaceRun
 } from '../../types';
+import { checkIsOutOfCredits } from '../cargo/outOfCredits';
 import { waitForSystemOfRecord } from '../cargo/waitForSystemOfRecord';
-import { markEmailLookups } from '../pipeline/findEmails';
 import { PostNotReadableError } from '../pipeline/postNotReadableError';
-import { findContactInWorkspace, runEmailLookups, runPipeline } from '../pipeline/runInWorkspace';
+import { findContactInWorkspace, runPipeline } from '../pipeline/runInWorkspace';
 import { getDefaultSellsTo, rememberReadPost } from './live/appMeta';
 import { updateEngagerContact, waitForReadRows, writeEngagers } from './live/engagerRecords';
 import { getPublicAnalysis } from './publicResults';
@@ -33,12 +33,14 @@ import {
 } from './workspaceRuns';
 
 const PROGRESS_GAP_MILLISECONDS = 1000;
+/** How recent a public read must be for an unlock to reuse it, free, instead of reading again. */
+const REUSE_MAX_AGE_MILLISECONDS = 60 * 60 * 1000;
 
 /**
- * Unlocks a post for the signed-in user, in their own workspace and on their credits. When
- * the public read already sorted everyone for the same "sells to", its people are reused;
- * otherwise the post is read again. Either way the post shows as soon as its rows are written,
- * and the buyers' work emails are looked up after it, filling the board in as each one lands.
+ * Unlocks a post for the signed-in user, in their own workspace. When the public read sorted
+ * everyone for the same "sells to" less than an hour ago, its people are written to the
+ * workspace before this returns, free, so the post opens answered; otherwise the post is read
+ * again on the user's credits. Emails and phones are looked up only when the user asks.
  */
 export async function startWorkspaceRead(
   context: WorkspaceContext,
@@ -66,14 +68,23 @@ export async function startWorkspaceRead(
   const isNewSellsTo = isAnswered === true && wanted !== '' && wanted !== previous;
   if (isAnswered === true && isNewSellsTo === false && isFresh === false) return;
   const publicAnalysis = isFresh === true ? null : await getPublicAnalysis(postID);
+  const isRecent =
+    publicAnalysis !== null &&
+    context.getNow() - Date.parse(publicAnalysis.judgedAt) < REUSE_MAX_AGE_MILLISECONDS;
   const reused =
-    publicAnalysis !== null && (wanted === '' || wanted === publicAnalysis.sellsTo)
+    publicAnalysis !== null &&
+    isRecent === true &&
+    (wanted === '' || wanted === publicAnalysis.sellsTo)
       ? publicAnalysis
       : null;
+  if (reused !== null) {
+    await saveRead(context, reused);
+    return;
+  }
   const startedAt = new Date(context.getNow()).toISOString();
   const running: { isFinished: boolean; post: PostCard | null } = {
     isFinished: false,
-    post: reused !== null ? reused.post : null
+    post: null
   };
   await store.write<StoredWorkspaceRun>(key, {
     status: 'running',
@@ -92,31 +103,37 @@ export async function startWorkspaceRead(
   }, PROGRESS_GAP_MILLISECONDS);
   context.runInBackground(async () => {
     try {
-      const read =
-        reused !== null
-          ? reused
-          : await runPipeline(api, postID, {
-              sellsTo: wanted !== '' ? wanted : null,
-              shouldParaphrase: false,
-              sortCap: PEOPLE_CONFIG.workspaceSortCap,
-              sortMilliseconds: PEOPLE_CONFIG.sortMilliseconds,
-              onProgress: writeProgress,
-              onPost: (post) => {
-                running.post = post;
-              }
-            });
+      const read = await runPipeline(api, postID, {
+        sellsTo: wanted !== '' ? wanted : null,
+        shouldParaphrase: false,
+        sortCap: PEOPLE_CONFIG.workspaceSortCap,
+        sortMilliseconds: PEOPLE_CONFIG.sortMilliseconds,
+        onProgress: writeProgress,
+        onPost: (post) => {
+          running.post = post;
+        }
+      });
       running.isFinished = true;
       await saveRead(context, read);
     } catch (error) {
       running.isFinished = true;
       await store.write<StoredWorkspaceRun>(key, {
         status: 'failed',
-        reason: error instanceof PostNotReadableError ? 'notReadable' : 'failed',
-        message: describeRunError(error),
+        reason: getReadFailure(error),
+        message:
+          checkIsOutOfCredits(error) === true ? OUT_OF_CREDITS_MESSAGE : describeRunError(error),
         failedAt: new Date(context.getNow()).toISOString()
       });
     }
   });
+}
+
+const OUT_OF_CREDITS_MESSAGE =
+  'Your workspace has no credits left to read this post. Buy credits, then open it again.';
+
+function getReadFailure(error: unknown): ReadFailure {
+  if (error instanceof PostNotReadableError) return 'notReadable';
+  return checkIsOutOfCredits(error) === true ? 'noCredits' : 'failed';
 }
 
 function toContactColumns(kind: ContactKind, value: string) {
@@ -127,51 +144,31 @@ function toContactColumns(kind: ContactKind, value: string) {
 }
 
 /**
- * Writes a finished read to the workspace model, its only home, then looks up the buyers'
- * emails and writes each onto their rows. The store keeps a marker naming the read, never a
- * person, and this instance shows the rows and emails from memory until Cargo's reads catch up.
+ * Writes a finished read to the workspace model, its only home. The store keeps a marker naming
+ * the read, never a person, and this instance shows the rows from memory until Cargo's reads
+ * catch up. Nobody's email or phone is looked up here: only when the user asks.
  */
 async function saveRead(context: WorkspaceContext, read: PostAnalysis): Promise<void> {
   const { api, store, workspaceUuid } = context;
   const key = workspaceKey(workspaceUuid, read.post.postID);
-  const marked = { ...read, people: markEmailLookups(read.people) };
   // Rows written before the system of record exists are lost, so they wait for it.
   await waitForSystemOfRecord(api, workspaceUuid);
-  await writeEngagers(api, marked, 'app');
-  rememberRecentRead(workspaceUuid, marked, context.getNow());
+  await writeEngagers(api, read, 'app');
+  rememberRecentRead(workspaceUuid, read, context.getNow());
   await rememberReadPost(api, {
-    post: marked.post,
-    buyerCount: marked.breakdown.couldBuy,
-    peopleCount: marked.counts.people,
-    engagedCount: marked.counts.engaged,
-    sellsTo: marked.sellsTo,
-    judgedAt: marked.judgedAt
+    post: read.post,
+    buyerCount: read.breakdown.couldBuy,
+    peopleCount: read.counts.people,
+    engagedCount: read.counts.engaged,
+    sellsTo: read.sellsTo,
+    judgedAt: read.judgedAt
   });
-  const isFindingEmails = marked.people.some((person) => person.emailStatus === 'pending');
-  const writeMarker = (isStillFinding: boolean) =>
-    store.write<StoredWorkspaceRun>(key, {
-      status: 'saved',
-      judgedAt: marked.judgedAt,
-      updatedAt: new Date(context.getNow()).toISOString(),
-      isFindingEmails: isStillFinding
-    });
-  await writeMarker(isFindingEmails);
-  if (isFindingEmails === false) return;
-  const savedRead = { postID: marked.post.postID, judgedAt: marked.judgedAt };
-  const rows: { visible: Promise<boolean> | null } = { visible: null };
-  await runEmailLookups(api, rankBuyers(marked.people), async (handle, email) => {
-    rememberRecentContact(
-      buildRecentContact(workspaceUuid, handle, 'email', email, context.getNow()),
-      context.getNow()
-    );
-    await writeMarker(true);
-    if (rows.visible === null) {
-      rows.visible = waitForReadRows(api, savedRead, marked.people.length);
-    }
-    await rows.visible;
-    await writeContact(context, handle, 'email', email);
+  await store.write<StoredWorkspaceRun>(key, {
+    status: 'saved',
+    judgedAt: read.judgedAt,
+    updatedAt: new Date(context.getNow()).toISOString(),
+    isFindingEmails: false
   });
-  await writeMarker(false);
 }
 
 /** Writes a contact onto every row of the person, and keeps showing it until reads return it. */

@@ -3,6 +3,7 @@ import { ExternalLinkIcon } from 'lucide-react';
 import { formatCredits, formatDay } from '@/lib/format';
 import { Window } from '@/product/Window';
 import type { Credits } from '@/types';
+import { useBuyCredits } from '../AppShell/useBuyCredits';
 
 const CARGO_APP_URL = 'https://app.getcargo.io';
 
@@ -37,17 +38,20 @@ export const WorkspaceCard = ({ name, credits }: { name: string; credits: Credit
         <Button asChild variant="outline" size="sm">
           <a href="/app/onboarding">Switch workspace</a>
         </Button>
-        {credits !== null ? (
-          <Button asChild variant="ghost" size="sm">
-            <a href={credits.buyURL} target="_blank" rel="noreferrer">
-              Plan and billing <ExternalLinkIcon className="size-3.5" />
-            </a>
-          </Button>
-        ) : null}
+        {credits !== null ? <BuyCreditsButton buyURL={credits.buyURL} /> : null}
       </div>
     </div>
   </Window>
 );
+
+const BuyCreditsButton = ({ buyURL }: { buyURL: string }) => {
+  const buy = useBuyCredits(buyURL);
+  return (
+    <Button variant="ghost" size="sm" onClick={buy}>
+      Buy credits <ExternalLinkIcon className="size-3.5" />
+    </Button>
+  );
+};
 
 /** What the workspace has left to spend, and how much of the plan is used, as in Olna. */
 const CreditsLeft = ({ credits }: { credits: Credits }) => {

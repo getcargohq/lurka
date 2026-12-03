@@ -1,5 +1,6 @@
 import { TooltipProvider } from '@cargo-ai/ui/primitives/tooltip';
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 
 import { THEME_SCRIPT } from '@/lib/theme';
 import { ThemeToaster } from '@/product/ThemeToaster';
@@ -18,6 +19,13 @@ export const metadata: Metadata = {
       : 'http://localhost:3000'
   )
 };
+
+/** Google Analytics 4, loaded only when a measurement ID is set. */
+const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+const GA_SCRIPT = `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${GA_MEASUREMENT_ID}');`;
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -42,6 +50,17 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         </a>
         <TooltipProvider>{children}</TooltipProvider>
         <ThemeToaster />
+        {GA_MEASUREMENT_ID !== undefined && GA_MEASUREMENT_ID !== '' ? (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {GA_SCRIPT}
+            </Script>
+          </>
+        ) : null}
       </body>
     </html>
   );

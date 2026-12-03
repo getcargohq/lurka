@@ -1,6 +1,6 @@
 import { PoweredByCargo } from '@cargo-ai/ui/components/powered-by-cargo';
 import Link from 'next/link';
-import { CARGO_SITE_URL, HOME_PATH, LEADERBOARD_PATH } from '@/lib/routes';
+import { CARGO_SITE_URL, HOME_PATH, LEADERBOARD_PATH, LURKA_REPO_URL } from '@/lib/routes';
 import { PAGE_COLUMN } from '@/lib/styles';
 import { LurkaMark, SortedByJev } from '@/product/Brand';
 import { PasteBox } from '@/product/PasteBox';
@@ -13,6 +13,7 @@ type SiteFooterProps = {
 const LINKS = [
   { href: LEADERBOARD_PATH, label: 'Leaderboard' },
   { href: '/skill.md', label: 'For agents' },
+  { href: LURKA_REPO_URL, label: 'GitHub' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/terms', label: 'Terms' }
 ];
@@ -63,6 +64,9 @@ export const SiteFooter = ({ hasCheckAgain = false }: SiteFooterProps) => (
             <a
               key={entry.href}
               href={entry.href}
+              {...(entry.href.startsWith('https://') === true
+                ? { target: '_blank', rel: 'noreferrer' }
+                : {})}
               className="transition-colors hover:text-foreground"
             >
               {entry.label}

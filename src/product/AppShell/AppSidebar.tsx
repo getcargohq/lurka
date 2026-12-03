@@ -45,7 +45,7 @@ type AppSidebarProps = {
 };
 
 /**
- * The app's sidebar, as in Tiltly: the Cargo workspace, the one action (check a post), Posts
+ * The app's sidebar: the Cargo workspace, the one action (check a post), Posts
  * and People, then credits, who is signed in, and Powered by Cargo. There is no top bar.
  */
 export const AppSidebar = ({ account, signOutHref }: AppSidebarProps) => (

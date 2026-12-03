@@ -13,7 +13,7 @@ describe('store keys as Cargo meta keys', () => {
       PUBLIC_INDEX_KEY,
       `claims:${autopostTickBucket(new Date(0).toISOString().slice(0, 16))}`,
       `claims:${postedBucket('live', '2123850834622742627')}`,
-      workspaceKey('6f7149be-dc02-4d08-8fc3-7b2167eebc56', '2123850834622742627')
+      workspaceKey('00000000-0000-4000-8000-000000000001', '2123850834622742627')
     ];
     for (const key of keys) {
       const encoded = encodeMetaKey(key);

@@ -154,7 +154,7 @@ export type ReadProgress = {
   feed: FeedItem[];
 };
 
-export type ReadFailure = 'notReadable' | 'refused' | 'failed';
+export type ReadFailure = 'notReadable' | 'refused' | 'noCredits' | 'failed';
 
 export type PublicResult =
   | { outcome: 'done'; summary: PostSummary }
@@ -171,7 +171,7 @@ export type WorkspaceResult =
       post: PostCard | null;
       progress: ReadProgress | null;
     }
-  | { outcome: 'failed'; message: string }
+  | { outcome: 'failed'; reason: ReadFailure; message: string }
   | { outcome: 'notRead' };
 
 /** Where a read was saved to the workspace model from. */
