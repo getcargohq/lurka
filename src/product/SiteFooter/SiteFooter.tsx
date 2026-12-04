@@ -43,7 +43,7 @@ export const SiteFooter = ({ hasCheckAgain = false }: SiteFooterProps) => (
             </p>
           </div>
           <PasteBox
-            placeholder="Paste a link to your post"
+            placeholder="Paste a link to your X or LinkedIn post"
             fieldLabel="A link to another post on X or LinkedIn"
             isFramed
             className="md:max-w-md"

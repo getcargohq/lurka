@@ -37,7 +37,11 @@ export const Landing = ({ featured, others, board, now }: LandingProps) => {
           Paste a post on X or LinkedIn. Lurka reads everyone who engaged with it and tells you how
           many could buy from you. About a minute, free, no sign-up.
         </p>
-        <PasteBox placeholder="Paste a link to your post" isFramed className="text-left" />
+        <PasteBox
+          placeholder="Paste a link to your X or LinkedIn post"
+          isFramed
+          className="text-left"
+        />
         <SortedByJev className="mt-4 text-sm" />
       </section>
       <section id="how" aria-label="How it works" className={`${PAGE_COLUMN} mt-12 scroll-mt-20`}>
@@ -69,7 +73,7 @@ export const Landing = ({ featured, others, board, now }: LandingProps) => {
             Who could buy from your last post?
           </h2>
           <PasteBox
-            placeholder="Paste a link to your post"
+            placeholder="Paste a link to your X or LinkedIn post"
             fieldLabel="A link to your last post on X or LinkedIn"
             isFramed
             className="text-left"
