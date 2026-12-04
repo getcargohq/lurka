@@ -134,12 +134,6 @@ export const WORKSPACE_CONFIG = {
   /** Rows one query asks for at most; the board splits its reads across queries past this. */
   rowsPerQuery: 10_000,
   /**
-   * After writing rows the app asks Cargo to merge them into the model (`model.refresh`), so
-   * queries see them in seconds. The merge usually takes 2 to 11 s (56 s at p90); past this the
-   * app goes on, and the rows still show a little later.
-   */
-  modelRefreshMilliseconds: 60_000,
-  /**
    * A new Cargo workspace answers queries about a minute after it is created, once its
    * system of record is set up (measured at 70 to 85 s). Until then the app checks again this often...
    */
