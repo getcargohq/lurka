@@ -17,7 +17,7 @@ import {
   getPostPlatform
 } from '@/lib/platform';
 import { buildPostURL } from '@/lib/postURL';
-import { NetworkLogo, XLogo } from '@/product/Brand';
+import { NetworkLogo } from '@/product/Brand';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import { Window } from '@/product/Window';
 import type { PostCard } from '@/types';
@@ -119,16 +119,25 @@ export const PostWindow = ({
   );
 };
 
-/** The post window before the post is known: its frame, with grey bars for the words. */
-export const PostWindowSkeleton = ({ className }: { className?: string }) => (
-  <Window
-    label="x.com/…"
-    icon={<XLogo className="size-2.5" />}
-    className={className}
-    bodyClassName="flex flex-col gap-2.5"
-  >
-    <Skeleton className="h-8 w-40 rounded-none" />
-    <Skeleton className="h-4 w-full rounded-none" />
-    <Skeleton className="h-4 w-3/4 rounded-none" />
-  </Window>
-);
+/** The post window before the post is known: its network's frame, with grey bars for the words. */
+export const PostWindowSkeleton = ({
+  postID,
+  className
+}: {
+  postID: string;
+  className?: string;
+}) => {
+  const platform = getPostPlatform(postID);
+  return (
+    <Window
+      label={platform === 'linkedin' ? 'linkedin.com/…' : 'x.com/…'}
+      icon={<NetworkLogo platform={platform} className="size-2.5" />}
+      className={className}
+      bodyClassName="flex flex-col gap-2.5"
+    >
+      <Skeleton className="h-8 w-40 rounded-none" />
+      <Skeleton className="h-4 w-full rounded-none" />
+      <Skeleton className="h-4 w-3/4 rounded-none" />
+    </Window>
+  );
+};

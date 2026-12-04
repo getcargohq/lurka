@@ -45,7 +45,7 @@ export const StateView = ({
   <AnswerColumns
     isInApp={isInApp}
     left={
-      <PostStatement post={post} number={null} sentence={title}>
+      <PostStatement postID={postID} post={post} number={null} sentence={title}>
         <p className="max-w-md text-base leading-relaxed text-pretty text-secondary-foreground">
           {text}
         </p>

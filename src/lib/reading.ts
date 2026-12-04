@@ -11,8 +11,10 @@ import type {
 } from '../types';
 import { PUBLIC_CONFIG } from './lurkaConfig';
 import { getPublicRole } from './paraphrase';
-import { getEngagementWords } from './platform';
+import { getEngagementWords, getPostPlatform } from './platform';
 import { withEngagedCount } from './summary';
+
+const PROMOTION_STEP_LABEL = 'Checking possible buyers for paid promotion';
 
 /** The feed keeps this many lines. */
 const FEED_LENGTH = 4;
@@ -50,7 +52,10 @@ export const FEED_LABELS: Record<FeedItem['verdict'], string> = {
   other: 'Not a fit'
 };
 
-/** The four steps on the reading screen, from where the read is, in the post's network's words. */
+/**
+ * The steps on the reading screen, from where the read is, in the post's network's words. A
+ * LinkedIn read skips the paid promotion check, so its list has no such step.
+ */
 export function getReadingSteps(progress: ReadProgress | null, postID: string): ReadingStep[] {
   const words = getEngagementWords(postID);
   const stage = progress !== null ? progress.stage : 'collecting';
@@ -61,7 +66,7 @@ export function getReadingSteps(progress: ReadProgress | null, postID: string): 
     return index === at ? 'now' : 'next';
   };
   const people = progress !== null ? progress.peopleCount : 0;
-  return [
+  const steps: ReadingStep[] = [
     {
       label: at > 0 ? `Collected ${words}` : `Collecting ${words}`,
       state: getStepState(0),
@@ -73,7 +78,7 @@ export function getReadingSteps(progress: ReadProgress | null, postID: string): 
       note: progress !== null && at >= 1 ? `${progress.sortedCount} / ${people}` : ''
     },
     {
-      label: 'Checking possible buyers for paid promotion',
+      label: PROMOTION_STEP_LABEL,
       state: getStepState(2),
       note:
         progress !== null && progress.candidateCount > 0
@@ -82,6 +87,9 @@ export function getReadingSteps(progress: ReadProgress | null, postID: string): 
     },
     { label: 'Your answer', state: getStepState(3), note: '' }
   ];
+  return getPostPlatform(postID) === 'linkedin'
+    ? steps.filter((step) => step.label !== PROMOTION_STEP_LABEL)
+    : steps;
 }
 
 /** Whether a read said nothing for so long that it died with its instance. */

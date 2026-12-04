@@ -36,6 +36,7 @@ export const ReadingView = ({ postID, post, progress, isInApp = false }: Reading
       status={`${formatCount(buyers)} could buy so far. Read ${formatCount(sorted)} of ${formatCount(people)} people.`}
       left={
         <PostStatement
+          postID={postID}
           post={post}
           eyebrow={
             people > 0

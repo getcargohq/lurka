@@ -46,9 +46,11 @@ describe('a read in progress', () => {
     expect(steps.map((step) => step.state)).toEqual(['done', 'now', 'next', 'next']);
     expect(getAt(steps, 1).note).toBe('87 / 214');
     expect(getAt(steps, 0).label).toBe('Collected replies, reposts and quotes');
-    expect(getAt(getReadingSteps(null, 'li-7531920733443121152'), 0).label).toBe(
-      'Collecting reactions and comments'
-    );
+    expect(getReadingSteps(null, 'li-7531920733443121152').map((step) => step.label)).toEqual([
+      'Collecting reactions and comments',
+      'Sorting each person',
+      'Your answer'
+    ]);
   });
 
   it('describes each person in the feed without naming them', () => {

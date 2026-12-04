@@ -67,6 +67,7 @@ export const PostScreen = ({ summary, people, now, notice }: PostScreenProps) =>
         isInApp
         left={
           <PostStatement
+            postID={post.postID}
             post={post}
             number={formatCount(breakdown.couldBuy)}
             layout="inline"
