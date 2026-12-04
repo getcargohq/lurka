@@ -3,9 +3,9 @@ import type {
   EngagementKind,
   EngagementSources,
   Engager,
-  XPost,
-  XUser,
-  XWrittenPost
+  Profile,
+  SourcePost,
+  WrittenPost
 } from '../types';
 import { PEOPLE_CONFIG } from './lurkaConfig';
 import { normalizeHandle } from './xParsing';
@@ -23,7 +23,7 @@ export function getListLimit(count: number): number {
  * are not replies to it, so a reply needs an author, another id, and a date no earlier than
  * the post's own.
  */
-export function keepReplies(replies: XWrittenPost[], post: XPost): XWrittenPost[] {
+export function keepReplies(replies: WrittenPost[], post: SourcePost): WrittenPost[] {
   const postTime = new Date(post.createdAt).getTime();
   if (Number.isNaN(postTime) === true) return [];
   return replies.filter((reply) => {
@@ -34,7 +34,7 @@ export function keepReplies(replies: XWrittenPost[], post: XPost): XWrittenPost[
 }
 
 /** Quotes to keep: about a quarter of `getQuoteTweets` quotes some other post. */
-export function keepQuotes(quotes: XWrittenPost[], postID: string): XWrittenPost[] {
+export function keepQuotes(quotes: WrittenPost[], postID: string): WrittenPost[] {
   return quotes.filter((quote) => quote.quotedPostID === postID && quote.author.handle !== '');
 }
 
@@ -47,7 +47,7 @@ export function keepQuotes(quotes: XWrittenPost[], postID: string): XWrittenPost
 export function collectEngagers(sources: EngagementSources, cap: number = PEOPLE_CONFIG.listCap) {
   const authorHandle = normalizeHandle(sources.post.author.handle);
   const byHandle = new Map<string, Engager>();
-  const items: { user: XUser; engagement: Engagement }[] = [
+  const items: { user: Profile; engagement: Engagement }[] = [
     ...sources.comments.map((comment) => ({
       user: comment.author,
       engagement: buildEngagement('comment', comment)
@@ -95,6 +95,6 @@ export function getWrittenTexts(engagements: Engagement[]): string[] {
     .slice(0, PEOPLE_CONFIG.textsPerPerson);
 }
 
-function buildEngagement(kind: EngagementKind, post: XWrittenPost): Engagement {
+function buildEngagement(kind: EngagementKind, post: WrittenPost): Engagement {
   return { kind, postID: post.postID, text: post.text.trim(), at: post.createdAt };
 }

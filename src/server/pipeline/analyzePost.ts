@@ -15,7 +15,7 @@ import type {
   PostAnalysis,
   PromoterCheck,
   ReadProgress,
-  XPost
+  SourcePost
 } from '../../types';
 import { checkPromoter } from './checkPromoter';
 import { fetchEngagement } from './fetchEngagement';
@@ -151,7 +151,7 @@ function toJudgedPerson(
 /** Who buyers are sorted for: what the reader said, or else inferred from the author. */
 async function getSellsTo(
   runner: ActionRunner,
-  post: XPost,
+  post: SourcePost,
   sellsTo: string | null
 ): Promise<string> {
   if (sellsTo !== null && sellsTo.trim() !== '') return sellsTo.trim();

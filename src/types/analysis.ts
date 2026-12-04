@@ -1,4 +1,4 @@
-import type { Engagement, EngagementKind, XPost, XWrittenPost } from './x';
+import type { Engagement, EngagementKind, SourcePost, WrittenPost } from './engagement';
 
 export type Role =
   | 'gtm'
@@ -220,7 +220,7 @@ export type RecentContact = {
 export type EmailLookup = { firstName: string; lastName: string; companyDomain: string };
 
 export type SummaryInput = {
-  post: XPost;
+  post: SourcePost;
   repostCount: number;
   replyCount: number;
   quoteCount: number;
@@ -255,8 +255,8 @@ export type PromoterCandidate = {
 
 /** What the check knows from someone's recent posts before Jev reads them. */
 export type RecentActivity = {
-  originals: XWrittenPost[];
-  reposts: XWrittenPost[];
+  originals: WrittenPost[];
+  reposts: WrittenPost[];
   launchesBoostedThisWeek: number;
 };
 

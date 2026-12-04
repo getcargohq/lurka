@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import type { EngagementKind } from './x';
+import type { EngagementKind } from './engagement';
 
 /** Where someone who engaged ends up in the explainer: with the buyers, or in one of the other groups. */
 export type ExplainerVerdict = 'could buy' | 'creator' | 'engineer' | 'bot or promoter' | 'other';

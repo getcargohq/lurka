@@ -7,7 +7,7 @@ import {
   parseXPost,
   parseXUser
 } from '../../lib/xParsing';
-import type { PostEngagement, XPost } from '../../types';
+import type { PostEngagement, SourcePost } from '../../types';
 import { checkIsOutOfCredits } from '../cargo/outOfCredits';
 import { fetchLinkedInEngagement } from './fetchLinkedInEngagement';
 import type { PipelineDependencies } from './pipeline.types';
@@ -17,15 +17,16 @@ const POST_NOT_READABLE_MESSAGE =
   'X did not return that post. Deleted, private and protected posts cannot be read.';
 
 /**
- * The post and everyone who reposted, replied or quoted it, the three lists read at once.
- * Likes are private on X, so `getPostLikers` is never called. Replies older than the post and
- * quotes of other posts are dropped before anyone is sorted.
+ * The post and everyone who engaged with it. A LinkedIn post goes to its own reader; an X post
+ * reads its reposts, replies and quotes at once. Likes are private on X, so `getPostLikers` is
+ * never called. Replies older than the post and quotes of other posts are dropped before anyone
+ * is sorted.
  */
 export async function fetchEngagement(
   dependencies: PipelineDependencies,
   postID: string,
   sortCap: number,
-  onPost: (post: XPost) => void
+  onPost: (post: SourcePost) => void
 ): Promise<PostEngagement> {
   if (getPostPlatform(postID) === 'linkedin') {
     return fetchLinkedInEngagement(dependencies, postID, sortCap, onPost);
@@ -66,7 +67,7 @@ export async function fetchEngagement(
  * every post on 2026-11-28), the post as the first item of `getPostComments`. Cargo refusing
  * for want of credits is not X failing, so it goes up as it is rather than as unreadable.
  */
-async function fetchPost(dependencies: PipelineDependencies, postID: string): Promise<XPost> {
+async function fetchPost(dependencies: PipelineDependencies, postID: string): Promise<SourcePost> {
   const { runner, waitForX } = dependencies;
   await waitForX();
   const details = await runner

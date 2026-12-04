@@ -3,7 +3,7 @@
 [![cargo-ai cli](https://img.shields.io/npm/v/@cargo-ai/cli?label=cargo-ai%20cli&color=black)](https://www.npmjs.com/package/@cargo-ai/cli)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
-**Find buyers engaged with your X posts.** Paste a post on X and see how many of the people who engaged with it could actually buy from you.
+**Find buyers engaged with your posts.** Paste a post on X or LinkedIn and see how many of the people who engaged with it could actually buy from you.
 
 [lurka.ai](https://lurka.ai) · [This week's leaderboard](https://lurka.ai/leaderboard) · Sorted by TypeSafe · Powered by [Cargo](https://getcargo.ai)
 
@@ -11,8 +11,8 @@
 
 ## What it does
 
-- **A free public answer.** Lurka reads everyone who replied to, reposted or quoted a post (likes are private on X), sorts each person with Jev, TypeSafe's model, sets aside creators, bots and paid promoters, and answers with two numbers: how many engaged, and how many could buy. It shows the buyers as made-up faces, everyone else by group, and a paraphrase of what each buyer said. It never names anyone, and needs no sign-up.
-- **Sign in with Cargo to see who they are.** Every post you check becomes a small board in your own Cargo workspace: people warmest first, the companies they name, and how to reach them (a reply or DM on X, a work email or phone number when one is found).
+- **A free public answer.** Lurka reads everyone who engaged with a post: replies, reposts and quotes on X (likes are private there), reactions and comments on LinkedIn. It sorts each person with Jev, TypeSafe's model, sets aside creators, bots and paid promoters, and answers with two numbers: how many engaged, and how many could buy. It shows the buyers as made-up faces, everyone else by group, and a paraphrase of what each buyer said. It never names anyone, and needs no sign-up.
+- **Sign in with Cargo to see who they are.** Every post you check becomes a small board in your own Cargo workspace: people warmest first, the companies they name, and how to reach them (a reply or DM on X, a LinkedIn message, a work email or phone number when one is found).
 - **A share card made for X**, and a weekly leaderboard of the posts that reached the most buyers.
 - **A reply bot.** Reply `@lurka_ai who could buy?` under any post and the answer comes back in the thread.
 - **A command for coding agents.** `npx lurka-ai check <post>` runs the same check from Claude Code, Cursor or Codex, on your own Cargo account. See [Use it in your coding agent](#use-it-in-your-coding-agent).

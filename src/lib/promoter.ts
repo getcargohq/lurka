@@ -3,7 +3,7 @@ import type {
   PromoterCandidate,
   PromoterCheck,
   RecentActivity,
-  XWrittenPost
+  WrittenPost
 } from '../types';
 import { parseYesProbability } from './jev';
 import { PROMOTER_CONFIG } from './lurkaConfig';
@@ -25,7 +25,7 @@ export const NOT_CHECKED: PromoterCheck = {
  * that boosted several launches that week is promoting for a living, whatever it writes.
  */
 export function getRecentActivity(
-  posts: XWrittenPost[],
+  posts: WrittenPost[],
   ownHandle: string,
   postCreatedAt: string
 ): RecentActivity {
@@ -128,7 +128,7 @@ export function decidePromoter(
 }
 
 /** The handle whose launch a repost or quote boosts, or empty when it is not a launch. */
-function getBoostedLaunch(post: XWrittenPost): string {
+function getBoostedLaunch(post: WrittenPost): string {
   if (post.isRepost === true && PROMOTER_CONFIG.launchPattern.test(post.repostedText) === true) {
     return normalizeHandle(post.repostedHandle);
   }

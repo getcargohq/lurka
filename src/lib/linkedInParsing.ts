@@ -1,6 +1,7 @@
-import type { LinkedInPerson, XPost, XUser, XWrittenPost } from '../types';
+import type { Profile, SourcePost, WrittenPost } from '../types';
 import { toLinkedInKey } from './platform';
 import {
+  EMPTY_LINKEDIN_PERSON,
   EMPTY_X_USER,
   zodLinkedInAuthor,
   zodLinkedInComment,
@@ -14,7 +15,7 @@ const PROFILE_NAME_PATTERN = /linkedin\.com\/in\/([^/?#]+)/i;
  * The name in a profile link: the one someone chose (`in/jane-doe`), or the member id
  * LinkedIn uses when it gives no other (`in/ACoAA…`). Empty when the link is not a profile.
  */
-export function getProfileName(url: string): string {
+function getProfileName(url: string): string {
   const match = url.match(PROFILE_NAME_PATTERN);
   return match !== null && match[1] !== undefined ? decodeURIComponent(match[1]) : '';
 }
@@ -24,7 +25,7 @@ export function getProfileName(url: string): string {
  * do, and reposts where quotes do, so the counts line up with the lists read after it.
  * LinkedIn gives no view count and no author photo or headline here.
  */
-export function parseLinkedInPost(value: unknown): XPost {
+export function parseLinkedInPost(value: unknown): SourcePost {
   const raw = zodLinkedInPost.catch(zodLinkedInPost.parse({})).parse(value);
   const profileName = getProfileName(raw.linkedin_profile_url);
   return {
@@ -50,9 +51,9 @@ export function parseLinkedInPost(value: unknown): XPost {
  * website, and the member id their reactions carry. The handle stays the profile name.
  */
 export function addLinkedInProfile(
-  author: XUser,
+  author: Profile,
   value: unknown
-): { author: XUser; memberHandle: string } {
+): { author: Profile; memberHandle: string } {
   const parsed = zodLinkedInAuthor.safeParse(value);
   if (parsed.success === false) return { author, memberHandle: '' };
   const raw = parsed.data;
@@ -71,10 +72,10 @@ export function addLinkedInProfile(
 }
 
 /** Everyone in `searchPostReactions`, keyed by member id so a reaction and a comment meet. */
-export function parseLinkedInReactors(records: unknown[]): XUser[] {
+export function parseLinkedInReactors(records: unknown[]): Profile[] {
   return records
     .map((record) =>
-      toUser(zodLinkedInReaction.catch({ reactor: EMPTY_PERSON }).parse(record).reactor)
+      toUser(zodLinkedInReaction.catch({ reactor: EMPTY_LINKEDIN_PERSON }).parse(record).reactor)
     )
     .filter((user) => user.handle !== '');
 }
@@ -83,7 +84,7 @@ export function parseLinkedInReactors(records: unknown[]): XUser[] {
  * Every comment and reply under it from `searchPostComments`, as written posts. LinkedIn
  * gives a comment no id Lurka can answer, so `postID` stays empty.
  */
-export function parseLinkedInComments(records: unknown[]): XWrittenPost[] {
+export function parseLinkedInComments(records: unknown[]): WrittenPost[] {
   return records.flatMap((record) => {
     const parsed = zodLinkedInComment.safeParse(record);
     if (parsed.success === false) return [];
@@ -115,7 +116,7 @@ export function getCommenterProfileNames(records: unknown[]): Map<string, string
   return names;
 }
 
-const EMPTY_X_USER_FIELDS: XUser = {
+const EMPTY_X_USER_FIELDS: Profile = {
   userID: EMPTY_X_USER.user_id,
   handle: EMPTY_X_USER.handle,
   name: EMPTY_X_USER.name,
@@ -130,15 +131,7 @@ const EMPTY_X_USER_FIELDS: XUser = {
   website: ''
 };
 
-const EMPTY_PERSON: LinkedInPerson = {
-  name: '',
-  headline: '',
-  linkedin_url: '',
-  image_url: '',
-  urn: ''
-};
-
-const EMPTY_WRITTEN_FIELDS: XWrittenPost = {
+const EMPTY_WRITTEN_FIELDS: WrittenPost = {
   postID: '',
   text: '',
   createdAt: '',
@@ -152,7 +145,7 @@ const EMPTY_WRITTEN_FIELDS: XWrittenPost = {
 };
 
 /** A LinkedIn person in X's user shape: the headline is what a bio is on X. */
-function toUser(person: LinkedInPerson): XUser {
+function toUser(person: typeof EMPTY_LINKEDIN_PERSON): Profile {
   return {
     ...EMPTY_X_USER_FIELDS,
     userID: person.urn,

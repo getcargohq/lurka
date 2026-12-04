@@ -9,7 +9,7 @@ import {
   NOT_CHECKED
 } from '../../lib/promoter';
 import { parseRecords, parseWrittenPost } from '../../lib/xParsing';
-import type { PromoterCheck, XUser } from '../../types';
+import type { Profile, PromoterCheck } from '../../types';
 import type { PipelineDependencies } from './pipeline.types';
 
 /**
@@ -20,7 +20,7 @@ import type { PipelineDependencies } from './pipeline.types';
  */
 export async function checkPromoter(
   { runner, waitForX, sleep }: PipelineDependencies,
-  user: XUser,
+  user: Profile,
   postCreatedAt: string
 ): Promise<PromoterCheck> {
   const retry = {

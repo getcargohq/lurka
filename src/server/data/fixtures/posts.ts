@@ -99,3 +99,19 @@ export const ZERO_POST = buildPost(
   { views: 8_200, replies: 26, reposts: 9, quotes: 6 },
   { couldBuy: 0, creators: 27, engineers: 8, botsAndPromoters: 6, others: 0 }
 );
+
+/** A LinkedIn post, for the LinkedIn result page. Made up. */
+export const LINKEDIN_POST_ID = 'li-7531920733443121152';
+
+const LINKEDIN_BASE = buildPost(
+  LINKEDIN_POST_ID,
+  '2026-11-25T09:00:00.000Z',
+  'We moved our outbound to one workspace this quarter. Here is what changed for the team.',
+  { views: 0, replies: 12, reposts: 48, quotes: 3 },
+  { couldBuy: 7, creators: 9, engineers: 6, botsAndPromoters: 0, others: 38 }
+);
+
+export const LINKEDIN_POST: FixturePost = {
+  ...LINKEDIN_BASE,
+  card: { ...LINKEDIN_BASE.card, authorHandle: 'li-jane-example', authorName: 'Jane Example' }
+};

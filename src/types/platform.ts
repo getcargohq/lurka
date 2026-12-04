@@ -10,12 +10,3 @@ export type CountLabels = {
   replies: string;
   quotes: string;
 };
-
-/** Someone LinkedIn names on a reaction or a comment. Only comments carry a photo. */
-export type LinkedInPerson = {
-  name: string;
-  headline: string;
-  linkedin_url: string;
-  image_url: string;
-  urn: string;
-};

@@ -6,7 +6,7 @@ import type {
   PostAnalysis,
   Role
 } from './analysis';
-import type { EngagementKind } from './x';
+import type { EngagementKind } from './engagement';
 
 /** One thing a person did on one of the user's posts. */
 export type BoardEngagement = {

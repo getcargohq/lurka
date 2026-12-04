@@ -9,7 +9,7 @@ import {
 import { buildProfileURL, getLinkedInID } from '../../lib/platform';
 import { buildPostURL } from '../../lib/postURL';
 import { parseRecords } from '../../lib/xParsing';
-import type { PostEngagement, XPost } from '../../types';
+import type { PostEngagement, SourcePost } from '../../types';
 import { checkIsOutOfCredits } from '../cargo/outOfCredits';
 import type { PipelineDependencies } from './pipeline.types';
 import { PostNotReadableError } from './postNotReadableError';
@@ -30,7 +30,7 @@ export async function fetchLinkedInEngagement(
   { runner }: PipelineDependencies,
   postID: string,
   sortCap: number,
-  onPost: (post: XPost) => void
+  onPost: (post: SourcePost) => void
 ): Promise<PostEngagement> {
   const linkedInPost = await runner
     .runConnector('linkedin', 'enrichPost', { url: buildPostURL('', postID) })

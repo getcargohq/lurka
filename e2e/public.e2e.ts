@@ -159,6 +159,18 @@ test.describe('public pages', () => {
     expect(await skill.text()).toContain('npx -y lurka check <post link> --yes');
   });
 
+  test('a LinkedIn post answers on its own address, in LinkedIn’s words', async ({ page }) => {
+    await page.goto('/p/li/7531920733443121152');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      /^\d+\s*could buy,\s*of \d+ who engaged\.$/,
+      answerTimeout
+    );
+    await expect(page).toHaveTitle(/Jane Example’s post on LinkedIn/);
+    await expect(page.getByText('linkedin.com/in/jane-example')).toBeVisible();
+    await expect(page.getByText('reactions', { exact: true })).toBeAttached();
+    await expect(page.getByText(', opens on LinkedIn')).toBeAttached();
+  });
+
   test('an address from before LinkedIn redirects for good to the X one', async ({ request }) => {
     const page = await request.get('/p/1234567890123', { maxRedirects: 0 });
     expect(page.status()).toBe(308);

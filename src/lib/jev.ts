@@ -1,4 +1,4 @@
-import type { Engager, JevQuestion, Judgement, Platform, XPost } from '../types';
+import type { Engager, JevQuestion, Judgement, Platform, SourcePost } from '../types';
 import { getWrittenTexts } from './engagement';
 import { getHandlePlatform, getPlatformName, getPostPlatform } from './platform';
 import { findRoleByOption, ROLE_DEFINITIONS } from './roles';
@@ -85,7 +85,7 @@ export function buildJudgeState(engager: Engager, postDescription: string) {
 }
 
 /** A one-line description of the post, with the author's bio or headline for what they sell. */
-export function describePost(post: XPost): string {
+export function describePost(post: SourcePost): string {
   const { author } = post;
   const oneLine = post.text.replace(/\s+/g, ' ').trim();
   const short = oneLine.length > 400 ? `${oneLine.slice(0, 397)}...` : oneLine;

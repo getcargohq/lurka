@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { XPost } from '../types';
+import type { SourcePost } from '../types';
 import { GENERIC_ICP } from './jev';
 import { parseJSON } from './json';
 import { SELLS_TO_CONFIG } from './lurkaConfig';
@@ -25,7 +25,7 @@ const SELLS_TO_SCHEMA = {
 };
 
 /** What `openAi.instruct` is asked: the author's profile, their website and the post. */
-export function buildSellsToRequest(post: XPost): Record<string, unknown> {
+export function buildSellsToRequest(post: SourcePost): Record<string, unknown> {
   const { author } = post;
   const shownHandle = formatHandle(author.handle);
   const prompt = [

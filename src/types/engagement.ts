@@ -1,5 +1,8 @@
-/** An X account as the `x` connector describes it, read into plain fields. */
-export type XUser = {
+/**
+ * Someone on X or LinkedIn, read into plain fields. Fields one network does not give (LinkedIn's
+ * follower counts, a reactor's photo) stay empty or zero; the handle says which network.
+ */
+export type Profile = {
   userID: string;
   handle: string;
   name: string;
@@ -14,7 +17,11 @@ export type XUser = {
   website: string;
 };
 
-export type XPost = {
+/**
+ * A post as its network gives it. On LinkedIn, reactions stand where reposts do, comments where
+ * replies do, and reposts where quotes do.
+ */
+export type SourcePost = {
   postID: string;
   text: string;
   createdAt: string;
@@ -23,15 +30,15 @@ export type XPost = {
   replyCount: number;
   quoteCount: number;
   viewCount: number;
-  author: XUser;
+  author: Profile;
 };
 
 /** A reply, a quote, or one of someone's own recent posts. */
-export type XWrittenPost = {
+export type WrittenPost = {
   postID: string;
   text: string;
   createdAt: string;
-  author: XUser;
+  author: Profile;
   /** The post this one quotes, or empty, with its author and text. */
   quotedPostID: string;
   quotedHandle: string;
@@ -57,13 +64,13 @@ export type Engagement = {
 
 /** One person who engaged with the post, however many times. */
 export type Engager = {
-  user: XUser;
+  user: Profile;
   engagements: Engagement[];
 };
 
 /** What was read from X for one post, after the filters. */
 export type PostEngagement = {
-  post: XPost;
+  post: SourcePost;
   repostCount: number;
   replyCount: number;
   quoteCount: number;
@@ -73,11 +80,11 @@ export type PostEngagement = {
 };
 
 export type EngagementSources = {
-  post: XPost;
-  reposters: XUser[];
+  post: SourcePost;
+  reposters: Profile[];
   /** LinkedIn's reactions and comments, none on X. */
-  reactors: XUser[];
-  comments: XWrittenPost[];
-  replies: XWrittenPost[];
-  quotes: XWrittenPost[];
+  reactors: Profile[];
+  comments: WrittenPost[];
+  replies: WrittenPost[];
+  quotes: WrittenPost[];
 };
