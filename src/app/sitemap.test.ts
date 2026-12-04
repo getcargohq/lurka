@@ -53,4 +53,19 @@ describe('the sitemap', () => {
       })
     );
   });
+
+  it('leaves out an answer nobody engaged with', async () => {
+    const { getResultStore } = await import('@/server/store/resultStore');
+    const { default: sitemap } = await import('./sitemap');
+    const store = getResultStore();
+    await store.write<StoredPublicRun>('public:1001', {
+      status: 'done',
+      result: buildPostSummary(0, 0)
+    });
+    await store.prepend('public-index', '1001', 400);
+
+    const urls = (await sitemap()).map((entry) => entry.url);
+
+    expect(urls).not.toContain('https://lurka.example/p/x/1001');
+  });
 });

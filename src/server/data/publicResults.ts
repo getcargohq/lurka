@@ -4,6 +4,7 @@ import { getNewestSummary } from '../../lib/board';
 import { pickRecent, rankPosts, rankProofPosts } from '../../lib/leaderboard';
 import { PUBLIC_CONFIG } from '../../lib/lurkaConfig';
 import { checkIsRefreshable, planPublicRead, toPublicResult } from '../../lib/reading';
+import { checkIsIndexable } from '../../lib/resultMetadata';
 import { withEngagedCount } from '../../lib/summary';
 import type {
   Leaderboard,
@@ -120,10 +121,13 @@ async function getIndexedSummaries(limit: number): Promise<PostSummary[]> {
   return INDEXED_CACHE.summaries.slice(0, limit);
 }
 
-/** Every answered public post, newest first, with when it was answered: the sitemap's posts. */
-export async function getAnsweredPublicPosts(): Promise<{ postID: string; judgedAt: string }[]> {
+/**
+ * Every answered public post someone engaged with, newest first, with when it was answered: the
+ * sitemap's posts. An empty answer stays out, as its page stays out of search results.
+ */
+export async function getIndexablePublicPosts(): Promise<{ postID: string; judgedAt: string }[]> {
   const summaries = await getIndexedSummaries(PUBLIC_CONFIG.indexCap);
-  return summaries.map((summary) => ({
+  return summaries.filter(checkIsIndexable).map((summary) => ({
     postID: summary.post.postID,
     judgedAt: summary.judgedAt
   }));
