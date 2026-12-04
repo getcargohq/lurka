@@ -10,7 +10,7 @@
 
 No sign-up for the count, and about a minute a post. [This week's leaderboard](https://lurka.ai/leaderboard) · Sorted by TypeSafe · Powered by [Cargo](https://getcargo.ai)
 
-![Lurka's home page: the paste box on the left, a real answer on the right with 34 of 4,753 people who engaged marked as could buy](docs/landing.png)
+![Lurka's home page: the paste box for an X or LinkedIn link, and Jev reading an example LinkedIn post, 88 of 323 people who engaged marked as could buy](docs/landing.png)
 
 ## What it does
 
