@@ -2,10 +2,13 @@
 
 [![cargo-ai cli](https://img.shields.io/npm/v/@cargo-ai/cli?label=cargo-ai%20cli&color=black)](https://www.npmjs.com/package/@cargo-ai/cli)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/getcargohq/lurka?style=flat&color=black)](https://github.com/getcargohq/lurka/stargazers)
 
 **Find buyers engaged with your posts.** Paste a post on X or LinkedIn and see how many of the people who engaged with it could actually buy from you.
 
-[lurka.ai](https://lurka.ai) · [This week's leaderboard](https://lurka.ai/leaderboard) · Sorted by TypeSafe · Powered by [Cargo](https://getcargo.ai)
+### [→ Try it free at lurka.ai](https://lurka.ai)
+
+No sign-up for the count, and about a minute a post. [This week's leaderboard](https://lurka.ai/leaderboard) · Sorted by TypeSafe · Powered by [Cargo](https://getcargo.ai)
 
 ![Lurka's home page: the paste box on the left, a real answer on the right with 34 of 4,753 people who engaged marked as could buy](docs/landing.png)
 
@@ -105,6 +108,8 @@ It signs in with `CARGO_API_TOKEN` or the session of `npx cargo-ai login`. Every
 
 Lurka runs on Vercel.
 
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fgetcargohq%2Flurka&env=APP_BASE_URL,AUTH_SESSION_SECRET,CARGO_API_TOKEN&envDescription=Your%20domain%2C%20a%20random%20session%20secret%20and%20a%20Cargo%20API%20token&envLink=https%3A%2F%2Fgithub.com%2Fgetcargohq%2Flurka%23configuration)
+
 1. Import the repository as a Next.js project.
 2. Set the variables above for Production, with `APP_BASE_URL` on your domain.
 3. Point the domain at Vercel and keep deployment protection off it, since Cargo fetches `/auth/client.json`.
@@ -116,7 +121,7 @@ Checks run after the response with `after()`; the routes that start them ask for
 
 | Path | What is there |
 | --- | --- |
-| `src/app` | Routes: `/`, `/p/[postId]` and its share card, `/leaderboard`, `/stats/[key]`, the signed-in app under `/app`, the bot's `/api/bot/tick` |
+| `src/app` | Routes: `/`, `/p/[network]/[postId]` and its share card, `/leaderboard`, `/stats/[key]`, the signed-in app under `/app`, the bot's `/api/bot/tick` |
 | `src/product` | One folder per screen or component, built on `@cargo-ai/ui` |
 | `src/server` | Sign-in, server actions, the pipeline, public and workspace data, the result store, share images, the reply bot and autopost |
 | `src/lib` | Pure logic and every threshold (`lurkaConfig.ts`) |
