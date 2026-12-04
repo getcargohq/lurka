@@ -5,10 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildPostSummary, getAt } from '../../lib/testFixtures';
 import type {
   AutopostLimits,
+  AutopostPostRequest,
   AutopostXClient,
   LaunchCandidate,
-  PublicResult,
-  QuotePostRequest
+  PublicResult
 } from '../../types';
 import { createFileResultStore } from '../store/fileResultStore';
 import type { ResultStore } from '../store/resultStore.types';
@@ -45,7 +45,7 @@ async function createStore(): Promise<ResultStore> {
 
 /** X as autopost sees it: one page of search results, or a refusal, and the posts made. */
 function createFakeX(candidates: LaunchCandidate[], failure: string | null = null) {
-  const posted: QuotePostRequest[] = [];
+  const posted: AutopostPostRequest[] = [];
   const searches: string[] = [];
   const client: AutopostXClient = {
     searchRecent: async (request) => {
@@ -212,6 +212,27 @@ describe('autopost discovery', () => {
     expect(report).toMatchObject({ discovery: { skipped: { alreadySeen: 1 } } });
   });
 
+  it('drops launches read before ahead of the launch check, so new ones fill the day', async () => {
+    const store = await createStore();
+    const launches = buildLaunches(25);
+    const seen = launches.slice(0, 20).map(({ postID }) => postID);
+    for (const postID of seen) await store.claim(postReadBucket(postID), 1);
+    const checked: string[] = [];
+    const reads = createReads();
+    const dependencies = buildDependencies(store, createFakeX(launches), reads, AUTOPOST_NOW, {
+      checkLaunches: async (candidates) => {
+        checked.push(...candidates.map(({ postID }) => postID));
+        return candidates.map(({ postID }) => postID);
+      }
+    });
+
+    const report = await runAutopostTick(dependencies);
+
+    expect(checked).toEqual(['3020', '3021', '3022', '3023', '3024']);
+    expect(reads.started).toEqual(['3020', '3021', '3022', '3023', '3024']);
+    expect(report).toMatchObject({ discovery: { skipped: { alreadySeen: 20 }, readsStarted: 5 } });
+  });
+
   it('tries a refused search again the next hour, not every minute', async () => {
     const store = await createStore();
     const fakeX = createFakeX([], 'X answered HTTP 403: client-not-enrolled');
@@ -230,8 +251,8 @@ describe('autopost discovery', () => {
   });
 });
 
-describe('autopost quote posts', () => {
-  it('quotes a finished read with its counts, one per hour, three a day, tagging nobody', async () => {
+describe('autopost launch posts', () => {
+  it('posts a finished read with its counts, one per hour, three a day, tagging nobody', async () => {
     const store = await createStore();
     const fakeX = createFakeX(buildLaunches(5));
     const reads = createReads();
@@ -243,13 +264,54 @@ describe('autopost quote posts', () => {
       await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW + offset));
     }
 
-    expect(fakeX.posted.map((post) => post.quotePostID)).toEqual(['3000', '3001', '3002']);
+    expect(fakeX.posted.map((post) => post.text.split('/p/')[1])).toEqual(['3000', '3001', '3002']);
     for (const post of fakeX.posted) {
       expect(post.text).toContain('37');
       expect(post.text).toContain('https://lurka.example/p/');
       expect(post.text).not.toContain('@');
     }
     expect(new Set(fakeX.posted.map((post) => post.text.split(' https')[0])).size).toBe(3);
+  });
+
+  it('posts on its own timeline, quoting and replying to nothing, and never names the author', async () => {
+    const store = await createStore();
+    const fakeX = createFakeX(buildLaunches(1));
+    const reads = createReads();
+    await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW));
+    reads.finish('3000', 37, 1240);
+
+    await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW + MINUTE));
+
+    expect(fakeX.posted).toHaveLength(1);
+    const post = getAt(fakeX.posted, 0);
+    expect(Object.keys(post)).toEqual(['text']);
+    expect(post.text.toLowerCase()).toContain('a launch on x');
+    expect(post.text.endsWith('https://lurka.example/p/3000')).toBe(true);
+    expect(post.text).not.toContain('@');
+    expect(post.text).not.toContain('maker0');
+    expect(post.text).not.toContain('x.com');
+    expect(getLoggedLines()).toContainEqual(expect.stringContaining('Autopost posted 3000: '));
+  });
+
+  it('logs a post X refuses, and does not try that launch again', async () => {
+    const store = await createStore();
+    const fakeX = createFakeX(buildLaunches(1));
+    fakeX.client.post = async () => {
+      throw new Error('X answered HTTP 403: forbidden');
+    };
+    const reads = createReads();
+    await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW));
+    reads.finish('3000', 37, 1240);
+
+    const report = await runAutopostTick(
+      buildDependencies(store, fakeX, reads, AUTOPOST_NOW + MINUTE)
+    );
+
+    expect(report).toMatchObject({ posted: 0, dropped: 1 });
+    expect(vi.mocked(console.error).mock.calls.map(([line]) => String(line))).toEqual([
+      'Autopost could not post 3000: X answered HTTP 403: forbidden'
+    ]);
+    expect(await store.get(AUTOPOST_PENDING_KEY)).toEqual([]);
   });
 
   it('skips reads with no buyers and reads that failed', async () => {
@@ -266,11 +328,11 @@ describe('autopost quote posts', () => {
     );
 
     expect(report).toMatchObject({ posted: 1, dropped: 2 });
-    expect(fakeX.posted.map((post) => post.quotePostID)).toEqual(['3002']);
+    expect(fakeX.posted.map((post) => post.text.split('/p/')[1])).toEqual(['3002']);
     expect(await store.get(AUTOPOST_PENDING_KEY)).toEqual([]);
   });
 
-  it('waits for the post hour before quoting', async () => {
+  it('waits for the post hour before posting', async () => {
     const store = await createStore();
     const fakeX = createFakeX(buildLaunches(1));
     const reads = createReads();
@@ -282,7 +344,7 @@ describe('autopost quote posts', () => {
     expect(fakeX.posted).toEqual([]);
 
     await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW + MINUTE));
-    expect(fakeX.posted.map((post) => post.quotePostID)).toEqual(['3000']);
+    expect(fakeX.posted.map((post) => post.text.split('/p/')[1])).toEqual(['3000']);
   });
 
   it('never posts a launch twice, even when its pending entry comes back', async () => {
@@ -334,7 +396,7 @@ describe('an autopost dry run', () => {
 });
 
 describe('the autopost digest', () => {
-  it('posts yesterday’s reads with buyers once, tagging their authors and quoting nothing', async () => {
+  it('posts yesterday’s reads with buyers once, tagging their authors', async () => {
     const store = await createStore();
     const fakeX = createFakeX([]);
     const reads = createReads();
@@ -351,7 +413,6 @@ describe('the autopost digest', () => {
     await runAutopostTick(buildDependencies(store, fakeX, reads, morning + MINUTE, { limits }));
 
     expect(fakeX.posted).toHaveLength(1);
-    expect(getAt(fakeX.posted, 0).quotePostID).toBeNull();
     expect(getAt(fakeX.posted, 0).text.split('\n').slice(2)).toEqual([
       '@acme: 12 of 400 could buy: https://lurka.example/p/3000',
       '@acme: 5 of 150 could buy: https://lurka.example/p/3002'
@@ -361,7 +422,7 @@ describe('the autopost digest', () => {
     );
   });
 
-  it('never lists a launch already quoted, and a launch it lists is never quoted after', async () => {
+  it('never lists a launch already posted, and a launch it lists is never posted alone after', async () => {
     const store = await createStore();
     const fakeX = createFakeX([]);
     const reads = createReads();
@@ -384,20 +445,24 @@ describe('the autopost digest', () => {
     expect(await store.get(AUTOPOST_PENDING_KEY)).toEqual([]);
   });
 
-  it('posts nothing when only one read is worth listing', async () => {
+  it('posts a digest of one launch with 50 or more people engaged, worded for one', async () => {
     const store = await createStore();
     const fakeX = createFakeX([]);
     const reads = createReads();
     await store.prepend(dayReadsKey('2026-11-27'), '3000', 20);
     await store.prepend(dayReadsKey('2026-11-27'), '3001', 20);
-    reads.finish('3000', 6, 340);
-    reads.finish('3001', 6, 34);
+    reads.finish('3000', 6, 50);
+    reads.finish('3001', 6, 49);
     const limits = { ...AUTOPOST_LIMITS, isDigestEnabled: true, discoverHourUTC: 23 };
     const morning = Date.parse('2026-11-28T09:00:00.000Z');
 
     await runAutopostTick(buildDependencies(store, fakeX, reads, morning, { limits }));
 
-    expect(fakeX.posted).toEqual([]);
+    expect(fakeX.posted).toHaveLength(1);
+    const lines = getAt(fakeX.posted, 0).text.split('\n');
+    expect(lines.slice(2)).toEqual(['@acme: 6 of 50 could buy: https://lurka.example/p/3000']);
+    expect(lines[0]).not.toContain('launches');
+    expect(await store.count(postedBucket('live', '3000'))).toBe(1);
   });
 
   it('logs once that no launches were read yesterday, and posts nothing', async () => {
@@ -431,7 +496,7 @@ describe('the autopost digest', () => {
 
     expect(fakeX.posted).toEqual([]);
     expect(getLoggedLines()).toEqual([
-      'Autopost skipped the 2026-11-28 digest: fewer than two of the 2 launches read on 2026-11-27 were big enough, not quoted yet, and fit in one post (1 finished and not quoted)'
+      'Autopost skipped the 2026-11-28 digest: none of the 2 launches read on 2026-11-27 was big enough, not posted yet, and fit in one post (1 finished and not posted)'
     ]);
   });
 });

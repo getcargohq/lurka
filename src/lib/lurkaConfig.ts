@@ -231,13 +231,13 @@ export const AUTOPOST_CONFIG = {
    * from the visitor cap; the reads still join the public line and its daily budget.
    */
   dailyReads: 5,
-  /** Quote posts per UTC day, unless LURKA_AUTOPOST_DAILY_POSTS says. */
+  /** Launch posts per UTC day, unless LURKA_AUTOPOST_DAILY_POSTS says. */
   dailyPosts: 3,
-  /** A read is quoted only when at least this many people engaged. */
+  /** A read is posted about only when at least this many people engaged. */
   minPostEngaged: 20,
   /** The UTC hour from which the day's search runs, unless LURKA_AUTOPOST_DISCOVER_HOUR says. */
   discoverHourUTC: 14,
-  /** The UTC hour from which the day's quote posts go out, unless LURKA_AUTOPOST_POST_HOUR says. */
+  /** The UTC hour from which the day's launch posts go out, unless LURKA_AUTOPOST_POST_HOUR says. */
   postHourUTC: 16,
   /** The UTC hour of the optional digest, unless LURKA_AUTOPOST_DIGEST_HOUR says. */
   digestHourUTC: 15,
@@ -288,9 +288,9 @@ export const AUTOPOST_CONFIG = {
   pendingLifetimeMilliseconds: 30 * 60 * 60 * 1000,
   /** Reads the digest lists at most, and at least: with fewer it posts nothing. */
   digestSize: 3,
-  digestMinReads: 2,
+  digestMinReads: 1,
   /** The digest is a public scoreboard, so it lists only reads with this many people engaged. */
-  digestMinEngaged: 100,
+  digestMinEngaged: 50,
   /** X's limit for a post. */
   postLimit: 280
 } as const;

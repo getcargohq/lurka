@@ -79,21 +79,21 @@ describe('autopost’s X client', () => {
     expect(page.candidates[1]).toMatchObject({ postID: '2001', replyCount: 0, author: null });
   });
 
-  it('quotes a post, and posts plainly when it quotes nothing', async () => {
+  it('sends only the text, never a quote or a reply', async () => {
     const send = vi.fn(
       async () =>
         new Response(JSON.stringify({ data: { id: '7000', text: 'ok' } }), { status: 201 })
     );
     const client = createAutopostXClient(CREDENTIALS, send);
 
-    await client.post({ text: '37 could buy.', quotePostID: '2000' });
-    await client.post({ text: 'Digest', quotePostID: null });
+    await client.post({ text: '37 could buy.' });
+    await client.post({ text: 'Digest' });
 
     const bodies = send.mock.calls.map((call) => {
       const [, init] = call as unknown as [string, RequestInit];
       return JSON.parse(String(init.body));
     });
-    expect(bodies).toEqual([{ text: '37 could buy.', quote_tweet_id: '2000' }, { text: 'Digest' }]);
+    expect(bodies).toEqual([{ text: '37 could buy.' }, { text: 'Digest' }]);
   });
 
   it('throws with X’s answer when search is refused', async () => {

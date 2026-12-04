@@ -40,16 +40,15 @@ export type LaunchSearchPage = {
   nextToken: string | null;
 };
 
-export type QuotePostRequest = {
+/** A standalone post on our own timeline: it never quotes or replies to anyone's post. */
+export type AutopostPostRequest = {
   text: string;
-  /** Null for a post on our own timeline that quotes nothing. */
-  quotePostID: string | null;
 };
 
 /** The X calls autopost makes, behind a port so tests use a fake. */
 export type AutopostXClient = {
   searchRecent: (request: LaunchSearchRequest) => Promise<LaunchSearchPage>;
-  post: (request: QuotePostRequest) => Promise<{ postID: string }>;
+  post: (request: AutopostPostRequest) => Promise<{ postID: string }>;
 };
 
 export type LaunchSkip =
@@ -90,7 +89,7 @@ export type AutopostSettings =
       limits: AutopostLimits;
     };
 
-/** A launch whose read was started, waiting to be quoted once it finishes. */
+/** A launch whose read was started, waiting to be posted about once it finishes. */
 export type AutopostPending = {
   postID: string;
   /** The UTC day it was picked. */
@@ -138,7 +137,7 @@ export type AutopostDigest = {
   postIDs: string[];
 };
 
-/** What one quote post attempt did with its launch. */
+/** What one launch post attempt did with its launch. */
 export type AutopostPostResult = 'posted' | 'kept' | 'dropped';
 
 /** The day's search: the launches found, or why X refused. */
