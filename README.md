@@ -53,6 +53,7 @@ Results are kept in the token's workspace, in Cargo meta, locally as in producti
 | `LURKA_LOCAL_SIGN_IN` | Development only: sign in as the token's workspace. Ignored in production and on any host but this machine. | `false` |
 | `CARGO_API_URL`, `CARGO_AUTH_ISSUER` | Cargo's API and OAuth server. | `https://api.getcargo.io` |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Google Analytics 4 measurement ID (`G-…`). Unset, no analytics load. | unset |
+| `GOOGLE_SITE_VERIFICATION` | Google Search Console's HTML tag token for this deployment's address (the `content` value only), to verify the site. Unset, no tag. | unset |
 | `LURKA_AUTOPOST_ENABLED` | Autopost: reads a few recent launches a day and quote posts the ones with buyers from the bot account. | `false` |
 | `LURKA_AUTOPOST_DRY_RUN` | Autopost logs what it would read and post, and spends nothing, unless this is `false`. | `true` |
 | `LURKA_AUTOPOST_DAILY_READS` | Launches autopost reads per UTC day, about 11 to 25 hosted credits each. Apart from the visitor cap. | 5 |

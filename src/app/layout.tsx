@@ -7,12 +7,19 @@ import { ThemeToaster } from '@/product/ThemeToaster';
 
 import './globals.css';
 
+/** Search Console's ownership token for this deployment's address, when one is set. */
+const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION;
+
 export const metadata: Metadata = {
   title: { default: 'Lurka: find buyers engaged with your X posts', template: '%s · Lurka' },
   description:
     'Paste any post on X and see who among the people who engaged could actually buy from you. Sorted by TypeSafe, powered by Cargo.',
   icons: { icon: '/favicon.svg' },
   twitter: { card: 'summary_large_image' },
+  verification:
+    GOOGLE_SITE_VERIFICATION !== undefined && GOOGLE_SITE_VERIFICATION !== ''
+      ? { google: GOOGLE_SITE_VERIFICATION }
+      : undefined,
   metadataBase: new URL(
     process.env.APP_BASE_URL !== undefined && process.env.APP_BASE_URL !== ''
       ? process.env.APP_BASE_URL
