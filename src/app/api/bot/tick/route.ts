@@ -64,7 +64,7 @@ async function tickReplyBot(): Promise<{ body: unknown; isFailed: boolean }> {
   }
 }
 
-/** Autopost: reads a few recent launches a day and quotes the ones with buyers. */
+/** Autopost: reads a few recent launches a day and posts the ones with buyers. */
 async function tickAutopost(): Promise<{ body: unknown; isFailed: boolean }> {
   const settings = getAutopostSettings();
   if (settings.outcome === 'off') return { body: { outcome: 'off' }, isFailed: false };

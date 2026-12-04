@@ -24,4 +24,4 @@ The bot account is @lurka_ai. It stays off until `LURKA_BOT_ENABLED=true` and ev
 
 The account's header image is drawn by `npm run x-banner -- <output.png>` (`src/server/og/xBanner.tsx`), in the share cards' look, and uploaded by hand on X.
 
-The same tick also runs autopost, which quote posts a few recent launches a day from the bot account: see [autopost.md](autopost.md). The tick answers `{ reply, autopost }`, one report for each.
+The same tick also runs autopost, which posts about a few recent launches a day from the bot account: see [autopost.md](autopost.md). The tick answers `{ reply, autopost }`, one report for each.

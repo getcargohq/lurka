@@ -10,8 +10,9 @@ import type {
 import { createXApi } from '../x/xApi';
 
 /**
- * Autopost on X: recent search for launches, and posts on the bot account's own timeline that
- * may quote one.
+ * Autopost on X: recent search for launches, and standalone posts on the bot account's own
+ * timeline. X refuses a quote or a reply to a post that does not mention the bot, so it never
+ * sends one.
  */
 export function createAutopostXClient(
   credentials: BotCredentials,
@@ -33,12 +34,7 @@ export function createAutopostXClient(
       if (request.nextToken !== null) parameters.next_token = request.nextToken;
       return parseLaunchSearchPage(await api.get('/tweets/search/recent', parameters));
     },
-    post: (request) =>
-      api.post(
-        request.quotePostID !== null
-          ? { text: request.text, quote_tweet_id: request.quotePostID }
-          : { text: request.text }
-      )
+    post: (request) => api.post({ text: request.text })
   };
 }
 

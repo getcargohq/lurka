@@ -15,17 +15,18 @@ const HANDLE_PATTERN = /^[A-Za-z0-9_]{1,15}$/;
 
 /**
  * Ways to say one read, written from its numbers only. They rotate, so two posts in a row never
- * read the same. None names or tags anyone: the quoted post shows whose launch it is.
+ * read the same. None names or tags anyone, and none links the launch on X: the answer page
+ * shows the post.
  */
-const QUOTE_TEMPLATES: ((engaged: number, couldBuy: number) => string)[] = [
+const LAUNCH_POST_TEMPLATES: ((engaged: number, couldBuy: number) => string)[] = [
   (engaged, couldBuy) =>
-    `${pluralize(engaged, 'person', 'people')} engaged with this launch. ${formatCount(couldBuy)} could buy.`,
+    `A launch on X drew ${pluralize(engaged, 'person', 'people')}. ${formatCount(couldBuy)} could buy.`,
   (engaged, couldBuy) =>
-    `${formatCount(couldBuy)} of the ${pluralize(engaged, 'person', 'people')} who engaged with this launch could buy.`,
+    `${formatCount(couldBuy)} of the ${pluralize(engaged, 'person', 'people')} who engaged with a launch on X could buy.`,
   (engaged, couldBuy) =>
-    `This launch drew ${pluralize(engaged, 'person', 'people')}. ${couldBuy === 1 ? '1 of them looks like a buyer' : `${formatCount(couldBuy)} of them look like buyers`}.`,
+    `${pluralize(engaged, 'person', 'people')} engaged with a launch on X. ${couldBuy === 1 ? '1 of them looks like a buyer' : `${formatCount(couldBuy)} of them look like buyers`}.`,
   (engaged, couldBuy) =>
-    `Everyone who engaged with this launch, read: ${pluralize(engaged, 'person', 'people')}, ${formatCount(couldBuy)} who could buy.`
+    `Everyone who engaged with a launch on X, read: ${pluralize(engaged, 'person', 'people')}, ${formatCount(couldBuy)} who could buy.`
 ];
 
 const DIGEST_HEADERS = [
@@ -34,7 +35,14 @@ const DIGEST_HEADERS = [
   'Who could buy among yesterday’s launches:'
 ];
 
-/** A quote post only goes out when it fits and tags nobody. */
+/** Headers for a digest of one launch, so a single line never reads as a list cut short. */
+const SINGLE_DIGEST_HEADERS = [
+  'One launch from yesterday, read:',
+  'A launch read yesterday, and who could buy:',
+  'Who could buy in one of yesterday’s launches:'
+];
+
+/** A launch post only goes out when it fits and tags nobody. */
 export function isPostable(text: string): boolean {
   return checkFitsPost(text) === true && text.includes('@') === false;
 }
@@ -44,22 +52,26 @@ export function checkFitsPost(text: string): boolean {
   return text.length <= AUTOPOST_CONFIG.postLimit;
 }
 
-/** The quote post for one finished read: its counts and the link to the answer. */
-export function buildQuoteText(
+/**
+ * The standalone post for one finished read: that it is a launch on X, its counts, and the link
+ * to the answer page, which shows the post.
+ */
+export function buildLaunchPostText(
   summary: PostSummary,
   answerURL: string,
   day: string,
   postIndex: number
 ): string {
-  const template = QUOTE_TEMPLATES[getTemplateIndex(day, postIndex, QUOTE_TEMPLATES.length)];
+  const template =
+    LAUNCH_POST_TEMPLATES[getTemplateIndex(day, postIndex, LAUNCH_POST_TEMPLATES.length)];
   if (template === undefined) throw new RangeError('The template index wraps the template list.');
   return `${template(summary.counts.engaged, summary.breakdown.couldBuy)} ${answerURL}`;
 }
 
 /**
  * The digest on our own timeline: yesterday's biggest reads with buyers, most buyers first,
- * each tagging the author of the launch. Lines drop from the bottom until the post fits; with
- * fewer than two lines left there is no digest, since a list of one reads as a broken post.
+ * each tagging the author of the launch. Lines drop from the bottom until the post fits. A
+ * digest of one launch takes a header that speaks of one, so it never reads as a broken list.
  */
 export function buildDigest(reads: AutopostDigestRead[], day: string): AutopostDigest | null {
   const listed = reads
@@ -67,8 +79,9 @@ export function buildDigest(reads: AutopostDigestRead[], day: string): AutopostD
     .filter((read) => HANDLE_PATTERN.test(read.summary.post.authorHandle) === true)
     .sort((left, right) => right.summary.breakdown.couldBuy - left.summary.breakdown.couldBuy)
     .slice(0, AUTOPOST_CONFIG.digestSize);
-  const header = DIGEST_HEADERS[getTemplateIndex(day, 0, DIGEST_HEADERS.length)];
   while (listed.length >= AUTOPOST_CONFIG.digestMinReads) {
+    const headers = listed.length === 1 ? SINGLE_DIGEST_HEADERS : DIGEST_HEADERS;
+    const header = headers[getTemplateIndex(day, 0, headers.length)];
     const lines = listed.map(
       (read) =>
         `@${read.summary.post.authorHandle}: ${formatCount(read.summary.breakdown.couldBuy)} of ${formatCount(read.summary.counts.engaged)} could buy: ${read.answerURL}`
@@ -122,7 +135,7 @@ function checkIsWorthDigest(summary: PostSummary): boolean {
   );
 }
 
-/** Whether a read is worth a quote post on our own timeline: buyers, among enough people. */
+/** Whether a read is worth a launch post on our own timeline: buyers, among enough people. */
 function checkIsWorthPosting(summary: PostSummary): boolean {
   return summary.breakdown.couldBuy > 0 && summary.counts.engaged >= AUTOPOST_CONFIG.minPostEngaged;
 }

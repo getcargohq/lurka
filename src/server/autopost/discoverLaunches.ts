@@ -42,7 +42,9 @@ export async function discoverLaunches(
   }
   const { candidates } = search;
   const { ranked, skipped } = rankLaunches(candidates, account.userID, now);
-  const checked = ranked.slice(0, AUTOPOST_CONFIG.launchCheckSize);
+  // Launches read before are dropped before the check, so they never crowd out new ones.
+  const unseen = await getUnseenLaunches(dependencies, ranked);
+  const checked = unseen.slice(0, AUTOPOST_CONFIG.launchCheckSize);
   const check = await getConfirmedLaunches(dependencies, checked);
   if (check.outcome === 'failed') {
     console.error(`Autopost could not check the launches: ${check.failure}`);
@@ -52,7 +54,11 @@ export async function discoverLaunches(
   const discovery: AutopostDiscovery = {
     searched: candidates.length,
     picked: [],
-    skipped: { ...skipped, notLaunch: checked.length - check.kept.length },
+    skipped: {
+      ...skipped,
+      alreadySeen: ranked.length - unseen.length,
+      notLaunch: checked.length - check.kept.length
+    },
     readsStarted: 0
   };
   await startLaunchReads(dependencies, check.kept, discovery);
@@ -87,8 +93,8 @@ async function searchLaunches(client: AutopostXClient, now: number): Promise<Lau
 }
 
 /**
- * Starts the reads of the best launches not read yet, under the day's read cap, and keeps them
- * waiting for their quote posts. A dry run only logs which it would read.
+ * Starts the reads of the best launches, under the day's read cap, and keeps them waiting for
+ * their launch posts. A dry run only logs which it would read.
  */
 async function startLaunchReads(
   dependencies: AutopostTickDependencies,
@@ -101,12 +107,6 @@ async function startLaunchReads(
   const pending = [...zodAutopostPending.parse(await store.get<unknown>(AUTOPOST_PENDING_KEY))];
   for (const candidate of ranked) {
     if (discovery.picked.length >= limits.dailyReads) break;
-    const isPending = pending.some((entry) => entry.postID === candidate.postID);
-    if (isPending === true || (await store.count(postReadBucket(candidate.postID))) >= 1) {
-      const seen = discovery.skipped.alreadySeen;
-      discovery.skipped.alreadySeen = (seen !== undefined ? seen : 0) + 1;
-      continue;
-    }
     const line = `${candidate.postID} (score ${getLaunchScore(candidate)}): ${summarizePostText(candidate.text, 80)}`;
     if (isDryRun === true) {
       discovery.picked.push(candidate.postID);
@@ -127,6 +127,23 @@ async function startLaunchReads(
     console.info(`Autopost started reading ${line}`);
   }
   if (isDryRun === false) await store.write(AUTOPOST_PENDING_KEY, pending);
+}
+
+/** The ranked launches neither waiting for their post nor read before, in ranked order. */
+async function getUnseenLaunches(
+  dependencies: AutopostTickDependencies,
+  ranked: LaunchCandidate[]
+): Promise<LaunchCandidate[]> {
+  const { store } = dependencies;
+  const pending = zodAutopostPending.parse(await store.get<unknown>(AUTOPOST_PENDING_KEY));
+  const unseen: LaunchCandidate[] = [];
+  for (const candidate of ranked) {
+    const isPending = pending.some((entry) => entry.postID === candidate.postID);
+    if (isPending === true) continue;
+    if ((await store.count(postReadBucket(candidate.postID))) >= 1) continue;
+    unseen.push(candidate);
+  }
+  return unseen;
 }
 
 /**

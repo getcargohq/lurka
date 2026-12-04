@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildPostSummary } from '../../lib/testFixtures';
 import {
   buildDigest,
-  buildQuoteText,
+  buildLaunchPostText,
   checkFitsPost,
   getAutopostStep,
   isPostable
@@ -13,32 +13,34 @@ const DAY = '2026-11-28';
 const PENDING = { postID: '2000', day: DAY, pickedAt: '2026-11-28T14:00:00.000Z' };
 const NOW = Date.parse('2026-11-28T16:00:00.000Z');
 
-describe('the quote post', () => {
-  it('says the counts and the link, and tags nobody', () => {
+describe('the launch post', () => {
+  it('says it is a launch on X, the counts and the answer link, and tags nobody', () => {
     const summary = buildPostSummary(37, 1240);
-    const texts = [0, 1, 2, 3].map((index) => buildQuoteText(summary, ANSWER_URL, DAY, index));
+    const texts = [0, 1, 2, 3].map((index) => buildLaunchPostText(summary, ANSWER_URL, DAY, index));
 
     for (const text of texts) {
       expect(text).toContain('1,240');
       expect(text).toContain('37');
+      expect(text.toLowerCase()).toContain('a launch on x');
       expect(text.endsWith(ANSWER_URL)).toBe(true);
       expect(text).not.toContain('@');
       expect(text).not.toContain('acme');
+      expect(text).not.toContain('x.com');
       expect(isPostable(text)).toBe(true);
     }
   });
 
   it('never says the same thing twice in a row, and starts somewhere new each day', () => {
     const summary = buildPostSummary(37, 1240);
-    const today = [0, 1, 2].map((index) => buildQuoteText(summary, ANSWER_URL, DAY, index));
+    const today = [0, 1, 2].map((index) => buildLaunchPostText(summary, ANSWER_URL, DAY, index));
 
     expect(new Set(today).size).toBe(3);
-    expect(buildQuoteText(summary, ANSWER_URL, '2026-11-29', 0)).toBe(today[1]);
+    expect(buildLaunchPostText(summary, ANSWER_URL, '2026-11-29', 0)).toBe(today[1]);
   });
 
   it('speaks of one buyer in the singular', () => {
     const texts = [0, 1, 2, 3].map((index) =>
-      buildQuoteText(buildPostSummary(1, 80), ANSWER_URL, DAY, index)
+      buildLaunchPostText(buildPostSummary(1, 80), ANSWER_URL, DAY, index)
     );
 
     expect(texts.join(' ')).not.toContain('1 of them look like');
@@ -123,23 +125,33 @@ describe('the digest', () => {
     expect(checkFitsPost(digest.text)).toBe(true);
   });
 
-  it('leaves out reads with fewer than 100 people who engaged, and handles X would not allow', () => {
+  it('leaves out reads with fewer than 50 people who engaged, and handles X would not allow', () => {
     const digest = getDigest([
-      buildRead('6', 30, 99),
+      buildRead('6', 30, 49),
       buildRead('7', 9, 400, 'not a handle'),
-      buildRead('8', 4, 100),
+      buildRead('8', 4, 50),
       buildRead('9', 3, 200)
     ]);
 
     expect(digest.postIDs).toEqual(['8', '9']);
   });
 
-  it('is skipped when fewer than two reads are worth listing', () => {
-    expect(buildDigest([buildRead('1', 6, 340), buildRead('2', 0, 900)], DAY)).toBeNull();
+  it('lists a single read under a header that speaks of one launch', () => {
+    const digest = getDigest([buildRead('1', 6, 340), buildRead('2', 0, 900)]);
+    const [header, blank, ...lines] = digest.text.split('\n');
+
+    expect(lines).toEqual(['@acme: 6 of 340 could buy: https://lurka.example/p/1']);
+    expect(blank).toBe('');
+    expect(header).not.toContain('launches');
+    expect(digest.postIDs).toEqual(['1']);
+  });
+
+  it('is skipped when no read is worth listing', () => {
+    expect(buildDigest([buildRead('1', 0, 900), buildRead('2', 6, 30)], DAY)).toBeNull();
     expect(buildDigest([], DAY)).toBeNull();
   });
 
-  it('drops its last lines until it fits, and is skipped when fewer than two fit', () => {
+  it('drops its last lines until it fits, and is skipped when not even one fits', () => {
     const long = '1'.repeat(50);
     const reads = [30, 20, 10].map((couldBuy) => buildRead(`${long}${couldBuy}`, couldBuy, 500));
 
@@ -147,7 +159,7 @@ describe('the digest', () => {
     expect(digest.postIDs).toEqual([`${long}30`, `${long}20`]);
     expect(checkFitsPost(digest.text)).toBe(true);
 
-    const longer = '1'.repeat(150);
+    const longer = '1'.repeat(250);
     expect(
       buildDigest([buildRead(`${longer}a`, 3, 500), buildRead(`${longer}b`, 2, 500)], DAY)
     ).toBeNull();
