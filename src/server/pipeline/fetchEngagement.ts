@@ -1,12 +1,7 @@
 import { collectEngagers, getListLimit, keepQuotes, keepReplies } from '../../lib/engagement';
-import { getPostPlatform } from '../../lib/platform';
-import {
-  findPostInComments,
-  parseRecords,
-  parseWrittenPost,
-  parseXPost,
-  parseXUser
-} from '../../lib/xParsing';
+import { getPlatform } from '../../lib/platform';
+import { parseRecords } from '../../lib/records';
+import { findPostInComments, parseWrittenPost, parseXPost, parseXUser } from '../../lib/xParsing';
 import type { PostEngagement, SourcePost } from '../../types';
 import { checkIsOutOfCredits } from '../cargo/outOfCredits';
 import { fetchLinkedInEngagement } from './fetchLinkedInEngagement';
@@ -28,7 +23,7 @@ export async function fetchEngagement(
   sortCap: number,
   onPost: (post: SourcePost) => void
 ): Promise<PostEngagement> {
-  if (getPostPlatform(postID) === 'linkedin') {
+  if (getPlatform(postID) === 'linkedin') {
     return fetchLinkedInEngagement(dependencies, postID, sortCap, onPost);
   }
   const post = await fetchPost(dependencies, postID);

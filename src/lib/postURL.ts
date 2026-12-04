@@ -1,9 +1,16 @@
 import type { ResultNetwork } from '../types';
-import { getLinkedInID, getPostPlatform, toLinkedInKey } from './platform';
+import {
+  buildActivityURN,
+  checkIsLinkedInKey,
+  getLinkedInID,
+  getPlatform,
+  toLinkedInKey
+} from './platform';
 
 const POST_ID_PATTERN = /^\d{5,25}$/;
 
-const LINKEDIN_KEY_PATTERN = /^li-(\d{15,25})$/;
+/** A LinkedIn activity id: the digits after `activity:` in its URN. */
+const ACTIVITY_ID_PATTERN = /^\d{15,25}$/;
 
 const STATUS_PATTERN =
   /^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/(?:[^/]+|i(?:\/web)?)\/status(?:es)?\/(\d{5,25})(?:[/?#].*)?$/i;
@@ -25,7 +32,12 @@ const LINKEDIN_URN_PATTERN = /^urn:li:activity:(\d{15,25})$/i;
 export function parsePostID(input: string): string | null {
   const trimmed = input.trim();
   if (POST_ID_PATTERN.test(trimmed) === true) return trimmed;
-  if (LINKEDIN_KEY_PATTERN.test(trimmed) === true) return trimmed;
+  if (
+    checkIsLinkedInKey(trimmed) === true &&
+    ACTIVITY_ID_PATTERN.test(getLinkedInID(trimmed)) === true
+  ) {
+    return trimmed;
+  }
   const urn = trimmed.match(LINKEDIN_URN_PATTERN);
   if (urn !== null && urn[1] !== undefined) return toLinkedInKey(urn[1]);
   const withScheme = /^https?:\/\//i.test(trimmed) === true ? trimmed : `https://${trimmed}`;
@@ -39,19 +51,19 @@ export function parsePostID(input: string): string | null {
 
 /** The post on its own network. */
 export function buildPostURL(handle: string, postID: string): string {
-  if (getPostPlatform(postID) === 'linkedin') {
-    return `https://www.linkedin.com/feed/update/urn:li:activity:${getLinkedInID(postID)}/`;
+  if (getPlatform(postID) === 'linkedin') {
+    return `https://www.linkedin.com/feed/update/${buildActivityURN(postID)}/`;
   }
   return `https://x.com/${encodeURIComponent(handle !== '' ? handle : 'i')}/status/${postID}`;
 }
 
 export function getResultNetwork(postID: string): ResultNetwork {
-  return getPostPlatform(postID) === 'linkedin' ? 'li' : 'x';
+  return getPlatform(postID) === 'linkedin' ? 'li' : 'x';
 }
 
 /** The id in a result page address, without the network: an X id, or LinkedIn's own. */
 export function getResultID(postID: string): string {
-  return getPostPlatform(postID) === 'linkedin' ? getLinkedInID(postID) : postID;
+  return getPlatform(postID) === 'linkedin' ? getLinkedInID(postID) : postID;
 }
 
 /** The post id behind `/p/<network>/<id>`, or null for an address that names no post. */

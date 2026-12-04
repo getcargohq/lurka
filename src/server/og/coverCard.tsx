@@ -127,48 +127,46 @@ const CoverWindow = ({ label, children }: { label: string; children: ReactNode }
   </div>
 );
 
-const Author = ({ post, photo }: { post: PostCard; photo: string }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-    {photo !== '' ? (
-      // biome-ignore lint/performance/noImgElement: the card renderer only draws plain img
-      <img
-        src={photo}
-        alt=""
-        width={56}
-        height={56}
-        style={{ borderRadius: 999, objectFit: 'cover' }}
-      />
-    ) : (
-      <div
-        style={{
-          display: 'flex',
-          width: 56,
-          height: 56,
-          borderRadius: 999,
-          background: COLORS.ink,
-          color: COLORS.light,
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: 26,
-          fontWeight: 600
-        }}
-      >
-        {formatAuthor(post.postID, post.authorHandle, post.authorName)
-          .replace(/^@/, '')
-          .charAt(0)
-          .toUpperCase()}
+const Author = ({ post, photo }: { post: PostCard; photo: string }) => {
+  const author = formatAuthor(post.postID, post.authorHandle, post.authorName);
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+      {photo !== '' ? (
+        // biome-ignore lint/performance/noImgElement: the card renderer only draws plain img
+        <img
+          src={photo}
+          alt=""
+          width={56}
+          height={56}
+          style={{ borderRadius: 999, objectFit: 'cover' }}
+        />
+      ) : (
+        <div
+          style={{
+            display: 'flex',
+            width: 56,
+            height: 56,
+            borderRadius: 999,
+            background: COLORS.ink,
+            color: COLORS.light,
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: 26,
+            fontWeight: 600
+          }}
+        >
+          {author.replace(/^@/, '').charAt(0).toUpperCase()}
+        </div>
+      )}
+      <div style={{ display: 'flex', flexDirection: 'column', maxWidth: 900 }}>
+        <span style={{ fontSize: 28, fontWeight: 600 }}>{author}</span>
+        <span style={{ fontSize: 24, color: COLORS.secondary }}>
+          {summarizePostText(post.text, 64)}
+        </span>
       </div>
-    )}
-    <div style={{ display: 'flex', flexDirection: 'column', maxWidth: 900 }}>
-      <span style={{ fontSize: 28, fontWeight: 600 }}>
-        {formatAuthor(post.postID, post.authorHandle, post.authorName)}
-      </span>
-      <span style={{ fontSize: 24, color: COLORS.secondary }}>
-        {summarizePostText(post.text, 64)}
-      </span>
     </div>
-  </div>
-);
+  );
+};
 
 const Footer = ({ faces }: { faces: ReactNode }) => (
   <div style={{ display: 'flex', alignItems: 'center' }}>

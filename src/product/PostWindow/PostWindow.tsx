@@ -3,6 +3,7 @@ import { Skeleton } from '@cargo-ai/ui/primitives/skeleton';
 import {
   ExternalLinkIcon,
   EyeIcon,
+  type LucideIcon,
   MessageCircleIcon,
   QuoteIcon,
   Repeat2Icon,
@@ -13,14 +14,21 @@ import {
   formatHandle,
   formatPostHost,
   getCountLabels,
-  getPlatformName,
-  getPostPlatform
+  getNetworkHost,
+  getPlatform,
+  getPlatformName
 } from '@/lib/platform';
 import { buildPostURL } from '@/lib/postURL';
 import { NetworkLogo } from '@/product/Brand';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import { Window } from '@/product/Window';
-import type { PostCard } from '@/types';
+import type { CountLabels, Platform, PostCard } from '@/types';
+
+/** The icon beside each count, matching the network's names for them in `getCountLabels`. */
+const COUNT_ICONS: Record<Platform, Record<keyof CountLabels, LucideIcon>> = {
+  x: { replies: MessageCircleIcon, reposts: Repeat2Icon, quotes: QuoteIcon },
+  linkedin: { replies: MessageCircleIcon, reposts: ThumbsUpIcon, quotes: Repeat2Icon }
+};
 
 type PostWindowProps = {
   post: PostCard;
@@ -41,22 +49,15 @@ export const PostWindow = ({
   isFocusable = true,
   className
 }: PostWindowProps) => {
-  const platform = getPostPlatform(post.postID);
+  const platform = getPlatform(post.postID);
   const shownHandle = formatHandle(post.authorHandle);
   const name = post.authorName !== '' ? post.authorName : shownHandle;
   const labels = getCountLabels(post.postID);
+  const icons = COUNT_ICONS[platform];
   const stats = [
-    { label: labels.replies, icon: MessageCircleIcon, value: formatCount(post.replyCount) },
-    {
-      label: labels.reposts,
-      icon: platform === 'linkedin' ? ThumbsUpIcon : Repeat2Icon,
-      value: formatCount(post.repostCount)
-    },
-    {
-      label: labels.quotes,
-      icon: platform === 'linkedin' ? Repeat2Icon : QuoteIcon,
-      value: formatCount(post.quoteCount)
-    }
+    { label: labels.replies, icon: icons.replies, value: formatCount(post.replyCount) },
+    { label: labels.reposts, icon: icons.reposts, value: formatCount(post.repostCount) },
+    { label: labels.quotes, icon: icons.quotes, value: formatCount(post.quoteCount) }
   ];
   const shown =
     hasViews === true && platform === 'x'
@@ -127,10 +128,10 @@ export const PostWindowSkeleton = ({
   postID: string;
   className?: string;
 }) => {
-  const platform = getPostPlatform(postID);
+  const platform = getPlatform(postID);
   return (
     <Window
-      label={platform === 'linkedin' ? 'linkedin.com/…' : 'x.com/…'}
+      label={`${getNetworkHost(platform)}/…`}
       icon={<NetworkLogo platform={platform} className="size-2.5" />}
       className={className}
       bodyClassName="flex flex-col gap-2.5"

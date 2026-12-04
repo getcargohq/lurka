@@ -1,6 +1,6 @@
 import { SEED_CONFIG } from '../../lib/lurkaConfig';
+import { normalizeHandle } from '../../lib/records';
 import { zodXHandle } from '../../lib/validators';
-import { normalizeHandle } from '../../lib/xParsing';
 import type { SeedSettings } from '../../types';
 import { getCount, getSetting } from '../environment';
 

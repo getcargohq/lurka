@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import type { PostSummary, PublicResult } from '../types';
 import { formatCount, pluralize, summarizePostText } from './format';
-import { formatHandle, getPlatformName, getPostPlatform } from './platform';
+import { formatHandle, getPlatform, getPlatformName } from './platform';
 
 /** Google shows about 60 characters of a title; the layout adds " · Lurka" after this. */
 const TITLE_LIMIT = 60;
@@ -45,7 +45,7 @@ export function buildResultMetadata(result: PublicResult, resultURL: string): Me
 export function buildResultTitle(summary: PostSummary): string {
   const counts = `${formatCount(summary.breakdown.couldBuy)} of ${formatCount(summary.counts.engaged)}`;
   const author = getAuthorLabel(summary);
-  const network = getPlatformName(getPostPlatform(summary.post.postID));
+  const network = getPlatformName(getPlatform(summary.post.postID));
   const withNetwork = `Who could buy from ${author}’s post on ${network}: ${counts}`;
   if (withNetwork.length <= TITLE_LIMIT) return withNetwork;
   const build = (name: string) => `Who could buy from ${name}’s post: ${counts}`;
@@ -57,10 +57,8 @@ export function buildResultTitle(summary: PostSummary): string {
 /** The author's name and handle, an excerpt of the post, and what the read found. */
 export function buildResultDescription(summary: PostSummary): string {
   const { post } = summary;
-  const name = post.authorName.trim();
-  const handle = formatHandle(post.authorHandle);
-  const author = name !== '' && handle !== '' ? `${name} (${handle})` : name !== '' ? name : handle;
-  const network = getPlatformName(getPostPlatform(post.postID));
+  const author = formatAuthorWithHandle(post.authorName, post.authorHandle);
+  const network = getPlatformName(getPlatform(post.postID));
   const excerpt = summarizePostText(post.text, EXCERPT_LIMIT);
   const posted =
     excerpt !== '' ? `${author} on ${network}: “${excerpt}”` : `A post by ${author} on ${network}.`;
@@ -73,6 +71,15 @@ function cutAtWord(text: string, limit: number): string {
   const cut = text.slice(0, limit);
   const lastSpace = cut.lastIndexOf(' ');
   return (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).trimEnd();
+}
+
+/** "Name (handle)", or whichever of the two the network gave. */
+function formatAuthorWithHandle(authorName: string, authorHandle: string): string {
+  const name = authorName.trim();
+  const handle = formatHandle(authorHandle);
+  if (name === '') return handle;
+  if (handle === '') return name;
+  return `${name} (${handle})`;
 }
 
 /** The display name, or the handle when the network gave no name. */

@@ -105,7 +105,7 @@ async function lookUpEmails(
   );
   const found = await findWarmestEmails(engine, analysis, warmest, (handle, email) =>
     environment.output.writeError(
-      `${formatHandle(handle) !== '' ? formatHandle(handle) : handle}: ${email !== '' ? email : 'no work email found'}\n`
+      `${getPersonLabel(analysis, handle)}: ${email !== '' ? email : 'no work email found'}\n`
     )
   );
   const foundCount = found.people.filter(
@@ -221,4 +221,12 @@ async function getReusableAnswer(
 ): Promise<KeptAnswer | null> {
   if (request.emailCount <= 0 || request.isFresh === true) return null;
   return getKeptAnswer(environment.keptFolder, engine, request.postID, request.sellsTo);
+}
+
+/** Who an email line is about: the handle a reader recognises, else the person's name. */
+function getPersonLabel(analysis: PostAnalysis, handle: string): string {
+  const shownHandle = formatHandle(handle);
+  if (shownHandle !== '') return shownHandle;
+  const person = analysis.people.find((candidate) => candidate.handle === handle);
+  return person !== undefined ? person.name : handle;
 }

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { PostAnalysis } from '../types';
 import { SELLS_TO_CONFIG } from './lurkaConfig';
+import { checkIsHandle } from './platform';
 import { ROLE_DEFINITIONS } from './roles';
 
 export const zodPostURLInput = z
@@ -23,7 +24,7 @@ export const zodWorkspaceNameInput = z
   .max(80, { error: 'Keep the name under 80 characters.' });
 
 export const zodContactRequest = z.object({
-  handle: z.string().regex(/^(?:\w{1,15}|li-[\w-]{2,100})$/, 'That is not a handle.'),
+  handle: z.string().refine(checkIsHandle, 'That is not a handle.'),
   kind: z.enum(['email', 'phone'], 'Ask for an email or a phone.')
 });
 
@@ -419,44 +420,44 @@ export const zodJudgeOutput = z
 /** Any Jev output that answered at all. */
 export const zodAnyAnswers = z.object({ answers: z.record(z.string(), z.unknown()) });
 
-const zodXText = z.union([z.string(), z.number().transform(String)]).catch('');
-const zodXCount = z.coerce.number().pipe(z.number().nonnegative()).catch(0);
+const zodText = z.union([z.string(), z.number().transform(String)]).catch('');
+const zodCount = z.coerce.number().pipe(z.number().nonnegative()).catch(0);
 
 /** An X account as the `x` connector answers it, every field defaulted. */
 export const zodXUser = z.object({
-  user_id: zodXText,
-  handle: zodXText,
-  name: zodXText,
-  bio: zodXText,
-  location: zodXText,
-  followers_count: zodXCount,
-  following_count: zodXCount,
-  tweet_count: zodXCount,
+  user_id: zodText,
+  handle: zodText,
+  name: zodText,
+  bio: zodText,
+  location: zodText,
+  followers_count: zodCount,
+  following_count: zodCount,
+  tweet_count: zodCount,
   verified: z.boolean().catch(false),
-  created_at: zodXText,
-  profile_image_url: zodXText,
-  website: zodXText
+  created_at: zodText,
+  profile_image_url: zodText,
+  website: zodText
 });
 
 export const EMPTY_X_USER = zodXUser.parse({});
 
 /** An X post as the `x` connector answers it, every field defaulted. */
 export const zodXPost = z.object({
-  tweet_id: zodXText,
-  text: zodXText,
-  created_at: zodXText,
-  like_count: zodXCount,
-  retweet_count: zodXCount,
-  reply_count: zodXCount,
-  quote_count: zodXCount,
-  view_count: zodXCount,
+  tweet_id: zodText,
+  text: zodText,
+  created_at: zodText,
+  like_count: zodCount,
+  retweet_count: zodCount,
+  reply_count: zodCount,
+  quote_count: zodCount,
+  view_count: zodCount,
   is_retweet: z.boolean().catch(false),
   author: zodXUser.catch(EMPTY_X_USER),
   quoted_tweet: z
-    .object({ tweet_id: zodXText, text: zodXText, author: zodXUser.catch(EMPTY_X_USER) })
+    .object({ tweet_id: zodText, text: zodText, author: zodXUser.catch(EMPTY_X_USER) })
     .catch({ tweet_id: '', text: '', author: EMPTY_X_USER }),
   retweeted_tweet: z
-    .object({ text: zodXText, author: zodXUser.catch(EMPTY_X_USER) })
+    .object({ text: zodText, author: zodXUser.catch(EMPTY_X_USER) })
     .catch({ text: '', author: EMPTY_X_USER })
 });
 
@@ -464,33 +465,33 @@ export const EMPTY_X_POST = zodXPost.parse({});
 
 /** `linkedin.enrichPost`, as observed on 2026-12-04. */
 export const zodLinkedInPost = z.object({
-  linkedin_post_id: zodXText,
-  content_text: zodXText,
-  published_date: zodXText,
-  full_name: zodXText,
-  linkedin_profile_url: zodXText,
-  reaction_count: zodXCount,
-  comment_count: zodXCount,
-  repost_count: zodXCount
+  linkedin_post_id: zodText,
+  content_text: zodText,
+  published_date: zodText,
+  full_name: zodText,
+  linkedin_profile_url: zodText,
+  reaction_count: zodCount,
+  comment_count: zodCount,
+  repost_count: zodCount
 });
 
 /** `linkedin.enrichProfile`, as observed on 2026-12-04, for the post's author. */
 export const zodLinkedInAuthor = z.object({
-  urn: zodXText,
-  full_name: zodXText,
-  headline: zodXText,
-  location: zodXText,
-  profile_image_url: zodXText,
-  follower_count: zodXCount,
-  company_website: zodXText
+  urn: zodText,
+  full_name: zodText,
+  headline: zodText,
+  location: zodText,
+  profile_image_url: zodText,
+  follower_count: zodCount,
+  company_website: zodText
 });
 
 const zodLinkedInPerson = z.object({
-  name: zodXText,
-  headline: zodXText,
-  linkedin_url: zodXText,
-  image_url: zodXText,
-  urn: zodXText
+  name: zodText,
+  headline: zodText,
+  linkedin_url: zodText,
+  image_url: zodText,
+  urn: zodText
 });
 
 export const EMPTY_LINKEDIN_PERSON = zodLinkedInPerson.parse({});
@@ -502,8 +503,8 @@ export const zodLinkedInReaction = z.object({
 
 const zodLinkedInReply = z.object({
   commenter: zodLinkedInPerson.catch(EMPTY_LINKEDIN_PERSON),
-  created_at: zodXCount,
-  text: zodXText
+  created_at: zodCount,
+  text: zodText
 });
 
 /** One item of `linkedin.searchPostComments`, its replies nested under it. */

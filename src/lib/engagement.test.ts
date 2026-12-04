@@ -6,8 +6,9 @@ import {
   keepQuotes,
   keepReplies
 } from './engagement';
+import { parseRecords } from './records';
 import { buildUser, buildWritten, getAt, SAMPLE_POST } from './testFixtures';
-import { findPostInComments, parseRecords, parseXPost } from './xParsing';
+import { findPostInComments, parseXPost } from './xParsing';
 
 describe('replies and quotes to keep', () => {
   it('drops the post itself, replies older than the post and replies with no author', () => {

@@ -5,7 +5,7 @@ import {
   parseProfile,
   parseWaterfallPhone
 } from '../../lib/phone';
-import { buildProfileURL, getHandlePlatform } from '../../lib/platform';
+import { buildProfileURL, getPlatform } from '../../lib/platform';
 import type { JudgedPerson } from '../../types';
 import type { ActionRunner, ContactAnswer } from './pipeline.types';
 
@@ -37,7 +37,7 @@ export async function findPhone(
   runner: ActionRunner,
   person: JudgedPerson
 ): Promise<ContactAnswer> {
-  if (getHandlePlatform(person.handle) === 'linkedin') {
+  if (getPlatform(person.handle) === 'linkedin') {
     return getPhoneAnswer(
       await runner.runTool('phone_waterfall', { linkedinUrl: buildProfileURL(person.handle) })
     );

@@ -1,6 +1,6 @@
 import type { Engager, JevQuestion, Judgement, Platform, SourcePost } from '../types';
-import { getWrittenTexts } from './engagement';
-import { getHandlePlatform, getPlatformName, getPostPlatform } from './platform';
+import { formatEngagementVerb, getWrittenTexts } from './engagement';
+import { formatAuthor, getPlatform, getPlatformName } from './platform';
 import { findRoleByOption, ROLE_DEFINITIONS } from './roles';
 import { zodAnyAnswers, zodJudgeOutput, zodNoul } from './validators';
 
@@ -8,7 +8,7 @@ import { zodAnyAnswers, zodJudgeOutput, zodNoul } from './validators';
 export const GENERIC_ICP = 'a B2B software product';
 
 /** The three questions, as tested through the CLI on 2026-11-27. */
-export function buildJudgeQuestions(sellsToText: string, platform: Platform = 'x'): JevQuestion[] {
+export function buildJudgeQuestions(sellsToText: string, platform: Platform): JevQuestion[] {
   const sellsTo = sellsToText.trim() !== '' ? sellsToText.trim() : GENERIC_ICP;
   return [
     {
@@ -41,14 +41,6 @@ export function buildJudgeQuestions(sellsToText: string, platform: Platform = 'x
   ];
 }
 
-const ENGAGEMENT_WORDS = {
-  repost: 'reposted',
-  reply: 'replied',
-  quote: 'quoted',
-  reaction: 'reacted',
-  comment: 'commented'
-} as const;
-
 /**
  * The state Jev reads: the profile, how they engaged, what they wrote and what the post is.
  * LinkedIn gives a name and a headline only, so a LinkedIn member's state leaves out the X
@@ -56,9 +48,9 @@ const ENGAGEMENT_WORDS = {
  */
 export function buildJudgeState(engager: Engager, postDescription: string) {
   const { user } = engager;
-  const kinds = engager.engagements.map((engagement) => ENGAGEMENT_WORDS[engagement.kind]);
+  const kinds = engager.engagements.map((engagement) => formatEngagementVerb(engagement.kind));
   const howTheyEngaged = kinds.filter((kind, index) => kinds.indexOf(kind) === index).join(', ');
-  if (getHandlePlatform(user.handle) === 'linkedin') {
+  if (getPlatform(user.handle) === 'linkedin') {
     return {
       name: user.name,
       headline: user.bio,
@@ -90,9 +82,8 @@ export function describePost(post: SourcePost): string {
   const oneLine = post.text.replace(/\s+/g, ' ').trim();
   const short = oneLine.length > 400 ? `${oneLine.slice(0, 397)}...` : oneLine;
   const bio = author.bio.trim() !== '' ? ` (${author.bio.replace(/\s+/g, ' ').trim()})` : '';
-  const platform = getPostPlatform(post.postID);
-  const who = platform === 'linkedin' ? author.name : `@${author.handle}`;
-  return `A post on ${getPlatformName(platform)} by ${who}${bio}: ${short}`;
+  const who = formatAuthor(post.postID, author.handle, author.name);
+  return `A post on ${getPlatformName(getPlatform(post.postID))} by ${who}${bio}: ${short}`;
 }
 
 /** The yes probability of a yes/no answer, `{ noul: <probability> }`. */

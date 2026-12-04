@@ -25,7 +25,7 @@ describe('Jev', () => {
   });
 
   it('asks about who the author sells to, or a generic line', () => {
-    const buyer = getAt(buildJudgeQuestions(''), 1);
+    const buyer = getAt(buildJudgeQuestions('', 'x'), 1);
     expect(buyer.instructions).toContain('a B2B software product');
   });
 
