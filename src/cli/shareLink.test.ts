@@ -15,8 +15,10 @@ function answerWith(body: unknown, status = 200) {
 describe('findShareLink', () => {
   it('answers the public page when its answer is finished', async () => {
     const { requested, fetchURL } = answerWith({ isAnswered: true });
-    await expect(findShareLink('100', BASE, fetchURL)).resolves.toBe('https://lurka.example/p/100');
-    expect(requested).toEqual(['https://lurka.example/p/100/answer.json']);
+    await expect(findShareLink('100', BASE, fetchURL)).resolves.toBe(
+      'https://lurka.example/p/x/100'
+    );
+    expect(requested).toEqual(['https://lurka.example/p/x/100/answer.json']);
   });
 
   it('prints no link for a post not answered in public', async () => {

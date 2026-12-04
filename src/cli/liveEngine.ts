@@ -19,8 +19,15 @@ export function createLiveEngine(api: Api): CheckEngine {
   return {
     kind: 'live',
     preview: async (postID, sortCap) => {
-      const engagement = await fetchEngagement(buildPipelineDependencies(api), postID, () => {});
-      const engagedCount = removeHouseAccounts(engagement.people, engagement.post.author).length;
+      const engagement = await fetchEngagement(
+        buildPipelineDependencies(api),
+        postID,
+        sortCap,
+        () => {}
+      );
+      const engagedCount =
+        removeHouseAccounts(engagement.people, engagement.post.author).length +
+        engagement.unreadCount;
       return {
         post: buildPostCard(engagement.post),
         engagedCount,

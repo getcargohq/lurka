@@ -1,5 +1,6 @@
-import type { Engager, JevQuestion, Judgement } from '../types';
+import type { Engager, JevQuestion, Judgement, Platform, XPost } from '../types';
 import { getWrittenTexts } from './engagement';
+import { getHandlePlatform, getPlatformName, getPostPlatform } from './platform';
 import { findRoleByOption, ROLE_DEFINITIONS } from './roles';
 import { zodAnyAnswers, zodJudgeOutput, zodNoul } from './validators';
 
@@ -7,13 +8,16 @@ import { zodAnyAnswers, zodJudgeOutput, zodNoul } from './validators';
 export const GENERIC_ICP = 'a B2B software product';
 
 /** The three questions, as tested through the CLI on 2026-11-27. */
-export function buildJudgeQuestions(sellsToText: string): JevQuestion[] {
+export function buildJudgeQuestions(sellsToText: string, platform: Platform = 'x'): JevQuestion[] {
   const sellsTo = sellsToText.trim() !== '' ? sellsToText.trim() : GENERIC_ICP;
   return [
     {
       type: 'choice',
       id: 'role',
-      instructions: 'Which best describes this X account, from its bio, name and what it wrote?',
+      instructions:
+        platform === 'linkedin'
+          ? 'Which best describes this LinkedIn member, from their headline, name and what they wrote?'
+          : 'Which best describes this X account, from its bio, name and what it wrote?',
       options: ROLE_DEFINITIONS.map((definition) => ({
         option: definition.option,
         description: definition.description
@@ -37,12 +41,32 @@ export function buildJudgeQuestions(sellsToText: string): JevQuestion[] {
   ];
 }
 
-const ENGAGEMENT_WORDS = { repost: 'reposted', reply: 'replied', quote: 'quoted' } as const;
+const ENGAGEMENT_WORDS = {
+  repost: 'reposted',
+  reply: 'replied',
+  quote: 'quoted',
+  reaction: 'reacted',
+  comment: 'commented'
+} as const;
 
-/** The state Jev reads: the profile, how they engaged, what they wrote and what the post is. */
+/**
+ * The state Jev reads: the profile, how they engaged, what they wrote and what the post is.
+ * LinkedIn gives a name and a headline only, so a LinkedIn member's state leaves out the X
+ * counts rather than showing zeros Jev would read as an empty account.
+ */
 export function buildJudgeState(engager: Engager, postDescription: string) {
   const { user } = engager;
   const kinds = engager.engagements.map((engagement) => ENGAGEMENT_WORDS[engagement.kind]);
+  const howTheyEngaged = kinds.filter((kind, index) => kinds.indexOf(kind) === index).join(', ');
+  if (getHandlePlatform(user.handle) === 'linkedin') {
+    return {
+      name: user.name,
+      headline: user.bio,
+      how_they_engaged: howTheyEngaged,
+      what_they_wrote: getWrittenTexts(engager.engagements),
+      post: postDescription
+    };
+  }
   return {
     handle: user.handle,
     name: user.name,
@@ -54,18 +78,21 @@ export function buildJudgeState(engager: Engager, postDescription: string) {
     tweet_count: user.postCount,
     verified: user.isVerified,
     account_created_at: user.createdAt,
-    how_they_engaged: kinds.filter((kind, index) => kinds.indexOf(kind) === index).join(', '),
+    how_they_engaged: howTheyEngaged,
     what_they_wrote: getWrittenTexts(engager.engagements),
     post: postDescription
   };
 }
 
-/** A one-line description of the post, with the author's bio for what they sell. */
-export function describePost(authorHandle: string, authorBio: string, text: string): string {
-  const oneLine = text.replace(/\s+/g, ' ').trim();
+/** A one-line description of the post, with the author's bio or headline for what they sell. */
+export function describePost(post: XPost): string {
+  const { author } = post;
+  const oneLine = post.text.replace(/\s+/g, ' ').trim();
   const short = oneLine.length > 400 ? `${oneLine.slice(0, 397)}...` : oneLine;
-  const bio = authorBio.trim() !== '' ? ` (${authorBio.replace(/\s+/g, ' ').trim()})` : '';
-  return `A post on X by @${authorHandle}${bio}: ${short}`;
+  const bio = author.bio.trim() !== '' ? ` (${author.bio.replace(/\s+/g, ' ').trim()})` : '';
+  const platform = getPostPlatform(post.postID);
+  const who = platform === 'linkedin' ? author.name : `@${author.handle}`;
+  return `A post on ${getPlatformName(platform)} by ${who}${bio}: ${short}`;
 }
 
 /** The yes probability of a yes/no answer, `{ noul: <probability> }`. */

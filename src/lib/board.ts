@@ -12,6 +12,7 @@ import type {
   ReadPost
 } from '../types';
 import { compareInOrder } from './compare';
+import { checkIsSilent } from './engagement';
 import { JUDGE_CONFIG } from './lurkaConfig';
 import { getRoleOption } from './roles';
 import { computeWarmth } from './warmth';
@@ -115,7 +116,8 @@ export function getPostsStats(posts: ReadPost[]): PostsStats {
 function buildReasons(person: BoardPerson): string[] {
   const company = person.company;
   const asked = person.engagements.some(
-    (engagement) => engagement.text.includes('?') === true && engagement.kind !== 'repost'
+    (engagement) =>
+      engagement.text.includes('?') === true && checkIsSilent(engagement.kind) === false
   );
   const posts = person.postIDs.length;
   const engagement =
@@ -227,10 +229,17 @@ function groupCompanies(people: BoardPerson[]): CompanyGroup[] {
   );
 }
 
+const ENGAGEMENT_LINES = {
+  repost: 'Reposted your post',
+  quote: 'Quoted your post',
+  reply: 'Replied to your post',
+  reaction: 'Reacted to your post',
+  comment: 'Commented on your post'
+} as const;
+
 function describeOneEngagement(engagement: BoardEngagement | undefined): string {
   if (engagement === undefined) return '';
-  if (engagement.kind === 'repost') return 'Reposted your post';
-  return engagement.kind === 'quote' ? 'Quoted your post' : 'Replied to your post';
+  return ENGAGEMENT_LINES[engagement.kind];
 }
 
 /** The most recently read of these answers, for the "just checked" line, or null for none. */

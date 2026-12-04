@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { GUIDES } from '@/lib/guides';
-import { buildGuidePath } from '@/lib/routes';
+import { buildGuidePath, buildResultPath } from '@/lib/routes';
 import { getAppURL } from '@/server/cargo/settings';
 import { getAnsweredPublicPosts } from '@/server/data/publicResults';
 
@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7
     })),
     ...posts.map((post) => ({
-      url: `${appURL}/p/${post.postID}`,
+      url: `${appURL}${buildResultPath(post.postID)}`,
       lastModified: post.judgedAt,
       changeFrequency: 'weekly' as const,
       priority: 0.6

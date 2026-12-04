@@ -4,8 +4,8 @@ import { cn } from '@cargo-ai/ui/lib/utils';
 import { Button } from '@cargo-ai/ui/primitives/button';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@cargo-ai/ui/primitives/input-group';
 import { Spinner } from '@cargo-ai/ui/primitives/spinner';
+import { LinkIcon } from 'lucide-react';
 import type { RefObject } from 'react';
-import { XLogo } from '@/product/Brand';
 
 const SIZES = {
   /** The landing's hero field; on phones the button drops below the field. */
@@ -50,7 +50,7 @@ export const PostLinkField = ({
   value,
   onChange,
   label,
-  fieldLabel = 'A link to a post on X',
+  fieldLabel = 'A link to a post on X or LinkedIn',
   placeholder,
   isPending,
   hasError,
@@ -94,7 +94,7 @@ export const PostLinkField = ({
           )}
         >
           <InputGroupAddon>
-            <XLogo className="size-4 text-foreground" />
+            <LinkIcon className="size-4 text-foreground" aria-hidden="true" />
           </InputGroupAddon>
           <InputGroupInput
             ref={inputRef}

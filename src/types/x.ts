@@ -42,9 +42,10 @@ export type XWrittenPost = {
   repostedText: string;
 };
 
-export type EngagementKind = 'repost' | 'reply' | 'quote';
+/** X's reposts, replies and quotes, and LinkedIn's reactions and comments. */
+export type EngagementKind = 'repost' | 'reply' | 'quote' | 'reaction' | 'comment';
 
-/** One thing someone did on a post. Reposts carry no text, and X gives them no time. */
+/** One thing someone did on a post. Reposts and reactions carry no text or time. */
 export type Engagement = {
   kind: EngagementKind;
   /** Their own reply or quote, to answer it on X. Empty for a repost. */
@@ -67,11 +68,16 @@ export type PostEngagement = {
   replyCount: number;
   quoteCount: number;
   people: Engager[];
+  /** People counted on the post but not read, such as reactions past what a read can sort. */
+  unreadCount: number;
 };
 
 export type EngagementSources = {
   post: XPost;
   reposters: XUser[];
+  /** LinkedIn's reactions and comments, none on X. */
+  reactors: XUser[];
+  comments: XWrittenPost[];
   replies: XWrittenPost[];
   quotes: XWrittenPost[];
 };

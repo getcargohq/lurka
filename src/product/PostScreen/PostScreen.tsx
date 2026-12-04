@@ -135,7 +135,7 @@ export const PostScreen = ({ summary, people, now, notice }: PostScreenProps) =>
         now={now}
         emptyMessage={
           filter === 'email'
-            ? 'No work email found yet. DM on X is the way to reach them.'
+            ? 'No work email found yet. A DM on X or a LinkedIn message is the way to reach them.'
             : 'Nobody here yet.'
         }
         footer={

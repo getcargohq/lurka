@@ -12,14 +12,21 @@ import {
 } from '@cargo-ai/ui/primitives/sheet';
 import { CheckIcon } from 'lucide-react';
 import { formatCompact, formatShortDate, summarizePostText } from '@/lib/format';
-import { XLogo } from '@/product/Brand';
+import { buildProfileURL, formatHandle, getHandlePlatform } from '@/lib/platform';
+import { NetworkLogo } from '@/product/Brand';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import { WarmthMeter } from '@/product/WarmthMeter';
 import { Window } from '@/product/Window';
 import type { BoardPerson } from '@/types';
 import { ContactField } from './ContactField';
 
-const KIND_LABELS = { reply: 'Replied', quote: 'Quoted', repost: 'Reposted' } as const;
+const KIND_LABELS = {
+  reply: 'Replied',
+  quote: 'Quoted',
+  repost: 'Reposted',
+  reaction: 'Reacted',
+  comment: 'Commented'
+} as const;
 
 type PersonPanelProps = {
   person: BoardPerson | null;
@@ -30,7 +37,7 @@ type PersonPanelProps = {
 /**
  * One person, opened from a row: their bio, where they work and how it is known, warmth, how
  * to reach them, why they could buy, and everything they did on the user's posts. Escape and
- * the close button shut it. Lurka sends nothing: the user replies on X.
+ * the close button shut it. Lurka sends nothing: the user replies on X or opens LinkedIn.
  */
 export const PersonPanel = ({ person, now, onClose }: PersonPanelProps) => (
   <Sheet
@@ -46,11 +53,15 @@ export const PersonPanel = ({ person, now, onClose }: PersonPanelProps) => (
 );
 
 const PanelContent = ({ person, now }: { person: BoardPerson; now: number }) => {
+  const platform = getHandlePlatform(person.handle);
   const reply = person.engagements.find((engagement) => engagement.replyID !== '');
   const replyHref =
-    reply !== undefined
+    platform === 'x' && reply !== undefined
       ? `https://x.com/intent/post?in_reply_to=${encodeURIComponent(reply.replyID)}`
-      : `https://x.com/${encodeURIComponent(person.handle)}`;
+      : buildProfileURL(person.handle);
+  const shownHandle = formatHandle(person.handle);
+  const followers =
+    platform === 'x' ? `${formatCompact(person.followersCount)} followers` : 'LinkedIn';
   const company = person.company;
   return (
     <>
@@ -64,7 +75,7 @@ const PanelContent = ({ person, now }: { person: BoardPerson; now: number }) => 
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 pr-8">
           <SheetTitle className="text-base font-semibold">{person.name}</SheetTitle>
           <SheetDescription className="text-xs">
-            @{person.handle} · {formatCompact(person.followersCount)} followers
+            {shownHandle !== '' ? `${shownHandle} · ${followers}` : followers}
           </SheetDescription>
         </div>
       </SheetHeader>
@@ -156,8 +167,8 @@ const PanelContent = ({ person, now }: { person: BoardPerson; now: number }) => 
         <div className="flex gap-2">
           <Button asChild>
             <a href={replyHref} target="_blank" rel="noreferrer">
-              <XLogo className="text-primary-foreground" />
-              Reply on X
+              <NetworkLogo platform={platform} className="text-primary-foreground" />
+              {platform === 'linkedin' ? 'Open on LinkedIn' : 'Reply on X'}
             </a>
           </Button>
         </div>

@@ -1,4 +1,5 @@
 import { collectEngagers, getListLimit, keepQuotes, keepReplies } from '../../lib/engagement';
+import { getPostPlatform } from '../../lib/platform';
 import {
   findPostInComments,
   parseRecords,
@@ -8,6 +9,7 @@ import {
 } from '../../lib/xParsing';
 import type { PostEngagement, XPost } from '../../types';
 import { checkIsOutOfCredits } from '../cargo/outOfCredits';
+import { fetchLinkedInEngagement } from './fetchLinkedInEngagement';
 import type { PipelineDependencies } from './pipeline.types';
 import { PostNotReadableError } from './postNotReadableError';
 
@@ -22,8 +24,12 @@ const POST_NOT_READABLE_MESSAGE =
 export async function fetchEngagement(
   dependencies: PipelineDependencies,
   postID: string,
+  sortCap: number,
   onPost: (post: XPost) => void
 ): Promise<PostEngagement> {
+  if (getPostPlatform(postID) === 'linkedin') {
+    return fetchLinkedInEngagement(dependencies, postID, sortCap, onPost);
+  }
   const post = await fetchPost(dependencies, postID);
   onPost(post);
   // One list X will not give (on 2026-11-29 quotes hung twice in a row) should not sink the
@@ -50,7 +56,8 @@ export async function fetchEngagement(
     repostCount: reposters.length,
     replyCount: replies.length,
     quoteCount: quotes.length,
-    people: collectEngagers({ post, reposters, replies, quotes })
+    people: collectEngagers({ post, reposters, reactors: [], comments: [], replies, quotes }),
+    unreadCount: 0
   };
 }
 

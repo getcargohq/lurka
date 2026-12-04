@@ -31,11 +31,11 @@ export const Landing = ({ featured, others, board, now }: LandingProps) => {
     <>
       <section className={`${PAGE_COLUMN} flex flex-col items-center pt-8 text-center md:pt-12`}>
         <h1 className="max-w-3xl text-5xl leading-none font-semibold tracking-tighter text-balance md:text-7xl">
-          Find buyers engaged with your X posts
+          Find buyers engaged with your posts
         </h1>
         <p className="mt-4 mb-7 max-w-2xl text-lg leading-relaxed text-pretty text-secondary-foreground md:text-xl">
-          Paste a post on X. Lurka reads everyone who replied, reposted or quoted it and tells you
-          how many could buy from you. About a minute, free, no sign-up.
+          Paste a post on X or LinkedIn. Lurka reads everyone who engaged with it and tells you how
+          many could buy from you. About a minute, free, no sign-up.
         </p>
         <PasteBox placeholder="Paste a link to your post" isFramed className="text-left" />
         <SortedByJev className="mt-4 text-sm" />
@@ -47,7 +47,7 @@ export const Landing = ({ featured, others, board, now }: LandingProps) => {
           }
         >
           {featured !== null
-            ? 'Lurka reads everyone who replied to, reposted or quoted a post, and Jev sorts out who could buy.'
+            ? 'Lurka reads everyone who engaged with a post on X or LinkedIn, and Jev sorts out who could buy.'
             : 'An example, until the first post is checked here.'}
         </p>
         <ExplainerMachine summary={featured !== null ? featured : EXAMPLE_SUMMARY} />
@@ -70,7 +70,7 @@ export const Landing = ({ featured, others, board, now }: LandingProps) => {
           </h2>
           <PasteBox
             placeholder="Paste a link to your post"
-            fieldLabel="A link to your last post on X"
+            fieldLabel="A link to your last post on X or LinkedIn"
             isFramed
             className="text-left"
           />

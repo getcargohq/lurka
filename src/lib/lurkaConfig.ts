@@ -149,8 +149,8 @@ export const WORKSPACE_CONFIG = {
 } as const;
 
 export const WARMTH_CONFIG = {
-  /** Points per engagement: writing something counts more than a repost. */
-  weights: { reply: 3, quote: 3, repost: 1 },
+  /** Points per engagement: writing something counts more than a repost or a reaction. */
+  weights: { reply: 3, comment: 3, quote: 3, repost: 1, reaction: 1 },
   /** Extra share of the points when Jev saw interest in the product itself. */
   interestBonus: 0.5,
   /** An engagement counts half as much after this many days. */

@@ -49,8 +49,8 @@ export async function analyzePost(
   };
   report();
   const sortUntil = getNow().getTime() + options.sortMilliseconds;
-  // The post shows as soon as it is read: the three lists after it take up to a minute.
-  const engagement = await fetchEngagement(dependencies, postID, (read) => {
+  // The post shows as soon as it is read: the lists after it take up to a minute.
+  const engagement = await fetchEngagement(dependencies, postID, options.sortCap, (read) => {
     if (options.onPost !== undefined) options.onPost(buildPostCard(read));
     report();
   });
@@ -61,7 +61,7 @@ export async function analyzePost(
   progress.peopleCount = crowd.length;
   report();
   const sellsTo = await getSellsTo(runner, post, options.sellsTo);
-  const postDescription = describePost(post.author.handle, post.author.bio, post.text);
+  const postDescription = describePost(post);
   const limitPromoterChecks = createLimiter(PROMOTER_CONFIG.concurrency);
 
   const settle = (engager: Engager, judgement: Judgement, promoter: PromoterCheck) => {
@@ -107,7 +107,7 @@ export async function analyzePost(
     replyCount: engagement.replyCount,
     quoteCount: engagement.quoteCount,
     people,
-    engagedCount: everyone.length,
+    engagedCount: everyone.length + engagement.unreadCount,
     paraphrases,
     sellsTo,
     judgedAt: getNow()

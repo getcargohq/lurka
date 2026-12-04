@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { describeCheckedAge, formatCompact, formatCount } from '@/lib/format';
+import { formatAuthor, formatHandle } from '@/lib/platform';
 import { buildResultPath, HOME_PATH } from '@/lib/routes';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import type { PostSummary, RankedPost } from '@/types';
@@ -69,9 +70,11 @@ export const BoardWindow = ({
               </span>
               <span className="flex min-w-0 flex-1 items-center gap-3">
                 <PersonAvatar
-                  name={
-                    entry.post.authorName !== '' ? entry.post.authorName : entry.post.authorHandle
-                  }
+                  name={formatAuthor(
+                    entry.post.postID,
+                    entry.post.authorHandle,
+                    entry.post.authorName
+                  )}
                   seed={entry.post.authorHandle}
                   picture={entry.post.authorImageURL}
                   size="md"
@@ -81,10 +84,10 @@ export const BoardWindow = ({
                     <b className="truncate font-semibold">
                       {entry.post.authorName !== ''
                         ? entry.post.authorName
-                        : entry.post.authorHandle}
+                        : formatHandle(entry.post.authorHandle)}
                     </b>
                     <span className="truncate text-muted-foreground">
-                      @{entry.post.authorHandle}
+                      {formatHandle(entry.post.authorHandle)}
                     </span>
                   </span>
                   <span className="truncate text-sm text-muted-foreground">{entry.post.text}</span>
@@ -149,7 +152,7 @@ export const BoardWindow = ({
               href={buildResultPath(latest.post.postID)}
               className="font-semibold text-foreground"
             >
-              @{latest.post.authorHandle}
+              {formatAuthor(latest.post.postID, latest.post.authorHandle, latest.post.authorName)}
             </Link>{' '}
             {describeCheckedAge(latest.judgedAt, now).toLowerCase()}:{' '}
             <b className="font-semibold text-buyer-text">

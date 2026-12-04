@@ -25,7 +25,13 @@ export const SAID_FOOTER =
   'flex items-center justify-center gap-2 border-t border-window-edge bg-window-surface px-3 py-3 font-sans text-sm font-medium';
 
 const ROW = 'flex items-start gap-3 border-b border-foreground/15 px-3 py-3 last:border-b-0';
-const KIND_LABELS = { reply: 'replied', quote: 'quoted', repost: 'reposted' } as const;
+const KIND_LABELS = {
+  reply: 'replied',
+  quote: 'quoted',
+  repost: 'reposted',
+  reaction: 'reacted',
+  comment: 'commented'
+} as const;
 
 /** One buyer: a made-up face, their role, how they engaged and a paraphrase of what they said. */
 export const SaidRow = ({ preview, seed }: { preview: BuyerPreview; seed: number }) => (

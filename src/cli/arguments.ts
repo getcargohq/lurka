@@ -6,7 +6,7 @@ export const DEFAULT_TOP_COUNT = 20;
 export const DEFAULT_EMAIL_COUNT = 5;
 
 const NOT_A_POST_MESSAGE =
-  'That is not a link to a post on X. Pass one like https://x.com/name/status/123, or the post id.';
+  'That is not a link to a post on X or LinkedIn. Pass one like https://x.com/name/status/123 or https://www.linkedin.com/feed/update/urn:li:activity:123, or the post id.';
 
 const FLAGS_WITH_VALUE = ['--sells-to', '--top', '--max-people', '--time-limit'];
 

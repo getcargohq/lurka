@@ -13,7 +13,7 @@ describe('parseActionInput', () => {
   it('answers the first problem in plain words', () => {
     const parsed = parseActionInput(zodPostURLInput, '');
     expect(parsed.outcome === 'notParsed' ? parsed.failure.message : '').toBe(
-      'Paste a link to an X post.'
+      'Paste a link to a post on X or LinkedIn.'
     );
     const tooLong = parseActionInput(zodSellsToInput, 'a'.repeat(161));
     expect(tooLong.outcome === 'notParsed' ? tooLong.failure.message : '').toBe(

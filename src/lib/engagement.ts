@@ -40,14 +40,18 @@ export function keepQuotes(quotes: XWrittenPost[], postID: string): XWrittenPost
 
 /**
  * One entry per person, by lowercased handle, with every way they engaged. The post's author
- * is not a lead of their own post. People who wrote something come first, replies then quotes,
- * then reposts, so a read that sorts only some of them keeps the best signal. A map, since
+ * is not a lead of their own post. People who wrote something come first, comments and replies
+ * then quotes, then reposts and reactions, so a read that sorts only some of them keeps the best signal. A map, since
  * thousands of items each look up the people so far.
  */
 export function collectEngagers(sources: EngagementSources, cap: number = PEOPLE_CONFIG.listCap) {
   const authorHandle = normalizeHandle(sources.post.author.handle);
   const byHandle = new Map<string, Engager>();
   const items: { user: XUser; engagement: Engagement }[] = [
+    ...sources.comments.map((comment) => ({
+      user: comment.author,
+      engagement: buildEngagement('comment', comment)
+    })),
     ...sources.replies.map((reply) => ({
       user: reply.author,
       engagement: buildEngagement('reply', reply)
@@ -59,6 +63,10 @@ export function collectEngagers(sources: EngagementSources, cap: number = PEOPLE
     ...sources.reposters.map((user) => ({
       user,
       engagement: { kind: 'repost' as const, postID: '', text: '', at: '' }
+    })),
+    ...sources.reactors.map((user) => ({
+      user,
+      engagement: { kind: 'reaction' as const, postID: '', text: '', at: '' }
     }))
   ];
   for (const { user, engagement } of items) {
@@ -72,6 +80,11 @@ export function collectEngagers(sources: EngagementSources, cap: number = PEOPLE
     if (byHandle.size < cap) byHandle.set(handle, { user, engagements: [engagement] });
   }
   return [...byHandle.values()];
+}
+
+/** A repost or a reaction: engaging without writing anything. */
+export function checkIsSilent(kind: EngagementKind): boolean {
+  return kind === 'repost' || kind === 'reaction';
 }
 
 /** What a person wrote on the post, newest first, at most as many as Jev reads. */

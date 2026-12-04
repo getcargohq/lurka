@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { parseResultParams } from '@/lib/postURL';
 import { buildResultMetadata } from '@/lib/resultMetadata';
 import { buildAppPostPath, buildResultPath, chooseSignInPath } from '@/lib/routes';
 import { AutoRefresh } from '@/product/AutoRefresh';
@@ -20,16 +22,20 @@ import { getShareURL } from '@/server/publicLinks';
 export const maxDuration = 800;
 
 type ResultRouteProps = {
-  params: Promise<{ postId: string }>;
+  params: Promise<{ network: string; postId: string }>;
 };
 
 export async function generateMetadata({ params }: ResultRouteProps): Promise<Metadata> {
-  const { postId } = await params;
+  const { network, postId: id } = await params;
+  const postId = parseResultParams(network, id);
+  if (postId === null) notFound();
   return buildResultMetadata(await getPublicResult(postId), getShareURL(postId));
 }
 
 export default async function ResultRoute({ params }: ResultRouteProps) {
-  const { postId } = await params;
+  const { network, postId: id } = await params;
+  const postId = parseResultParams(network, id);
+  if (postId === null) notFound();
   const [result, account, viewer] = await Promise.all([
     pollPublicResult(postId),
     getFrameAccount(buildResultPath(postId)),

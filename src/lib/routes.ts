@@ -1,4 +1,5 @@
 import type { PeopleView } from '../types';
+import { getResultID, getResultNetwork } from './postURL';
 
 export const HOME_PATH = '/';
 
@@ -36,8 +37,9 @@ export function buildOnboardingPath(returnTo: string): string {
   return `${ONBOARDING_PATH}?returnTo=${encodeURIComponent(getReturnPath(returnTo))}`;
 }
 
+/** `/p/x/<id>` or `/p/li/<id>`: the old `/p/<id>` addresses redirect to the X one. */
 export function buildResultPath(postID: string): string {
-  return `/p/${encodeURIComponent(postID)}`;
+  return `/p/${getResultNetwork(postID)}/${encodeURIComponent(getResultID(postID))}`;
 }
 
 export function buildGuidePath(slug: string): string {

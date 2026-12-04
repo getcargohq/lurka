@@ -39,12 +39,12 @@ export const SiteFooter = ({ hasCheckAgain = false }: SiteFooterProps) => (
           <div className="flex flex-col gap-1">
             <h2 className="text-2xl font-semibold tracking-tight">Who could buy from your post?</h2>
             <p className="text-sm text-muted-foreground">
-              Reads public replies, reposts and quotes. Likes are private on X.
+              Reads replies, reposts and quotes on X, reactions and comments on LinkedIn.
             </p>
           </div>
           <PasteBox
             placeholder="Paste a link to your post"
-            fieldLabel="A link to another post on X"
+            fieldLabel="A link to another post on X or LinkedIn"
             isFramed
             className="md:max-w-md"
           />

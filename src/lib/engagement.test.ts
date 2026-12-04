@@ -34,6 +34,8 @@ describe('people who engaged', () => {
     const people = collectEngagers({
       post: SAMPLE_POST,
       reposters: [buildUser('Ada'), buildUser('launcher')],
+      reactors: [],
+      comments: [],
       replies: [buildWritten('ada', 'r1', '2026-11-20T17:00:00.000Z')],
       quotes: [buildWritten('ben', 'q1', '2026-11-20T18:00:00.000Z')]
     });
@@ -50,6 +52,8 @@ describe('people who engaged', () => {
       {
         post: SAMPLE_POST,
         reposters: [buildUser('a'), buildUser('b'), buildUser('c')],
+        reactors: [],
+        comments: [],
         replies: [buildWritten('writer', 'r1', '2026-11-20T17:00:00.000Z')],
         quotes: [buildWritten('quoter', 'q1', '2026-11-20T18:00:00.000Z')]
       },

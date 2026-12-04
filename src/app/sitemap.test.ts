@@ -48,7 +48,7 @@ describe('the sitemap', () => {
 
     expect(entries).toContainEqual(
       expect.objectContaining({
-        url: 'https://lurka.example/p/1000',
+        url: 'https://lurka.example/p/x/1000',
         lastModified: summary.judgedAt
       })
     );

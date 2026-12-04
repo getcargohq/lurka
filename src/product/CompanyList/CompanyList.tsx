@@ -12,6 +12,7 @@ import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
 import { useState } from 'react';
 import { describeCompanySource } from '@/lib/board';
 import { formatCount } from '@/lib/format';
+import { formatHandle } from '@/lib/platform';
 import { getRoleGroupLabel } from '@/lib/roles';
 import { CompanyMark } from '@/product/CompanyMark';
 import { PersonAvatar } from '@/product/PersonAvatar';
@@ -20,7 +21,13 @@ import type { CompanyGroup } from '@/types';
 
 const COLUMNS = '20px minmax(0, 1fr) 96px 150px 112px';
 const SHOWN_PEOPLE = 3;
-const KIND_LABELS = { reply: 'Replied', quote: 'Quoted', repost: 'Reposted' } as const;
+const KIND_LABELS = {
+  reply: 'Replied',
+  quote: 'Quoted',
+  repost: 'Reposted',
+  reaction: 'Reacted',
+  comment: 'Commented'
+} as const;
 
 type CompanyListProps = {
   companies: CompanyGroup[];
@@ -147,7 +154,9 @@ export const CompanyList = ({
                           />
                           <span className="truncate text-sm">
                             <b className="font-medium">{person.name}</b>{' '}
-                            <span className="text-muted-foreground">@{person.handle}</span>
+                            <span className="text-muted-foreground">
+                              {formatHandle(person.handle)}
+                            </span>
                           </span>
                         </span>
                         <span className="hidden text-xs text-muted-foreground lg:block">

@@ -1,5 +1,6 @@
 import { getLatestSaid } from '../lib/board';
 import { formatCount, pluralize, summarizePostText } from '../lib/format';
+import { buildProfileURL, formatAuthor, formatHandle } from '../lib/platform';
 import { buildPostURL } from '../lib/postURL';
 import { getRoleOption } from '../lib/roles';
 import { describeSample, describeSellsTo } from '../lib/summary';
@@ -15,7 +16,7 @@ export function buildMarkdownAnswer(input: MarkdownAnswerInput): string {
   const shown = people.slice(0, topCount);
   const sample = describeSample(analysis.counts);
   const lines = [
-    `## Who could buy from @${post.authorHandle}'s post`,
+    `## Who could buy from ${formatAuthor(post.postID, post.authorHandle, post.authorName)}'s post`,
     '',
     `> ${summarizePostText(post.text, 140)}`,
     '',
@@ -69,12 +70,19 @@ function buildNextPrompts(postID: string): string[] {
   ];
 }
 
+const ENGAGEMENT_WORDS = {
+  repost: 'Reposted',
+  quote: 'Quoted',
+  reply: 'Replied',
+  reaction: 'Reacted',
+  comment: 'Commented'
+} as const;
+
 /** "Replied", "Quoted", "Reposted": how they engaged when they wrote nothing. */
 function describeEngagement(person: BoardPerson, postID: string): string {
   const engagement = person.engagements.find((candidate) => candidate.postID === postID);
   if (engagement === undefined) return '';
-  if (engagement.kind === 'repost') return 'Reposted';
-  return engagement.kind === 'quote' ? 'Quoted' : 'Replied';
+  return ENGAGEMENT_WORDS[engagement.kind];
 }
 
 /** What they wrote, quoted, or how they engaged when they wrote nothing. */
@@ -101,7 +109,9 @@ function buildTable(people: BoardPerson[], postID: string): string[] {
   const rows = people.map((person, index) => {
     const cells = [
       String(index + 1),
-      `@${person.handle} (${person.name})`,
+      formatHandle(person.handle) !== ''
+        ? `${formatHandle(person.handle)} (${person.name})`
+        : person.name,
       describeRole(person),
       person.company !== null ? person.company.name : '',
       describeWhatTheyDid(person, postID),
@@ -138,7 +148,7 @@ function toCliBuyer(person: BoardPerson, postID: string): CliBuyer {
   return {
     handle: person.handle,
     name: person.name,
-    url: `https://x.com/${person.handle}`,
+    url: buildProfileURL(person.handle),
     role: describeRole(person),
     title: person.title,
     company: person.company !== null ? person.company.name : '',

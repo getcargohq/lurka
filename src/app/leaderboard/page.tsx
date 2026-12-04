@@ -11,7 +11,8 @@ import { getFrameAccount } from '@/server/frameAccount';
 
 export const metadata: Metadata = {
   title: 'Leaderboard',
-  description: 'The posts on X checked on Lurka this week, ranked by the people who could buy.'
+  description:
+    'The posts on X and LinkedIn checked on Lurka this week, ranked by the people who could buy.'
 };
 
 export default async function LeaderboardRoute() {

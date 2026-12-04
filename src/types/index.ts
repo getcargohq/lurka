@@ -12,6 +12,7 @@ export * from './explainer';
 export * from './guide';
 export * from './leaderboard';
 export * from './pixelArt';
+export * from './platform';
 export * from './screens';
 export * from './seed';
 export * from './session';

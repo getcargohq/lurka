@@ -27,13 +27,14 @@ import {
   GlobeIcon,
   LogOutIcon,
   MoonIcon,
+  PlusIcon,
   SettingsIcon,
   SunIcon
 } from 'lucide-react';
 import Link from 'next/link';
 import { setThemeMode, useTheme } from '@/client/useTheme';
 import { APP_POSTS_PATH, APP_SETTINGS_PATH, CARGO_SITE_URL, HOME_PATH } from '@/lib/routes';
-import { LurkaMark, XLogo } from '@/product/Brand';
+import { LurkaMark } from '@/product/Brand';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import type { ShellAccount } from '@/types';
 import { CreditsMeter } from './CreditsMeter';
@@ -88,7 +89,7 @@ export const AppSidebar = ({ account, signOutHref }: AppSidebarProps) => (
       </SidebarMenu>
       <Button asChild className="mx-0.5 mt-1">
         <Link href={`${APP_POSTS_PATH}#check`}>
-          <XLogo className="size-3 text-primary-foreground" />
+          <PlusIcon className="size-3 text-primary-foreground" aria-hidden="true" />
           Check a post
         </Link>
       </Button>

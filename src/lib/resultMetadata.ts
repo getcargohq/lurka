@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { PostSummary, PublicResult } from '../types';
 import { formatCount, pluralize, summarizePostText } from './format';
+import { formatHandle, getPlatformName, getPostPlatform } from './platform';
 
 /** Google shows about 60 characters of a title; the layout adds " · Lurka" after this. */
 const TITLE_LIMIT = 60;
@@ -10,7 +11,7 @@ const PENDING_TITLE = 'Who could buy';
 /**
  * A result page's title, description and canonical address. A finished answer leads with whose
  * post it is, so the page ranks for the author's name: "Who could buy from Acme’s post on X: 6 of
- * 34". A post still waiting, being read or unreadable keeps the plain title.
+ * 34", or "on LinkedIn". A post still waiting, being read or unreadable keeps the plain title.
  */
 export function buildResultMetadata(result: PublicResult, resultURL: string): Metadata {
   const alternates = { canonical: resultURL };
@@ -30,7 +31,8 @@ export function buildResultMetadata(result: PublicResult, resultURL: string): Me
 export function buildResultTitle(summary: PostSummary): string {
   const counts = `${formatCount(summary.breakdown.couldBuy)} of ${formatCount(summary.counts.engaged)}`;
   const author = getAuthorLabel(summary);
-  const build = (name: string) => `Who could buy from ${name}’s post on X: ${counts}`;
+  const network = getPlatformName(getPostPlatform(summary.post.postID));
+  const build = (name: string) => `Who could buy from ${name}’s post on ${network}: ${counts}`;
   const room = TITLE_LIMIT - build('').length;
   if (author.length <= room) return build(author);
   return build(`${cutAtWord(author, Math.max(1, room - 1))}…`);
@@ -40,9 +42,12 @@ export function buildResultTitle(summary: PostSummary): string {
 export function buildResultDescription(summary: PostSummary): string {
   const { post } = summary;
   const name = post.authorName.trim();
-  const author = name !== '' ? `${name} (@${post.authorHandle})` : `@${post.authorHandle}`;
+  const handle = formatHandle(post.authorHandle);
+  const author = name !== '' && handle !== '' ? `${name} (${handle})` : name !== '' ? name : handle;
+  const network = getPlatformName(getPostPlatform(post.postID));
   const excerpt = summarizePostText(post.text, EXCERPT_LIMIT);
-  const posted = excerpt !== '' ? `${author} on X: “${excerpt}”` : `A post by ${author} on X.`;
+  const posted =
+    excerpt !== '' ? `${author} on ${network}: “${excerpt}”` : `A post by ${author} on ${network}.`;
   const engaged = pluralize(summary.counts.engaged, 'person', 'people');
   return `${posted} Lurka read the ${engaged} who engaged: ${formatCount(summary.breakdown.couldBuy)} could buy.`;
 }
@@ -54,8 +59,8 @@ function cutAtWord(text: string, limit: number): string {
   return (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).trimEnd();
 }
 
-/** The display name, or the handle when X gave no name. */
+/** The display name, or the handle when the network gave no name. */
 function getAuthorLabel(summary: PostSummary): string {
   const name = summary.post.authorName.trim();
-  return name !== '' ? name : `@${summary.post.authorHandle}`;
+  return name !== '' ? name : formatHandle(summary.post.authorHandle);
 }

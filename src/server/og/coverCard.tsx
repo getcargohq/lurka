@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { getBuyerSeed } from '../../lib/buyerFaces';
 import { formatCount, summarizePostText } from '../../lib/format';
 import { getStringSeed, paintFace, paintSky } from '../../lib/pixelArt';
+import { formatAuthor, formatPostHost } from '../../lib/platform';
 import type { Cover, PostCard } from '../../types';
 import { COLORS, Mark, TypeSafe } from './cardParts';
 import { encodePixelPNG } from './png';
@@ -16,7 +17,9 @@ const COVER_FACES_SHOWN = 8;
 export const CoverCard = ({ cover, photo }: { cover: Cover; photo: string }) => {
   const seedText = cover.kind === 'site' || cover.post === null ? 'lurka.ai' : cover.post.postID;
   const label =
-    cover.kind === 'site' || cover.post === null ? 'lurka.ai' : `x.com/${cover.post.authorHandle}`;
+    cover.kind === 'site' || cover.post === null
+      ? 'lurka.ai'
+      : formatPostHost(cover.post.postID, cover.post.authorHandle);
   return (
     <div
       style={{
@@ -40,7 +43,9 @@ export const CoverCard = ({ cover, photo }: { cover: Cover; photo: string }) => 
       />
       <CoverWindow label={label}>
         {cover.kind === 'site' ? (
-          <span style={{ fontSize: 28, color: COLORS.secondary }}>For anyone who posts on X</span>
+          <span style={{ fontSize: 28, color: COLORS.secondary }}>
+            For anyone who posts on X or LinkedIn
+          </span>
         ) : cover.post !== null ? (
           <Author post={cover.post} photo={photo} />
         ) : (
@@ -148,11 +153,16 @@ const Author = ({ post, photo }: { post: PostCard; photo: string }) => (
           fontWeight: 600
         }}
       >
-        {post.authorHandle.charAt(0).toUpperCase()}
+        {formatAuthor(post.postID, post.authorHandle, post.authorName)
+          .replace(/^@/, '')
+          .charAt(0)
+          .toUpperCase()}
       </div>
     )}
     <div style={{ display: 'flex', flexDirection: 'column', maxWidth: 900 }}>
-      <span style={{ fontSize: 28, fontWeight: 600 }}>@{post.authorHandle}</span>
+      <span style={{ fontSize: 28, fontWeight: 600 }}>
+        {formatAuthor(post.postID, post.authorHandle, post.authorName)}
+      </span>
       <span style={{ fontSize: 24, color: COLORS.secondary }}>
         {summarizePostText(post.text, 64)}
       </span>
