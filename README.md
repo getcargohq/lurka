@@ -44,6 +44,7 @@ Results are kept in the token's workspace, in Cargo meta, locally as in producti
 | --- | --- | --- |
 | `APP_BASE_URL` | Where the app is served. In production, public HTTPS: Cargo fetches `<APP_BASE_URL>/auth/client.json` to sign people in. | |
 | `AUTH_SESSION_SECRET` | Seals the session cookie. Changing it signs everyone out. | |
+| `AUTH_REDIRECT_PROXY_SECRET` | Lets Vercel previews sign in through production, since Cargo cannot read a preview behind Vercel's login. The same value, at least 32 characters, on Production and Preview, with `APP_BASE_URL` (production's address) on Preview too. | unset |
 | `CARGO_API_TOKEN` | The hosted workspace that reads posts for public answers, on its credits, and keeps results in its Cargo meta. Never used for anyone signed in. | |
 | `CARGO_WORKSPACE_UUID` | The hosted workspace, when the token reaches more than one. | |
 | `PUBLIC_DAILY_READ_BUDGET` | New public checks started per UTC day. Past it, posts wait in line for the next day; nobody is refused. | 600 |
@@ -107,6 +108,7 @@ Lurka runs on Vercel.
 1. Import the repository as a Next.js project.
 2. Set the variables above for Production, with `APP_BASE_URL` on your domain.
 3. Point the domain at Vercel and keep deployment protection off it, since Cargo fetches `/auth/client.json`.
+4. To sign in on previews, set `AUTH_REDIRECT_PROXY_SECRET` on Production and Preview, and `APP_BASE_URL` on Preview with production's address: previews sign in through production and come back.
 
 Checks run after the response with `after()`; the routes that start them ask for Vercel's longest request, 800 seconds. Every push to `main` deploys.
 

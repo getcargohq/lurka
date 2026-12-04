@@ -1,5 +1,11 @@
 import 'server-only';
-import { type Auth, buildAuth, type Session } from '@cargo-ai/auth';
+import {
+  type Auth,
+  type AuthConfig,
+  buildAuth,
+  MIN_REDIRECT_PROXY_SECRET_LENGTH,
+  type Session
+} from '@cargo-ai/auth';
 import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
 import type { CargoUser, LiveSession } from '../../types';
@@ -9,7 +15,14 @@ import {
   LOCAL_SESSION_COOKIE,
   LOCAL_USER
 } from './localSignIn';
-import { getAppURL, getCargoApiURL, getCargoAuthIssuer, getSessionSecret } from './settings';
+import {
+  getAppURL,
+  getCargoApiURL,
+  getCargoAuthIssuer,
+  getRedirectProxySecret,
+  getSessionSecret,
+  getSignInURL
+} from './settings';
 
 /**
  * Sign in with Cargo: the app is known to Cargo by the metadata document it
@@ -39,16 +52,39 @@ export function getCargoAuth(): Auth | undefined {
   if (SHARED.auth !== undefined) return SHARED.auth;
   const sessionSecret = getSessionSecret();
   const appUrl = getAppURL();
-  if (sessionSecret === undefined || appUrl === undefined) return undefined;
+  const signInUrl = getSignInURL();
+  if (sessionSecret === undefined || appUrl === undefined || signInUrl === undefined) {
+    return undefined;
+  }
   SHARED.auth = buildAuth({
-    appUrl,
+    appUrl: signInUrl,
     appName: 'Lurka',
     scope: SCOPE,
     sessionSecret,
     issuer: getCargoAuthIssuer(),
-    apiUrl: getCargoApiURL()
+    apiUrl: getCargoApiURL(),
+    // Previews sit behind Vercel's login, where Cargo cannot read their client.json: they sign
+    // in through production, which sends each sign-in back to the preview that started it.
+    redirectProxy: getRedirectProxy(appUrl)
   });
   return SHARED.auth;
+}
+
+/**
+ * The redirect proxy previews sign in through: production's address and the shared secret.
+ * `buildAuth` throws on a secret too short to keep anyone out, and sign-in is built on every
+ * request, so such a secret leaves the proxy off instead: only previews fail to sign in.
+ */
+function getRedirectProxy(appUrl: string): AuthConfig['redirectProxy'] {
+  const secret = getRedirectProxySecret();
+  if (secret === undefined) return undefined;
+  if (secret.length < MIN_REDIRECT_PROXY_SECRET_LENGTH) {
+    console.error(
+      `AUTH_REDIRECT_PROXY_SECRET is under ${MIN_REDIRECT_PROXY_SECRET_LENGTH} characters: previews cannot sign in until it is fixed.`
+    );
+    return undefined;
+  }
+  return { url: appUrl, secret };
 }
 
 function toCargoUser(session: Session): CargoUser {

@@ -12,6 +12,27 @@ export function getAppURL(): string | undefined {
   return getOptional('APP_BASE_URL');
 }
 
+/**
+ * Where sign-in starts and comes back to: a Vercel preview's own branch address, else
+ * `APP_BASE_URL`. Cargo cannot read a preview behind Vercel's login, so a preview signs in
+ * through `APP_BASE_URL` (the redirect proxy) and comes back here.
+ */
+export function getSignInURL(): string | undefined {
+  const branchURL = getOptional('VERCEL_BRANCH_URL');
+  if (getOptional('VERCEL_ENV') === 'preview' && branchURL !== undefined) {
+    return `https://${branchURL}`;
+  }
+  return getAppURL();
+}
+
+/**
+ * `AUTH_REDIRECT_PROXY_SECRET`: signs the sign-ins production sends back to previews. The same
+ * value on Production and Preview, unset anywhere else.
+ */
+export function getRedirectProxySecret(): string | undefined {
+  return getOptional('AUTH_REDIRECT_PROXY_SECRET');
+}
+
 /** Cargo's API: `CARGO_API_URL`, else production. */
 export function getCargoApiURL(): string {
   const url = getOptional('CARGO_API_URL');
