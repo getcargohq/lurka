@@ -5,7 +5,8 @@ import { getDoneJevLine, getDoneJevRows } from '@/lib/jevRows';
 import { getBreakdownGroups, getPendingGroups } from '@/lib/notBuyers';
 import { HOME_PATH } from '@/lib/routes';
 import { StateView } from '@/product/StateView';
-import type { PostSummary } from '@/types';
+import type { AuthorLink, PostSummary } from '@/types';
+import { AuthorPostsLink } from './AuthorPostsLink';
 import { CheckAgainButton } from './CheckAgainButton';
 import { RefreshAnswer } from './RefreshAnswer';
 import { SellsToChange } from './SellsToChange';
@@ -16,10 +17,12 @@ const WAITING_NOTE = 'What buyers said shows when the read is done';
 export const NoBuyersState = ({
   summary,
   sortHref,
+  authorLink,
   now
 }: {
   summary: PostSummary;
   sortHref: string;
+  authorLink: AuthorLink | null;
   now: number;
 }) => (
   <StateView
@@ -45,6 +48,11 @@ export const NoBuyersState = ({
           isButton
         />
         <RefreshAnswer postID={summary.post.postID} judgedAt={summary.judgedAt} now={now} />
+        {authorLink !== null ? (
+          <span className="text-sm text-muted-foreground">
+            <AuthorPostsLink post={summary.post} link={authorLink} />
+          </span>
+        ) : null}
       </>
     }
     jevLine={getDoneJevLine(summary)}

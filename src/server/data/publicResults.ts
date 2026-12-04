@@ -1,12 +1,16 @@
 import 'server-only';
 import { connection } from 'next/server';
+import { buildAuthorOverview, listIndexableAuthors } from '../../lib/authors';
 import { getNewestSummary } from '../../lib/board';
 import { pickRecent, rankPosts, rankProofPosts } from '../../lib/leaderboard';
 import { PUBLIC_CONFIG } from '../../lib/lurkaConfig';
 import { checkIsRefreshable, planPublicRead, toPublicResult } from '../../lib/reading';
 import { checkIsIndexable } from '../../lib/resultMetadata';
+import { buildAuthorPath } from '../../lib/routes';
 import { withEngagedCount } from '../../lib/summary';
 import type {
+  AuthorLink,
+  AuthorOverview,
   Leaderboard,
   PostAnalysis,
   PostSummary,
@@ -131,6 +135,23 @@ export async function getIndexablePublicPosts(): Promise<{ postID: string; judge
     postID: summary.post.postID,
     judgedAt: summary.judgedAt
   }));
+}
+
+/** Every answered public post by one author, from the same read of the index. */
+export async function getAuthorOverview(handle: string): Promise<AuthorOverview | null> {
+  return buildAuthorOverview(await getIndexedSummaries(PUBLIC_CONFIG.indexCap), handle);
+}
+
+/** The link from a result page to its author's page, when Lurka answered more than that post. */
+export async function getAuthorLink(handle: string): Promise<AuthorLink | null> {
+  const author = await getAuthorOverview(handle);
+  if (author === null || author.posts.length < 2) return null;
+  return { path: buildAuthorPath(author.handle), postCount: author.posts.length };
+}
+
+/** The authors whose page is listed in search, with their newest answer: the sitemap's. */
+export async function getIndexableAuthors(): Promise<{ handle: string; judgedAt: string }[]> {
+  return listIndexableAuthors(await getIndexedSummaries(PUBLIC_CONFIG.indexCap));
 }
 
 /**

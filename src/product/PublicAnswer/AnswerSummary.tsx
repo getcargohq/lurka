@@ -3,7 +3,8 @@ import { describeSampleBrief } from '@/lib/summary';
 import { SortedByJev } from '@/product/Brand';
 import { PostStatement } from '@/product/PostStatement';
 import { ShareActions } from '@/product/ShareActions';
-import type { PostSummary } from '@/types';
+import type { AuthorLink, PostSummary } from '@/types';
+import { AuthorPostsLink } from './AuthorPostsLink';
 import { RefreshAnswer } from './RefreshAnswer';
 import { SellsToChange } from './SellsToChange';
 import { SignInNote } from './SignInNote';
@@ -15,6 +16,7 @@ type AnswerSummaryProps = {
   shareText: string;
   unlockHref: string;
   sortHref: string;
+  authorLink: AuthorLink | null;
   now: number;
 };
 
@@ -28,6 +30,7 @@ export const AnswerSummary = ({
   shareText,
   unlockHref,
   sortHref,
+  authorLink,
   now
 }: AnswerSummaryProps) => {
   const { breakdown, counts, post } = summary;
@@ -51,6 +54,7 @@ export const AnswerSummary = ({
         <SortedByJev />
         {sample !== null ? <p>From {sample}</p> : null}
         <RefreshAnswer postID={post.postID} judgedAt={summary.judgedAt} now={now} />
+        {authorLink !== null ? <AuthorPostsLink post={post} link={authorLink} /> : null}
       </div>
       <div className="hidden max-w-md flex-col md:flex">
         <UnlockButton href={unlockHref} />

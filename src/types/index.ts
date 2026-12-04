@@ -3,6 +3,7 @@ export * from './agents';
 export * from './analysis';
 export * from './analytics';
 export * from './answer';
+export * from './author';
 export * from './autopost';
 export * from './board';
 export * from './bot';

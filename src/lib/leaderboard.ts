@@ -40,9 +40,9 @@ export function pickRecent(
   };
 }
 
-function rankByBuyers(summaries: PostSummary[], size: number): RankedPost[] {
+/** Every one of the reads, ranked the board's way, those nobody could buy from included. */
+export function rankAllPosts(summaries: PostSummary[]): RankedPost[] {
   return summaries
-    .filter((summary) => summary.breakdown.couldBuy > 0)
     .map((summary) => ({
       rank: 0,
       post: summary.post,
@@ -56,8 +56,11 @@ function rankByBuyers(summaries: PostSummary[], size: number): RankedPost[] {
       if (right.share !== left.share) return right.share - left.share;
       return right.judgedAt - left.judgedAt;
     })
-    .slice(0, size)
     .map(({ judgedAt: _judgedAt, ...entry }, index) => ({ ...entry, rank: index + 1 }));
+}
+
+function rankByBuyers(summaries: PostSummary[], size: number): RankedPost[] {
+  return rankAllPosts(summaries.filter((summary) => summary.breakdown.couldBuy > 0)).slice(0, size);
 }
 
 /** Monday 00:00 UTC of the week `now` falls in: the leaderboard starts over every Monday. */
