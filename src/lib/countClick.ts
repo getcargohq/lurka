@@ -1,5 +1,15 @@
-/** Reports a click that leaves the page; the beacon is sent even as the page unloads. */
+import { sendAnalyticsEvent } from './analytics';
+
+/**
+ * Reports a click that leaves the page, to the loop stats and to Google Analytics; the beacon is
+ * sent even as the page unloads.
+ */
 export function countClick(event: 'shareClicked' | 'unlockClicked'): void {
+  sendAnalyticsEvent(
+    event === 'shareClicked'
+      ? { name: 'share_clicked', params: {} }
+      : { name: 'unlock_clicked', params: {} }
+  );
   try {
     navigator.sendBeacon(
       '/api/loop',

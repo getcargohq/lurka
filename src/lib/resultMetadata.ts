@@ -7,21 +7,32 @@ import { formatHandle, getPlatformName, getPostPlatform } from './platform';
 const TITLE_LIMIT = 60;
 const EXCERPT_LIMIT = 90;
 const PENDING_TITLE = 'Who could buy';
+const NOT_INDEXED = { index: false, follow: true };
+
+/** Whether an answer belongs in search results and the sitemap: someone engaged with the post. */
+export function checkIsIndexable(summary: PostSummary): boolean {
+  return summary.counts.engaged > 0;
+}
 
 /**
  * A result page's title, description and canonical address. A finished answer leads with whose
  * post it is, so the page ranks for the author's name: "Who could buy from Acme’s post on X: 6 of
  * 34", or "on LinkedIn". A post still waiting, being read or unreadable keeps the plain title.
+ * Only an answer with someone in it is worth a search result: every other page is kept out of
+ * the index, so a run of empty pages never makes the site look thin.
  */
 export function buildResultMetadata(result: PublicResult, resultURL: string): Metadata {
   const alternates = { canonical: resultURL };
-  if (result.outcome !== 'done') return { title: PENDING_TITLE, alternates };
+  if (result.outcome !== 'done') {
+    return { title: PENDING_TITLE, alternates, robots: NOT_INDEXED };
+  }
   const title = buildResultTitle(result.summary);
   const description = buildResultDescription(result.summary);
   return {
     title,
     description,
     alternates,
+    robots: checkIsIndexable(result.summary) === true ? undefined : NOT_INDEXED,
     openGraph: { title, description, url: resultURL, type: 'website' },
     twitter: { card: 'summary_large_image', title, description }
   };

@@ -3,6 +3,7 @@
 import { cn } from '@cargo-ai/ui/lib/utils';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useId, useState, useTransition } from 'react';
+import { sendPostRefused, sendPostSubmitted } from '@/lib/analytics';
 import { PostLinkField } from '@/product/PostLinkField';
 import { checkPost } from '@/server/actions/posts';
 
@@ -35,9 +36,11 @@ export const PasteBox = ({
     startTransition(async () => {
       const result = await checkPost(link);
       if (result.isOk === false) {
+        sendPostRefused('site');
         setError(result.message);
         return;
       }
+      sendPostSubmitted(link, 'site');
       router.push(result.data);
     });
   };
