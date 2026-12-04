@@ -1,5 +1,5 @@
 import { collectEngagers, getListLimit, keepQuotes, keepReplies } from '../../lib/engagement';
-import { getPostPlatform } from '../../lib/platform';
+import { getPlatform } from '../../lib/platform';
 import {
   findPostInComments,
   parseRecords,
@@ -28,7 +28,7 @@ export async function fetchEngagement(
   sortCap: number,
   onPost: (post: SourcePost) => void
 ): Promise<PostEngagement> {
-  if (getPostPlatform(postID) === 'linkedin') {
+  if (getPlatform(postID) === 'linkedin') {
     return fetchLinkedInEngagement(dependencies, postID, sortCap, onPost);
   }
   const post = await fetchPost(dependencies, postID);

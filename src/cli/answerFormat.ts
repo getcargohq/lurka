@@ -1,4 +1,5 @@
 import { getLatestSaid } from '../lib/board';
+import { ENGAGEMENT_LABELS } from '../lib/engagement';
 import { formatCount, pluralize, summarizePostText } from '../lib/format';
 import { buildProfileURL, formatAuthor, formatHandle } from '../lib/platform';
 import { buildPostURL } from '../lib/postURL';
@@ -70,19 +71,11 @@ function buildNextPrompts(postID: string): string[] {
   ];
 }
 
-const ENGAGEMENT_WORDS = {
-  repost: 'Reposted',
-  quote: 'Quoted',
-  reply: 'Replied',
-  reaction: 'Reacted',
-  comment: 'Commented'
-} as const;
-
 /** "Replied", "Quoted", "Reposted": how they engaged when they wrote nothing. */
 function describeEngagement(person: BoardPerson, postID: string): string {
   const engagement = person.engagements.find((candidate) => candidate.postID === postID);
   if (engagement === undefined) return '';
-  return ENGAGEMENT_WORDS[engagement.kind];
+  return ENGAGEMENT_LABELS[engagement.kind];
 }
 
 /** What they wrote, quoted, or how they engaged when they wrote nothing. */
@@ -107,11 +100,10 @@ function buildTable(people: BoardPerson[], postID: string): string[] {
   const header = ['#', 'Who', 'Role', 'Company', 'What they did', 'Warmth'];
   const columns = hasEmails === true ? [...header, 'Work email'] : header;
   const rows = people.map((person, index) => {
+    const shownHandle = formatHandle(person.handle);
     const cells = [
       String(index + 1),
-      formatHandle(person.handle) !== ''
-        ? `${formatHandle(person.handle)} (${person.name})`
-        : person.name,
+      shownHandle !== '' ? `${shownHandle} (${person.name})` : person.name,
       describeRole(person),
       person.company !== null ? person.company.name : '',
       describeWhatTheyDid(person, postID),

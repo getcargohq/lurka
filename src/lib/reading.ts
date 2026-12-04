@@ -11,10 +11,8 @@ import type {
 } from '../types';
 import { PUBLIC_CONFIG } from './lurkaConfig';
 import { getPublicRole } from './paraphrase';
-import { getEngagementWords, getPostPlatform } from './platform';
+import { getEngagementWords, getPlatform } from './platform';
 import { withEngagedCount } from './summary';
-
-const PROMOTION_STEP_LABEL = 'Checking possible buyers for paid promotion';
 
 /** The feed keeps this many lines. */
 const FEED_LENGTH = 4;
@@ -76,20 +74,20 @@ export function getReadingSteps(progress: ReadProgress | null, postID: string): 
       label: 'Sorting each person',
       state: getStepState(1),
       note: progress !== null && at >= 1 ? `${progress.sortedCount} / ${people}` : ''
-    },
-    {
-      label: PROMOTION_STEP_LABEL,
+    }
+  ];
+  if (getPlatform(postID) === 'x') {
+    steps.push({
+      label: 'Checking possible buyers for paid promotion',
       state: getStepState(2),
       note:
         progress !== null && progress.candidateCount > 0
           ? `${progress.checkedCount} / ${progress.candidateCount}`
           : ''
-    },
-    { label: 'Your answer', state: getStepState(3), note: '' }
-  ];
-  return getPostPlatform(postID) === 'linkedin'
-    ? steps.filter((step) => step.label !== PROMOTION_STEP_LABEL)
-    : steps;
+    });
+  }
+  steps.push({ label: 'Your answer', state: getStepState(3), note: '' });
+  return steps;
 }
 
 /** Whether a read said nothing for so long that it died with its instance. */

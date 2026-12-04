@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { PostAnalysis } from '../types';
 import { SELLS_TO_CONFIG } from './lurkaConfig';
+import { checkIsHandle } from './platform';
 import { ROLE_DEFINITIONS } from './roles';
 
 export const zodPostURLInput = z
@@ -23,7 +24,7 @@ export const zodWorkspaceNameInput = z
   .max(80, { error: 'Keep the name under 80 characters.' });
 
 export const zodContactRequest = z.object({
-  handle: z.string().regex(/^(?:\w{1,15}|li-[\w-]{2,100})$/, 'That is not a handle.'),
+  handle: z.string().refine(checkIsHandle, 'That is not a handle.'),
   kind: z.enum(['email', 'phone'], 'Ask for an email or a phone.')
 });
 

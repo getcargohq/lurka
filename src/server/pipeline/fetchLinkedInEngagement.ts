@@ -6,7 +6,7 @@ import {
   parseLinkedInPost,
   parseLinkedInReactors
 } from '../../lib/linkedInParsing';
-import { buildProfileURL, getLinkedInID } from '../../lib/platform';
+import { buildActivityURN, buildProfileURL, getLinkedInID } from '../../lib/platform';
 import { buildPostURL } from '../../lib/postURL';
 import { parseRecords } from '../../lib/xParsing';
 import type { PostEngagement, SourcePost } from '../../types';
@@ -52,7 +52,7 @@ export async function fetchLinkedInEngagement(
       if (checkIsOutOfCredits(error) === true) throw error;
       return { author: linkedInPost.author, memberHandle: '' };
     });
-  const urn = `urn:li:activity:${getLinkedInID(postID)}`;
+  const urn = buildActivityURN(postID);
   const shouldReadReactions = linkedInPost.repostCount > 0 && linkedInPost.repostCount <= sortCap;
   const [{ author, memberHandle }, lists] = await Promise.all([
     profile,

@@ -11,6 +11,7 @@ import { Item } from '@cargo-ai/ui/primitives/item';
 import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
 import { useState } from 'react';
 import { describeCompanySource } from '@/lib/board';
+import { ENGAGEMENT_LABELS } from '@/lib/engagement';
 import { formatCount } from '@/lib/format';
 import { formatHandle } from '@/lib/platform';
 import { getRoleGroupLabel } from '@/lib/roles';
@@ -21,14 +22,6 @@ import type { CompanyGroup } from '@/types';
 
 const COLUMNS = '20px minmax(0, 1fr) 96px 150px 112px';
 const SHOWN_PEOPLE = 3;
-const KIND_LABELS = {
-  reply: 'Replied',
-  quote: 'Quoted',
-  repost: 'Reposted',
-  reaction: 'Reacted',
-  comment: 'Commented'
-} as const;
-
 type CompanyListProps = {
   companies: CompanyGroup[];
   withoutCompanyCount: number;
@@ -161,7 +154,7 @@ export const CompanyList = ({
                         </span>
                         <span className="hidden text-xs text-muted-foreground lg:block">
                           {person.engagements[0] !== undefined
-                            ? KIND_LABELS[person.engagements[0].kind]
+                            ? ENGAGEMENT_LABELS[person.engagements[0].kind]
                             : ''}
                         </span>
                         <span className="hidden truncate text-xs text-muted-foreground lg:block">

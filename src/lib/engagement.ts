@@ -82,6 +82,20 @@ export function collectEngagers(sources: EngagementSources, cap: number = PEOPLE
   return [...byHandle.values()];
 }
 
+/** How each way of engaging reads as a label: "Replied", "Reacted". */
+export const ENGAGEMENT_LABELS: Record<EngagementKind, string> = {
+  reply: 'Replied',
+  quote: 'Quoted',
+  repost: 'Reposted',
+  reaction: 'Reacted',
+  comment: 'Commented'
+};
+
+/** The same, inside a sentence: "replied", "reacted". */
+export function formatEngagementVerb(kind: EngagementKind): string {
+  return ENGAGEMENT_LABELS[kind].toLowerCase();
+}
+
 /** A repost or a reaction: engaging without writing anything. */
 export function checkIsSilent(kind: EngagementKind): boolean {
   return kind === 'repost' || kind === 'reaction';
