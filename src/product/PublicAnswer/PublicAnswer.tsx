@@ -7,6 +7,7 @@ import { SAID_FOOTER } from '@/product/SaidList';
 import { ShareActions } from '@/product/ShareActions';
 import type { PostSummary } from '@/types';
 import { AnswerSummary } from './AnswerSummary';
+import { AnswerViewed } from './AnswerViewed';
 import { SignInNote } from './SignInNote';
 import { UnlockButton } from './UnlockButton';
 import { UnlockLink } from './UnlockLink';
@@ -37,6 +38,7 @@ export const PublicAnswer = ({
   const shareText = buildShareText(summary);
   return (
     <>
+      <AnswerViewed summary={summary} />
       <AnswerColumns
         status={`${formatCount(summary.breakdown.couldBuy)} could buy, of ${formatCount(summary.counts.engaged)} who engaged.`}
         left={
