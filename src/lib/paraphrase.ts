@@ -8,7 +8,7 @@ import { zodActionAnswer, zodParaphrases } from './validators';
 const PARAPHRASE_MODEL = 'gpt-5-mini';
 
 const SYSTEM_PROMPT = [
-  'You summarise what people wrote under a post on X, for a public page that must not identify them.',
+  'You summarise what people wrote under a post on X or LinkedIn, for a public page that must not identify them.',
   'For each item, write one short third-person summary of what they said, under 12 words, starting with a verb.',
   'Examples: "Asked how to version plays without breaking them", "Says the team loses a day a week fixing outbound".',
   'Never quote their words, never name a person, company, product, handle or link, and use no quotation marks.',
@@ -78,9 +78,11 @@ export function checkIsParaphraseSafe(original: string, paraphrase: string): boo
 /** What a public page says when there is no safe paraphrase: how they engaged, no words. */
 export function describeWithoutWords(kind: EngagementKind, text: string): string {
   if (kind === 'repost') return 'Reposted without a comment';
+  if (kind === 'reaction') return 'Reacted to the post';
   if (text.includes('?') === true)
     return kind === 'quote' ? 'Quoted it with a question' : 'Asked a question';
   if (kind === 'quote') return text !== '' ? 'Quoted it with a comment' : 'Quoted the post';
+  if (kind === 'comment') return 'Commented';
   return text !== '' ? 'Replied with a comment' : 'Replied';
 }
 

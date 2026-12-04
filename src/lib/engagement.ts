@@ -3,9 +3,9 @@ import type {
   EngagementKind,
   EngagementSources,
   Engager,
-  XPost,
-  XUser,
-  XWrittenPost
+  Profile,
+  SourcePost,
+  WrittenPost
 } from '../types';
 import { PEOPLE_CONFIG } from './lurkaConfig';
 import { normalizeHandle } from './xParsing';
@@ -23,7 +23,7 @@ export function getListLimit(count: number): number {
  * are not replies to it, so a reply needs an author, another id, and a date no earlier than
  * the post's own.
  */
-export function keepReplies(replies: XWrittenPost[], post: XPost): XWrittenPost[] {
+export function keepReplies(replies: WrittenPost[], post: SourcePost): WrittenPost[] {
   const postTime = new Date(post.createdAt).getTime();
   if (Number.isNaN(postTime) === true) return [];
   return replies.filter((reply) => {
@@ -34,20 +34,24 @@ export function keepReplies(replies: XWrittenPost[], post: XPost): XWrittenPost[
 }
 
 /** Quotes to keep: about a quarter of `getQuoteTweets` quotes some other post. */
-export function keepQuotes(quotes: XWrittenPost[], postID: string): XWrittenPost[] {
+export function keepQuotes(quotes: WrittenPost[], postID: string): WrittenPost[] {
   return quotes.filter((quote) => quote.quotedPostID === postID && quote.author.handle !== '');
 }
 
 /**
  * One entry per person, by lowercased handle, with every way they engaged. The post's author
- * is not a lead of their own post. People who wrote something come first, replies then quotes,
- * then reposts, so a read that sorts only some of them keeps the best signal. A map, since
+ * is not a lead of their own post. People who wrote something come first, comments and replies
+ * then quotes, then reposts and reactions, so a read that sorts only some of them keeps the best signal. A map, since
  * thousands of items each look up the people so far.
  */
 export function collectEngagers(sources: EngagementSources, cap: number = PEOPLE_CONFIG.listCap) {
   const authorHandle = normalizeHandle(sources.post.author.handle);
   const byHandle = new Map<string, Engager>();
-  const items: { user: XUser; engagement: Engagement }[] = [
+  const items: { user: Profile; engagement: Engagement }[] = [
+    ...sources.comments.map((comment) => ({
+      user: comment.author,
+      engagement: buildEngagement('comment', comment)
+    })),
     ...sources.replies.map((reply) => ({
       user: reply.author,
       engagement: buildEngagement('reply', reply)
@@ -59,6 +63,10 @@ export function collectEngagers(sources: EngagementSources, cap: number = PEOPLE
     ...sources.reposters.map((user) => ({
       user,
       engagement: { kind: 'repost' as const, postID: '', text: '', at: '' }
+    })),
+    ...sources.reactors.map((user) => ({
+      user,
+      engagement: { kind: 'reaction' as const, postID: '', text: '', at: '' }
     }))
   ];
   for (const { user, engagement } of items) {
@@ -74,6 +82,11 @@ export function collectEngagers(sources: EngagementSources, cap: number = PEOPLE
   return [...byHandle.values()];
 }
 
+/** A repost or a reaction: engaging without writing anything. */
+export function checkIsSilent(kind: EngagementKind): boolean {
+  return kind === 'repost' || kind === 'reaction';
+}
+
 /** What a person wrote on the post, newest first, at most as many as Jev reads. */
 export function getWrittenTexts(engagements: Engagement[]): string[] {
   return engagements
@@ -82,6 +95,6 @@ export function getWrittenTexts(engagements: Engagement[]): string[] {
     .slice(0, PEOPLE_CONFIG.textsPerPerson);
 }
 
-function buildEngagement(kind: EngagementKind, post: XWrittenPost): Engagement {
+function buildEngagement(kind: EngagementKind, post: WrittenPost): Engagement {
   return { kind, postID: post.postID, text: post.text.trim(), at: post.createdAt };
 }

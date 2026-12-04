@@ -6,7 +6,7 @@ import type { ActionRunner } from './pipeline.types';
 
 /**
  * Marks which buyers an email can be looked up for: a plain full name and a company domain.
- * Everyone else is reached by a DM on X, at no cost.
+ * Everyone else is reached by a DM on X or a LinkedIn message, at no cost.
  */
 export function markEmailLookups(people: JudgedPerson[]): JudgedPerson[] {
   return people.map((person) => {

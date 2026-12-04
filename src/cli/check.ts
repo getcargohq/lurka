@@ -3,6 +3,7 @@ import { buildBoard, getPostPeople } from '../lib/board';
 import { buildPeopleCSV } from '../lib/csv';
 import { normalizeError } from '../lib/errors';
 import { formatCount, pluralize, summarizePostText } from '../lib/format';
+import { formatAuthor, formatHandle } from '../lib/platform';
 import type {
   BoardPerson,
   CheckEngine,
@@ -58,7 +59,12 @@ async function printCost(
   }
   environment.output.writeError('Reading the post and everyone who engaged.\n');
   const preview = await engine.preview(request.postID, request.sortCap);
-  writeOut(`Post by @${preview.post.authorHandle}: ${summarizePostText(preview.post.text, 100)}\n`);
+  const author = formatAuthor(
+    preview.post.postID,
+    preview.post.authorHandle,
+    preview.post.authorName
+  );
+  writeOut(`Post by ${author}: ${summarizePostText(preview.post.text, 100)}\n`);
   writeOut(`${buildCostLine(preview, request.emailCount)}\n`);
 }
 
@@ -98,7 +104,9 @@ async function lookUpEmails(
     `Looking up work emails for ${pluralize(warmest.length, 'person', 'people')}, about a minute and a half each, a few at once.\n`
   );
   const found = await findWarmestEmails(engine, analysis, warmest, (handle, email) =>
-    environment.output.writeError(`@${handle}: ${email !== '' ? email : 'no work email found'}\n`)
+    environment.output.writeError(
+      `${formatHandle(handle) !== '' ? formatHandle(handle) : handle}: ${email !== '' ? email : 'no work email found'}\n`
+    )
   );
   const foundCount = found.people.filter(
     (person) => warmest.includes(person.handle) === true && person.emailStatus === 'found'

@@ -4,10 +4,10 @@ import { SELLS_TO_CONFIG } from './lurkaConfig';
 import { ROLE_DEFINITIONS } from './roles';
 
 export const zodPostURLInput = z
-  .string({ error: 'Paste a link to an X post.' })
+  .string({ error: 'Paste a link to a post on X or LinkedIn.' })
   .trim()
-  .min(1, { error: 'Paste a link to an X post.' })
-  .max(500, { error: 'That link is too long to be an X post.' });
+  .min(1, { error: 'Paste a link to a post on X or LinkedIn.' })
+  .max(500, { error: 'That link is too long to be a post.' });
 
 export const zodSellsToInput = z
   .string({ error: 'Say who they sell to, in plain words.' })
@@ -23,7 +23,7 @@ export const zodWorkspaceNameInput = z
   .max(80, { error: 'Keep the name under 80 characters.' });
 
 export const zodContactRequest = z.object({
-  handle: z.string().regex(/^\w{1,15}$/, 'That is not an X handle.'),
+  handle: z.string().regex(/^(?:\w{1,15}|li-[\w-]{2,100})$/, 'That is not a handle.'),
   kind: z.enum(['email', 'phone'], 'Ask for an email or a phone.')
 });
 
@@ -275,7 +275,7 @@ const zodStorageFlag = z
   .catch(false);
 export const zodEngagerEngagements = z.array(
   z.object({
-    kind: z.enum(['repost', 'reply', 'quote']),
+    kind: z.enum(['repost', 'reply', 'quote', 'reaction', 'comment']),
     postID: z.string().catch(''),
     text: z.string().catch(''),
     at: z.string().catch('')
@@ -461,6 +461,57 @@ export const zodXPost = z.object({
 });
 
 export const EMPTY_X_POST = zodXPost.parse({});
+
+/** `linkedin.enrichPost`, as observed on 2026-12-04. */
+export const zodLinkedInPost = z.object({
+  linkedin_post_id: zodXText,
+  content_text: zodXText,
+  published_date: zodXText,
+  full_name: zodXText,
+  linkedin_profile_url: zodXText,
+  reaction_count: zodXCount,
+  comment_count: zodXCount,
+  repost_count: zodXCount
+});
+
+/** `linkedin.enrichProfile`, as observed on 2026-12-04, for the post's author. */
+export const zodLinkedInAuthor = z.object({
+  urn: zodXText,
+  full_name: zodXText,
+  headline: zodXText,
+  location: zodXText,
+  profile_image_url: zodXText,
+  follower_count: zodXCount,
+  company_website: zodXText
+});
+
+const zodLinkedInPerson = z.object({
+  name: zodXText,
+  headline: zodXText,
+  linkedin_url: zodXText,
+  image_url: zodXText,
+  urn: zodXText
+});
+
+export const EMPTY_LINKEDIN_PERSON = zodLinkedInPerson.parse({});
+
+/** One item of `linkedin.searchPostReactions`: who reacted, never a profile photo. */
+export const zodLinkedInReaction = z.object({
+  reactor: zodLinkedInPerson.catch(EMPTY_LINKEDIN_PERSON)
+});
+
+const zodLinkedInReply = z.object({
+  commenter: zodLinkedInPerson.catch(EMPTY_LINKEDIN_PERSON),
+  created_at: zodXCount,
+  text: zodXText
+});
+
+/** One item of `linkedin.searchPostComments`, its replies nested under it. */
+export const zodLinkedInComment = zodLinkedInReply.extend({
+  replies: z
+    .array(zodLinkedInReply.catch({ commenter: EMPTY_LINKEDIN_PERSON, created_at: 0, text: '' }))
+    .catch([])
+});
 
 /** The one line `cargo/deploy/deployFromApp.ts` writes last: what the deploy did, or why not. */
 export const zodDeployResult = z.discriminatedUnion('isDeployed', [

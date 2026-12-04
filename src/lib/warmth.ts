@@ -1,4 +1,5 @@
 import type { WarmthEngagement } from '../types';
+import { checkIsSilent } from './engagement';
 import { WARMTH_CONFIG } from './lurkaConfig';
 
 const DAY_MILLISECONDS = 24 * 60 * 60 * 1000;
@@ -18,7 +19,7 @@ export function computeWarmth(
     const ageDays = Number.isNaN(time) === true ? 0 : Math.max(0, (now - time) / DAY_MILLISECONDS);
     const decay = 0.5 ** (ageDays / WARMTH_CONFIG.halfLifeDays);
     const bonus =
-      engagement.hasInterest === true && engagement.kind !== 'repost'
+      engagement.hasInterest === true && checkIsSilent(engagement.kind) === false
         ? 1 + WARMTH_CONFIG.interestBonus
         : 1;
     return sum + WARMTH_CONFIG.weights[engagement.kind] * bonus * decay;

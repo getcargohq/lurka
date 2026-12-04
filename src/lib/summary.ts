@@ -7,15 +7,15 @@ import type {
   PostCard,
   PostSummary,
   Role,
-  SummaryInput,
-  XPost
+  SourcePost,
+  SummaryInput
 } from '../types';
 import { compareInOrder } from './compare';
 import { formatCount } from './format';
 import { PUBLIC_CONFIG } from './lurkaConfig';
 import { describeWithoutWords, getPreviewEngagement, getPublicRole } from './paraphrase';
 
-export function buildPostCard(post: XPost): PostCard {
+export function buildPostCard(post: SourcePost): PostCard {
   return {
     postID: post.postID,
     text: post.text,

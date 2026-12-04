@@ -24,9 +24,9 @@ describe('fetchEngagement', () => {
       message: 'No credits'
     };
 
-    await expect(fetchEngagement(buildDependencies(outOfCredits), POST_ID, () => {})).rejects.toBe(
-      outOfCredits
-    );
+    await expect(
+      fetchEngagement(buildDependencies(outOfCredits), POST_ID, 500, () => {})
+    ).rejects.toBe(outOfCredits);
   });
 
   it('calls the post unreadable when X does not return it', async () => {
@@ -34,6 +34,7 @@ describe('fetchEngagement', () => {
       fetchEngagement(
         buildDependencies(new Error('x.getPostDetails did not finish: No post')),
         POST_ID,
+        500,
         () => {}
       )
     ).rejects.toBeInstanceOf(PostNotReadableError);

@@ -7,15 +7,22 @@ import { ChevronRightIcon, MailIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { getLatestSaid } from '@/lib/board';
 import { describeAge } from '@/lib/format';
+import { formatHandle, getHandlePlatform } from '@/lib/platform';
 import { getRoleGroupLabel } from '@/lib/roles';
-import { XLogo } from '@/product/Brand';
+import { NetworkLogo } from '@/product/Brand';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import { WarmthMeter } from '@/product/WarmthMeter';
 import type { BoardPerson } from '@/types';
 
 const COLUMNS = 'minmax(0, 1fr) 132px 112px 196px 20px';
 
-const KIND_LABELS = { reply: 'Replied', quote: 'Quoted', repost: 'Reposted' } as const;
+const KIND_LABELS = {
+  reply: 'Replied',
+  quote: 'Quoted',
+  repost: 'Reposted',
+  reaction: 'Reacted',
+  comment: 'Commented'
+} as const;
 
 type PeopleTableProps = {
   people: BoardPerson[];
@@ -129,7 +136,7 @@ const PersonRow = ({ person, postID, isSelected, onOpen, now }: PersonRowProps) 
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="flex min-w-0 items-center gap-1.5 text-sm">
               <b className="truncate font-semibold">{person.name}</b>
-              <span className="truncate text-muted-foreground">@{person.handle}</span>
+              <span className="truncate text-muted-foreground">{formatHandle(person.handle)}</span>
               {person.postIDs.length > 1 ? (
                 <span className="inline-flex h-5 shrink-0 items-center rounded-md bg-muted px-1.5 text-xs font-medium text-secondary-foreground">
                   {person.postIDs.length} posts
@@ -139,7 +146,11 @@ const PersonRow = ({ person, postID, isSelected, onOpen, now }: PersonRowProps) 
             {said !== '' ? (
               <span className="line-clamp-1 text-sm text-secondary-foreground">“{said}”</span>
             ) : (
-              <span className="text-sm text-muted-foreground">Reposted without a comment</span>
+              <span className="text-sm text-muted-foreground">
+                {engagement !== undefined && engagement.kind === 'reaction'
+                  ? 'Reacted without a comment'
+                  : 'Reposted without a comment'}
+              </span>
             )}
             <span className="truncate text-xs text-muted-foreground">{meta}</span>
           </span>
@@ -166,7 +177,7 @@ const PersonRow = ({ person, postID, isSelected, onOpen, now }: PersonRowProps) 
   );
 };
 
-/** A work email when one was found, else a DM on X, the main way to reach someone. */
+/** A work email when one was found, else a DM on X or a LinkedIn message. */
 const ReachThem = ({ person }: { person: BoardPerson }) => {
   if (person.emailStatus === 'found') {
     return (
@@ -184,10 +195,11 @@ const ReachThem = ({ person }: { person: BoardPerson }) => {
       </span>
     );
   }
+  const platform = getHandlePlatform(person.handle);
   return (
     <span className="inline-flex items-center gap-1.5 text-sm text-secondary-foreground">
-      <XLogo className="size-3 text-muted-foreground" />
-      DM on X
+      <NetworkLogo platform={platform} className="size-3 text-muted-foreground" />
+      {platform === 'linkedin' ? 'Message on LinkedIn' : 'DM on X'}
     </span>
   );
 };

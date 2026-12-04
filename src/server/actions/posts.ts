@@ -13,7 +13,7 @@ import { describeActionError } from './describeActionError';
 import { parseActionInput } from './parseActionInput';
 
 const NOT_A_POST_MESSAGE =
-  'That is not a link to a post on X. Paste one like x.com/name/status/123.';
+  'That is not a link to a post on X or LinkedIn. Paste one like x.com/name/status/123 or linkedin.com/feed/update/urn:li:activity:123.';
 
 const FIXTURE_BOARD_MESSAGE = 'Test fixtures have seven posts and read no other.';
 

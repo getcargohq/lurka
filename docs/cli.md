@@ -1,7 +1,7 @@
 # The `lurka` command
 
-`lurka check <post>` sees who could buy among the people who engaged with a post on X, from a
-terminal or a coding agent. It runs the same pipeline as the app (`src/server/pipeline`, with
+`lurka check <post>` sees who could buy among the people who engaged with a post on X or
+LinkedIn, from a terminal or a coding agent. It runs the same pipeline as the app (`src/server/pipeline`, with
 the same thresholds from `src/lib/lurkaConfig.ts`), in the user's own Cargo workspace and on
 its credits.
 

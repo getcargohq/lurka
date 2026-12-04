@@ -5,7 +5,9 @@ import { Button } from '@cargo-ai/ui/primitives/button';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@cargo-ai/ui/primitives/input-group';
 import { Spinner } from '@cargo-ai/ui/primitives/spinner';
 import type { RefObject } from 'react';
-import { XLogo } from '@/product/Brand';
+import { getPostPlatform } from '@/lib/platform';
+import { parsePostID } from '@/lib/postURL';
+import { NetworkLogo } from '@/product/Brand';
 
 const SIZES = {
   /** The landing's hero field; on phones the button drops below the field. */
@@ -40,6 +42,23 @@ type PostLinkFieldProps = {
 };
 
 /**
+ * Both networks' logos while nothing readable is pasted, so the field says which posts it takes,
+ * and only the pasted post's network once its link is recognised.
+ */
+const FieldLogos = ({ value }: { value: string }) => {
+  const postID = parsePostID(value);
+  if (postID !== null) {
+    return <NetworkLogo platform={getPostPlatform(postID)} className="size-4 text-foreground" />;
+  }
+  return (
+    <>
+      <NetworkLogo platform="x" className="size-4 text-foreground" />
+      <NetworkLogo platform="linkedin" className="size-4 text-foreground" />
+    </>
+  );
+};
+
+/**
  * The field every post is pasted into, in the app and on the public site. The button fills the
  * field's height minus one even padding, so it sits the same distance from the top, the bottom
  * and the end at any size; the kit pulls a button in an addon outward, which this cancels.
@@ -50,7 +69,7 @@ export const PostLinkField = ({
   value,
   onChange,
   label,
-  fieldLabel = 'A link to a post on X',
+  fieldLabel = 'A link to a post on X or LinkedIn',
   placeholder,
   isPending,
   hasError,
@@ -93,8 +112,8 @@ export const PostLinkField = ({
             isStackedOnPhones === true ? 'pr-4 md:pr-1' : undefined
           )}
         >
-          <InputGroupAddon>
-            <XLogo className="size-4 text-foreground" />
+          <InputGroupAddon className="gap-1.5">
+            <FieldLogos value={value} />
           </InputGroupAddon>
           <InputGroupInput
             ref={inputRef}

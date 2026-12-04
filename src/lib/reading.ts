@@ -11,7 +11,10 @@ import type {
 } from '../types';
 import { PUBLIC_CONFIG } from './lurkaConfig';
 import { getPublicRole } from './paraphrase';
+import { getEngagementWords, getPostPlatform } from './platform';
 import { withEngagedCount } from './summary';
+
+const PROMOTION_STEP_LABEL = 'Checking possible buyers for paid promotion';
 
 /** The feed keeps this many lines. */
 const FEED_LENGTH = 4;
@@ -49,8 +52,12 @@ export const FEED_LABELS: Record<FeedItem['verdict'], string> = {
   other: 'Not a fit'
 };
 
-/** The four steps on the reading screen, from where the read is. */
-export function getReadingSteps(progress: ReadProgress | null): ReadingStep[] {
+/**
+ * The steps on the reading screen, from where the read is, in the post's network's words. A
+ * LinkedIn read skips the paid promotion check, so its list has no such step.
+ */
+export function getReadingSteps(progress: ReadProgress | null, postID: string): ReadingStep[] {
+  const words = getEngagementWords(postID);
   const stage = progress !== null ? progress.stage : 'collecting';
   const order = ['collecting', 'sorting', 'checking', 'answer'];
   const at = order.indexOf(stage);
@@ -59,10 +66,9 @@ export function getReadingSteps(progress: ReadProgress | null): ReadingStep[] {
     return index === at ? 'now' : 'next';
   };
   const people = progress !== null ? progress.peopleCount : 0;
-  return [
+  const steps: ReadingStep[] = [
     {
-      label:
-        at > 0 ? 'Collected replies, reposts and quotes' : 'Collecting replies, reposts and quotes',
+      label: at > 0 ? `Collected ${words}` : `Collecting ${words}`,
       state: getStepState(0),
       note: at > 0 ? `${people} people` : ''
     },
@@ -72,7 +78,7 @@ export function getReadingSteps(progress: ReadProgress | null): ReadingStep[] {
       note: progress !== null && at >= 1 ? `${progress.sortedCount} / ${people}` : ''
     },
     {
-      label: 'Checking possible buyers for paid promotion',
+      label: PROMOTION_STEP_LABEL,
       state: getStepState(2),
       note:
         progress !== null && progress.candidateCount > 0
@@ -81,6 +87,9 @@ export function getReadingSteps(progress: ReadProgress | null): ReadingStep[] {
     },
     { label: 'Your answer', state: getStepState(3), note: '' }
   ];
+  return getPostPlatform(postID) === 'linkedin'
+    ? steps.filter((step) => step.label !== PROMOTION_STEP_LABEL)
+    : steps;
 }
 
 /** Whether a read said nothing for so long that it died with its instance. */

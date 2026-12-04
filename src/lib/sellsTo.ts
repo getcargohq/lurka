@@ -1,15 +1,16 @@
 import { z } from 'zod';
-import type { XPost } from '../types';
+import type { SourcePost } from '../types';
 import { GENERIC_ICP } from './jev';
 import { parseJSON } from './json';
 import { SELLS_TO_CONFIG } from './lurkaConfig';
+import { formatHandle } from './platform';
 import { zodActionAnswer, zodSellsTo } from './validators';
 
 /** The model the inference runs on, through the `openAi.instruct` connector action. */
 const SELLS_TO_MODEL = 'gpt-5-mini';
 
 const SYSTEM_PROMPT = [
-  'You read an X post and the profile of the account that posted it, and say in one short line who that company sells to.',
+  'You read a post on X or LinkedIn and the profile of the account that posted it, and say in one short line who that company sells to.',
   'Write it as the object of "Could this person buy ...", for example: "a sales engagement tool for B2B outbound teams".',
   'Under 20 words, plain words, no marketing language.',
   'If the profile and post do not say what the company sells, answer exactly "a B2B software product".',
@@ -24,10 +25,11 @@ const SELLS_TO_SCHEMA = {
 };
 
 /** What `openAi.instruct` is asked: the author's profile, their website and the post. */
-export function buildSellsToRequest(post: XPost): Record<string, unknown> {
+export function buildSellsToRequest(post: SourcePost): Record<string, unknown> {
   const { author } = post;
+  const shownHandle = formatHandle(author.handle);
   const prompt = [
-    `Account: ${author.name} (@${author.handle})`,
+    shownHandle !== '' ? `Account: ${author.name} (${shownHandle})` : `Account: ${author.name}`,
     author.bio !== '' ? `Bio: ${author.bio}` : 'Bio: none',
     author.website !== '' ? `Website: ${author.website}` : 'Website: none',
     `Post: ${post.text.slice(0, 1200)}`

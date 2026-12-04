@@ -1,9 +1,23 @@
 import { cn } from '@cargo-ai/ui/lib/utils';
 import { Skeleton } from '@cargo-ai/ui/primitives/skeleton';
-import { ExternalLinkIcon, EyeIcon, MessageCircleIcon, QuoteIcon, Repeat2Icon } from 'lucide-react';
+import {
+  ExternalLinkIcon,
+  EyeIcon,
+  MessageCircleIcon,
+  QuoteIcon,
+  Repeat2Icon,
+  ThumbsUpIcon
+} from 'lucide-react';
 import { formatCompact, formatCount } from '@/lib/format';
+import {
+  formatHandle,
+  formatPostHost,
+  getCountLabels,
+  getPlatformName,
+  getPostPlatform
+} from '@/lib/platform';
 import { buildPostURL } from '@/lib/postURL';
-import { XLogo } from '@/product/Brand';
+import { NetworkLogo } from '@/product/Brand';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import { Window } from '@/product/Window';
 import type { PostCard } from '@/types';
@@ -18,8 +32,8 @@ type PostWindowProps = {
 };
 
 /**
- * A post on X in the window look: its address, who wrote it, the words and how people engaged.
- * The whole window opens the post on X in a new tab.
+ * A post in the window look: its address, who wrote it, the words and how people engaged, in
+ * its network's words. The whole window opens the post on its network in a new tab.
  */
 export const PostWindow = ({
   post,
@@ -27,14 +41,25 @@ export const PostWindow = ({
   isFocusable = true,
   className
 }: PostWindowProps) => {
-  const name = post.authorName !== '' ? post.authorName : post.authorHandle;
+  const platform = getPostPlatform(post.postID);
+  const shownHandle = formatHandle(post.authorHandle);
+  const name = post.authorName !== '' ? post.authorName : shownHandle;
+  const labels = getCountLabels(post.postID);
   const stats = [
-    { label: 'replies', icon: MessageCircleIcon, value: formatCount(post.replyCount) },
-    { label: 'reposts', icon: Repeat2Icon, value: formatCount(post.repostCount) },
-    { label: 'quotes', icon: QuoteIcon, value: formatCount(post.quoteCount) }
+    { label: labels.replies, icon: MessageCircleIcon, value: formatCount(post.replyCount) },
+    {
+      label: labels.reposts,
+      icon: platform === 'linkedin' ? ThumbsUpIcon : Repeat2Icon,
+      value: formatCount(post.repostCount)
+    },
+    {
+      label: labels.quotes,
+      icon: platform === 'linkedin' ? Repeat2Icon : QuoteIcon,
+      value: formatCount(post.quoteCount)
+    }
   ];
   const shown =
-    hasViews === true
+    hasViews === true && platform === 'x'
       ? [...stats, { label: 'views', icon: EyeIcon, value: formatCompact(post.viewCount) }]
       : stats;
   return (
@@ -52,7 +77,7 @@ export const PostWindow = ({
         label={
           <span className="inline-flex items-center gap-1.5">
             <span className="underline-offset-2 group-hover/post:underline">
-              x.com/{post.authorHandle}
+              {formatPostHost(post.postID, post.authorHandle)}
             </span>
             <ExternalLinkIcon
               className="size-2.5 opacity-0 transition-opacity group-hover/post:opacity-100 group-focus-visible/post:opacity-100"
@@ -60,7 +85,7 @@ export const PostWindow = ({
             />
           </span>
         }
-        icon={<XLogo className="size-2.5" />}
+        icon={<NetworkLogo platform={platform} className="size-2.5" />}
         bodyClassName="flex flex-col font-sans text-sm"
       >
         <span className="flex items-center gap-2.5">
@@ -73,7 +98,9 @@ export const PostWindow = ({
           />
           <span className="flex min-w-0 flex-col leading-tight">
             <b className="truncate text-sm font-semibold">{name}</b>
-            <span className="truncate text-xs text-muted-foreground">@{post.authorHandle}</span>
+            {shownHandle !== '' ? (
+              <span className="truncate text-xs text-muted-foreground">{shownHandle}</span>
+            ) : null}
           </span>
         </span>
         <p className="mt-2 mb-3 line-clamp-3 text-sm leading-snug">{post.text}</p>
@@ -87,21 +114,30 @@ export const PostWindow = ({
           ))}
         </span>
       </Window>
-      <span className="sr-only">, opens on X</span>
+      <span className="sr-only">, opens on {getPlatformName(platform)}</span>
     </a>
   );
 };
 
-/** The post window before the post is known: its frame, with grey bars for the words. */
-export const PostWindowSkeleton = ({ className }: { className?: string }) => (
-  <Window
-    label="x.com/…"
-    icon={<XLogo className="size-2.5" />}
-    className={className}
-    bodyClassName="flex flex-col gap-2.5"
-  >
-    <Skeleton className="h-8 w-40 rounded-none" />
-    <Skeleton className="h-4 w-full rounded-none" />
-    <Skeleton className="h-4 w-3/4 rounded-none" />
-  </Window>
-);
+/** The post window before the post is known: its network's frame, with grey bars for the words. */
+export const PostWindowSkeleton = ({
+  postID,
+  className
+}: {
+  postID: string;
+  className?: string;
+}) => {
+  const platform = getPostPlatform(postID);
+  return (
+    <Window
+      label={platform === 'linkedin' ? 'linkedin.com/…' : 'x.com/…'}
+      icon={<NetworkLogo platform={platform} className="size-2.5" />}
+      className={className}
+      bodyClassName="flex flex-col gap-2.5"
+    >
+      <Skeleton className="h-8 w-40 rounded-none" />
+      <Skeleton className="h-4 w-full rounded-none" />
+      <Skeleton className="h-4 w-3/4 rounded-none" />
+    </Window>
+  );
+};

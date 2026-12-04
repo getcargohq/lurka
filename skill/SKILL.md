@@ -1,20 +1,22 @@
 ---
 name: lurka
-description: "See who could buy among the people who engaged with a post on X (reposts, replies, quotes), warmest first, with one command: npx lurka-ai check <post>. Sets aside creators, bots and paid promoters. Triggers: \"who could buy from my last post\", \"find the buyers in this X post\", \"who engaged with our launch\", \"was this launch worth it\", \"check a competitor's launch\". Runs on the user's own Cargo account and credits, and asks before spending."
+description: "See who could buy among the people who engaged with a post on X (reposts, replies, quotes) or LinkedIn (reactions, comments), warmest first, with one command: npx lurka-ai check <post>. Sets aside creators, bots and paid promoters. Triggers: \"who could buy from my last post\", \"find the buyers in this X post\", \"who could buy from this LinkedIn post\", \"who engaged with our launch\", \"was this launch worth it\", \"check a competitor's launch\". Runs on the user's own Cargo account and credits, and asks before spending."
 ---
 
-# Lurka: who could buy from a post on X
+# Lurka: who could buy from a post on X or LinkedIn
 
-Lurka reads everyone who reposted, replied to or quoted a post on X, judges each person for
-what the user sells, sets aside creators, bots and accounts paid to promote launches, and lists
-who could buy, warmest first. Likes are private on X, so they are not counted.
+Lurka reads everyone who reposted, replied to or quoted a post on X, or reacted to or commented
+on a post on LinkedIn, judges each person for what the user sells, sets aside creators, bots and
+accounts paid to promote launches, and lists who could buy, warmest first. Likes are private on
+X, so they are not counted.
 
-Use it when the user asks who could buy from, or who engaged with, a post on X: theirs, a
+Use it when the user asks who could buy from, or who engaged with, a post on X or LinkedIn: theirs, a
 teammate's or a competitor's launch.
 
 ## 1. Find the post
 
-You need a link like `https://x.com/<handle>/status/<id>`, or the post id. If the user says "my
+You need a link like `https://x.com/<handle>/status/<id>` or
+`https://www.linkedin.com/feed/update/urn:li:activity:<id>`, or the post id. If the user says "my
 last post" and you cannot see it, ask them to paste the link. Do not guess.
 
 ## 2. Show the cost and wait for a yes

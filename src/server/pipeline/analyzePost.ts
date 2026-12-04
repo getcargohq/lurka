@@ -4,6 +4,7 @@ import { createLimiter, mapWithConcurrency } from '../../lib/concurrency';
 import { removeHouseAccounts } from '../../lib/houseAccounts';
 import { describePost } from '../../lib/jev';
 import { JUDGE_CONFIG, PROMOTER_CONFIG } from '../../lib/lurkaConfig';
+import { getHandlePlatform } from '../../lib/platform';
 import { NOT_CHECKED } from '../../lib/promoter';
 import { addFeedItem, describeFeedItem } from '../../lib/reading';
 import { buildPostCard, buildSummary, rankBuyers } from '../../lib/summary';
@@ -14,7 +15,7 @@ import type {
   PostAnalysis,
   PromoterCheck,
   ReadProgress,
-  XPost
+  SourcePost
 } from '../../types';
 import { checkPromoter } from './checkPromoter';
 import { fetchEngagement } from './fetchEngagement';
@@ -49,8 +50,8 @@ export async function analyzePost(
   };
   report();
   const sortUntil = getNow().getTime() + options.sortMilliseconds;
-  // The post shows as soon as it is read: the three lists after it take up to a minute.
-  const engagement = await fetchEngagement(dependencies, postID, (read) => {
+  // The post shows as soon as it is read: the lists after it take up to a minute.
+  const engagement = await fetchEngagement(dependencies, postID, options.sortCap, (read) => {
     if (options.onPost !== undefined) options.onPost(buildPostCard(read));
     report();
   });
@@ -61,7 +62,7 @@ export async function analyzePost(
   progress.peopleCount = crowd.length;
   report();
   const sellsTo = await getSellsTo(runner, post, options.sellsTo);
-  const postDescription = describePost(post.author.handle, post.author.bio, post.text);
+  const postDescription = describePost(post);
   const limitPromoterChecks = createLimiter(PROMOTER_CONFIG.concurrency);
 
   const settle = (engager: Engager, judgement: Judgement, promoter: PromoterCheck) => {
@@ -80,7 +81,13 @@ export async function analyzePost(
       if (getNow().getTime() >= sortUntil) return null;
       const judgement = await judgePerson(dependencies, engager, sellsTo, postDescription);
       progress.sortedCount += 1;
-      if (options.shouldCheckPromoters === false || checkIsPromoterCandidate(judgement) === false) {
+      // Paid launch boosting is an X habit, and LinkedIn's recent posts cost about a credit a
+      // person (20 items at 0.05, no limit), so LinkedIn people are not checked.
+      if (
+        options.shouldCheckPromoters === false ||
+        getHandlePlatform(engager.user.handle) === 'linkedin' ||
+        checkIsPromoterCandidate(judgement) === false
+      ) {
         return Promise.resolve(settle(engager, judgement, NOT_CHECKED));
       }
       progress.candidateCount += 1;
@@ -107,7 +114,7 @@ export async function analyzePost(
     replyCount: engagement.replyCount,
     quoteCount: engagement.quoteCount,
     people,
-    engagedCount: everyone.length,
+    engagedCount: everyone.length + engagement.unreadCount,
     paraphrases,
     sellsTo,
     judgedAt: getNow()
@@ -144,7 +151,7 @@ function toJudgedPerson(
 /** Who buyers are sorted for: what the reader said, or else inferred from the author. */
 async function getSellsTo(
   runner: ActionRunner,
-  post: XPost,
+  post: SourcePost,
   sellsTo: string | null
 ): Promise<string> {
   if (sellsTo !== null && sellsTo.trim() !== '') return sellsTo.trim();

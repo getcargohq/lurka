@@ -40,7 +40,15 @@ const nextConfig: NextConfig = {
   // Lurka runs under Cargo's privacy policy and terms; its own addresses lead there.
   redirects: async () => [
     { source: '/privacy', destination: CARGO_PRIVACY_URL, permanent: false },
-    { source: '/terms', destination: CARGO_TERMS_URL, permanent: false }
+    { source: '/terms', destination: CARGO_TERMS_URL, permanent: false },
+    // Result pages lived at /p/<id> before LinkedIn: links shared on X and pages search engines
+    // know keep working, as the X address.
+    { source: '/p/:postId(\\d{5,25})', destination: '/p/x/:postId', permanent: true },
+    {
+      source: '/p/:postId(\\d{5,25})/:rest*',
+      destination: '/p/x/:postId/:rest*',
+      permanent: true
+    }
   ]
 };
 

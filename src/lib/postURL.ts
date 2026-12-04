@@ -1,21 +1,63 @@
+import type { ResultNetwork } from '../types';
+import { getLinkedInID, getPostPlatform, toLinkedInKey } from './platform';
+
 const POST_ID_PATTERN = /^\d{5,25}$/;
+
+const LINKEDIN_KEY_PATTERN = /^li-(\d{15,25})$/;
 
 const STATUS_PATTERN =
   /^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/(?:[^/]+|i(?:\/web)?)\/status(?:es)?\/(\d{5,25})(?:[/?#].*)?$/i;
 
 /**
- * The post id in what someone pasted: an X or Twitter post link, or the bare id.
- * Null for anything else, so nothing that is not a post reaches Cargo.
+ * LinkedIn's two links to a post: the feed address with its activity URN, and the shared
+ * `posts/<slug>-activity-<id>-<code>` address "Copy link to post" gives.
+ */
+const LINKEDIN_PATTERN =
+  /^https?:\/\/(?:[a-z]{2,3}\.)?(?:www\.)?linkedin\.com\/(?:feed\/update\/urn(?::|%3A)li(?::|%3A)activity(?::|%3A)(\d{15,25})|posts\/[^?#]*?activity-(\d{15,25}))(?:[-/?#].*)?$/i;
+
+const LINKEDIN_URN_PATTERN = /^urn:li:activity:(\d{15,25})$/i;
+
+/**
+ * The post id in what someone pasted: an X or Twitter post link or bare id, a LinkedIn post
+ * link or activity URN (as `li-<id>`), or an id Lurka already made. Null for anything else,
+ * so nothing that is not a post reaches Cargo.
  */
 export function parsePostID(input: string): string | null {
   const trimmed = input.trim();
   if (POST_ID_PATTERN.test(trimmed) === true) return trimmed;
+  if (LINKEDIN_KEY_PATTERN.test(trimmed) === true) return trimmed;
+  const urn = trimmed.match(LINKEDIN_URN_PATTERN);
+  if (urn !== null && urn[1] !== undefined) return toLinkedInKey(urn[1]);
   const withScheme = /^https?:\/\//i.test(trimmed) === true ? trimmed : `https://${trimmed}`;
-  const match = withScheme.match(STATUS_PATTERN);
-  if (match === null || match[1] === undefined) return null;
-  return match[1];
+  const status = withScheme.match(STATUS_PATTERN);
+  if (status !== null && status[1] !== undefined) return status[1];
+  const linkedIn = withScheme.match(LINKEDIN_PATTERN);
+  if (linkedIn === null) return null;
+  const activityID = linkedIn[1] !== undefined ? linkedIn[1] : linkedIn[2];
+  return activityID !== undefined ? toLinkedInKey(activityID) : null;
 }
 
+/** The post on its own network. */
 export function buildPostURL(handle: string, postID: string): string {
+  if (getPostPlatform(postID) === 'linkedin') {
+    return `https://www.linkedin.com/feed/update/urn:li:activity:${getLinkedInID(postID)}/`;
+  }
   return `https://x.com/${encodeURIComponent(handle !== '' ? handle : 'i')}/status/${postID}`;
+}
+
+export function getResultNetwork(postID: string): ResultNetwork {
+  return getPostPlatform(postID) === 'linkedin' ? 'li' : 'x';
+}
+
+/** The id in a result page address, without the network: an X id, or LinkedIn's own. */
+export function getResultID(postID: string): string {
+  return getPostPlatform(postID) === 'linkedin' ? getLinkedInID(postID) : postID;
+}
+
+/** The post id behind `/p/<network>/<id>`, or null for an address that names no post. */
+export function parseResultParams(network: string, id: string): string | null {
+  if (POST_ID_PATTERN.test(id) === false) return null;
+  if (network === 'x') return id;
+  if (network === 'li') return toLinkedInKey(id);
+  return null;
 }

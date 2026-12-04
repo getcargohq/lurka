@@ -1,6 +1,6 @@
 import { GENERIC_ICP } from '../../lib/jev';
 import { buildSellsToRequest, parseSellsTo } from '../../lib/sellsTo';
-import type { XPost } from '../../types';
+import type { SourcePost } from '../../types';
 import type { ActionRunner } from './pipeline.types';
 
 /**
@@ -8,7 +8,7 @@ import type { ActionRunner } from './pipeline.types';
  * so nobody has to describe their product before seeing an answer. The website is passed as
  * its address; its pages are not fetched.
  */
-export async function inferSellsTo(runner: ActionRunner, post: XPost): Promise<string> {
+export async function inferSellsTo(runner: ActionRunner, post: SourcePost): Promise<string> {
   try {
     return parseSellsTo(await runner.runConnector('openAi', 'instruct', buildSellsToRequest(post)));
   } catch (error) {

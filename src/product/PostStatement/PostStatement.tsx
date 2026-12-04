@@ -4,6 +4,8 @@ import { PostWindow, PostWindowSkeleton } from '@/product/PostWindow';
 import type { PostCard } from '@/types';
 
 type PostStatementProps = {
+  /** Which post, so the frame shown before it is known is its network's. */
+  postID: string;
   /** The post, or null while it is not known yet. */
   post: PostCard | null;
   /** A small monospace line above the heading, such as how far the read is. */
@@ -22,6 +24,7 @@ type PostStatementProps = {
 
 /** The left column of every post page: the post, one statement about it, and what comes next. */
 export const PostStatement = ({
+  postID,
   post,
   eyebrow,
   number,
@@ -33,7 +36,7 @@ export const PostStatement = ({
     {post !== null ? (
       <PostWindow post={post} hasViews className="w-full max-w-md" />
     ) : (
-      <PostWindowSkeleton className="w-full max-w-md" />
+      <PostWindowSkeleton postID={postID} className="w-full max-w-md" />
     )}
     <div className="flex flex-col gap-2">
       {eyebrow !== undefined ? (

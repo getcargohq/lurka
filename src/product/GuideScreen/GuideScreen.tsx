@@ -30,7 +30,7 @@ export const GuideScreen = ({ guide, proof, latest, otherGuides, now }: GuideScr
         {guide.heading}
       </h1>
       <p className="text-lg leading-relaxed text-pretty text-secondary-foreground">{guide.lede}</p>
-      <PasteBox placeholder="Paste a link to your post" isFramed className="mt-2" />
+      <PasteBox placeholder="Paste a link to your X or LinkedIn post" isFramed className="mt-2" />
       <SortedByJev className="text-sm" />
     </header>
     <div className="flex max-w-3xl flex-col gap-10">

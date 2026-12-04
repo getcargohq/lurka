@@ -11,9 +11,9 @@ import './globals.css';
 const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION;
 
 export const metadata: Metadata = {
-  title: { default: 'Lurka: find buyers engaged with your X posts', template: '%s · Lurka' },
+  title: { default: 'Lurka: find buyers engaged with your posts', template: '%s · Lurka' },
   description:
-    'Paste any post on X and see who among the people who engaged could actually buy from you. Sorted by TypeSafe, powered by Cargo.',
+    'Paste any post on X or LinkedIn and see who among the people who engaged could actually buy from you. Sorted by TypeSafe, powered by Cargo.',
   icons: { icon: '/favicon.svg' },
   twitter: { card: 'summary_large_image' },
   verification:

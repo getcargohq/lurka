@@ -47,7 +47,7 @@ export const PostComposer = () => {
           value={link}
           onChange={setLink}
           label="Check"
-          placeholder="Paste a link to any post on X"
+          placeholder="Paste a link to any post on X or LinkedIn"
           isPending={isPending}
           hasError={error !== null}
           inputRef={input}

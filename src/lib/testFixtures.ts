@@ -1,4 +1,4 @@
-import type { Engagement, JudgedPerson, PostSummary, XPost, XWrittenPost } from '../types';
+import type { Engagement, JudgedPerson, PostSummary, SourcePost, WrittenPost } from '../types';
 import { parseWrittenPost, parseXPost, parseXUser } from './xParsing';
 
 /** Sample people for tests: every handle is made up. */
@@ -17,7 +17,7 @@ export function buildUser(handle: string, extra: Record<string, unknown> = {}) {
   return parseXUser(buildRawUser(handle, extra));
 }
 
-export const SAMPLE_POST: XPost = parseXPost({
+export const SAMPLE_POST: SourcePost = parseXPost({
   tweet_id: '100',
   text: 'We launched',
   created_at: '2026-11-20T16:00:00.000Z',
@@ -33,7 +33,7 @@ export function buildWritten(
   postID: string,
   createdAt: string,
   extra: Record<string, unknown> = {}
-): XWrittenPost {
+): WrittenPost {
   return parseWrittenPost({
     tweet_id: postID,
     text: `Text from ${handle}`,

@@ -129,6 +129,6 @@ describe('npx lurka-ai check over the test fixtures', () => {
   it('refuses bad arguments with exit code 2', async () => {
     const result = await run(['check', 'not a post']);
     expect(result.exitCode).toBe(2);
-    expect(result.stderr).toContain('That is not a link to a post on X.');
+    expect(result.stderr).toContain('That is not a link to a post on X or LinkedIn.');
   });
 });

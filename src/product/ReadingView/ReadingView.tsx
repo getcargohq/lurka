@@ -2,6 +2,7 @@ import { cn } from '@cargo-ai/ui/lib/utils';
 import { CheckIcon } from 'lucide-react';
 import { formatCount } from '@/lib/format';
 import { getPendingGroups } from '@/lib/notBuyers';
+import { getEngagementWords } from '@/lib/platform';
 import { FEED_LABELS, getReadingSteps } from '@/lib/reading';
 import { AnswerColumns, AnswerWindows } from '@/product/AnswerFrame';
 import { TypeSafeName } from '@/product/Brand';
@@ -35,6 +36,7 @@ export const ReadingView = ({ postID, post, progress, isInApp = false }: Reading
       status={`${formatCount(buyers)} could buy so far. Read ${formatCount(sorted)} of ${formatCount(people)} people.`}
       left={
         <PostStatement
+          postID={postID}
           post={post}
           eyebrow={
             people > 0
@@ -52,7 +54,7 @@ export const ReadingView = ({ postID, post, progress, isInApp = false }: Reading
         >
           <Window label="steps" className="max-w-md" bodyClassName="p-0">
             <ol>
-              {getReadingSteps(progress).map((step, index) => (
+              {getReadingSteps(progress, postID).map((step, index) => (
                 <li
                   key={step.label}
                   className={cn(
@@ -85,7 +87,7 @@ export const ReadingView = ({ postID, post, progress, isInApp = false }: Reading
       right={
         <AnswerWindows
           postID={postID}
-          jevLine={getJevLine(progress)}
+          jevLine={getJevLine(progress, postID)}
           jevShare={getJevShare(progress)}
           jevRowsLabel="Latest people sorted"
           jevRows={feed.map((item, index) => ({
@@ -108,12 +110,11 @@ export const ReadingView = ({ postID, post, progress, isInApp = false }: Reading
   );
 };
 
-function getJevLine(progress: ReadProgress | null): string {
+function getJevLine(progress: ReadProgress | null, postID: string): string {
   if (progress === null || progress.stage === 'collecting') {
     const people = progress !== null ? progress.peopleCount : 0;
-    return people > 0
-      ? `Reading ${formatCount(people)} replies, reposts and quotes…`
-      : 'Reading replies, reposts and quotes…';
+    const words = getEngagementWords(postID);
+    return people > 0 ? `Reading ${formatCount(people)} ${words}…` : `Reading ${words}…`;
   }
   if (progress.stage === 'sorting') {
     return `Sorting… ${formatCount(progress.sortedCount)} / ${formatCount(progress.peopleCount)}`;

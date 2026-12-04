@@ -34,6 +34,7 @@ export const AnswerSummary = ({
   const sample = describeSampleBrief(counts);
   return (
     <PostStatement
+      postID={post.postID}
       post={post}
       number={formatCount(breakdown.couldBuy)}
       sentence={

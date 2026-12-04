@@ -1,5 +1,5 @@
 import { cn } from '@cargo-ai/ui/lib/utils';
-import { MessageCircleIcon, QuoteIcon, Repeat2Icon } from 'lucide-react';
+import { MessageCircleIcon, QuoteIcon, Repeat2Icon, ThumbsUpIcon } from 'lucide-react';
 import type { Ref } from 'react';
 import { formatCount } from '@/lib/format';
 import { TypeSafeIcon } from '@/product/Brand';
@@ -8,8 +8,20 @@ import { ProgressBar } from '@/product/ProgressBar';
 import { Window } from '@/product/Window';
 import type { ExplainerPerson, ExplainerReading } from '@/types';
 
-const KIND_ICONS = { reply: MessageCircleIcon, repost: Repeat2Icon, quote: QuoteIcon };
-const KIND_VERBS = { reply: 'replied', repost: 'reposted', quote: 'quoted' };
+const KIND_ICONS = {
+  reply: MessageCircleIcon,
+  comment: MessageCircleIcon,
+  repost: Repeat2Icon,
+  reaction: ThumbsUpIcon,
+  quote: QuoteIcon
+};
+const KIND_VERBS = {
+  reply: 'replied',
+  comment: 'commented',
+  repost: 'reposted',
+  reaction: 'reacted',
+  quote: 'quoted'
+};
 
 type ExplainerJevProps = {
   reading: ExplainerReading;

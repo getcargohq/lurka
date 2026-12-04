@@ -1,7 +1,7 @@
 import { PEOPLE_CONFIG } from '../lib/lurkaConfig';
 import { DEFAULT_EMAIL_COUNT, DEFAULT_TOP_COUNT } from './arguments';
 
-export const GENERAL_HELP = `lurka: who could buy among the people who engaged with a post on X.
+export const GENERAL_HELP = `lurka: who could buy among the people who engaged with a post on X or LinkedIn.
 
 Usage:
   npx lurka-ai check <post link or id> [options]
@@ -11,7 +11,7 @@ Run "npx lurka-ai check --help" for the options. Guide for coding agents: https:
 
 export const CHECK_HELP = `npx lurka-ai check <post link or id> [options]
 
-Reads the post and everyone who reposted, replied or quoted it, sorts them for what you sell,
+Reads the post and everyone who engaged with it, sorts them for what you sell,
 and prints who could buy, warmest first. It runs on your own Cargo account and credits.
 
 Without --yes it only reads who engaged and prints what sorting them costs, then stops.

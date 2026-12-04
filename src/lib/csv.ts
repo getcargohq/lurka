@@ -1,5 +1,6 @@
 import type { BoardPerson } from '../types';
 import { getLatestSaid } from './board';
+import { buildProfileURL } from './platform';
 
 const HEADER = [
   'name',
@@ -24,7 +25,7 @@ export function buildPeopleCSV(people: BoardPerson[], postID: string | null): st
     return [
       person.name,
       person.handle,
-      `https://x.com/${person.handle}`,
+      buildProfileURL(person.handle),
       person.title,
       person.company !== null ? person.company.name : '',
       person.company !== null ? person.company.domain : '',

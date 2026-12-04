@@ -30,18 +30,27 @@ describe('a read in progress', () => {
   });
 
   it('marks the steps done, now and next', () => {
-    const steps = getReadingSteps({
-      stage: 'sorting',
-      peopleCount: 214,
-      sortedCount: 87,
-      candidateCount: 0,
-      checkedCount: 0,
-      buyerCount: 12,
-      setAsideCount: 0,
-      feed: []
-    });
+    const steps = getReadingSteps(
+      {
+        stage: 'sorting',
+        peopleCount: 214,
+        sortedCount: 87,
+        candidateCount: 0,
+        checkedCount: 0,
+        buyerCount: 12,
+        setAsideCount: 0,
+        feed: []
+      },
+      '2123850834622742627'
+    );
     expect(steps.map((step) => step.state)).toEqual(['done', 'now', 'next', 'next']);
     expect(getAt(steps, 1).note).toBe('87 / 214');
+    expect(getAt(steps, 0).label).toBe('Collected replies, reposts and quotes');
+    expect(getReadingSteps(null, 'li-7531920733443121152').map((step) => step.label)).toEqual([
+      'Collecting reactions and comments',
+      'Sorting each person',
+      'Your answer'
+    ]);
   });
 
   it('describes each person in the feed without naming them', () => {

@@ -15,10 +15,10 @@ type PasteBoxProps = {
   className?: string;
 };
 
-/** The one input of the public site: a link to a post on X, and the button that reads it. */
+/** The one input of the public site: a link to a post on X or LinkedIn, and the button that reads it. */
 export const PasteBox = ({
   fieldLabel,
-  placeholder = 'x.com/you/status/…',
+  placeholder = 'Paste a link to a post on X or LinkedIn',
   isFramed = false,
   className
 }: PasteBoxProps) => {
