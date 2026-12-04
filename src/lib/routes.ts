@@ -40,6 +40,10 @@ export function buildResultPath(postID: string): string {
   return `/p/${encodeURIComponent(postID)}`;
 }
 
+export function buildGuidePath(slug: string): string {
+  return `/guides/${encodeURIComponent(slug)}`;
+}
+
 export function buildAppPostPath(postID: string): string {
   return `${APP_POSTS_PATH}/${encodeURIComponent(postID)}`;
 }

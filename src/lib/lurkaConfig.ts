@@ -198,6 +198,8 @@ export const PUBLIC_CONFIG = {
   recentCount: 7,
   /** Rows the leaderboard shows. */
   leaderboardSize: 25,
+  /** Real answers a guide page shows as proof. */
+  guideProofCount: 3,
   /** Below this many ranked posts the leaderboard keeps open spots, so it never looks broken. */
   leaderboardOpenSpots: 3
 } as const;

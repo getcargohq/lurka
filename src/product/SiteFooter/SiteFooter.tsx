@@ -1,6 +1,13 @@
 import { PoweredByCargo } from '@cargo-ai/ui/components/powered-by-cargo';
 import Link from 'next/link';
-import { CARGO_SITE_URL, HOME_PATH, LEADERBOARD_PATH, LURKA_REPO_URL } from '@/lib/routes';
+import { GUIDES } from '@/lib/guides';
+import {
+  buildGuidePath,
+  CARGO_SITE_URL,
+  HOME_PATH,
+  LEADERBOARD_PATH,
+  LURKA_REPO_URL
+} from '@/lib/routes';
 import { PAGE_COLUMN } from '@/lib/styles';
 import { LurkaMark, SortedByJev } from '@/product/Brand';
 import { PasteBox } from '@/product/PasteBox';
@@ -73,6 +80,20 @@ export const SiteFooter = ({ hasCheckAgain = false }: SiteFooterProps) => (
             </a>
           ))}
           <span>© 2026 Cargo</span>
+        </nav>
+        <nav
+          aria-label="Guides"
+          className="flex flex-wrap items-center gap-x-5 gap-y-2 md:basis-full"
+        >
+          {GUIDES.map((guide) => (
+            <Link
+              key={guide.slug}
+              href={buildGuidePath(guide.slug)}
+              className="transition-colors hover:text-foreground"
+            >
+              {guide.linkLabel}
+            </Link>
+          ))}
         </nav>
       </div>
     </div>

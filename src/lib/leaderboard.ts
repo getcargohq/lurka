@@ -8,25 +8,16 @@ const DAY_MILLISECONDS = 86_400_000;
  */
 export function rankPosts(summaries: PostSummary[], now: number, size: number): Leaderboard {
   const weekStart = getWeekStart(now);
-  const posts: RankedPost[] = summaries
-    .filter((summary) => Date.parse(summary.judgedAt) >= weekStart)
-    .filter((summary) => summary.breakdown.couldBuy > 0)
-    .map((summary) => ({
-      rank: 0,
-      post: summary.post,
-      engaged: summary.counts.engaged,
-      couldBuy: summary.breakdown.couldBuy,
-      share: summary.counts.engaged > 0 ? summary.breakdown.couldBuy / summary.counts.engaged : 0,
-      judgedAt: Date.parse(summary.judgedAt)
-    }))
-    .sort((left, right) => {
-      if (right.couldBuy !== left.couldBuy) return right.couldBuy - left.couldBuy;
-      if (right.share !== left.share) return right.share - left.share;
-      return right.judgedAt - left.judgedAt;
-    })
-    .slice(0, size)
-    .map(({ judgedAt: _judgedAt, ...entry }, index) => ({ ...entry, rank: index + 1 }));
-  return { weekStart: new Date(weekStart).toISOString().slice(0, 10), posts };
+  const thisWeek = summaries.filter((summary) => Date.parse(summary.judgedAt) >= weekStart);
+  return {
+    weekStart: new Date(weekStart).toISOString().slice(0, 10),
+    posts: rankByBuyers(thisWeek, size)
+  };
+}
+
+/** Public reads from any week, ranked the board's way: the proof a guide page shows. */
+export function rankProofPosts(summaries: PostSummary[], count: number): RankedPost[] {
+  return rankByBuyers(summaries, count);
 }
 
 /**
@@ -47,6 +38,26 @@ export function pickRecent(
     featured,
     others: withBuyers.filter((summary) => summary !== featured)
   };
+}
+
+function rankByBuyers(summaries: PostSummary[], size: number): RankedPost[] {
+  return summaries
+    .filter((summary) => summary.breakdown.couldBuy > 0)
+    .map((summary) => ({
+      rank: 0,
+      post: summary.post,
+      engaged: summary.counts.engaged,
+      couldBuy: summary.breakdown.couldBuy,
+      share: summary.counts.engaged > 0 ? summary.breakdown.couldBuy / summary.counts.engaged : 0,
+      judgedAt: Date.parse(summary.judgedAt)
+    }))
+    .sort((left, right) => {
+      if (right.couldBuy !== left.couldBuy) return right.couldBuy - left.couldBuy;
+      if (right.share !== left.share) return right.share - left.share;
+      return right.judgedAt - left.judgedAt;
+    })
+    .slice(0, size)
+    .map(({ judgedAt: _judgedAt, ...entry }, index) => ({ ...entry, rank: index + 1 }));
 }
 
 /** Monday 00:00 UTC of the week `now` falls in: the leaderboard starts over every Monday. */

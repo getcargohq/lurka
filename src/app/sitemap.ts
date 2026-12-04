@@ -1,8 +1,10 @@
 import type { MetadataRoute } from 'next';
+import { GUIDES } from '@/lib/guides';
+import { buildGuidePath } from '@/lib/routes';
 import { getAppURL } from '@/server/cargo/settings';
 import { getAnsweredPublicPosts } from '@/server/data/publicResults';
 
-/** The home page, the leaderboard and every answered public post. */
+/** The home page, the leaderboard, the guides and every answered public post. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const appURL = getAppURL();
   if (appURL === undefined) return [];
@@ -10,6 +12,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: appURL, changeFrequency: 'daily', priority: 1 },
     { url: `${appURL}/leaderboard`, changeFrequency: 'hourly', priority: 0.8 },
+    ...GUIDES.map((guide) => ({
+      url: `${appURL}${buildGuidePath(guide.slug)}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7
+    })),
     ...posts.map((post) => ({
       url: `${appURL}/p/${post.postID}`,
       lastModified: post.judgedAt,
