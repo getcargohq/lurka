@@ -335,6 +335,11 @@ export const zodLaunchVerdicts = z.object({
   items: z.array(z.object({ id: z.string(), isLaunch: z.boolean() }))
 });
 
+/** What an `x` action answers instead of a list when X refused, as a rate limit. */
+export const zodXFallbackError = z
+  .object({ fallbackErrorMessage: z.string() })
+  .catch({ fallbackErrorMessage: 'no posts' });
+
 /** What the user sells, as `openAi.instruct` answers it. */
 export const zodSellsTo = z.object({ sellsTo: z.string() });
 

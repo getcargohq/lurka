@@ -22,6 +22,7 @@ Results, the public line, the caps and the counters live behind one interface, `
 | `claims:loop:<event>:<YYYY-MM-DD>` | Share-loop counts for `/stats`: checks, share clicks, unlock clicks, workspaces picked, unlocks. | A number | 8 days |
 | `bot:*`, `claims:bot:*` | The reply bot's state and caps: see [reply-bot.md](reply-bot.md). | Small | Varies |
 | `autopost:*`, `claims:autopost:*` | Autopost's picked launches, the day's reads for the digest, its caps and its once-per-post markers: see [autopost.md](autopost.md). | Small | Claims 8 days; lists never |
+| `seed:handle:<handle>`, `claims:seed:*` | Seed reads: the once-per-handle marker with what was done, and the day's caps and tries: see [seed-reads.md](seed-reads.md). | Small | Claims 8 days; markers never |
 
 ## Cargo meta
 

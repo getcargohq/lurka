@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import { formatCount } from '@/lib/format';
+import { buildResultMetadata } from '@/lib/resultMetadata';
 import { buildAppPostPath, buildResultPath, chooseSignInPath } from '@/lib/routes';
-import { buildShareDescription } from '@/lib/share';
 import { AutoRefresh } from '@/product/AutoRefresh';
 import {
   NoBuyersState,
@@ -26,17 +25,7 @@ type ResultRouteProps = {
 
 export async function generateMetadata({ params }: ResultRouteProps): Promise<Metadata> {
   const { postId } = await params;
-  const result = await getPublicResult(postId);
-  if (result.outcome !== 'done') return { title: 'Who could buy' };
-  const { summary } = result;
-  const title = `${formatCount(summary.counts.engaged)} engaged. ${formatCount(summary.breakdown.couldBuy)} could buy.`;
-  const description = buildShareDescription(summary);
-  return {
-    title,
-    description,
-    openGraph: { title, description, url: getShareURL(postId), type: 'website' },
-    twitter: { card: 'summary_large_image', title, description }
-  };
+  return buildResultMetadata(await getPublicResult(postId), getShareURL(postId));
 }
 
 export default async function ResultRoute({ params }: ResultRouteProps) {
