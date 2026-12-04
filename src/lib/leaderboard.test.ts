@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PostSummary } from '../types';
-import { pickRecent, rankPosts } from './leaderboard';
+import { pickRecent, rankPosts, rankProofPosts } from './leaderboard';
 import { getAt } from './testFixtures';
 
 function buildSummary(
@@ -82,6 +82,26 @@ describe('the leaderboard', () => {
     const board = rankPosts(many, NOW, 25);
     expect(board.posts).toHaveLength(25);
     expect(getAt(board.posts, 0).couldBuy).toBe(30);
+  });
+});
+
+describe('a guide’s proof', () => {
+  it('ranks reads from any week by people who could buy, skips zero, and keeps to its count', () => {
+    const proof = rankProofPosts(
+      [
+        buildSummary('this-week', 3, 10, '2026-11-27T10:00:00.000Z'),
+        buildSummary('last-month', 40, 100, '2026-10-20T10:00:00.000Z'),
+        buildSummary('nobody', 0, 40, '2026-11-26T10:00:00.000Z'),
+        buildSummary('last-week', 9, 100, '2026-11-18T10:00:00.000Z'),
+        buildSummary('fourth', 1, 100, '2026-11-18T10:00:00.000Z')
+      ],
+      3
+    );
+    expect(proof.map((entry) => [entry.rank, entry.post.postID])).toEqual([
+      [1, 'last-month'],
+      [2, 'last-week'],
+      [3, 'this-week']
+    ]);
   });
 });
 

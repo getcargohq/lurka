@@ -1,6 +1,7 @@
 import 'server-only';
 import { connection } from 'next/server';
-import { pickRecent, rankPosts } from '../../lib/leaderboard';
+import { getNewestSummary } from '../../lib/board';
+import { pickRecent, rankPosts, rankProofPosts } from '../../lib/leaderboard';
 import { PUBLIC_CONFIG } from '../../lib/lurkaConfig';
 import { checkIsRefreshable, planPublicRead, toPublicResult } from '../../lib/reading';
 import { withEngagedCount } from '../../lib/summary';
@@ -11,6 +12,7 @@ import type {
   PublicReadSource,
   PublicResult,
   PublicStart,
+  RankedPost,
   StoredPublicRun
 } from '../../types';
 import { getVisitorDailyCap } from '../cargo/settings';
@@ -140,6 +142,17 @@ export async function getPublicOverview(now: number): Promise<{
     ...pickRecent(summaries, PUBLIC_CONFIG.recentCount),
     board: rankPosts(summaries, now, PUBLIC_CONFIG.leaderboardSize)
   };
+}
+
+/**
+ * What a guide page shows as proof, from the same read of the index: the answered posts with the
+ * most people who could buy, whatever the week, and the newest check.
+ */
+export async function getPublicProof(
+  count: number
+): Promise<{ posts: RankedPost[]; latest: PostSummary | null }> {
+  const summaries = await getIndexedSummaries(PUBLIC_CONFIG.indexCap);
+  return { posts: rankProofPosts(summaries, count), latest: getNewestSummary(summaries) };
 }
 
 /**
