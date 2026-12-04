@@ -6,6 +6,7 @@ import { useExplainerLoop } from '@/client/hooks/useExplainerLoop';
 import { buildExplainerRound } from '@/lib/explainer';
 import { formatCount } from '@/lib/format';
 import { getStringSeed } from '@/lib/pixelArt';
+import { getEngagementWords } from '@/lib/platform';
 import { OutcomeWindow } from '@/product/OutcomeWindow';
 import { PixelSky } from '@/product/PixelSky';
 import { PostWindow } from '@/product/PostWindow';
@@ -103,6 +104,7 @@ export const ExplainerMachine = ({ summary }: ExplainerMachineProps) => {
           reading={reading}
           couldBuy={breakdown.couldBuy}
           engaged={counts.engaged}
+          engagementWords={getEngagementWords(post.postID)}
           people={counts.people}
           slotRef={refs.slot}
           sortedCountRef={refs.sortedCount}

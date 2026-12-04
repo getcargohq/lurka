@@ -20,6 +20,8 @@ type ExplainerJevProps = {
   reading: ExplainerReading;
   couldBuy: number;
   engaged: number;
+  /** What the post's network calls the engagement being read, as `getEngagementWords` says it. */
+  engagementWords: string;
   people: number;
   /** Where a face docks to be read. */
   slotRef: Ref<HTMLSpanElement>;
@@ -33,6 +35,7 @@ export const ExplainerJev = ({
   reading,
   couldBuy,
   engaged,
+  engagementWords,
   people,
   slotRef,
   sortedCountRef,
@@ -55,7 +58,7 @@ export const ExplainerJev = ({
             {reading.isDone === true
               ? `Done. ${formatCount(couldBuy)} could buy.`
               : reading.person === null
-                ? `Reading ${formatCount(engaged)} replies, reposts and quotes…`
+                ? `Reading ${formatCount(engaged)} ${engagementWords}…`
                 : reading.person.said}
           </span>
         </div>
