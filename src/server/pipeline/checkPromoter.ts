@@ -8,7 +8,8 @@ import {
   getRecentActivity,
   NOT_CHECKED
 } from '../../lib/promoter';
-import { parseRecords, parseWrittenPost } from '../../lib/xParsing';
+import { parseRecords } from '../../lib/records';
+import { parseWrittenPost } from '../../lib/xParsing';
 import type { Profile, PromoterCheck } from '../../types';
 import type { PipelineDependencies } from './pipeline.types';
 

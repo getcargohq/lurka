@@ -1,16 +1,6 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 import type { Profile, SourcePost, WrittenPost } from '../types';
 import { EMPTY_X_POST, EMPTY_X_USER, zodXPost, zodXUser } from './validators';
-
-/** A list action's output: an array of items, anything else as none. */
-export function parseRecords(value: unknown): unknown[] {
-  return z.array(z.unknown()).catch([]).parse(value);
-}
-
-/** Handles come with or without the @, and in any case. */
-export function normalizeHandle(handle: string): string {
-  return handle.trim().replace(/^@/, '').toLowerCase();
-}
 
 /** The user fields the `x` connector returns, on a reposter or on a post's `author`. */
 export function parseXUser(value: unknown): Profile {

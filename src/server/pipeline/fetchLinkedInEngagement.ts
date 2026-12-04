@@ -1,14 +1,14 @@
 import { collectEngagers } from '../../lib/engagement';
 import {
   addLinkedInProfile,
-  getCommenterProfileNames,
+  getAuthorHandles,
   parseLinkedInComments,
   parseLinkedInPost,
   parseLinkedInReactors
 } from '../../lib/linkedInParsing';
-import { buildActivityURN, buildProfileURL, getLinkedInID } from '../../lib/platform';
+import { buildActivityURN, buildProfileURL } from '../../lib/platform';
 import { buildPostURL } from '../../lib/postURL';
-import { parseRecords } from '../../lib/xParsing';
+import { parseRecords } from '../../lib/records';
 import type { PostEngagement, SourcePost } from '../../types';
 import { checkIsOutOfCredits } from '../cargo/outOfCredits';
 import type { PipelineDependencies } from './pipeline.types';
@@ -74,18 +74,17 @@ export async function fetchLinkedInEngagement(
   const reactionRecords =
     reactionList.status === 'fulfilled' ? parseRecords(reactionList.value) : [];
   const commentRecords = commentList.status === 'fulfilled' ? parseRecords(commentList.value) : [];
-  const authorName = getLinkedInID(linkedInPost.author.handle);
-  const authorHandles = new Set(
-    [...getCommenterProfileNames(commentRecords)]
-      .filter(([, name]) => name === authorName)
-      .map(([handle]) => handle)
+  const parsedComments = parseLinkedInComments(commentRecords);
+  const authorHandles = getAuthorHandles(
+    parsedComments.profileNames,
+    linkedInPost.author.handle,
+    memberHandle
   );
-  if (memberHandle !== '') authorHandles.add(memberHandle);
   const isNotAuthor = (handle: string) => authorHandles.has(handle) === false;
   const reactors = parseLinkedInReactors(reactionRecords).filter((user) =>
     isNotAuthor(user.handle)
   );
-  const comments = parseLinkedInComments(commentRecords).filter(
+  const comments = parsedComments.comments.filter(
     (comment) => comment.author.handle !== '' && isNotAuthor(comment.author.handle)
   );
   return {

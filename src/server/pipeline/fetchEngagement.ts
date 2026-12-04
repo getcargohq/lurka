@@ -1,12 +1,7 @@
 import { collectEngagers, getListLimit, keepQuotes, keepReplies } from '../../lib/engagement';
 import { getPlatform } from '../../lib/platform';
-import {
-  findPostInComments,
-  parseRecords,
-  parseWrittenPost,
-  parseXPost,
-  parseXUser
-} from '../../lib/xParsing';
+import { parseRecords } from '../../lib/records';
+import { findPostInComments, parseWrittenPost, parseXPost, parseXUser } from '../../lib/xParsing';
 import type { PostEngagement, SourcePost } from '../../types';
 import { checkIsOutOfCredits } from '../cargo/outOfCredits';
 import { fetchLinkedInEngagement } from './fetchLinkedInEngagement';
