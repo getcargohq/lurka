@@ -60,8 +60,12 @@ Results are kept in the token's workspace, in Cargo meta, locally as in producti
 | `LURKA_AUTOPOST_DAILY_POSTS` | Autopost launch posts per UTC day, one per hour at most. | 3 |
 | `LURKA_AUTOPOST_DISCOVER_HOUR`, `LURKA_AUTOPOST_POST_HOUR` | UTC hours from which autopost searches, then posts. | 14, 16 |
 | `LURKA_AUTOPOST_DIGEST`, `LURKA_AUTOPOST_DIGEST_HOUR` | `true` adds one daily post listing yesterday's reads with buyers, at that UTC hour. | `false`, 15 |
+| `LURKA_SEED_ENABLED` | Seed reads: once a day, reads the most engaged launch of each listed account so its answer page exists before anyone asks. Posts nothing on X. | `false` |
+| `LURKA_SEED_HANDLES` | The X handles seed reads work through, comma or whitespace separated. Set only in the environment. | |
+| `LURKA_SEED_DAILY_READS` | Seed reads started per UTC day, about 11 to 25 hosted credits each, plus one X timeline read and one small launch check per handle. They count against `PUBLIC_DAILY_READ_BUDGET`. | 20 |
+| `LURKA_SEED_HOUR` | UTC hour from which the day's seed reads run. | 2 |
 
-The reply bot and autopost share the bot account's variables: see [docs/reply-bot.md](docs/reply-bot.md) and [docs/autopost.md](docs/autopost.md).
+The reply bot and autopost share the bot account's variables: see [docs/reply-bot.md](docs/reply-bot.md) and [docs/autopost.md](docs/autopost.md). Seed reads are in [docs/seed-reads.md](docs/seed-reads.md).
 
 ## How it works
 

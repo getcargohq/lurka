@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { GUIDES } from '@/lib/guides';
+import { buildPostSummary } from '@/lib/testFixtures';
+import type { StoredPublicRun } from '@/types';
 
 // Outside a request, Next's request APIs throw: the store read is let through as it is.
 vi.mock('next/server', () => ({ after: () => undefined, connection: async () => undefined }));
@@ -32,5 +34,23 @@ describe('the sitemap', () => {
       'https://lurka.example/leaderboard',
       ...GUIDES.map((guide) => `https://lurka.example/guides/${guide.slug}`)
     ]);
+  });
+
+  it('lists a finished read whatever started it, a seed read included', async () => {
+    const { getResultStore } = await import('@/server/store/resultStore');
+    const { default: sitemap } = await import('./sitemap');
+    const store = getResultStore();
+    const summary = buildPostSummary(6, 34);
+    await store.write<StoredPublicRun>('public:1000', { status: 'done', result: summary });
+    await store.prepend('public-index', '1000', 400);
+
+    const entries = await sitemap();
+
+    expect(entries).toContainEqual(
+      expect.objectContaining({
+        url: 'https://lurka.example/p/1000',
+        lastModified: summary.judgedAt
+      })
+    );
   });
 });

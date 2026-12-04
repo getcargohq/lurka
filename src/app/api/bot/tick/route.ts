@@ -7,16 +7,25 @@ import { checkLaunchesWithCargo } from '@/server/autopost/launchCheck';
 import { getBotSettings } from '@/server/bot/botSettings';
 import { runBotTick } from '@/server/bot/tick';
 import { createXBotClient } from '@/server/bot/xClient';
-import { pollPublicResult, startPublicRead } from '@/server/data/publicResults';
+import {
+  getPublicReadsLeft,
+  getPublicResult,
+  pollPublicResult,
+  startPublicRead
+} from '@/server/data/publicResults';
 import { getShareURL } from '@/server/publicLinks';
+import { getSeedSettings } from '@/server/seed/seedSettings';
+import { runSeedTick } from '@/server/seed/seedTick';
+import { getUserPostsWithCargo } from '@/server/seed/seedTimeline';
 import { getResultStore } from '@/server/store/resultStore';
 
 // The reads a tick starts run after its response, within this route's duration.
 export const maxDuration = 800;
 
 /**
- * The bot account's minute, called every minute by Vercel cron: the reply bot, then autopost.
- * Each does nothing unless its flag (LURKA_BOT_ENABLED, LURKA_AUTOPOST_ENABLED) is `true`.
+ * The bot account's minute, called every minute by Vercel cron: the reply bot, autopost, then
+ * seed reads. Each does nothing unless its flag (LURKA_BOT_ENABLED, LURKA_AUTOPOST_ENABLED,
+ * LURKA_SEED_ENABLED) is `true`.
  */
 export async function GET(request: Request) {
   if (isCron(request) === false) {
@@ -24,9 +33,10 @@ export async function GET(request: Request) {
   }
   const reply = await tickReplyBot();
   const autopost = await tickAutopost();
-  const isFailed = reply.isFailed === true || autopost.isFailed === true;
+  const seed = await tickSeed();
+  const isFailed = reply.isFailed === true || autopost.isFailed === true || seed.isFailed === true;
   return NextResponse.json(
-    { reply: reply.body, autopost: autopost.body },
+    { reply: reply.body, autopost: autopost.body, seed: seed.body },
     { status: isFailed === true ? 500 : 200 }
   );
 }
@@ -88,6 +98,33 @@ async function tickAutopost(): Promise<{ body: unknown; isFailed: boolean }> {
     return { body: report, isFailed: false };
   } catch (error) {
     console.error(`Autopost tick failed: ${normalizeError(error)}`);
+    return { body: { outcome: 'failed' }, isFailed: true };
+  }
+}
+
+/** Seed reads: starts public reads of known accounts' launches, and posts nothing on X. */
+async function tickSeed(): Promise<{ body: unknown; isFailed: boolean }> {
+  const settings = getSeedSettings();
+  if (settings.outcome === 'off') return { body: { outcome: 'off' }, isFailed: false };
+  if (settings.outcome === 'missing') {
+    console.error(`Seed reads are on but missing ${settings.names.join(', ')}.`);
+    return { body: { outcome: 'missing', names: settings.names }, isFailed: true };
+  }
+  try {
+    const report = await runSeedTick({
+      store: getResultStore(),
+      handles: settings.handles,
+      limits: settings.limits,
+      getUserPosts: getUserPostsWithCargo,
+      checkLaunches: checkLaunchesWithCargo,
+      startRead: (postID) => startPublicRead(postID, 'bot'),
+      getResult: getPublicResult,
+      getPublicReadsLeft,
+      now: Date.now()
+    });
+    return { body: report, isFailed: false };
+  } catch (error) {
+    console.error(`Seed tick failed: ${normalizeError(error)}`);
     return { body: { outcome: 'failed' }, isFailed: true };
   }
 }

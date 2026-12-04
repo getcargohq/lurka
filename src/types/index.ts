@@ -13,6 +13,7 @@ export * from './guide';
 export * from './leaderboard';
 export * from './pixelArt';
 export * from './screens';
+export * from './seed';
 export * from './session';
 export * from './state';
 export * from './stats';

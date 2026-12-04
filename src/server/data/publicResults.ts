@@ -15,10 +15,11 @@ import type {
   RankedPost,
   StoredPublicRun
 } from '../../types';
-import { getVisitorDailyCap } from '../cargo/settings';
+import { getDailyReadBudget, getVisitorDailyCap } from '../cargo/settings';
 import { getResultStore } from '../store/resultStore';
 import { getVisitorKey } from '../visitor';
 import {
+  dailyBucket,
   getUTCDay,
   PUBLIC_INDEX_KEY,
   PUBLIC_QUEUE_KEY,
@@ -179,6 +180,18 @@ export async function startPublicRead(
     return { outcome: 'refused', message: VISITOR_CAP_MESSAGE };
   }
   return startInLine(postID);
+}
+
+/**
+ * Reads the public line can still start today under PUBLIC_DAILY_READ_BUDGET, after the posts
+ * already waiting in it. Seed reads start only while this is above zero, so they never push
+ * visitors' posts into the next day.
+ */
+export async function getPublicReadsLeft(): Promise<number> {
+  const store = getResultStore();
+  const used = await store.count(dailyBucket(getUTCDay(Date.now())));
+  const queue = await store.get<string[]>(PUBLIC_QUEUE_KEY);
+  return getDailyReadBudget() - used - (queue !== null ? queue.length : 0);
 }
 
 /**

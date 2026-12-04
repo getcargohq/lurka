@@ -294,3 +294,21 @@ export const AUTOPOST_CONFIG = {
   /** X's limit for a post. */
   postLimit: 280
 } as const;
+
+export const SEED_CONFIG = {
+  /**
+   * Seed reads started per UTC day, unless LURKA_SEED_DAILY_READS says. Each costs about 11 to
+   * 25 hosted credits, so the default spends at most about 500 a day. The reads join the public
+   * line and count against its daily budget.
+   */
+  dailyReads: 20,
+  /** The UTC hour from which the day's seeding runs, unless LURKA_SEED_HOUR says. */
+  hourUTC: 2,
+  /** Handles worked through per minute, so one tick never runs long. */
+  handlesPerTick: 5,
+  /** Recent posts read per handle with `x.getUserPosts`, in one call. */
+  postLimit: 100,
+  /** Posts between these ages: engagement has settled, and the launch is still the account's. */
+  minAgeHours: 12,
+  maxAgeHours: 180 * 24
+} as const;
