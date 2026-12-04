@@ -137,12 +137,22 @@ export async function getIndexablePublicPosts(): Promise<{ postID: string; judge
  * What the landing and the leaderboard show, from one read of the index: the latest reads (the
  * one with the most people who could buy featured, then the rest) and this week's board.
  */
-export async function getPublicOverview(now: number): Promise<{
-  featured: PostSummary | null;
-  others: PostSummary[];
-  board: Leaderboard;
-}> {
-  const summaries = await getIndexedSummaries(PUBLIC_CONFIG.indexCap);
+export async function getPublicOverview(now: number) {
+  return buildOverview(await getIndexedSummaries(PUBLIC_CONFIG.indexCap), now);
+}
+
+/**
+ * The landing with no answers, for when the store cannot be read: the explainer falls back to
+ * its example post, so the page still loads and the paste box still works.
+ */
+export function getPublicOverviewFallback(now: number) {
+  return buildOverview([], now);
+}
+
+function buildOverview(
+  summaries: PostSummary[],
+  now: number
+): { featured: PostSummary | null; others: PostSummary[]; board: Leaderboard } {
   return {
     ...pickRecent(summaries, PUBLIC_CONFIG.recentCount),
     board: rankPosts(summaries, now, PUBLIC_CONFIG.leaderboardSize)
