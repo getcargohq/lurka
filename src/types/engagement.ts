@@ -55,10 +55,10 @@ export type EngagementKind = 'repost' | 'reply' | 'quote' | 'reaction' | 'commen
 /** One thing someone did on a post. Reposts and reactions carry no text or time. */
 export type Engagement = {
   kind: EngagementKind;
-  /** Their own reply or quote, to answer it on X. Empty for a repost. */
+  /** Their own reply or quote, to answer it on X. Empty for anything else. */
   postID: string;
   text: string;
-  /** Empty when X does not say. */
+  /** Empty when the network does not say. */
   at: string;
 };
 
@@ -68,7 +68,7 @@ export type Engager = {
   engagements: Engagement[];
 };
 
-/** What was read from X for one post, after the filters. */
+/** What was read for one post, on either network, after the filters. */
 export type PostEngagement = {
   post: SourcePost;
   repostCount: number;
