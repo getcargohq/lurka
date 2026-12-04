@@ -31,8 +31,17 @@ describe('buildResultMetadata', () => {
       RESULT_URL
     );
 
-    expect(metadata.title).toBe('Who could buy from The Very…’s post on X: 1,200 of 45,000');
+    expect(metadata.title).toBe('Who could buy from The Very Long…’s post: 1,200 of 45,000');
     expect(String(metadata.title).length).toBeLessThanOrEqual(60);
+  });
+
+  it('drops the network before cutting a name that fits without it', () => {
+    const metadata = buildResultMetadata(
+      buildDone({ postID: 'li-7531920733443121152', authorName: 'Jane Examplesson' }, 10, 23),
+      RESULT_URL
+    );
+
+    expect(metadata.title).toBe('Who could buy from Jane Examplesson’s post: 10 of 23');
   });
 
   it('describes the author, the handle, an excerpt and the counts', () => {

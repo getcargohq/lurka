@@ -27,12 +27,17 @@ export function buildResultMetadata(result: PublicResult, resultURL: string): Me
   };
 }
 
-/** The title, the author's name cut short, on a word, when the whole title would pass the limit. */
+/**
+ * The title within the limit: the network goes first, since the page already says it, and only
+ * then is the author's name cut short, on a word.
+ */
 export function buildResultTitle(summary: PostSummary): string {
   const counts = `${formatCount(summary.breakdown.couldBuy)} of ${formatCount(summary.counts.engaged)}`;
   const author = getAuthorLabel(summary);
   const network = getPlatformName(getPostPlatform(summary.post.postID));
-  const build = (name: string) => `Who could buy from ${name}’s post on ${network}: ${counts}`;
+  const withNetwork = `Who could buy from ${author}’s post on ${network}: ${counts}`;
+  if (withNetwork.length <= TITLE_LIMIT) return withNetwork;
+  const build = (name: string) => `Who could buy from ${name}’s post: ${counts}`;
   const room = TITLE_LIMIT - build('').length;
   if (author.length <= room) return build(author);
   return build(`${cutAtWord(author, Math.max(1, room - 1))}…`);
