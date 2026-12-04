@@ -1,5 +1,5 @@
 import type { AnalyticsEvent, AnalyticsSurface } from '../types';
-import { getPostPlatform } from './platform';
+import { getPlatform } from './platform';
 import { parsePostID } from './postURL';
 
 /** Sends one funnel step when Google Analytics is loaded; never breaks what triggered it. */
@@ -18,7 +18,7 @@ export function sendPostSubmitted(link: string, surface: AnalyticsSurface): void
   if (postID === null) return;
   sendAnalyticsEvent({
     name: 'post_submitted',
-    params: { network: getPostPlatform(postID), surface }
+    params: { network: getPlatform(postID), surface }
   });
 }
 
