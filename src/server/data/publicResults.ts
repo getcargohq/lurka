@@ -5,6 +5,7 @@ import { getNewestSummary } from '../../lib/board';
 import { pickRecent, rankPosts, rankProofPosts } from '../../lib/leaderboard';
 import { PUBLIC_CONFIG } from '../../lib/lurkaConfig';
 import { checkIsRefreshable, planPublicRead, toPublicResult } from '../../lib/reading';
+import { normalizeHandle } from '../../lib/records';
 import { checkIsIndexable } from '../../lib/resultMetadata';
 import { buildAuthorPath } from '../../lib/routes';
 import { withEngagedCount } from '../../lib/summary';
@@ -23,6 +24,7 @@ import type {
 import { getDailyReadBudget, getVisitorDailyCap } from '../cargo/settings';
 import { getResultStore } from '../store/resultStore';
 import { getVisitorKey } from '../visitor';
+import { getAuthorSummaries, getListedAuthorHandles, recordAuthorPosts } from './authorPosts';
 import {
   dailyBucket,
   getUTCDay,
@@ -40,6 +42,7 @@ import {
   pollPublicQueue
 } from './publicQueue';
 import { getPublicReader } from './publicReader';
+import { getPublicSummaries } from './publicSummaries';
 
 export { getPublicQueuePlace };
 
@@ -102,24 +105,7 @@ async function getIndexedSummaries(limit: number): Promise<PostSummary[]> {
   const postIDs = index.slice(0, PUBLIC_CONFIG.indexCap);
   const key = postIDs.join(',');
   if (key !== INDEXED_CACHE.key) {
-    const results = await store.getMany<StoredPublicRun>(postIDs.map(publicKey));
-    // A post being refreshed keeps its previous answer on the board until the new one lands.
-    const refreshing = postIDs.filter((_postID, index) => {
-      const result = results[index];
-      return result !== undefined && result !== null && result.status !== 'done';
-    });
-    const previous =
-      refreshing.length > 0
-        ? await store.getMany<PostSummary>(refreshing.map(publicPreviousKey))
-        : [];
-    INDEXED_CACHE.summaries = postIDs.flatMap((postID, index) => {
-      const result = results[index];
-      if (result !== undefined && result !== null && result.status === 'done') {
-        return [withEngagedCount(result.result)];
-      }
-      const kept = previous[refreshing.indexOf(postID)];
-      return kept !== undefined && kept !== null ? [withEngagedCount(kept)] : [];
-    });
+    INDEXED_CACHE.summaries = await getPublicSummaries(postIDs);
     INDEXED_CACHE.key = key;
   }
   return INDEXED_CACHE.summaries.slice(0, limit);
@@ -137,9 +123,24 @@ export async function getIndexablePublicPosts(): Promise<{ postID: string; judge
   }));
 }
 
-/** Every answered public post by one author, from the same read of the index. */
+/**
+ * Every answered public post by one author: their own list, plus any of their posts in the public
+ * index the list does not have yet (reads from before the lists existed), which it then keeps.
+ */
 export async function getAuthorOverview(handle: string): Promise<AuthorOverview | null> {
-  return buildAuthorOverview(await getIndexedSummaries(PUBLIC_CONFIG.indexCap), handle);
+  const key = normalizeHandle(handle);
+  const [stored, indexed] = await Promise.all([
+    getAuthorSummaries(key),
+    getIndexedSummaries(PUBLIC_CONFIG.indexCap)
+  ]);
+  const storedIDs = new Set(stored.map((summary) => summary.post.postID));
+  const missing = indexed.filter(
+    (summary) =>
+      normalizeHandle(summary.post.authorHandle) === key &&
+      storedIDs.has(summary.post.postID) === false
+  );
+  await recordAuthorPosts(key, missing);
+  return buildAuthorOverview([...missing, ...stored], key);
 }
 
 /** The link from a result page to its author's page, when Lurka answered more than that post. */
@@ -149,9 +150,25 @@ export async function getAuthorLink(handle: string): Promise<AuthorLink | null> 
   return { path: buildAuthorPath(author.handle), postCount: author.posts.length };
 }
 
-/** The authors whose page is listed in search, with their newest answer: the sitemap's. */
-export async function getIndexableAuthors(): Promise<{ handle: string; judgedAt: string }[]> {
-  return listIndexableAuthors(await getIndexedSummaries(PUBLIC_CONFIG.indexCap));
+/**
+ * The authors whose page is listed in search: those the public index shows qualify, with their
+ * newest answer, then those only the sitemap's list still has.
+ */
+export async function getIndexableAuthors(): Promise<
+  { handle: string; judgedAt: string | null }[]
+> {
+  const [listed, indexed] = await Promise.all([
+    getListedAuthorHandles(),
+    getIndexedSummaries(PUBLIC_CONFIG.indexCap)
+  ]);
+  const fromIndex = listIndexableAuthors(indexed);
+  const known = new Set(fromIndex.map((author) => normalizeHandle(author.handle)));
+  return [
+    ...fromIndex,
+    ...listed
+      .filter((handle) => known.has(handle) === false)
+      .map((handle) => ({ handle, judgedAt: null }))
+  ];
 }
 
 /**

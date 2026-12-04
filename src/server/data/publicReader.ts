@@ -15,6 +15,7 @@ import { isTestFixtures } from '../fixturesMode';
 import { PostNotReadableError } from '../pipeline/postNotReadableError';
 import { runPipeline } from '../pipeline/runInWorkspace';
 import { getResultStore } from '../store/resultStore';
+import { recordAuthorPosts } from './authorPosts';
 import { getPublicFixture, runFixtureRead } from './fixtures';
 import { PUBLIC_INDEX_KEY, publicKey, publicPeopleKey, publicPreviousKey } from './publicKeys';
 import type { PublicReader } from './publicReader.types';
@@ -99,8 +100,10 @@ export async function runPublicRead(
     );
     await store.write<PostAnalysis>(publicPeopleKey(postID), analysis);
     // The public record is counts and paraphrases only: a public page never names anyone.
-    await store.write<StoredPublicRun>(key, { status: 'done', result: toSummary(analysis) });
+    const summary = toSummary(analysis);
+    await store.write<StoredPublicRun>(key, { status: 'done', result: summary });
     await store.prepend(PUBLIC_INDEX_KEY, postID, PUBLIC_CONFIG.indexCap);
+    await recordAuthorPosts(summary.post.authorHandle, [summary]);
     await store.remove(publicPreviousKey(postID));
   } catch (error) {
     running.isFinished = true;

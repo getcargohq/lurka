@@ -22,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...authors.map((author) => ({
       url: `${appURL}${buildAuthorPath(author.handle)}`,
-      lastModified: author.judgedAt,
+      lastModified: author.judgedAt !== null ? author.judgedAt : undefined,
       changeFrequency: 'daily' as const,
       priority: 0.7
     })),
