@@ -2,7 +2,6 @@ import type { LinkedInPerson, XPost, XUser, XWrittenPost } from '../types';
 import { toLinkedInKey } from './platform';
 import {
   EMPTY_X_USER,
-  zodLinkedInActivity,
   zodLinkedInAuthor,
   zodLinkedInComment,
   zodLinkedInPost,
@@ -114,32 +113,6 @@ export function getCommenterProfileNames(records: unknown[]): Map<string, string
     }
   }
   return names;
-}
-
-/** `extractProfilePostActivity` as recent posts: reshares count as reposts of their author. */
-export function parseLinkedInActivity(records: unknown[], owner: XUser): XWrittenPost[] {
-  return records.flatMap((record) => {
-    const parsed = zodLinkedInActivity.safeParse(record);
-    if (parsed.success === false) return [];
-    const raw = parsed.data;
-    const isRepost = raw.linkedin_post_type.toLowerCase() === 'reshare';
-    const originalName =
-      raw.original_author.linkedin_profile_handle !== ''
-        ? raw.original_author.linkedin_profile_handle
-        : raw.original_author.sales_navigator_profile_id;
-    return [
-      {
-        ...EMPTY_WRITTEN_FIELDS,
-        postID: raw.linkedin_post_id !== '' ? toLinkedInKey(raw.linkedin_post_id) : '',
-        text: isRepost === true ? '' : raw.content_text,
-        createdAt: raw.published_date,
-        author: owner,
-        isRepost,
-        repostedHandle: isRepost === true && originalName !== '' ? toLinkedInKey(originalName) : '',
-        repostedText: isRepost === true ? raw.content_text : ''
-      }
-    ];
-  });
 }
 
 const EMPTY_X_USER_FIELDS: XUser = {

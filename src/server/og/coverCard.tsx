@@ -256,11 +256,11 @@ const CoverStatement = ({ cover }: { cover: Cover }) => {
       : cover.kind === 'pending'
         ? {
             title: 'Who could buy from this post?',
-            text: 'Lurka reads everyone who replied, reposted or quoted it.'
+            text: 'Lurka reads everyone who engaged with it.'
           }
         : {
-            title: 'Find buyers engaged with your X posts',
-            text: 'Paste a post on X. See how many of the people who engaged could buy.'
+            title: 'Find buyers engaged with your posts',
+            text: 'Paste a post on X or LinkedIn. See how many of the people who engaged could buy.'
           };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>

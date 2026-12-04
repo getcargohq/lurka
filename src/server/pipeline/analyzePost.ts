@@ -4,6 +4,7 @@ import { createLimiter, mapWithConcurrency } from '../../lib/concurrency';
 import { removeHouseAccounts } from '../../lib/houseAccounts';
 import { describePost } from '../../lib/jev';
 import { JUDGE_CONFIG, PROMOTER_CONFIG } from '../../lib/lurkaConfig';
+import { getHandlePlatform } from '../../lib/platform';
 import { NOT_CHECKED } from '../../lib/promoter';
 import { addFeedItem, describeFeedItem } from '../../lib/reading';
 import { buildPostCard, buildSummary, rankBuyers } from '../../lib/summary';
@@ -80,7 +81,13 @@ export async function analyzePost(
       if (getNow().getTime() >= sortUntil) return null;
       const judgement = await judgePerson(dependencies, engager, sellsTo, postDescription);
       progress.sortedCount += 1;
-      if (options.shouldCheckPromoters === false || checkIsPromoterCandidate(judgement) === false) {
+      // Paid launch boosting is an X habit, and LinkedIn's recent posts cost about a credit a
+      // person (20 items at 0.05, no limit), so LinkedIn people are not checked.
+      if (
+        options.shouldCheckPromoters === false ||
+        getHandlePlatform(engager.user.handle) === 'linkedin' ||
+        checkIsPromoterCandidate(judgement) === false
+      ) {
         return Promise.resolve(settle(engager, judgement, NOT_CHECKED));
       }
       progress.candidateCount += 1;

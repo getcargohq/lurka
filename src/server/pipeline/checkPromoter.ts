@@ -1,8 +1,6 @@
 import { NoAnswerError, runWithRetry } from '../../lib/concurrency';
 import { checkHasAnswers } from '../../lib/jev';
-import { parseLinkedInActivity } from '../../lib/linkedInParsing';
 import { PROMOTER_CONFIG } from '../../lib/lurkaConfig';
-import { buildProfileURL, getHandlePlatform } from '../../lib/platform';
 import {
   buildPromoterQuestions,
   buildPromoterState,
@@ -11,13 +9,12 @@ import {
   NOT_CHECKED
 } from '../../lib/promoter';
 import { parseRecords, parseWrittenPost } from '../../lib/xParsing';
-import type { PromoterCheck, XUser, XWrittenPost } from '../../types';
+import type { PromoterCheck, XUser } from '../../types';
 import type { PipelineDependencies } from './pipeline.types';
 
 /**
  * Whether a likely buyer promotes launches for a living: their last posts with
- * `x.getUserPosts` (on LinkedIn, `linkedin.extractProfilePostActivity`, whose reshares count
- * as reposts), reposts counted apart, then two Jev questions. `getUserPosts` answers
+ * `x.getUserPosts`, reposts counted apart, then two Jev questions. `getUserPosts` answers
  * `{ fallbackErrorMessage }` when X's rate limit is hit, which is retried with backoff.
  * A check that still fails keeps the person, unchecked.
  */
@@ -32,14 +29,8 @@ export async function checkPromoter(
     sleep
   };
   try {
-    const isLinkedIn = getHandlePlatform(user.handle) === 'linkedin';
     const output = await runWithRetry(
       async () => {
-        if (isLinkedIn === true) {
-          return runner.runConnector('linkedin', 'extractProfilePostActivity', {
-            linkedinProfileUrl: buildProfileURL(user.handle)
-          });
-        }
         await waitForX();
         return runner.runConnector('x', 'getUserPosts', {
           handle: user.handle,
@@ -48,11 +39,11 @@ export async function checkPromoter(
       },
       { ...retry, isAnswer: (result) => Array.isArray(result) }
     );
-    const posts: XWrittenPost[] =
-      isLinkedIn === true
-        ? parseLinkedInActivity(parseRecords(output), user)
-        : parseRecords(output).map(parseWrittenPost);
-    const activity = getRecentActivity(posts, user.handle, postCreatedAt);
+    const activity = getRecentActivity(
+      parseRecords(output).map(parseWrittenPost),
+      user.handle,
+      postCreatedAt
+    );
     const verdict = await runWithRetry(
       () =>
         runner.runConnector('typesafe', 'evaluate', {
@@ -63,7 +54,7 @@ export async function checkPromoter(
     );
     return decidePromoter(verdict, user.followersCount, activity);
   } catch (error) {
-    const reason = error instanceof NoAnswerError ? 'no recent posts' : String(error);
+    const reason = error instanceof NoAnswerError ? 'no posts from X' : String(error);
     console.error(`The promoter check skipped one person: ${reason}`);
     return NOT_CHECKED;
   }

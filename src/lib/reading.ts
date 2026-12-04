@@ -11,6 +11,7 @@ import type {
 } from '../types';
 import { PUBLIC_CONFIG } from './lurkaConfig';
 import { getPublicRole } from './paraphrase';
+import { getEngagementWords } from './platform';
 import { withEngagedCount } from './summary';
 
 /** The feed keeps this many lines. */
@@ -49,8 +50,9 @@ export const FEED_LABELS: Record<FeedItem['verdict'], string> = {
   other: 'Not a fit'
 };
 
-/** The four steps on the reading screen, from where the read is. */
-export function getReadingSteps(progress: ReadProgress | null): ReadingStep[] {
+/** The four steps on the reading screen, from where the read is, in the post's network's words. */
+export function getReadingSteps(progress: ReadProgress | null, postID: string): ReadingStep[] {
+  const words = getEngagementWords(postID);
   const stage = progress !== null ? progress.stage : 'collecting';
   const order = ['collecting', 'sorting', 'checking', 'answer'];
   const at = order.indexOf(stage);
@@ -61,8 +63,7 @@ export function getReadingSteps(progress: ReadProgress | null): ReadingStep[] {
   const people = progress !== null ? progress.peopleCount : 0;
   return [
     {
-      label:
-        at > 0 ? 'Collected replies, reposts and quotes' : 'Collecting replies, reposts and quotes',
+      label: at > 0 ? `Collected ${words}` : `Collecting ${words}`,
       state: getStepState(0),
       note: at > 0 ? `${people} people` : ''
     },

@@ -40,6 +40,13 @@ export function getPlatformName(platform: Platform): string {
   return platform === 'linkedin' ? 'LinkedIn' : 'X';
 }
 
+/** What a read collects on the post's network, for "Reading …" lines. */
+export function getEngagementWords(postID: string): string {
+  return getPostPlatform(postID) === 'linkedin'
+    ? 'reactions and comments'
+    : 'replies, reposts and quotes';
+}
+
 export function getCountLabels(postID: string): CountLabels {
   return getPostPlatform(postID) === 'linkedin' ? LINKEDIN_COUNT_LABELS : X_COUNT_LABELS;
 }

@@ -513,23 +513,6 @@ export const zodLinkedInComment = zodLinkedInReply.extend({
     .catch([])
 });
 
-const zodLinkedInActivityAuthor = z.object({
-  linkedin_profile_handle: zodXText,
-  sales_navigator_profile_id: zodXText
-});
-
-/** One item of `linkedin.extractProfilePostActivity`: a post they wrote or reshared. */
-export const zodLinkedInActivity = z.object({
-  linkedin_post_id: zodXText,
-  content_text: zodXText,
-  published_date: zodXText,
-  linkedin_post_type: zodXText,
-  original_author: zodLinkedInActivityAuthor.catch({
-    linkedin_profile_handle: '',
-    sales_navigator_profile_id: ''
-  })
-});
-
 /** The one line `cargo/deploy/deployFromApp.ts` writes last: what the deploy did, or why not. */
 export const zodDeployResult = z.discriminatedUnion('isDeployed', [
   z.object({
