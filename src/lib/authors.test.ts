@@ -48,8 +48,12 @@ describe('an author’s overview', () => {
     expect(getAt(author.posts, 0).rank).toBe(1);
   });
 
-  it('is null for an author Lurka never answered', () => {
-    expect(buildAuthorOverview(READS, 'nobody')).toBeNull();
+  it('is null for an author Lurka never answered, and for posts that named no author', () => {
+    const unnamed = [buildRead({ postID: '1005', authorHandle: '' }, 1, 5), ...READS];
+
+    expect(buildAuthorOverview(unnamed, 'nobody')).toBeNull();
+    expect(buildAuthorOverview(unnamed, '')).toBeNull();
+    expect(listIndexableAuthors(unnamed).map((author) => author.handle)).toEqual(['Acme']);
   });
 
   it('is listed in search only from two posts someone engaged with', () => {

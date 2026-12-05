@@ -1,5 +1,6 @@
 import 'server-only';
 import { connection } from 'next/server';
+import { cache } from 'react';
 import { buildAuthorOverview, listIndexableAuthors } from '../../lib/authors';
 import { getNewestSummary } from '../../lib/board';
 import { pickRecent, rankPosts, rankProofPosts } from '../../lib/leaderboard';
@@ -24,7 +25,12 @@ import type {
 import { getDailyReadBudget, getVisitorDailyCap } from '../cargo/settings';
 import { getResultStore } from '../store/resultStore';
 import { getVisitorKey } from '../visitor';
-import { getAuthorSummaries, getListedAuthorHandles, recordAuthorPosts } from './authorPosts';
+import {
+  getAuthorPostIDs,
+  getAuthorSummaries,
+  getListedAuthorHandles,
+  recordAuthorPosts
+} from './authorPosts';
 import {
   dailyBucket,
   getUTCDay,
@@ -127,8 +133,9 @@ export async function getIndexablePublicPosts(): Promise<{ postID: string; judge
  * Every answered public post by one author: their own list, plus any of their posts in the public
  * index the list does not have yet (reads from before the lists existed), which it then keeps.
  */
-export async function getAuthorOverview(handle: string): Promise<AuthorOverview | null> {
+export const getAuthorOverview = cache(async (handle: string): Promise<AuthorOverview | null> => {
   const key = normalizeHandle(handle);
+  if (key === '') return null;
   const [stored, indexed] = await Promise.all([
     getAuthorSummaries(key),
     getIndexedSummaries(PUBLIC_CONFIG.indexCap)
@@ -141,13 +148,24 @@ export async function getAuthorOverview(handle: string): Promise<AuthorOverview 
   );
   await recordAuthorPosts(key, missing);
   return buildAuthorOverview([...missing, ...stored], key);
-}
+});
 
-/** The link from a result page to its author's page, when Lurka answered more than that post. */
+/**
+ * The link from a result page to its author's page, when Lurka answered more than that post. It
+ * counts ids only, so the busiest page reads one small list beyond the index it already reads.
+ */
 export async function getAuthorLink(handle: string): Promise<AuthorLink | null> {
-  const author = await getAuthorOverview(handle);
-  if (author === null || author.posts.length < 2) return null;
-  return { path: buildAuthorPath(author.handle), postCount: author.posts.length };
+  const key = normalizeHandle(handle);
+  if (key === '') return null;
+  const [stored, indexed] = await Promise.all([
+    getAuthorPostIDs(key),
+    getIndexedSummaries(PUBLIC_CONFIG.indexCap)
+  ]);
+  const fromIndex = indexed
+    .filter((summary) => normalizeHandle(summary.post.authorHandle) === key)
+    .map((summary) => summary.post.postID);
+  const postCount = new Set([...stored, ...fromIndex]).size;
+  return postCount >= 2 ? { path: buildAuthorPath(key), postCount } : null;
 }
 
 /**

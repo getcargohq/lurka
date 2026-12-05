@@ -7,10 +7,15 @@ import { getResultStore } from '../store/resultStore';
 import { authorPostsKey, PUBLIC_AUTHORS_KEY } from './publicKeys';
 import { getPublicSummaries } from './publicSummaries';
 
+/** The ids of one author's finished public reads that their list kept, newest first. */
+export async function getAuthorPostIDs(handle: string): Promise<string[]> {
+  const postIDs = await getResultStore().get<string[]>(authorPostsKey(normalizeHandle(handle)));
+  return postIDs !== null ? postIDs : [];
+}
+
 /** Every finished public read by one author that their list kept, newest first. */
 export async function getAuthorSummaries(handle: string): Promise<PostSummary[]> {
-  const postIDs = await getResultStore().get<string[]>(authorPostsKey(normalizeHandle(handle)));
-  return getPublicSummaries(postIDs !== null ? postIDs : []);
+  return getPublicSummaries(await getAuthorPostIDs(handle));
 }
 
 /** The authors whose page is listed in search, as `normalizeHandle` gives their handle. */

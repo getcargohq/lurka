@@ -92,4 +92,12 @@ describe('an author’s list of posts', () => {
 
     expect(urls).toContain('https://lurka.example/by/x/northfold');
   });
+
+  it('links a result page to its author only once there is more than that post', async () => {
+    const { getAuthorLink } = await import('./publicResults');
+
+    expect(await getAuthorLink('Northfold')).toEqual({ path: '/by/x/northfold', postCount: 2 });
+    expect(await getAuthorLink('ledgerline')).toBeNull();
+    expect(await getAuthorLink('')).toBeNull();
+  });
 });

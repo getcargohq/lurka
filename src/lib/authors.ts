@@ -11,6 +11,7 @@ export function buildAuthorOverview(
   handle: string
 ): AuthorOverview | null {
   const key = normalizeHandle(handle);
+  if (key === '') return null;
   const theirs = summaries.filter((summary) => normalizeHandle(summary.post.authorHandle) === key);
   const latest = getNewestSummary(theirs);
   if (latest === null) return null;
@@ -35,7 +36,9 @@ export function checkIsAuthorIndexable(author: AuthorOverview): boolean {
 export function listIndexableAuthors(
   summaries: PostSummary[]
 ): { handle: string; judgedAt: string }[] {
-  const keys = [...new Set(summaries.map((summary) => normalizeHandle(summary.post.authorHandle)))];
+  const keys = [
+    ...new Set(summaries.map((summary) => normalizeHandle(summary.post.authorHandle)))
+  ].filter((key) => key !== '');
   return keys.flatMap((key) => {
     const author = buildAuthorOverview(summaries, key);
     if (author === null || checkIsAuthorIndexable(author) === false) return [];
