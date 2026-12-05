@@ -6,7 +6,6 @@ import { buildAuthorPath, LEADERBOARD_PATH } from '@/lib/routes';
 import { PAGE_COLUMN } from '@/lib/styles';
 import { BoardWindow } from '@/product/BoardWindow';
 import { SortedByJev } from '@/product/Brand';
-import { PasteBox } from '@/product/PasteBox';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import type { AuthorOverview } from '@/types';
 
@@ -16,8 +15,8 @@ type AuthorScreenProps = {
 };
 
 /**
- * One author's page: who they are, what Lurka found across their posts, every post ranked by the
- * people who could buy, each opening its answer, and the paste box for the reader's own post.
+ * One author's page: who they are, what Lurka found across their posts, and every post ranked by
+ * the people who could buy, each opening its answer. The frame's closing band has the paste box.
  */
 export const AuthorScreen = ({ author, now }: AuthorScreenProps) => {
   const name = getAuthorName(author);
@@ -57,12 +56,6 @@ export const AuthorScreen = ({ author, now }: AuthorScreenProps) => {
           </Link>
         }
       />
-      <div className="flex max-w-3xl flex-col items-start gap-4">
-        <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">
-          Who could buy from your posts?
-        </h2>
-        <PasteBox placeholder="Paste a link to your X or LinkedIn post" isFramed />
-      </div>
       <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <SortedByJev />
         <span>Numbers only: nobody who engaged is named here.</span>
