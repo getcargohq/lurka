@@ -1,5 +1,6 @@
 import type { EngagementKind, ExplainerPerson, ExplainerVerdict, PostSummary } from '../types';
 import { getSeededRandom, getStringSeed } from './pixelArt';
+import { getPlatform } from './platform';
 
 /** People the explainer walks through Jev in one round. */
 export const EXPLAINER_ROUND_SIZE = 9;
@@ -37,11 +38,12 @@ export function buildExplainerRound(summary: PostSummary): ExplainerPerson[] {
     );
     return found.verdict === null ? 'other' : found.verdict;
   };
+  const isLinkedIn = getPlatform(summary.post.postID) === 'linkedin';
   const pickKind = (): EngagementKind => {
     const roll = random() * Math.max(1, engagementTotal);
-    if (roll < counts.replies) return 'reply';
+    if (roll < counts.replies) return isLinkedIn === true ? 'comment' : 'reply';
     if (roll < counts.replies + counts.quotes) return 'quote';
-    return 'repost';
+    return isLinkedIn === true ? 'reaction' : 'repost';
   };
   return Array.from({ length: EXPLAINER_ROUND_SIZE }, (_, index) => {
     const buyerIndex = places.indexOf(index);

@@ -6,8 +6,9 @@ import { Spinner } from '@cargo-ai/ui/primitives/spinner';
 import { ChevronRightIcon, MailIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { getLatestSaid } from '@/lib/board';
+import { ENGAGEMENT_LABELS } from '@/lib/engagement';
 import { describeAge } from '@/lib/format';
-import { formatHandle, getHandlePlatform } from '@/lib/platform';
+import { formatHandle, getPlatform, getReachLabel } from '@/lib/platform';
 import { getRoleGroupLabel } from '@/lib/roles';
 import { NetworkLogo } from '@/product/Brand';
 import { PersonAvatar } from '@/product/PersonAvatar';
@@ -15,14 +16,6 @@ import { WarmthMeter } from '@/product/WarmthMeter';
 import type { BoardPerson } from '@/types';
 
 const COLUMNS = 'minmax(0, 1fr) 132px 112px 196px 20px';
-
-const KIND_LABELS = {
-  reply: 'Replied',
-  quote: 'Quoted',
-  repost: 'Reposted',
-  reaction: 'Reacted',
-  comment: 'Commented'
-} as const;
 
 type PeopleTableProps = {
   people: BoardPerson[];
@@ -158,7 +151,9 @@ const PersonRow = ({ person, postID, isSelected, onOpen, now }: PersonRowProps) 
         <span className="hidden flex-col gap-0.5 text-sm lg:flex">
           {engagement !== undefined ? (
             <>
-              <span className="text-secondary-foreground">{KIND_LABELS[engagement.kind]}</span>
+              <span className="text-secondary-foreground">
+                {ENGAGEMENT_LABELS[engagement.kind]}
+              </span>
               <span className="text-xs text-muted-foreground tabular-nums">
                 {describeAge(engagement.at, now)}
               </span>
@@ -195,11 +190,11 @@ const ReachThem = ({ person }: { person: BoardPerson }) => {
       </span>
     );
   }
-  const platform = getHandlePlatform(person.handle);
+  const platform = getPlatform(person.handle);
   return (
     <span className="inline-flex items-center gap-1.5 text-sm text-secondary-foreground">
       <NetworkLogo platform={platform} className="size-3 text-muted-foreground" />
-      {platform === 'linkedin' ? 'Message on LinkedIn' : 'DM on X'}
+      {getReachLabel(person.handle)}
     </span>
   );
 };

@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useId, useRef, useState, useTransition } from 'react';
+import { sendPostRefused, sendPostSubmitted } from '@/lib/analytics';
 import { PostLinkField } from '@/product/PostLinkField';
 import { checkPostInWorkspace } from '@/server/actions/posts';
 
@@ -31,9 +32,11 @@ export const PostComposer = () => {
     startTransition(async () => {
       const result = await checkPostInWorkspace(link);
       if (result.isOk === false) {
+        sendPostRefused('app');
         setError(result.message);
         return;
       }
+      sendPostSubmitted(link, 'app');
       router.push(result.data);
     });
   };

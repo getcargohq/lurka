@@ -44,6 +44,14 @@ describe('buildResultMetadata', () => {
     expect(metadata.title).toBe('Who could buy from Jane Examplesson’s post: 10 of 23');
   });
 
+  it('keeps an answer nobody engaged with out of search results', () => {
+    expect(buildResultMetadata(buildDone({}, 6, 34), RESULT_URL).robots).toBeUndefined();
+    expect(buildResultMetadata(buildDone({}, 0, 0), RESULT_URL).robots).toEqual({
+      index: false,
+      follow: true
+    });
+  });
+
   it('describes the author, the handle, an excerpt and the counts', () => {
     const metadata = buildResultMetadata(buildDone({ authorName: 'Acme' }), RESULT_URL);
 
@@ -66,7 +74,7 @@ describe('buildResultMetadata', () => {
     });
   });
 
-  it('keeps the plain title, and the canonical address, while the answer is not in', () => {
+  it('keeps the plain title and the canonical address, out of search results, while the answer is not in', () => {
     const pending: PublicResult[] = [
       { outcome: 'notRead' },
       { outcome: 'queued', place: 3, isBudgetSpent: false },
@@ -77,7 +85,8 @@ describe('buildResultMetadata', () => {
     for (const result of pending) {
       expect(buildResultMetadata(result, RESULT_URL)).toEqual({
         title: 'Who could buy',
-        alternates: { canonical: RESULT_URL }
+        alternates: { canonical: RESULT_URL },
+        robots: { index: false, follow: true }
       });
     }
   });

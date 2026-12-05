@@ -1,7 +1,8 @@
 import { normalizeError } from '../../lib/errors';
 import { SEED_CONFIG } from '../../lib/lurkaConfig';
+import { normalizeHandle, parseRecords } from '../../lib/records';
 import { zodXFallbackError } from '../../lib/validators';
-import { normalizeHandle, parseRecords, parseWrittenPost, parseXPost } from '../../lib/xParsing';
+import { parseWrittenPost, parseXPost } from '../../lib/xParsing';
 import type { LaunchCandidate, SeedTimelineResult } from '../../types';
 import { getLaunchScore } from '../autopost/launchDiscovery';
 

@@ -1,5 +1,6 @@
 import { Skeleton } from '@cargo-ai/ui/primitives/skeleton';
 import type { ReactNode } from 'react';
+import { formatEngagementVerb } from '@/lib/engagement';
 import { PixelFace } from '@/product/PixelFace';
 import { Window } from '@/product/Window';
 import type { BuyerPreview } from '@/types';
@@ -25,14 +26,6 @@ export const SAID_FOOTER =
   'flex items-center justify-center gap-2 border-t border-window-edge bg-window-surface px-3 py-3 font-sans text-sm font-medium';
 
 const ROW = 'flex items-start gap-3 border-b border-foreground/15 px-3 py-3 last:border-b-0';
-const KIND_LABELS = {
-  reply: 'replied',
-  quote: 'quoted',
-  repost: 'reposted',
-  reaction: 'reacted',
-  comment: 'commented'
-} as const;
-
 /** One buyer: a made-up face, their role, how they engaged and a paraphrase of what they said. */
 export const SaidRow = ({ preview, seed }: { preview: BuyerPreview; seed: number }) => (
   <li className={ROW}>
@@ -43,7 +36,7 @@ export const SaidRow = ({ preview, seed }: { preview: BuyerPreview; seed: number
           <span className="sr-only">Name hidden, </span>
           {preview.role}
         </span>
-        <span className="shrink-0 text-muted-foreground">{KIND_LABELS[preview.kind]}</span>
+        <span className="shrink-0 text-muted-foreground">{formatEngagementVerb(preview.kind)}</span>
       </span>
       <span className="font-sans text-sm leading-snug text-foreground">{preview.said}</span>
     </span>

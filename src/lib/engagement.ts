@@ -8,7 +8,7 @@ import type {
   WrittenPost
 } from '../types';
 import { PEOPLE_CONFIG } from './lurkaConfig';
-import { normalizeHandle } from './xParsing';
+import { normalizeHandle } from './records';
 
 /** How many items a list asks X for: a little over the count it lags behind, never past the cap. */
 export function getListLimit(count: number): number {
@@ -41,8 +41,8 @@ export function keepQuotes(quotes: WrittenPost[], postID: string): WrittenPost[]
 /**
  * One entry per person, by lowercased handle, with every way they engaged. The post's author
  * is not a lead of their own post. People who wrote something come first, comments and replies
- * then quotes, then reposts and reactions, so a read that sorts only some of them keeps the best signal. A map, since
- * thousands of items each look up the people so far.
+ * then quotes, then reposts and reactions, so a read that sorts only some of them keeps the
+ * best signal. A map, since thousands of items each look up the people so far.
  */
 export function collectEngagers(sources: EngagementSources, cap: number = PEOPLE_CONFIG.listCap) {
   const authorHandle = normalizeHandle(sources.post.author.handle);
@@ -80,6 +80,20 @@ export function collectEngagers(sources: EngagementSources, cap: number = PEOPLE
     if (byHandle.size < cap) byHandle.set(handle, { user, engagements: [engagement] });
   }
   return [...byHandle.values()];
+}
+
+/** How each way of engaging reads as a label: "Replied", "Reacted". */
+export const ENGAGEMENT_LABELS: Record<EngagementKind, string> = {
+  reply: 'Replied',
+  quote: 'Quoted',
+  repost: 'Reposted',
+  reaction: 'Reacted',
+  comment: 'Commented'
+};
+
+/** The same, inside a sentence: "replied", "reacted". */
+export function formatEngagementVerb(kind: EngagementKind): string {
+  return ENGAGEMENT_LABELS[kind].toLowerCase();
 }
 
 /** A repost or a reaction: engaging without writing anything. */

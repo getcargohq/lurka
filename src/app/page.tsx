@@ -3,14 +3,18 @@ export const maxDuration = 800;
 
 import { Landing } from '@/product/Landing';
 import { PublicFrame } from '@/product/PublicFrame';
-import { getPublicOverview } from '@/server/data/publicResults';
+import { getPublicOverview, getPublicOverviewFallback } from '@/server/data/publicResults';
 import { getFrameAccount } from '@/server/frameAccount';
+import { ResultStoreError } from '@/server/store/resultStoreError';
 
 export default async function HomeRoute() {
   const now = Date.now();
   const [account, overview] = await Promise.all([
     getFrameAccount('/app/posts'),
-    getPublicOverview(now)
+    getPublicOverview(now).catch((error: unknown) => {
+      if (error instanceof ResultStoreError) return getPublicOverviewFallback(now);
+      throw error;
+    })
   ]);
   return (
     <PublicFrame account={account}>

@@ -1,6 +1,6 @@
 import type { Api } from '@cargo-ai/api';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createApiMetaAdapter } from './cargoMetaAdapter';
+import { createApiMetaAdapter, META_CALL_LIMIT_MILLISECONDS } from './cargoMetaAdapter';
 
 function setUp(meta: Record<string, unknown>) {
   return createApiMetaAdapter({ workspaceManagement: { meta } } as unknown as Api);
@@ -8,6 +8,7 @@ function setUp(meta: Record<string, unknown>) {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 describe('Cargo meta through the API client', () => {
@@ -76,5 +77,17 @@ describe('Cargo meta through the API client', () => {
     await expect(adapter.get('public.1')).rejects.toThrow(
       'Cargo meta GET public.1 failed: API request failure'
     );
+  });
+
+  it('gives up on a call Cargo never answers instead of waiting with it', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const adapter = setUp({ getBulk: () => new Promise(() => undefined) });
+
+    const read = adapter.getBulk(['public-index']);
+    const failure = expect(read).rejects.toThrow('no answer after');
+    await vi.advanceTimersByTimeAsync(META_CALL_LIMIT_MILLISECONDS);
+
+    await failure;
   });
 });

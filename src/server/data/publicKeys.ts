@@ -17,6 +17,15 @@ export const dailyBucket = (day: string) => `public:${day}`;
 /** Every finished public read, newest first: the landing and the leaderboard list from it. */
 export const PUBLIC_INDEX_KEY = 'public-index';
 
+/**
+ * One author's finished public reads, newest first, by the handle as `normalizeHandle` gives it:
+ * their page lists from it, so a post stays on it after it leaves the public index.
+ */
+export const authorPostsKey = (handle: string) => `public-author:${handle}`;
+
+/** The authors whose page is listed in search, newest read first: the sitemap lists from it. */
+export const PUBLIC_AUTHORS_KEY = 'public-authors';
+
 /** The posts waiting for a slot, first in line first. */
 export const PUBLIC_QUEUE_KEY = 'public-queue';
 

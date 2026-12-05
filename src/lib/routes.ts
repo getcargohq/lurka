@@ -1,5 +1,7 @@
 import type { PeopleView } from '../types';
+import { getLinkedInID } from './platform';
 import { getResultID, getResultNetwork } from './postURL';
+import { normalizeHandle } from './records';
 
 export const HOME_PATH = '/';
 
@@ -40,6 +42,15 @@ export function buildOnboardingPath(returnTo: string): string {
 /** `/p/x/<id>` or `/p/li/<id>`: the old `/p/<id>` addresses redirect to the X one. */
 export function buildResultPath(postID: string): string {
   return `/p/${getResultNetwork(postID)}/${encodeURIComponent(getResultID(postID))}`;
+}
+
+/**
+ * `/by/x/<handle>` or `/by/li/<profile>`: every post by one author checked on Lurka, in lower
+ * case, so one author has one address whatever case a post gave their handle in.
+ */
+export function buildAuthorPath(handle: string): string {
+  const key = normalizeHandle(handle);
+  return `/by/${getResultNetwork(key)}/${encodeURIComponent(getLinkedInID(key))}`;
 }
 
 export function buildGuidePath(slug: string): string {

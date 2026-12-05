@@ -1,6 +1,7 @@
 import { cn } from '@cargo-ai/ui/lib/utils';
 import { MessageCircleIcon, QuoteIcon, Repeat2Icon, ThumbsUpIcon } from 'lucide-react';
 import type { Ref } from 'react';
+import { formatEngagementVerb } from '@/lib/engagement';
 import { formatCount } from '@/lib/format';
 import { TypeSafeIcon } from '@/product/Brand';
 import { PixelFace } from '@/product/PixelFace';
@@ -15,18 +16,12 @@ const KIND_ICONS = {
   reaction: ThumbsUpIcon,
   quote: QuoteIcon
 };
-const KIND_VERBS = {
-  reply: 'replied',
-  comment: 'commented',
-  repost: 'reposted',
-  reaction: 'reacted',
-  quote: 'quoted'
-};
-
 type ExplainerJevProps = {
   reading: ExplainerReading;
   couldBuy: number;
   engaged: number;
+  /** What the post's network calls the engagement being read, as `getEngagementWords` says it. */
+  engagementWords: string;
   people: number;
   /** Where a face docks to be read. */
   slotRef: Ref<HTMLSpanElement>;
@@ -40,6 +35,7 @@ export const ExplainerJev = ({
   reading,
   couldBuy,
   engaged,
+  engagementWords,
   people,
   slotRef,
   sortedCountRef,
@@ -56,13 +52,13 @@ export const ExplainerJev = ({
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex min-h-5 items-center gap-1.5 font-medium">
             {ReadingIcon === null ? null : <ReadingIcon className="size-3.5" />}
-            {reading.person === null ? null : KIND_VERBS[reading.person.kind]}
+            {reading.person === null ? null : formatEngagementVerb(reading.person.kind)}
           </span>
           <span className="line-clamp-3 min-h-13 text-xs text-secondary-foreground">
             {reading.isDone === true
               ? `Done. ${formatCount(couldBuy)} could buy.`
               : reading.person === null
-                ? `Reading ${formatCount(engaged)} replies, reposts and quotes…`
+                ? `Reading ${formatCount(engaged)} ${engagementWords}…`
                 : reading.person.said}
           </span>
         </div>

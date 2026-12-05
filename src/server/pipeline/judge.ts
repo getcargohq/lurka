@@ -6,7 +6,7 @@ import {
   parseJudgement
 } from '../../lib/jev';
 import { JUDGE_CONFIG } from '../../lib/lurkaConfig';
-import { getHandlePlatform } from '../../lib/platform';
+import { getPlatform } from '../../lib/platform';
 import type { Engager, Judgement } from '../../types';
 import type { PipelineDependencies } from './pipeline.types';
 
@@ -32,7 +32,7 @@ export async function judgePerson(
       () =>
         runner.runConnector('typesafe', 'evaluate', {
           state: buildJudgeState(engager, postDescription),
-          questions: buildJudgeQuestions(sellsTo, getHandlePlatform(engager.user.handle))
+          questions: buildJudgeQuestions(sellsTo, getPlatform(engager.user.handle))
         }),
       {
         retries: JUDGE_CONFIG.retries,

@@ -7,8 +7,8 @@ import type {
 } from '../types';
 import { parseYesProbability } from './jev';
 import { PROMOTER_CONFIG } from './lurkaConfig';
+import { normalizeHandle } from './records';
 import { zodPromoterOutput } from './validators';
-import { normalizeHandle } from './xParsing';
 
 export const NOT_CHECKED: PromoterCheck = {
   wasChecked: false,

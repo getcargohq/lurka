@@ -5,7 +5,7 @@ import { Button } from '@cargo-ai/ui/primitives/button';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@cargo-ai/ui/primitives/input-group';
 import { Spinner } from '@cargo-ai/ui/primitives/spinner';
 import type { RefObject } from 'react';
-import { getPostPlatform } from '@/lib/platform';
+import { getPlatform } from '@/lib/platform';
 import { parsePostID } from '@/lib/postURL';
 import { NetworkLogo } from '@/product/Brand';
 
@@ -48,7 +48,7 @@ type PostLinkFieldProps = {
 const FieldLogos = ({ value }: { value: string }) => {
   const postID = parsePostID(value);
   if (postID !== null) {
-    return <NetworkLogo platform={getPostPlatform(postID)} className="size-4 text-foreground" />;
+    return <NetworkLogo platform={getPlatform(postID)} className="size-4 text-foreground" />;
   }
   return (
     <>

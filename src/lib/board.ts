@@ -14,9 +14,9 @@ import type {
 import { compareInOrder } from './compare';
 import { checkIsSilent } from './engagement';
 import { JUDGE_CONFIG } from './lurkaConfig';
+import { normalizeHandle } from './records';
 import { getRoleOption } from './roles';
 import { computeWarmth } from './warmth';
-import { normalizeHandle } from './xParsing';
 
 /**
  * The signed-in board: everyone who could buy across the posts the user checked, one entry

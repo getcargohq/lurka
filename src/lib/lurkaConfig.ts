@@ -201,7 +201,16 @@ export const PUBLIC_CONFIG = {
   /** Real answers a guide page shows as proof. */
   guideProofCount: 3,
   /** Below this many ranked posts the leaderboard keeps open spots, so it never looks broken. */
-  leaderboardOpenSpots: 3
+  leaderboardOpenSpots: 3,
+  /**
+   * An author's page is listed in search and the sitemap from this many answered posts someone
+   * engaged with: with one, it would only repeat that post's page.
+   */
+  authorIndexMinPosts: 2,
+  /** Posts an author's page keeps, newest first. */
+  authorPostCap: 100,
+  /** Authors the sitemap's list keeps, newest read first. */
+  indexedAuthorCap: 2000
 } as const;
 
 export const BOT_CONFIG = {

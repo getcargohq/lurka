@@ -63,4 +63,11 @@ describe('buildExplainerRound', () => {
       buildExplainerRound(buildSummary(5, 4))
     );
   });
+
+  it('calls LinkedIn engagement comments and reactions, never replies or reposts', () => {
+    const summary = buildSummary(0, 0);
+    const linkedIn = { ...summary, post: { ...summary.post, postID: 'li-7531920733443121152' } };
+    const kinds = new Set(buildExplainerRound(linkedIn).map((person) => person.kind));
+    expect([...kinds].every((kind) => kind === 'comment' || kind === 'reaction')).toBe(true);
+  });
 });

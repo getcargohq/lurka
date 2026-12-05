@@ -8,7 +8,7 @@ Seed reads fill Lurka with answer pages for well-known accounts before anyone as
 2. **Once a day**, from `LURKA_SEED_HOUR` (2 UTC), it works through the handles not seeded yet, in order, five per minute.
 3. **Timeline.** For each handle, one `x.getUserPosts` read (100 posts), the same X action the pipeline uses. It keeps the account's own original posts: no reposts, no replies (a post opening with `@`), posted between 12 hours and 180 days ago.
 4. **Check.** The 20 most engaged of them go to the launch check autopost uses (one small `openAi.instruct` call), and the most engaged post it keeps is picked. Engagement weighs replies, reposts and quotes as autopost ranks launches, likes breaking a tie.
-5. **Read.** The picked post starts a public read through the same path autopost uses: it joins the public line and counts against `PUBLIC_DAILY_READ_BUDGET`. Once it finishes, it is an answered public post like any other, so it shows in the sitemap and on the leaderboard.
+5. **Read.** The picked post starts a public read through the same path autopost uses: it joins the public line and counts against `PUBLIC_DAILY_READ_BUDGET`. Once it finishes, it is an answered public post like any other, so it shows in the sitemap and on the leaderboard. An answer nobody engaged with stays out of the sitemap and carries `noindex`, like every public answer.
 
 Each handle gets one log line: `Seed reads picked <postID> for @handle (engagement 93, 2 days old)`, or `Seed reads skipped @handle: <reason> (<detail>)`.
 

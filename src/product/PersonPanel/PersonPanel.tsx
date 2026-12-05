@@ -11,22 +11,21 @@ import {
   SheetTitle
 } from '@cargo-ai/ui/primitives/sheet';
 import { CheckIcon } from 'lucide-react';
-import { formatCompact, formatShortDate, summarizePostText } from '@/lib/format';
-import { buildProfileURL, formatHandle, getHandlePlatform } from '@/lib/platform';
+import { formatEngagementVerb } from '@/lib/engagement';
+import { formatShortDate, summarizePostText } from '@/lib/format';
+import {
+  buildProfileURL,
+  formatAudience,
+  formatHandle,
+  getFollowUpLabel,
+  getPlatform
+} from '@/lib/platform';
 import { NetworkLogo } from '@/product/Brand';
 import { PersonAvatar } from '@/product/PersonAvatar';
 import { WarmthMeter } from '@/product/WarmthMeter';
 import { Window } from '@/product/Window';
 import type { BoardPerson } from '@/types';
 import { ContactField } from './ContactField';
-
-const KIND_LABELS = {
-  reply: 'Replied',
-  quote: 'Quoted',
-  repost: 'Reposted',
-  reaction: 'Reacted',
-  comment: 'Commented'
-} as const;
 
 type PersonPanelProps = {
   person: BoardPerson | null;
@@ -53,15 +52,14 @@ export const PersonPanel = ({ person, now, onClose }: PersonPanelProps) => (
 );
 
 const PanelContent = ({ person, now }: { person: BoardPerson; now: number }) => {
-  const platform = getHandlePlatform(person.handle);
+  const platform = getPlatform(person.handle);
   const reply = person.engagements.find((engagement) => engagement.replyID !== '');
   const replyHref =
     platform === 'x' && reply !== undefined
       ? `https://x.com/intent/post?in_reply_to=${encodeURIComponent(reply.replyID)}`
       : buildProfileURL(person.handle);
   const shownHandle = formatHandle(person.handle);
-  const followers =
-    platform === 'x' ? `${formatCompact(person.followersCount)} followers` : 'LinkedIn';
+  const followers = formatAudience(person.handle, person.followersCount);
   const company = person.company;
   return (
     <>
@@ -149,7 +147,7 @@ const PanelContent = ({ person, now }: { person: BoardPerson; now: number }) => 
                 <span className="flex min-w-0 flex-col gap-1 pb-3.5">
                   <span className="text-xs text-muted-foreground">
                     <span className="font-mono text-foreground">
-                      {KIND_LABELS[engagement.kind].toLowerCase()}
+                      {formatEngagementVerb(engagement.kind)}
                     </span>{' '}
                     <span className="font-mono">{formatShortDate(engagement.at, now)}</span> · on “
                     {summarizePostText(engagement.postText, 44)}”
@@ -168,7 +166,7 @@ const PanelContent = ({ person, now }: { person: BoardPerson; now: number }) => 
           <Button asChild>
             <a href={replyHref} target="_blank" rel="noreferrer">
               <NetworkLogo platform={platform} className="text-primary-foreground" />
-              {platform === 'linkedin' ? 'Open on LinkedIn' : 'Reply on X'}
+              {getFollowUpLabel(person.handle)}
             </a>
           </Button>
         </div>

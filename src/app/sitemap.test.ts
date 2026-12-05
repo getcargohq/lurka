@@ -53,4 +53,35 @@ describe('the sitemap', () => {
       })
     );
   });
+
+  it('leaves out an answer nobody engaged with', async () => {
+    const { getResultStore } = await import('@/server/store/resultStore');
+    const { default: sitemap } = await import('./sitemap');
+    const store = getResultStore();
+    await store.write<StoredPublicRun>('public:1001', {
+      status: 'done',
+      result: buildPostSummary(0, 0)
+    });
+    await store.prepend('public-index', '1001', 400);
+
+    const urls = (await sitemap()).map((entry) => entry.url);
+
+    expect(urls).not.toContain('https://lurka.example/p/x/1001');
+  });
+
+  it('lists an author once two of their answered posts had someone engage', async () => {
+    const { getResultStore } = await import('@/server/store/resultStore');
+    const { default: sitemap } = await import('./sitemap');
+    const store = getResultStore();
+    const summary = buildPostSummary(3, 20);
+    await store.write<StoredPublicRun>('public:1002', {
+      status: 'done',
+      result: { ...summary, post: { ...summary.post, postID: '1002' } }
+    });
+    await store.prepend('public-index', '1002', 400);
+
+    const urls = (await sitemap()).map((entry) => entry.url);
+
+    expect(urls).toContain('https://lurka.example/by/x/acme');
+  });
 });

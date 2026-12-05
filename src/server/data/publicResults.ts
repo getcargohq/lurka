@@ -1,11 +1,18 @@
 import 'server-only';
 import { connection } from 'next/server';
+import { cache } from 'react';
+import { buildAuthorOverview, listIndexableAuthors } from '../../lib/authors';
 import { getNewestSummary } from '../../lib/board';
 import { pickRecent, rankPosts, rankProofPosts } from '../../lib/leaderboard';
 import { PUBLIC_CONFIG } from '../../lib/lurkaConfig';
 import { checkIsRefreshable, planPublicRead, toPublicResult } from '../../lib/reading';
+import { normalizeHandle } from '../../lib/records';
+import { checkIsIndexable } from '../../lib/resultMetadata';
+import { buildAuthorPath } from '../../lib/routes';
 import { withEngagedCount } from '../../lib/summary';
 import type {
+  AuthorLink,
+  AuthorOverview,
   Leaderboard,
   PostAnalysis,
   PostSummary,
@@ -18,6 +25,12 @@ import type {
 import { getDailyReadBudget, getVisitorDailyCap } from '../cargo/settings';
 import { getResultStore } from '../store/resultStore';
 import { getVisitorKey } from '../visitor';
+import {
+  getAuthorPostIDs,
+  getAuthorSummaries,
+  getListedAuthorHandles,
+  recordAuthorPosts
+} from './authorPosts';
 import {
   dailyBucket,
   getUTCDay,
@@ -35,6 +48,7 @@ import {
   pollPublicQueue
 } from './publicQueue';
 import { getPublicReader } from './publicReader';
+import { getPublicSummaries } from './publicSummaries';
 
 export { getPublicQueuePlace };
 
@@ -97,48 +111,104 @@ async function getIndexedSummaries(limit: number): Promise<PostSummary[]> {
   const postIDs = index.slice(0, PUBLIC_CONFIG.indexCap);
   const key = postIDs.join(',');
   if (key !== INDEXED_CACHE.key) {
-    const results = await store.getMany<StoredPublicRun>(postIDs.map(publicKey));
-    // A post being refreshed keeps its previous answer on the board until the new one lands.
-    const refreshing = postIDs.filter((_postID, index) => {
-      const result = results[index];
-      return result !== undefined && result !== null && result.status !== 'done';
-    });
-    const previous =
-      refreshing.length > 0
-        ? await store.getMany<PostSummary>(refreshing.map(publicPreviousKey))
-        : [];
-    INDEXED_CACHE.summaries = postIDs.flatMap((postID, index) => {
-      const result = results[index];
-      if (result !== undefined && result !== null && result.status === 'done') {
-        return [withEngagedCount(result.result)];
-      }
-      const kept = previous[refreshing.indexOf(postID)];
-      return kept !== undefined && kept !== null ? [withEngagedCount(kept)] : [];
-    });
+    INDEXED_CACHE.summaries = await getPublicSummaries(postIDs);
     INDEXED_CACHE.key = key;
   }
   return INDEXED_CACHE.summaries.slice(0, limit);
 }
 
-/** Every answered public post, newest first, with when it was answered: the sitemap's posts. */
-export async function getAnsweredPublicPosts(): Promise<{ postID: string; judgedAt: string }[]> {
+/**
+ * Every answered public post someone engaged with, newest first, with when it was answered: the
+ * sitemap's posts. An empty answer stays out, as its page stays out of search results.
+ */
+export async function getIndexablePublicPosts(): Promise<{ postID: string; judgedAt: string }[]> {
   const summaries = await getIndexedSummaries(PUBLIC_CONFIG.indexCap);
-  return summaries.map((summary) => ({
+  return summaries.filter(checkIsIndexable).map((summary) => ({
     postID: summary.post.postID,
     judgedAt: summary.judgedAt
   }));
 }
 
 /**
+ * Every answered public post by one author: their own list, plus any of their posts in the public
+ * index the list does not have yet (reads from before the lists existed), which it then keeps.
+ */
+export const getAuthorOverview = cache(async (handle: string): Promise<AuthorOverview | null> => {
+  const key = normalizeHandle(handle);
+  if (key === '') return null;
+  const [stored, indexed] = await Promise.all([
+    getAuthorSummaries(key),
+    getIndexedSummaries(PUBLIC_CONFIG.indexCap)
+  ]);
+  const storedIDs = new Set(stored.map((summary) => summary.post.postID));
+  const missing = indexed.filter(
+    (summary) =>
+      normalizeHandle(summary.post.authorHandle) === key &&
+      storedIDs.has(summary.post.postID) === false
+  );
+  await recordAuthorPosts(key, missing);
+  return buildAuthorOverview([...missing, ...stored], key);
+});
+
+/**
+ * The link from a result page to its author's page, when Lurka answered more than that post. It
+ * counts ids only, so the busiest page reads one small list beyond the index it already reads.
+ */
+export async function getAuthorLink(handle: string): Promise<AuthorLink | null> {
+  const key = normalizeHandle(handle);
+  if (key === '') return null;
+  const [stored, indexed] = await Promise.all([
+    getAuthorPostIDs(key),
+    getIndexedSummaries(PUBLIC_CONFIG.indexCap)
+  ]);
+  const fromIndex = indexed
+    .filter((summary) => normalizeHandle(summary.post.authorHandle) === key)
+    .map((summary) => summary.post.postID);
+  const postCount = new Set([...stored, ...fromIndex]).size;
+  return postCount >= 2 ? { path: buildAuthorPath(key), postCount } : null;
+}
+
+/**
+ * The authors whose page is listed in search: those the public index shows qualify, with their
+ * newest answer, then those only the sitemap's list still has.
+ */
+export async function getIndexableAuthors(): Promise<
+  { handle: string; judgedAt: string | null }[]
+> {
+  const [listed, indexed] = await Promise.all([
+    getListedAuthorHandles(),
+    getIndexedSummaries(PUBLIC_CONFIG.indexCap)
+  ]);
+  const fromIndex = listIndexableAuthors(indexed);
+  const known = new Set(fromIndex.map((author) => normalizeHandle(author.handle)));
+  return [
+    ...fromIndex,
+    ...listed
+      .filter((handle) => known.has(handle) === false)
+      .map((handle) => ({ handle, judgedAt: null }))
+  ];
+}
+
+/**
  * What the landing and the leaderboard show, from one read of the index: the latest reads (the
  * one with the most people who could buy featured, then the rest) and this week's board.
  */
-export async function getPublicOverview(now: number): Promise<{
-  featured: PostSummary | null;
-  others: PostSummary[];
-  board: Leaderboard;
-}> {
-  const summaries = await getIndexedSummaries(PUBLIC_CONFIG.indexCap);
+export async function getPublicOverview(now: number) {
+  return buildOverview(await getIndexedSummaries(PUBLIC_CONFIG.indexCap), now);
+}
+
+/**
+ * The landing with no answers, for when the store cannot be read: the explainer falls back to
+ * its example post, so the page still loads and the paste box still works.
+ */
+export function getPublicOverviewFallback(now: number) {
+  return buildOverview([], now);
+}
+
+function buildOverview(
+  summaries: PostSummary[],
+  now: number
+): { featured: PostSummary | null; others: PostSummary[]; board: Leaderboard } {
   return {
     ...pickRecent(summaries, PUBLIC_CONFIG.recentCount),
     board: rankPosts(summaries, now, PUBLIC_CONFIG.leaderboardSize)
