@@ -13,7 +13,7 @@ import {
 } from '@/product/PublicAnswer';
 import { PublicFrame } from '@/product/PublicFrame';
 import { ReadingView } from '@/product/ReadingView';
-import { getPublicResult, pollPublicResult } from '@/server/data/publicResults';
+import { getAuthorLink, getPublicResult, pollPublicResult } from '@/server/data/publicResults';
 import { getViewer } from '@/server/data/viewer';
 import { isTestFixtures } from '@/server/fixturesMode';
 import { getFrameAccount } from '@/server/frameAccount';
@@ -48,6 +48,7 @@ export default async function ResultRoute({ params }: ResultRouteProps) {
   const now = Date.now();
 
   if (result.outcome === 'done') {
+    const authorLink = await getAuthorLink(result.summary.post.authorHandle);
     return (
       <PublicFrame
         account={account}
@@ -60,10 +61,16 @@ export default async function ResultRoute({ params }: ResultRouteProps) {
             shareURL={getShareURL(postId)}
             unlockHref={unlockHref}
             sortHref={sortHref}
+            authorLink={authorLink}
             now={now}
           />
         ) : (
-          <NoBuyersState summary={result.summary} sortHref={sortHref} now={now} />
+          <NoBuyersState
+            summary={result.summary}
+            sortHref={sortHref}
+            authorLink={authorLink}
+            now={now}
+          />
         )}
       </PublicFrame>
     );

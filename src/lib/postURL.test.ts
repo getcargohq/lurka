@@ -3,6 +3,7 @@ import {
   buildPostURL,
   getResultID,
   getResultNetwork,
+  parseAuthorParams,
   parsePostID,
   parseResultParams
 } from './postURL';
@@ -67,5 +68,15 @@ describe('reading a LinkedIn post', () => {
     expect(parseResultParams('x', '2123850834622742627')).toBe('2123850834622742627');
     expect(parseResultParams('fb', '2123850834622742627')).toBeNull();
     expect(parseResultParams('li', 'li-7531920733443121152')).toBeNull();
+  });
+});
+
+describe('reading an author page address', () => {
+  it('names an X handle or a LinkedIn profile, and nobody for anything else', () => {
+    expect(parseAuthorParams('x', 'acme_labs')).toBe('acme_labs');
+    expect(parseAuthorParams('li', 'jane-example')).toBe('li-jane-example');
+    expect(parseAuthorParams('x', 'not-a-handle')).toBeNull();
+    expect(parseAuthorParams('x', 'li-jane-example')).toBeNull();
+    expect(parseAuthorParams('fb', 'acme')).toBeNull();
   });
 });

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildPeoplePath, buildSignInPath, getAppReturnPath, getReturnPath } from './routes';
+import {
+  buildAuthorPath,
+  buildPeoplePath,
+  buildSignInPath,
+  getAppReturnPath,
+  getReturnPath
+} from './routes';
 
 describe('where sign-in returns to', () => {
   it('returns to a path of this app, and to home for anything else', () => {
@@ -30,5 +36,12 @@ describe('where onboarding returns to', () => {
     expect(getAppReturnPath('/leaderboard')).toBe('/app/posts');
     expect(getAppReturnPath('/app/onboarding?returnTo=%2F')).toBe('/app/posts');
     expect(getAppReturnPath('//evil.example')).toBe('/app/posts');
+  });
+});
+
+describe('an author page address', () => {
+  it('carries the network and the handle LinkedIn or X knows', () => {
+    expect(buildAuthorPath('acme_labs')).toBe('/by/x/acme_labs');
+    expect(buildAuthorPath('li-jane-example')).toBe('/by/li/jane-example');
   });
 });

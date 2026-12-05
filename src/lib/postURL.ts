@@ -1,6 +1,7 @@
 import type { ResultNetwork } from '../types';
 import {
   buildActivityURN,
+  checkIsHandle,
   checkIsLinkedInKey,
   getLinkedInID,
   getPlatform,
@@ -72,4 +73,11 @@ export function parseResultParams(network: string, id: string): string | null {
   if (network === 'x') return id;
   if (network === 'li') return toLinkedInKey(id);
   return null;
+}
+
+/** The author handle behind `/by/<network>/<handle>`, or null for an address that names nobody. */
+export function parseAuthorParams(network: string, handle: string): string | null {
+  if (network !== 'x' && network !== 'li') return null;
+  const key = network === 'li' ? toLinkedInKey(handle) : handle;
+  return checkIsHandle(key) === true && getResultNetwork(key) === network ? key : null;
 }

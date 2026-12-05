@@ -17,6 +17,9 @@ type BoardWindowProps = {
   empty: ReactNode;
   /** At the right of the bottom line: the link to the whole board, on the home page. */
   more?: ReactNode;
+  /** The window's address bar, and what a screen reader calls the list. */
+  address?: string;
+  listLabel?: string;
 };
 
 const COLUMNS = 'flex items-center gap-3 px-3 md:px-4';
@@ -35,11 +38,13 @@ export const BoardWindow = ({
   now,
   openSpots = 0,
   empty,
-  more
+  more,
+  address = 'lurka.ai/leaderboard',
+  listLabel = "This week's posts"
 }: BoardWindowProps) => (
   <div className="overflow-hidden border border-window-edge bg-card shadow-window-md">
     <div className="flex h-6 items-center gap-1.5 bg-window-bar px-2.5 font-mono text-xs tracking-wide text-window-bar-text">
-      lurka.ai/leaderboard
+      {address}
       <span className="ml-auto flex gap-1" aria-hidden="true">
         <span className="size-2 border border-window-bar-text" />
         <span className="size-2 border border-window-bar-text" />
@@ -56,7 +61,7 @@ export const BoardWindow = ({
       <span className={BUYER_COLUMN}>Could buy</span>
     </div>
     {posts.length > 0 ? (
-      <ol aria-label="This week's posts">
+      <ol aria-label={listLabel}>
         {posts.map((entry) => (
           <li key={entry.post.postID} className="border-t border-edge first:border-t-0">
             <Link

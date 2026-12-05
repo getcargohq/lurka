@@ -4,10 +4,10 @@ import { formatCount, pluralize, summarizePostText } from './format';
 import { formatHandle, getPlatform, getPlatformName } from './platform';
 
 /** Google shows about 60 characters of a title; the layout adds " · Lurka" after this. */
-const TITLE_LIMIT = 60;
+export const TITLE_LIMIT = 60;
 const EXCERPT_LIMIT = 90;
 const PENDING_TITLE = 'Who could buy';
-const NOT_INDEXED = { index: false, follow: true };
+export const NOT_INDEXED = { index: false, follow: true };
 
 /** Whether an answer belongs in search results and the sitemap: someone engaged with the post. */
 export function checkIsIndexable(summary: PostSummary): boolean {
@@ -67,14 +67,14 @@ export function buildResultDescription(summary: PostSummary): string {
 }
 
 /** The first `limit` characters, ending on a whole word when there is a space to end on. */
-function cutAtWord(text: string, limit: number): string {
+export function cutAtWord(text: string, limit: number): string {
   const cut = text.slice(0, limit);
   const lastSpace = cut.lastIndexOf(' ');
   return (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).trimEnd();
 }
 
 /** "Name (handle)", or whichever of the two the network gave. */
-function formatAuthorWithHandle(authorName: string, authorHandle: string): string {
+export function formatAuthorWithHandle(authorName: string, authorHandle: string): string {
   const name = authorName.trim();
   const handle = formatHandle(authorHandle);
   if (name === '') return handle;

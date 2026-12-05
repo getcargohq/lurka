@@ -5,7 +5,7 @@ import { AnswerColumns } from '@/product/AnswerFrame';
 import { AnswerStage } from '@/product/AnswerStage';
 import { SAID_FOOTER } from '@/product/SaidList';
 import { ShareActions } from '@/product/ShareActions';
-import type { PostSummary } from '@/types';
+import type { AuthorLink, PostSummary } from '@/types';
 import { AnswerSummary } from './AnswerSummary';
 import { AnswerViewed } from './AnswerViewed';
 import { SignInNote } from './SignInNote';
@@ -19,6 +19,8 @@ type PublicAnswerProps = {
   unlockHref: string;
   /** Where changing who they sell to goes. */
   sortHref: string;
+  /** The author's page, when Lurka answered more of their posts. */
+  authorLink: AuthorLink | null;
   now: number;
 };
 
@@ -33,6 +35,7 @@ export const PublicAnswer = ({
   shareURL,
   unlockHref,
   sortHref,
+  authorLink,
   now
 }: PublicAnswerProps) => {
   const shareText = buildShareText(summary);
@@ -48,6 +51,7 @@ export const PublicAnswer = ({
             shareText={shareText}
             unlockHref={unlockHref}
             sortHref={sortHref}
+            authorLink={authorLink}
             now={now}
           />
         }
