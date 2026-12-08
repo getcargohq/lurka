@@ -72,11 +72,11 @@ export function buildLaunchReplyText(
  */
 export function buildDigest(reads: AutopostDigestRead[], day: string): string | null {
   const listed = reads
-    .filter((read) => checkIsWorthDigest(read.summary))
+    .filter((read) => read.summary.breakdown.couldBuy > 0)
     .filter((read) => HANDLE_PATTERN.test(getDigestHandle(read)) === true)
     .sort((left, right) => right.summary.breakdown.couldBuy - left.summary.breakdown.couldBuy)
     .slice(0, AUTOPOST_CONFIG.digestSize);
-  while (listed.length >= AUTOPOST_CONFIG.digestMinReads) {
+  while (listed.length > 0) {
     const headers = listed.length === 1 ? SINGLE_DIGEST_HEADERS : DIGEST_HEADERS;
     const header = headers[getTemplateIndex(day, 0, headers.length)];
     const lines = listed.map(
@@ -126,13 +126,6 @@ function getDayNumber(day: string): number {
 /** Which template the nth post of a day uses: the next one along, starting somewhere new each day. */
 function getTemplateIndex(day: string, postIndex: number, templateCount: number): number {
   return (getDayNumber(day) + postIndex) % templateCount;
-}
-
-/** Whether a read is big enough for the digest's scoreboard. */
-function checkIsWorthDigest(summary: PostSummary): boolean {
-  return (
-    summary.breakdown.couldBuy > 0 && summary.counts.engaged >= AUTOPOST_CONFIG.digestMinEngaged
-  );
 }
 
 /** Whether a read is worth a reply under its launch: buyers, among enough people. */

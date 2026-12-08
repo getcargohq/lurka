@@ -74,9 +74,9 @@ describe('what a picked launch does on a tick', () => {
     expect(getAutopostStep(PENDING, failed, text, NOW)).toEqual({ outcome: 'drop' });
   });
 
-  it('drops a read with buyers among fewer than 20 people who engaged', () => {
-    const small = { outcome: 'done' as const, summary: buildPostSummary(2, 19) };
-    const enough = { outcome: 'done' as const, summary: buildPostSummary(2, 20) };
+  it('drops a read with buyers among fewer than 5 people who engaged', () => {
+    const small = { outcome: 'done' as const, summary: buildPostSummary(2, 4) };
+    const enough = { outcome: 'done' as const, summary: buildPostSummary(2, 5) };
 
     expect(getAutopostStep(PENDING, small, text, NOW)).toEqual({ outcome: 'drop' });
     expect(getAutopostStep(PENDING, enough, text, NOW)).toEqual({
@@ -154,11 +154,11 @@ describe('the digest', () => {
     expect(digest).not.toContain('@founder');
   });
 
-  it('leaves out reads with fewer than 50 people who engaged, and handles X would not allow', () => {
+  it('lists reads with buyers however few engaged, and leaves out handles X would not allow', () => {
     const digest = getDigest([
-      buildRead('6', 30, 49),
+      buildRead('6', 0, 900),
       buildRead('7', 9, 400, 'not a handle'),
-      buildRead('8', 4, 50),
+      buildRead('8', 4, 6),
       buildRead('9', 3, 200)
     ]);
 
@@ -175,7 +175,7 @@ describe('the digest', () => {
   });
 
   it('is skipped when no read is worth listing', () => {
-    expect(buildDigest([buildRead('1', 0, 900), buildRead('2', 6, 30)], DAY)).toBeNull();
+    expect(buildDigest([buildRead('1', 0, 900), buildRead('2', 0, 30)], DAY)).toBeNull();
     expect(buildDigest([], DAY)).toBeNull();
   });
 

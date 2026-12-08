@@ -243,7 +243,7 @@ export const AUTOPOST_CONFIG = {
   /** Replies under launches per UTC day, unless LURKA_AUTOPOST_DAILY_POSTS says. */
   dailyPosts: 3,
   /** A launch is replied to only when at least this many people engaged with it. */
-  minPostEngaged: 20,
+  minPostEngaged: 5,
   /** The UTC hour from which the day's search runs, unless LURKA_AUTOPOST_DISCOVER_HOUR says. */
   discoverHourUTC: 14,
   /** The UTC hour from which the day's replies go out, unless LURKA_AUTOPOST_POST_HOUR says. */
@@ -300,11 +300,8 @@ export const AUTOPOST_CONFIG = {
     /\b(magazine|interview|podcast|episode|album|mixtape|music video|livestream|live stream|merch|tour dates|tickets)\b/i,
   /** A launch waits this long for its read before it is dropped. */
   pendingLifetimeMilliseconds: 30 * 60 * 60 * 1000,
-  /** Reads the digest lists at most, and at least: with fewer it posts nothing. */
+  /** Reads the digest lists at most: the ones with the most buyers. */
   digestSize: 3,
-  digestMinReads: 1,
-  /** The digest is a public scoreboard, so it lists only reads with this many people engaged. */
-  digestMinEngaged: 50,
   /** X's limit for a post. */
   postLimit: 280
 } as const;

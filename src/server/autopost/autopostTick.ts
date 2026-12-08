@@ -173,7 +173,7 @@ async function postDigest(
   const digest = buildDigest(reads, day);
   if (digest === null) {
     console.info(
-      `Autopost skipped the ${day} digest: none of the ${postIDs.length} launches read on ${yesterday} was big enough and fit in one post (${reads.length} finished)`
+      `Autopost skipped the ${day} digest: none of the ${postIDs.length} launches read on ${yesterday} had buyers and fit in one post (${reads.length} finished)`
     );
     return;
   }

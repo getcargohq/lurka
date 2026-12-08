@@ -532,14 +532,14 @@ describe('the autopost digest', () => {
     expect(getAt(fakeX.posted, 0)).toContain('/p/3001');
   });
 
-  it('posts a digest of one launch with 50 or more people engaged, worded for one', async () => {
+  it('posts a digest of one launch with buyers, however small, worded for one', async () => {
     const store = await createStore();
     const fakeX = createFakeX([]);
     const reads = createReads();
     await store.prepend(dayReadsKey('2026-11-27'), '3000', 20);
     await store.prepend(dayReadsKey('2026-11-27'), '3001', 20);
-    reads.finish('3000', 6, 50);
-    reads.finish('3001', 6, 49);
+    reads.finish('3000', 6, 12);
+    reads.finish('3001', 0, 300);
     const limits = { ...AUTOPOST_LIMITS, isDigestEnabled: true, discoverHourUTC: 23 };
     const morning = Date.parse('2026-11-28T09:00:00.000Z');
 
@@ -547,7 +547,7 @@ describe('the autopost digest', () => {
 
     expect(fakeX.posted).toHaveLength(1);
     const lines = getAt(fakeX.posted, 0).split('\n');
-    expect(lines.slice(2)).toEqual(['@acme: 6 of 50 could buy: https://lurka.example/p/3000']);
+    expect(lines.slice(2)).toEqual(['@acme: 6 of 12 could buy: https://lurka.example/p/3000']);
     expect(lines[0]).not.toContain('launches');
   });
 
@@ -582,7 +582,7 @@ describe('the autopost digest', () => {
 
     expect(fakeX.posted).toEqual([]);
     expect(getLoggedLines()).toEqual([
-      'Autopost skipped the 2026-11-28 digest: none of the 2 launches read on 2026-11-27 was big enough and fit in one post (1 finished)'
+      'Autopost skipped the 2026-11-28 digest: none of the 2 launches read on 2026-11-27 had buyers and fit in one post (1 finished)'
     ]);
   });
 });
