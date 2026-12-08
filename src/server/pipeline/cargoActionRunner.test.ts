@@ -14,7 +14,10 @@ function buildApi(answers: (() => Promise<unknown>)[]) {
   const api = {
     connection: {
       connector: {
-        list: async () => ({ connectors: [{ uuid: 'connector-1', integrationSlug: 'x' }] })
+        list: async () => ({ connectors: [{ uuid: 'connector-1', integrationSlug: 'x' }] }),
+        autocomplete: async (payload: { connectorUuid: string; slug: string }) => ({
+          results: [{ value: `${payload.connectorUuid}/${payload.slug}`, label: '@lurka' }]
+        })
       }
     },
     orchestration: {
@@ -63,5 +66,36 @@ describe('the Cargo action runner', () => {
     await vi.advanceTimersByTimeAsync(2 * ACTION_CONFIG.connectorTimeoutMilliseconds + 1);
 
     expect(await outcome).toBe('x.getPostDetails gave no answer in 120 s.');
+  });
+
+  it('never tries a hung write again, since the first try may have posted', async () => {
+    vi.useFakeTimers();
+    const { api, calls } = buildApi([never, async () => FINISHED]);
+    const answer = createCargoActionRunner(api).runConnectorOnce('x', 'createPost', {});
+    const outcome = answer.then(
+      () => 'answered',
+      (error: unknown) => (error instanceof Error ? error.message : String(error))
+    );
+
+    await vi.advanceTimersByTimeAsync(2 * ACTION_CONFIG.connectorTimeoutMilliseconds + 1);
+
+    expect(await outcome).toBe('x.createPost gave no answer in 120 s.');
+    expect(calls.count).toBe(1);
+  });
+
+  it('lists an autocomplete of the workspace’s own connector', async () => {
+    const { api } = buildApi([async () => FINISHED]);
+
+    expect(await createCargoActionRunner(api).runAutocomplete('x', 'listAccounts')).toEqual([
+      { value: 'connector-1/listAccounts', label: '@lurka' }
+    ]);
+  });
+
+  it('fails an autocomplete when the workspace has no connector for it', async () => {
+    const { api } = buildApi([async () => FINISHED]);
+
+    await expect(
+      createCargoActionRunner(api).runAutocomplete('hubspot', 'listObjectTypes')
+    ).rejects.toThrow('This workspace has no hubspot connector to look listObjectTypes up in.');
   });
 });

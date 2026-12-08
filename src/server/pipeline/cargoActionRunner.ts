@@ -67,25 +67,49 @@ export function createCargoActionRunner(api: Api): ActionRunner {
     return result.runContext;
   };
 
+  const runConnector = async (
+    integrationSlug: string,
+    actionSlug: string,
+    data: Record<string, unknown>,
+    retries: number
+  ): Promise<unknown> => {
+    const connectorUuid = await findConnectorUuid(integrationSlug);
+    if (
+      connectorUuid === undefined &&
+      INTEGRATIONS_NEEDING_CONNECTOR.includes(integrationSlug) === true
+    ) {
+      throw new Error(MISSING_X_CONNECTOR_MESSAGE);
+    }
+    const runContext = await execute(
+      connectorUuid !== undefined
+        ? { kind: 'connector', integrationSlug, connectorUuid, actionSlug }
+        : { kind: 'connector', integrationSlug, actionSlug },
+      data,
+      `${integrationSlug}.${actionSlug}`,
+      ACTION_CONFIG.connectorTimeoutMilliseconds,
+      retries
+    );
+    return runContext.action;
+  };
+
   return {
-    runConnector: async (integrationSlug, actionSlug, data) => {
+    runConnector: (integrationSlug, actionSlug, data) =>
+      runConnector(integrationSlug, actionSlug, data, ACTION_CONFIG.connectorRetries),
+    runConnectorOnce: (integrationSlug, actionSlug, data) =>
+      runConnector(integrationSlug, actionSlug, data, 0),
+    runAutocomplete: async (integrationSlug, slug) => {
       const connectorUuid = await findConnectorUuid(integrationSlug);
-      if (
-        connectorUuid === undefined &&
-        INTEGRATIONS_NEEDING_CONNECTOR.includes(integrationSlug) === true
-      ) {
-        throw new Error(MISSING_X_CONNECTOR_MESSAGE);
+      if (connectorUuid === undefined) {
+        throw new Error(
+          `This workspace has no ${integrationSlug} connector to look ${slug} up in.`
+        );
       }
-      const runContext = await execute(
-        connectorUuid !== undefined
-          ? { kind: 'connector', integrationSlug, connectorUuid, actionSlug }
-          : { kind: 'connector', integrationSlug, actionSlug },
-        data,
-        `${integrationSlug}.${actionSlug}`,
-        ACTION_CONFIG.connectorTimeoutMilliseconds,
-        ACTION_CONFIG.connectorRetries
-      );
-      return runContext.action;
+      const answer = await api.connection.connector.autocomplete({
+        connectorUuid,
+        slug,
+        params: {}
+      });
+      return answer.results;
     },
     runTool: (templateSlug, data) =>
       execute(

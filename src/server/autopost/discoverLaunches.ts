@@ -5,14 +5,18 @@ import { zodAutopostPending } from '../../lib/validators';
 import type {
   AutopostDiscovery,
   AutopostXClient,
+  ConfirmedLaunch,
   LaunchCandidate,
+  LaunchCheckResult,
   LaunchSearchRequest,
   LaunchSearchResult
 } from '../../types';
 import {
   AUTOPOST_PENDING_KEY,
+  companyKey,
   dailyReadsBucket,
   dayReadsKey,
+  discoverDayTriesBucket,
   discoveredBucket,
   discoverTryBucket,
   postReadBucket
@@ -21,18 +25,24 @@ import type { AutopostTickDependencies } from './autopostTick.types';
 import { buildLaunchQuery, getLaunchScore, getLaunchWindow, rankLaunches } from './launchDiscovery';
 
 /**
- * The day's search, once per UTC day from the discover hour. A search X refuses (a plan without
- * search, a rate limit) is tried again the next hour, never every minute.
+ * The day's search, from the discover hour, until one starts a read. A search X refuses (a plan
+ * without search, a rate limit), or that finds no launch worth reading, is tried again the next
+ * hour, never every minute, and `discoverTriesPerDay` times a day at most.
  */
 export async function discoverLaunches(
   dependencies: AutopostTickDependencies
 ): Promise<{ discovery: AutopostDiscovery | null; failure: string | null }> {
   const { client, store, account, isDryRun, now } = dependencies;
   const isoNow = new Date(now).toISOString();
+  const day = isoNow.slice(0, 10);
   const mode = isDryRun === true ? 'dry' : 'live';
-  const done = discoveredBucket(mode, isoNow.slice(0, 10));
+  const done = discoveredBucket(mode, day);
   if ((await store.count(done)) >= 1) return { discovery: null, failure: null };
   if ((await store.claim(discoverTryBucket(mode, isoNow.slice(0, 13)), 1)) === false) {
+    return { discovery: null, failure: null };
+  }
+  const triesBucket = discoverDayTriesBucket(mode, day);
+  if ((await store.claim(triesBucket, AUTOPOST_CONFIG.discoverTriesPerDay)) === false) {
     return { discovery: null, failure: null };
   }
   const search = await searchLaunches(client, now);
@@ -50,7 +60,6 @@ export async function discoverLaunches(
     console.error(`Autopost could not check the launches: ${check.failure}`);
     return { discovery: null, failure: check.failure };
   }
-  if ((await store.claim(done, 1)) === false) return { discovery: null, failure: null };
   const discovery: AutopostDiscovery = {
     searched: candidates.length,
     picked: [],
@@ -62,6 +71,14 @@ export async function discoverLaunches(
     readsStarted: 0
   };
   await startLaunchReads(dependencies, check.kept, discovery);
+  if (discovery.picked.length > 0) {
+    await store.claim(done, 1);
+  } else {
+    const tries = await store.count(triesBucket);
+    console.info(
+      `Autopost found no launch to read on try ${tries} of ${AUTOPOST_CONFIG.discoverTriesPerDay} today: ${JSON.stringify(discovery.skipped)}`
+    );
+  }
   return { discovery, failure: null };
 }
 
@@ -93,21 +110,22 @@ async function searchLaunches(client: AutopostXClient, now: number): Promise<Lau
 }
 
 /**
- * Starts the reads of the best launches, under the day's read cap, and keeps them waiting for
- * their launch posts. A dry run only logs which it would read.
+ * Starts the reads of the best launches, under the day's read cap, keeps them waiting for their
+ * replies, and keeps each one's company for the digest. A dry run only logs which it would read.
  */
 async function startLaunchReads(
   dependencies: AutopostTickDependencies,
-  ranked: LaunchCandidate[],
+  launches: ConfirmedLaunch[],
   discovery: AutopostDiscovery
 ): Promise<void> {
   const { store, limits, isDryRun, startRead, now } = dependencies;
   const isoNow = new Date(now).toISOString();
   const day = isoNow.slice(0, 10);
   const pending = [...zodAutopostPending.parse(await store.get<unknown>(AUTOPOST_PENDING_KEY))];
-  for (const candidate of ranked) {
+  for (const { candidate, companyHandle } of launches) {
     if (discovery.picked.length >= limits.dailyReads) break;
-    const line = `${candidate.postID} (score ${getLaunchScore(candidate)}): ${summarizePostText(candidate.text, 80)}`;
+    const company = companyHandle !== null ? `@${companyHandle}` : 'no company';
+    const line = `${candidate.postID} (score ${getLaunchScore(candidate)}, ${company}): ${summarizePostText(candidate.text, 80)}`;
     if (isDryRun === true) {
       discovery.picked.push(candidate.postID);
       console.info(`Autopost dry run would read ${line}`);
@@ -123,6 +141,7 @@ async function startLaunchReads(
     discovery.picked.push(candidate.postID);
     discovery.readsStarted += 1;
     pending.push({ postID: candidate.postID, day, pickedAt: isoNow });
+    if (companyHandle !== null) await store.write(companyKey(candidate.postID), companyHandle);
     await store.prepend(dayReadsKey(day), candidate.postID, limits.dailyReads * 4);
     console.info(`Autopost started reading ${line}`);
   }
@@ -153,18 +172,19 @@ async function getUnseenLaunches(
 async function getConfirmedLaunches(
   dependencies: AutopostTickDependencies,
   candidates: LaunchCandidate[]
-): Promise<
-  { outcome: 'checked'; kept: LaunchCandidate[] } | { outcome: 'failed'; failure: string }
-> {
+): Promise<LaunchCheckResult> {
   const { checkLaunches } = dependencies;
   if (candidates.length === 0) return { outcome: 'checked', kept: [] };
   try {
-    const launchIDs = await checkLaunches(candidates);
-    const kept = candidates.filter((candidate) => launchIDs.includes(candidate.postID));
+    const confirmations = await checkLaunches(candidates);
+    const kept: ConfirmedLaunch[] = [];
     for (const candidate of candidates) {
-      const verdict = kept.includes(candidate) === true ? 'kept' : 'dropped';
+      const confirmation = confirmations.find((entry) => entry.postID === candidate.postID);
+      if (confirmation !== undefined) {
+        kept.push({ candidate, companyHandle: confirmation.companyHandle });
+      }
       console.info(
-        `Autopost launch check ${verdict} ${candidate.postID}: ${summarizePostText(candidate.text, 60)}`
+        `Autopost launch check ${confirmation !== undefined ? 'kept' : 'dropped'} ${candidate.postID}: ${summarizePostText(candidate.text, 60)}`
       );
     }
     return { outcome: 'checked', kept };

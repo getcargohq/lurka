@@ -1,4 +1,4 @@
-import type { PostCard, ReadProgress } from '../../types';
+import type { AutocompleteOption, PostCard, ReadProgress } from '../../types';
 
 /**
  * The Cargo calls the pipeline makes, behind one port so tests fake it at the Cargo boundary.
@@ -11,6 +11,20 @@ export type ActionRunner = {
     actionSlug: string,
     data: Record<string, unknown>
   ) => Promise<unknown>;
+  /**
+   * A connector action that writes, such as a post: never tried again when it hangs, since the
+   * first try may still have gone through.
+   */
+  runConnectorOnce: (
+    integrationSlug: string,
+    actionSlug: string,
+    data: Record<string, unknown>
+  ) => Promise<unknown>;
+  /**
+   * An autocomplete of the workspace's connector for the integration, such as
+   * `x.listAccounts`, as the value and label pairs Cargo lists.
+   */
+  runAutocomplete: (integrationSlug: string, slug: string) => Promise<AutocompleteOption[]>;
   /** A Cargo preset tool by template slug, such as `email_waterfall`. */
   runTool: (templateSlug: string, data: Record<string, unknown>) => Promise<unknown>;
   /** Credits the runs so far used, as Cargo reported them. */

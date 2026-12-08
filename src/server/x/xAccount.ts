@@ -2,7 +2,7 @@ import { zodXHandle } from '../../lib/validators';
 import type { XAccountResult } from '../../types';
 import { getSetting } from '../environment';
 
-/** Every X credential the bot account signs with, reply bot and autopost alike. */
+/** Every X credential the bot account reads with, reply bot and autopost alike. */
 const CREDENTIAL_NAMES = [
   'X_BOT_CONSUMER_KEY',
   'X_BOT_CONSUMER_SECRET',

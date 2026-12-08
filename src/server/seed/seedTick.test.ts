@@ -80,7 +80,7 @@ function createWorld(timelines: Record<string, unknown>) {
       checked.push(candidates.map((candidate) => candidate.postID));
       return candidates
         .filter((candidate) => candidate.text.startsWith('We just launched') === true)
-        .map((candidate) => candidate.postID);
+        .map((candidate) => ({ postID: candidate.postID, companyHandle: null }));
     },
     startRead: async (postID: string): Promise<PublicStart> => {
       started.push(postID);

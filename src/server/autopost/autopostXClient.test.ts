@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { createFakeWriter } from '../x/xFixtures';
 import { createAutopostXClient } from './autopostXClient';
 
 const CREDENTIALS = {
@@ -27,6 +28,7 @@ const SEARCH_BODY = {
       },
       entities: {
         hashtags: [{ start: 0, end: 5, tag: 'ship' }],
+        mentions: [{ start: 20, end: 27, username: 'acmehq', id: '72' }],
         urls: [{ url: 'https://t.co/abc', expanded_url: 'https://acme.example' }]
       }
     },
@@ -50,7 +52,7 @@ const SEARCH_BODY = {
 describe('autopost’s X client', () => {
   it('searches recent posts in the window, signed, into the fields the ranking needs', async () => {
     const send = vi.fn(async () => new Response(JSON.stringify(SEARCH_BODY), { status: 200 }));
-    const client = createAutopostXClient(CREDENTIALS, send);
+    const client = createAutopostXClient(CREDENTIALS, createFakeWriter().writer, send);
 
     const page = await client.searchRecent({
       query: '("is live") lang:en -is:retweet -is:reply',
@@ -74,31 +76,34 @@ describe('autopost’s X client', () => {
       quoteCount: 5,
       hashtagCount: 1,
       cashtagCount: 0,
+      mentionCount: 1,
+      mentionedHandles: ['acmehq'],
       author: { userID: '70', handle: 'acme', followersCount: 4000 }
     });
-    expect(page.candidates[1]).toMatchObject({ postID: '2001', replyCount: 0, author: null });
+    expect(page.candidates[1]).toMatchObject({
+      postID: '2001',
+      replyCount: 0,
+      mentionedHandles: [],
+      author: null
+    });
   });
 
-  it('sends only the text, never a quote or a reply', async () => {
-    const send = vi.fn(
-      async () =>
-        new Response(JSON.stringify({ data: { id: '7000', text: 'ok' } }), { status: 201 })
-    );
-    const client = createAutopostXClient(CREDENTIALS, send);
+  it('replies under a launch and posts the digest through the writer, never X’s API', async () => {
+    const send = vi.fn(async () => new Response('{}', { status: 500 }));
+    const { writer, posts, replies } = createFakeWriter();
+    const client = createAutopostXClient(CREDENTIALS, writer, send);
 
-    await client.post({ text: '37 could buy.' });
-    await client.post({ text: 'Digest' });
+    await client.reply({ postID: '2000', text: '37 could buy.' });
+    await client.post('Digest');
 
-    const bodies = send.mock.calls.map((call) => {
-      const [, init] = call as unknown as [string, RequestInit];
-      return JSON.parse(String(init.body));
-    });
-    expect(bodies).toEqual([{ text: '37 could buy.' }, { text: 'Digest' }]);
+    expect(replies).toEqual([{ postID: '2000', text: '37 could buy.' }]);
+    expect(posts).toEqual(['Digest']);
+    expect(send).not.toHaveBeenCalled();
   });
 
   it('throws with X’s answer when search is refused', async () => {
     const send = vi.fn(async () => new Response('{"title":"Forbidden"}', { status: 403 }));
-    const client = createAutopostXClient(CREDENTIALS, send);
+    const client = createAutopostXClient(CREDENTIALS, createFakeWriter().writer, send);
 
     await expect(
       client.searchRecent({ query: 'x', startTime: '', endTime: '', nextToken: null })

@@ -1,25 +1,28 @@
 import 'server-only';
 import { AUTOPOST_CONFIG } from '../../lib/lurkaConfig';
-import { zodXSearch } from '../../lib/validators';
+import { zodXSearch, zodXSearchMention } from '../../lib/validators';
 import type {
   AutopostXClient,
   BotCredentials,
   LaunchCandidate,
-  LaunchSearchPage
+  LaunchSearchPage,
+  XWriter
 } from '../../types';
 import { createXApi } from '../x/xApi';
 
 /**
- * Autopost on X: recent search for launches, and standalone posts on the bot account's own
- * timeline. X refuses a quote or a reply to a post that does not mention the bot, so it never
- * sends one.
+ * Autopost on X: recent search for launches through X's API, and through `writer` the replies
+ * under launches and the digest on the bot account's own timeline.
  */
 export function createAutopostXClient(
   credentials: BotCredentials,
+  writer: XWriter,
   send: typeof fetch = fetch
 ): AutopostXClient {
   const api = createXApi(credentials, send);
   return {
+    post: writer.post,
+    reply: writer.reply,
     searchRecent: async (request) => {
       const parameters: Record<string, string> = {
         query: request.query,
@@ -33,8 +36,7 @@ export function createAutopostXClient(
       };
       if (request.nextToken !== null) parameters.next_token = request.nextToken;
       return parseLaunchSearchPage(await api.get('/tweets/search/recent', parameters));
-    },
-    post: (request) => api.post({ text: request.text })
+    }
   };
 }
 
@@ -55,6 +57,10 @@ function parseLaunchSearchPage(json: unknown): LaunchSearchPage {
       cashtagCount: post.entities.cashtags.length,
       hashtagCount: post.entities.hashtags.length,
       mentionCount: post.entities.mentions.length,
+      mentionedHandles: post.entities.mentions.flatMap((mention) => {
+        const parsed = zodXSearchMention.safeParse(mention);
+        return parsed.success === true ? [parsed.data.username] : [];
+      }),
       author:
         author !== undefined
           ? {

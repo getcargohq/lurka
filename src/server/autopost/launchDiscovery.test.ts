@@ -25,6 +25,10 @@ describe('the launch search', () => {
     );
   });
 
+  it('keeps the default query within the 512 characters recent search allows', () => {
+    expect(buildLaunchQuery().length).toBeLessThanOrEqual(512);
+  });
+
   it('looks at posts from 72 to 12 hours ago, in whole seconds', () => {
     expect(getLaunchWindow(Date.parse('2026-11-28T16:00:00.500Z'))).toEqual({
       startTime: '2026-11-25T16:00:00Z',
@@ -50,7 +54,6 @@ describe('which launches are worth reading', () => {
     ['outsideWindow', buildLaunch({ createdAt: '2026-11-25T10:00:00.000Z' })],
     ['unknownAuthor', buildLaunch({ author: null })],
     ['youngAccount', buildLaunch({ author: buildAuthor({ createdAt: '2026-11-01T00:00:00Z' }) })],
-    ['fewFollowers', buildLaunch({ author: buildAuthor({ followersCount: 120 }) })],
     ['botAccount', buildLaunch({ author: buildAuthor({ handle: 'launch_bot' }) })],
     ['botAccount', buildLaunch({ author: buildAuthor({ description: 'An automated account.' }) })],
     ['giveaway', buildLaunch({ text: 'Launching today! Giveaway: follow & RT to win.' })],

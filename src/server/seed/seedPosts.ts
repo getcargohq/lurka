@@ -57,6 +57,7 @@ export function getSeedCandidates(
         cashtagCount: 0,
         hashtagCount: 0,
         mentionCount: 0,
+        mentionedHandles: [],
         author: {
           userID: post.author.userID,
           handle: post.author.handle,

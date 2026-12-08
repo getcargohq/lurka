@@ -18,6 +18,7 @@ import { getSeedSettings } from '@/server/seed/seedSettings';
 import { runSeedTick } from '@/server/seed/seedTick';
 import { getUserPostsWithCargo } from '@/server/seed/seedTimeline';
 import { getResultStore } from '@/server/store/resultStore';
+import { buildHostedXWriter } from '@/server/x/cargoXWriter';
 
 // The reads a tick starts run after its response, within this route's duration.
 export const maxDuration = 800;
@@ -47,7 +48,10 @@ function isCron(request: Request): boolean {
   return request.headers.get('authorization') === `Bearer ${secret.trim()}`;
 }
 
-/** The reply bot: answers "@lurka who could buy?" under a post with its counts and the link. */
+/**
+ * The reply bot: answers "@lurka who could buy?" under a post with its counts and the link,
+ * reading mentions through X's API and replying as the synced account.
+ */
 async function tickReplyBot(): Promise<{ body: unknown; isFailed: boolean }> {
   const settings = getBotSettings();
   if (settings.outcome === 'off') return { body: { outcome: 'off' }, isFailed: false };
@@ -57,7 +61,11 @@ async function tickReplyBot(): Promise<{ body: unknown; isFailed: boolean }> {
   }
   try {
     const report = await runBotTick({
-      client: createXBotClient(settings.account.userID, settings.credentials),
+      client: createXBotClient(
+        settings.account.userID,
+        settings.credentials,
+        buildHostedXWriter(settings.account.handle)
+      ),
       store: getResultStore(),
       account: settings.account,
       limits: settings.limits,
@@ -74,7 +82,10 @@ async function tickReplyBot(): Promise<{ body: unknown; isFailed: boolean }> {
   }
 }
 
-/** Autopost: reads a few recent launches a day and posts the ones with buyers. */
+/**
+ * Autopost: reads a few recent launches a day, replies under the ones with buyers, and posts the
+ * optional digest, as the synced account.
+ */
 async function tickAutopost(): Promise<{ body: unknown; isFailed: boolean }> {
   const settings = getAutopostSettings();
   if (settings.outcome === 'off') return { body: { outcome: 'off' }, isFailed: false };
@@ -84,7 +95,10 @@ async function tickAutopost(): Promise<{ body: unknown; isFailed: boolean }> {
   }
   try {
     const report = await runAutopostTick({
-      client: createAutopostXClient(settings.credentials),
+      client: createAutopostXClient(
+        settings.credentials,
+        buildHostedXWriter(settings.account.handle)
+      ),
       store: getResultStore(),
       account: settings.account,
       limits: settings.limits,

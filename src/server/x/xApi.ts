@@ -1,5 +1,4 @@
 import 'server-only';
-import { zodXPosted } from '../../lib/validators';
 import type { BotCredentials, XApi } from '../../types';
 import { buildOAuthHeader } from './oauth';
 
@@ -9,8 +8,8 @@ const API_URL = 'https://api.x.com/2';
 const TIMEOUT_MILLISECONDS = 15_000;
 
 /**
- * The bot account on X API v2, signed with OAuth 1.0a user context: a read of any endpoint,
- * and a post on its own timeline. The reply bot and autopost both go through it.
+ * The bot account on X API v2, signed with OAuth 1.0a user context: a read of any endpoint.
+ * The reply bot and autopost both read through it; they post through the `XWriter`.
  */
 export function createXApi(credentials: BotCredentials, send: typeof fetch = fetch): XApi {
   return {
@@ -28,22 +27,6 @@ export function createXApi(credentials: BotCredentials, send: typeof fetch = fet
       });
       if (response.ok === false) throw await getXFailure(response);
       return response.json();
-    },
-    post: async (body) => {
-      const url = `${API_URL}/tweets`;
-      const authorization = buildOAuthHeader(
-        { method: 'POST', url, formParameters: {} },
-        credentials
-      );
-      const response = await send(url, {
-        method: 'POST',
-        headers: { authorization, 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-        cache: 'no-store',
-        signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS)
-      });
-      if (response.ok === false) throw await getXFailure(response);
-      return { postID: zodXPosted.parse(await response.json()).data.id };
     }
   };
 }

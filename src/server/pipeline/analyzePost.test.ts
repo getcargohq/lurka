@@ -120,6 +120,8 @@ function buildRunner(options: {
       }
       throw new Error(`Unexpected ${actionSlug}`);
     },
+    runConnectorOnce: async () => ({}),
+    runAutocomplete: async () => [],
     runTool: async () => ({}),
     getCreditsUsed: () => 1.5
   };

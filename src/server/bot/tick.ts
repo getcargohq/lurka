@@ -167,7 +167,7 @@ async function answerPending(
       continue;
     }
     try {
-      await client.postReply({ text: step.text, inReplyToID: entry.mentionID });
+      await client.reply({ postID: entry.mentionID, text: step.text });
       console.info(`Reply bot answered mention ${entry.mentionID} about post ${entry.postID}`);
       report.replied += 1;
     } catch (error) {

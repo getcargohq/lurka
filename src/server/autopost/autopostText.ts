@@ -1,7 +1,6 @@
 import { formatCount, pluralize } from '../../lib/format';
 import { AUTOPOST_CONFIG } from '../../lib/lurkaConfig';
 import type {
-  AutopostDigest,
   AutopostDigestRead,
   AutopostPending,
   AutopostStep,
@@ -14,19 +13,19 @@ const DAY_MILLISECONDS = 24 * 60 * 60 * 1000;
 const HANDLE_PATTERN = /^[A-Za-z0-9_]{1,15}$/;
 
 /**
- * Ways to say one read, written from its numbers only. They rotate, so two posts in a row never
- * read the same. None names or tags anyone, and none links the launch on X: the answer page
- * shows the post.
+ * Ways to say one read under the launch it read, written from its numbers only. They rotate, so
+ * two replies in a row never read the same. None names or tags anyone: the reply already sits
+ * under the launch.
  */
-const LAUNCH_POST_TEMPLATES: ((engaged: number, couldBuy: number) => string)[] = [
+const LAUNCH_REPLY_TEMPLATES: ((engaged: number, couldBuy: number) => string)[] = [
   (engaged, couldBuy) =>
-    `A launch on X drew ${pluralize(engaged, 'person', 'people')}. ${formatCount(couldBuy)} could buy.`,
+    `This launch drew ${pluralize(engaged, 'person', 'people')}. ${formatCount(couldBuy)} could buy.`,
   (engaged, couldBuy) =>
-    `${formatCount(couldBuy)} of the ${pluralize(engaged, 'person', 'people')} who engaged with a launch on X could buy.`,
+    `${formatCount(couldBuy)} of the ${pluralize(engaged, 'person', 'people')} who engaged with this launch could buy.`,
   (engaged, couldBuy) =>
-    `${pluralize(engaged, 'person', 'people')} engaged with a launch on X. ${couldBuy === 1 ? '1 of them looks like a buyer' : `${formatCount(couldBuy)} of them look like buyers`}.`,
+    `${pluralize(engaged, 'person', 'people')} engaged with this launch. ${couldBuy === 1 ? '1 of them looks like a buyer' : `${formatCount(couldBuy)} of them look like buyers`}.`,
   (engaged, couldBuy) =>
-    `Everyone who engaged with a launch on X, read: ${pluralize(engaged, 'person', 'people')}, ${formatCount(couldBuy)} who could buy.`
+    `Everyone who engaged with this launch, read: ${pluralize(engaged, 'person', 'people')}, ${formatCount(couldBuy)} who could buy.`
 ];
 
 const DIGEST_HEADERS = [
@@ -42,7 +41,7 @@ const SINGLE_DIGEST_HEADERS = [
   'Who could buy in one of yesterday’s launches:'
 ];
 
-/** A launch post only goes out when it fits and tags nobody. */
+/** A reply under a launch only goes out when it fits and tags nobody. */
 export function isPostable(text: string): boolean {
   return checkFitsPost(text) === true && text.includes('@') === false;
 }
@@ -52,52 +51,53 @@ export function checkFitsPost(text: string): boolean {
   return text.length <= AUTOPOST_CONFIG.postLimit;
 }
 
-/**
- * The standalone post for one finished read: that it is a launch on X, its counts, and the link
- * to the answer page, which shows the post.
- */
-export function buildLaunchPostText(
+/** The reply under a launch for its finished read: its counts, and the link to its answer page. */
+export function buildLaunchReplyText(
   summary: PostSummary,
   answerURL: string,
   day: string,
-  postIndex: number
+  replyIndex: number
 ): string {
   const template =
-    LAUNCH_POST_TEMPLATES[getTemplateIndex(day, postIndex, LAUNCH_POST_TEMPLATES.length)];
+    LAUNCH_REPLY_TEMPLATES[getTemplateIndex(day, replyIndex, LAUNCH_REPLY_TEMPLATES.length)];
   if (template === undefined) throw new RangeError('The template index wraps the template list.');
   return `${template(summary.counts.engaged, summary.breakdown.couldBuy)} ${answerURL}`;
 }
 
 /**
  * The digest on our own timeline: yesterday's biggest reads with buyers, most buyers first,
- * each tagging the author of the launch. Lines drop from the bottom until the post fits. A
- * digest of one launch takes a header that speaks of one, so it never reads as a broken list.
+ * each tagging the company that launched, or the launch's author when no company was found.
+ * Lines drop from the bottom until the post fits. A digest of one launch takes a header that
+ * speaks of one, so it never reads as a broken list.
  */
-export function buildDigest(reads: AutopostDigestRead[], day: string): AutopostDigest | null {
+export function buildDigest(reads: AutopostDigestRead[], day: string): string | null {
   const listed = reads
-    .filter((read) => checkIsWorthDigest(read.summary))
-    .filter((read) => HANDLE_PATTERN.test(read.summary.post.authorHandle) === true)
+    .filter((read) => read.summary.breakdown.couldBuy > 0)
+    .filter((read) => HANDLE_PATTERN.test(getDigestHandle(read)) === true)
     .sort((left, right) => right.summary.breakdown.couldBuy - left.summary.breakdown.couldBuy)
     .slice(0, AUTOPOST_CONFIG.digestSize);
-  while (listed.length >= AUTOPOST_CONFIG.digestMinReads) {
+  while (listed.length > 0) {
     const headers = listed.length === 1 ? SINGLE_DIGEST_HEADERS : DIGEST_HEADERS;
     const header = headers[getTemplateIndex(day, 0, headers.length)];
     const lines = listed.map(
       (read) =>
-        `@${read.summary.post.authorHandle}: ${formatCount(read.summary.breakdown.couldBuy)} of ${formatCount(read.summary.counts.engaged)} could buy: ${read.answerURL}`
+        `@${getDigestHandle(read)}: ${formatCount(read.summary.breakdown.couldBuy)} of ${formatCount(read.summary.counts.engaged)} could buy: ${read.answerURL}`
     );
     const text = `${header}\n\n${lines.join('\n')}`;
-    if (checkFitsPost(text) === true) {
-      return { text, postIDs: listed.map((read) => read.postID) };
-    }
+    if (checkFitsPost(text) === true) return text;
     listed.pop();
   }
   return null;
 }
 
+/** Who a digest line tags: the launching company, else the launch's author. */
+function getDigestHandle(read: AutopostDigestRead): string {
+  return read.companyHandle !== null ? read.companyHandle : read.summary.post.authorHandle;
+}
+
 /**
- * What a picked launch does now: post a finished read worth it, drop one that is not or that
- * failed, drop one that waited too long, or wait.
+ * What a picked launch does now: reply with a finished read worth it, drop one that is not or
+ * that failed, drop one that waited too long, or wait.
  */
 export function getAutopostStep(
   pending: AutopostPending,
@@ -107,7 +107,7 @@ export function getAutopostStep(
 ): AutopostStep {
   if (result.outcome === 'done') {
     if (checkIsWorthPosting(result.summary) === false) return { outcome: 'drop' };
-    return { outcome: 'post', text: text(result.summary) };
+    return { outcome: 'reply', text: text(result.summary) };
   }
   if (result.outcome === 'failed') return { outcome: 'drop' };
   const waited = now - Date.parse(pending.pickedAt);
@@ -128,14 +128,7 @@ function getTemplateIndex(day: string, postIndex: number, templateCount: number)
   return (getDayNumber(day) + postIndex) % templateCount;
 }
 
-/** Whether a read is big enough for the digest's scoreboard. */
-function checkIsWorthDigest(summary: PostSummary): boolean {
-  return (
-    summary.breakdown.couldBuy > 0 && summary.counts.engaged >= AUTOPOST_CONFIG.digestMinEngaged
-  );
-}
-
-/** Whether a read is worth a launch post on our own timeline: buyers, among enough people. */
+/** Whether a read is worth a reply under its launch: buyers, among enough people. */
 function checkIsWorthPosting(summary: PostSummary): boolean {
   return summary.breakdown.couldBuy > 0 && summary.counts.engaged >= AUTOPOST_CONFIG.minPostEngaged;
 }

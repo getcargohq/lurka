@@ -24,17 +24,6 @@ describe('the bot account on X', () => {
     );
   });
 
-  it('posts on its timeline and returns the new post', async () => {
-    const send = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
-      Response.json({ data: { id: '3000', text: 'Hello' } })
-    );
-    const api = createXApi(CREDENTIALS, send);
-
-    expect(await api.post({ text: 'Hello' })).toEqual({ postID: '3000' });
-    const [, init] = getAt(send.mock.calls, 0);
-    expect(init !== undefined ? init.body : null).toBe('{"text":"Hello"}');
-  });
-
   it('fails with X’s status and the start of its answer', async () => {
     const send = vi.fn(async () => new Response('x'.repeat(500), { status: 429 }));
     const api = createXApi(CREDENTIALS, send);

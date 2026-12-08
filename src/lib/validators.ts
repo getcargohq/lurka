@@ -70,11 +70,6 @@ export const zodXMentions = z.object({
     .catch({})
 });
 
-/** `POST /2/tweets`. */
-export const zodXPosted = z.object({
-  data: z.object({ id: z.string() })
-});
-
 /** The reply bot's waiting replies, as kept in the result store. */
 export const zodPendingReplies = z
   .array(
@@ -111,6 +106,9 @@ const zodXSearchPost = z.object({
     .catch({ cashtags: [], hashtags: [], mentions: [] })
 });
 
+/** One of a search post's `entities.mentions`: X's reference gives each its `username`. */
+export const zodXSearchMention = z.object({ username: z.string() });
+
 const zodXSearchUser = z.object({
   id: z.string(),
   username: z.string().catch(''),
@@ -132,6 +130,9 @@ export const zodXSearch = z.object({
 export const zodAutopostPending = z
   .array(z.object({ postID: z.string(), day: z.string(), pickedAt: z.string() }))
   .catch([]);
+
+/** The company handle autopost keeps for a launch it read, as kept in the result store. */
+export const zodStoredCompanyHandle = z.string().nullable().catch(null);
 
 /** Post ids autopost keeps in a list, as kept in the result store. */
 export const zodPostIDList = z.array(z.string()).catch([]);
@@ -333,7 +334,14 @@ export const zodParaphrases = z.object({
 
 /** Which posts the launch check calls launches, as `openAi.instruct` answers it. */
 export const zodLaunchVerdicts = z.object({
-  items: z.array(z.object({ id: z.string(), isLaunch: z.boolean() }))
+  items: z.array(
+    z.object({
+      id: z.string(),
+      isLaunch: z.boolean(),
+      // A missing or unusable handle counts as none: the launch is still kept.
+      companyHandle: z.string().nullable().catch(null)
+    })
+  )
 });
 
 /** What an `x` action answers instead of a list when X refused, as a rate limit. */

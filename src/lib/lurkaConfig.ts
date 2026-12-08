@@ -235,25 +235,30 @@ export const BOT_CONFIG = {
 
 export const AUTOPOST_CONFIG = {
   /**
-   * Launches read per UTC day, unless LURKA_AUTOPOST_DAILY_READS says. Each public read costs
-   * about 11 to 25 hosted credits, so the default spends at most about 125 a day. Counted apart
-   * from the visitor cap; the reads still join the public line and its daily budget.
+   * Launches read per UTC day, unless LURKA_AUTOPOST_DAILY_READS says: by default every launch
+   * the check keeps, since it sees `launchCheckSize`. Each public read costs about 11 to 25
+   * hosted credits, so the default spends at most about 500 a day. Counted apart from the
+   * visitor cap; the reads still join the public line and its daily budget.
    */
-  dailyReads: 5,
-  /** Launch posts per UTC day, unless LURKA_AUTOPOST_DAILY_POSTS says. */
+  dailyReads: 20,
+  /** Replies under launches per UTC day, unless LURKA_AUTOPOST_DAILY_POSTS says. */
   dailyPosts: 3,
-  /** A read is posted about only when at least this many people engaged. */
-  minPostEngaged: 20,
+  /** A launch is replied to only when at least this many people engaged with it. */
+  minPostEngaged: 5,
   /** The UTC hour from which the day's search runs, unless LURKA_AUTOPOST_DISCOVER_HOUR says. */
   discoverHourUTC: 14,
-  /** The UTC hour from which the day's launch posts go out, unless LURKA_AUTOPOST_POST_HOUR says. */
+  /** The UTC hour from which the day's replies go out, unless LURKA_AUTOPOST_POST_HOUR says. */
   postHourUTC: 16,
   /** The UTC hour of the optional digest, unless LURKA_AUTOPOST_DIGEST_HOUR says. */
   digestHourUTC: 15,
   /** Launches posted between these ages, so their engagement has settled but is still news. */
   minAgeHours: 12,
   maxAgeHours: 72,
-  /** What recent search looks for: launch phrases, in English, never a repost or a reply. */
+  /**
+   * What recent search looks for: launch phrases, in English, never a repost or a reply. The
+   * last ones are how companies announce ("Introducing…", "Now available…"); they catch posts
+   * that are not launches too, which the launch check drops.
+   */
   searchPhrases: [
     'launching today',
     'launched today',
@@ -265,8 +270,25 @@ export const AUTOPOST_CONFIG = {
     'launched on Product Hunt',
     'excited to launch',
     'proud to launch',
-    'shipping today'
+    'shipping today',
+    'introducing',
+    'now available',
+    'today we’re releasing',
+    "today we're releasing",
+    'now in beta',
+    'rolling out',
+    'available today',
+    'now live',
+    'we’re launching',
+    "we're launching",
+    'just shipped',
+    'officially launched'
   ],
+  /**
+   * Searches a UTC day may run, an hour apart, until one finds a launch to read: a day whose
+   * search finds none, or that X refuses, tries again the next hour, never past this.
+   */
+  discoverTriesPerDay: 4,
   /** The best ranked launches a model checks each day, in one call, before any is read. */
   launchCheckSize: 20,
   /** Results per search page (X allows 10 to 100), and pages per day at most. */
@@ -277,8 +299,7 @@ export const AUTOPOST_CONFIG = {
   /** A launch needs this weighted score, and at least this many replies, to be read. */
   minScore: 15,
   minReplies: 2,
-  /** Authors with fewer followers, or younger accounts, are skipped. */
-  minFollowers: 500,
+  /** Authors with younger accounts are skipped. */
   minAccountAgeDays: 90,
   /** More cashtags, hashtags or mentions than this reads as a shill or a giveaway. */
   maxHashtags: 4,
@@ -295,11 +316,8 @@ export const AUTOPOST_CONFIG = {
     /\b(magazine|interview|podcast|episode|album|mixtape|music video|livestream|live stream|merch|tour dates|tickets)\b/i,
   /** A launch waits this long for its read before it is dropped. */
   pendingLifetimeMilliseconds: 30 * 60 * 60 * 1000,
-  /** Reads the digest lists at most, and at least: with fewer it posts nothing. */
+  /** Reads the digest lists at most: the ones with the most buyers. */
   digestSize: 3,
-  digestMinReads: 1,
-  /** The digest is a public scoreboard, so it lists only reads with this many people engaged. */
-  digestMinEngaged: 50,
   /** X's limit for a post. */
   postLimit: 280
 } as const;

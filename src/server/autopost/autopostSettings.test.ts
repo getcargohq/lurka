@@ -37,7 +37,7 @@ describe('autopost settings', () => {
       isDryRun: true,
       account: { userID: '900', handle: 'lurka' },
       limits: {
-        dailyReads: 5,
+        dailyReads: 20,
         dailyPosts: 3,
         discoverHourUTC: 14,
         postHourUTC: 16,
