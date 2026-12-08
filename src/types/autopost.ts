@@ -62,7 +62,6 @@ export type LaunchSkip =
   | 'outsideWindow'
   | 'unknownAuthor'
   | 'youngAccount'
-  | 'fewFollowers'
   | 'lowEngagement'
   | 'botAccount'
   | 'giveaway'

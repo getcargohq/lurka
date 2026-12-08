@@ -54,7 +54,6 @@ describe('which launches are worth reading', () => {
     ['outsideWindow', buildLaunch({ createdAt: '2026-11-25T10:00:00.000Z' })],
     ['unknownAuthor', buildLaunch({ author: null })],
     ['youngAccount', buildLaunch({ author: buildAuthor({ createdAt: '2026-11-01T00:00:00Z' }) })],
-    ['fewFollowers', buildLaunch({ author: buildAuthor({ followersCount: 120 }) })],
     ['botAccount', buildLaunch({ author: buildAuthor({ handle: 'launch_bot' }) })],
     ['botAccount', buildLaunch({ author: buildAuthor({ description: 'An automated account.' }) })],
     ['giveaway', buildLaunch({ text: 'Launching today! Giveaway: follow & RT to win.' })],

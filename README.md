@@ -57,7 +57,7 @@ Results are kept in the token's workspace, in Cargo meta, locally as in producti
 | `GOOGLE_SITE_VERIFICATION` | Google Search Console's HTML tag token for this deployment's address (the `content` value only), to verify the site. Unset, no tag. | unset |
 | `LURKA_AUTOPOST_ENABLED` | Autopost: reads a few recent launches a day and replies under the ones with buyers, with a link to each answer, from the bot account. | `false` |
 | `LURKA_AUTOPOST_DRY_RUN` | Autopost logs what it would read, reply and post, and spends nothing, unless this is `false`. | `true` |
-| `LURKA_AUTOPOST_DAILY_READS` | Launches autopost reads per UTC day, about 11 to 25 hosted credits each. Apart from the visitor cap. | 5 |
+| `LURKA_AUTOPOST_DAILY_READS` | Launches autopost reads per UTC day, about 11 to 25 hosted credits each. Apart from the visitor cap. | 20 |
 | `LURKA_AUTOPOST_DAILY_POSTS` | Autopost replies under launches per UTC day, one per hour at most. | 3 |
 | `LURKA_AUTOPOST_DISCOVER_HOUR`, `LURKA_AUTOPOST_POST_HOUR` | UTC hours from which autopost searches, then replies. | 14, 16 |
 | `LURKA_AUTOPOST_DIGEST`, `LURKA_AUTOPOST_DIGEST_HOUR` | `true` adds one daily post listing yesterday's reads with buyers, tagging each launch's company, at that UTC hour. | `false`, 15 |

@@ -61,7 +61,6 @@ function getSkipReason(
   ) {
     return 'youngAccount';
   }
-  if (author.followersCount < AUTOPOST_CONFIG.minFollowers) return 'fewFollowers';
   if (
     AUTOPOST_CONFIG.botHandlePattern.test(author.handle) === true ||
     AUTOPOST_CONFIG.botBioPattern.test(author.description) === true

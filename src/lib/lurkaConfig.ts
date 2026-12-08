@@ -235,11 +235,12 @@ export const BOT_CONFIG = {
 
 export const AUTOPOST_CONFIG = {
   /**
-   * Launches read per UTC day, unless LURKA_AUTOPOST_DAILY_READS says. Each public read costs
-   * about 11 to 25 hosted credits, so the default spends at most about 125 a day. Counted apart
-   * from the visitor cap; the reads still join the public line and its daily budget.
+   * Launches read per UTC day, unless LURKA_AUTOPOST_DAILY_READS says: by default every launch
+   * the check keeps, since it sees `launchCheckSize`. Each public read costs about 11 to 25
+   * hosted credits, so the default spends at most about 500 a day. Counted apart from the
+   * visitor cap; the reads still join the public line and its daily budget.
    */
-  dailyReads: 5,
+  dailyReads: 20,
   /** Replies under launches per UTC day, unless LURKA_AUTOPOST_DAILY_POSTS says. */
   dailyPosts: 3,
   /** A launch is replied to only when at least this many people engaged with it. */
@@ -275,7 +276,13 @@ export const AUTOPOST_CONFIG = {
     'today we’re releasing',
     "today we're releasing",
     'now in beta',
-    'rolling out'
+    'rolling out',
+    'available today',
+    'now live',
+    'we’re launching',
+    "we're launching",
+    'just shipped',
+    'officially launched'
   ],
   /**
    * Searches a UTC day may run, an hour apart, until one finds a launch to read: a day whose
@@ -292,8 +299,7 @@ export const AUTOPOST_CONFIG = {
   /** A launch needs this weighted score, and at least this many replies, to be read. */
   minScore: 15,
   minReplies: 2,
-  /** Authors with fewer followers, or younger accounts, are skipped. */
-  minFollowers: 500,
+  /** Authors with younger accounts are skipped. */
   minAccountAgeDays: 90,
   /** More cashtags, hashtags or mentions than this reads as a shill or a giveaway. */
   maxHashtags: 4,
