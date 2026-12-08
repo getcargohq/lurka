@@ -25,6 +25,10 @@ describe('the launch search', () => {
     );
   });
 
+  it('keeps the default query within the 512 characters recent search allows', () => {
+    expect(buildLaunchQuery().length).toBeLessThanOrEqual(512);
+  });
+
   it('looks at posts from 72 to 12 hours ago, in whole seconds', () => {
     expect(getLaunchWindow(Date.parse('2026-11-28T16:00:00.500Z'))).toEqual({
       startTime: '2026-11-25T16:00:00Z',

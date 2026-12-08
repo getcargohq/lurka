@@ -253,7 +253,11 @@ export const AUTOPOST_CONFIG = {
   /** Launches posted between these ages, so their engagement has settled but is still news. */
   minAgeHours: 12,
   maxAgeHours: 72,
-  /** What recent search looks for: launch phrases, in English, never a repost or a reply. */
+  /**
+   * What recent search looks for: launch phrases, in English, never a repost or a reply. The
+   * last ones are how companies announce ("Introducing…", "Now available…"); they catch posts
+   * that are not launches too, which the launch check drops.
+   */
   searchPhrases: [
     'launching today',
     'launched today',
@@ -265,7 +269,13 @@ export const AUTOPOST_CONFIG = {
     'launched on Product Hunt',
     'excited to launch',
     'proud to launch',
-    'shipping today'
+    'shipping today',
+    'introducing',
+    'now available',
+    'today we’re releasing',
+    "today we're releasing",
+    'now in beta',
+    'rolling out'
   ],
   /**
    * Searches a UTC day may run, an hour apart, until one finds a launch to read: a day whose
