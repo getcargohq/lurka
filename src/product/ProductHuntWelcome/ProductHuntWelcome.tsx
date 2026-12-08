@@ -4,6 +4,7 @@ import { cn } from '@cargo-ai/ui/lib/utils';
 import { useEffect, useState } from 'react';
 import { checkIsFromProductHunt } from '@/lib/arrival';
 import { PRODUCT_HUNT_URL } from '@/lib/routes';
+import { ProductHuntLogo } from '@/product/Brand';
 
 type ProductHuntWelcomeProps = {
   className?: string;
@@ -23,14 +24,15 @@ export const ProductHuntWelcome = ({ className }: ProductHuntWelcomeProps) => {
   return (
     <p
       className={cn(
-        'border-2 border-window-edge bg-card px-3 py-1.5 text-sm font-medium shadow-window',
+        'flex items-center gap-1.5 border-2 border-window-edge bg-card px-3 py-1.5 text-sm font-medium shadow-window',
         className
       )}
     >
+      <ProductHuntLogo />
       {isFromProductHunt === true ? (
-        'Welcome, Product Hunt. Paste any post to try it, no sign-up.'
+        <span>Welcome, Product Hunt. Paste any post to try it, no sign-up.</span>
       ) : (
-        <>
+        <span>
           Lurka is live on Product Hunt today.{' '}
           <a
             href={PRODUCT_HUNT_URL}
@@ -40,7 +42,7 @@ export const ProductHuntWelcome = ({ className }: ProductHuntWelcomeProps) => {
           >
             See the launch
           </a>
-        </>
+        </span>
       )}
     </p>
   );
