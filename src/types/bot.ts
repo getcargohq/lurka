@@ -51,7 +51,21 @@ export type ReplyRequest = {
 /** The X calls the reply bot makes, behind a port so tests use a fake. */
 export type BotXClient = {
   getMentions: (request: MentionsRequest) => Promise<MentionsPage>;
-  postReply: (request: ReplyRequest) => Promise<{ postID: string }>;
+  postReply: (request: ReplyRequest) => Promise<void>;
+};
+
+/**
+ * Posts as the bot account through the browser session it synced with Cargo's X integration,
+ * so X takes them as the account's own: a reply may go under any post, mentioned or not.
+ */
+export type XWriter = {
+  post: (text: string) => Promise<void>;
+  reply: (request: XReplyRequest) => Promise<void>;
+};
+
+export type XReplyRequest = {
+  postID: string;
+  text: string;
 };
 
 /** OAuth 1.0a user context for the bot account. */
@@ -62,15 +76,22 @@ export type BotCredentials = {
   accessSecret: string;
 };
 
-/** The bot account on X API v2: a read of any endpoint, and a post on its own timeline. */
+/** The bot account on X API v2, for reads only: posts go through the `XWriter`. */
 export type XApi = {
   get: (path: string, parameters: Record<string, string>) => Promise<unknown>;
-  post: (body: Record<string, unknown>) => Promise<{ postID: string }>;
 };
 
-/** The bot account and its credentials from the environment, or the names still missing. */
+/**
+ * The bot account from the environment: its X API credentials for reads, and the id Cargo's X
+ * integration knows its synced session by, for posts. Or the names still missing.
+ */
 export type XAccountResult =
-  | { outcome: 'found'; credentials: BotCredentials; account: BotAccount }
+  | {
+      outcome: 'found';
+      credentials: BotCredentials;
+      account: BotAccount;
+      syncedAccountID: string;
+    }
   | { outcome: 'missing'; names: string[] };
 
 /** What OAuth 1.0a signs: the method, the URL with its query, and any form-encoded body. */
@@ -95,7 +116,13 @@ export type BotAccount = {
 export type BotSettings =
   | { outcome: 'off' }
   | { outcome: 'missing'; names: string[] }
-  | { outcome: 'on'; credentials: BotCredentials; account: BotAccount; limits: BotLimits };
+  | {
+      outcome: 'on';
+      credentials: BotCredentials;
+      account: BotAccount;
+      syncedAccountID: string;
+      limits: BotLimits;
+    };
 
 /** A mention accepted and waiting for its read to finish. */
 export type PendingReply = {

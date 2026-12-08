@@ -1,9 +1,9 @@
 import { normalizeError } from '../../lib/errors';
-import { zodAutopostPending, zodPostIDList } from '../../lib/validators';
+import { zodAutopostPending, zodPostIDList, zodStoredCompanyHandle } from '../../lib/validators';
 import type {
   AutopostDigestRead,
   AutopostPending,
-  AutopostPostResult,
+  AutopostReplyResult,
   AutopostTickCounts,
   AutopostTickReport,
   PostSummary
@@ -11,13 +11,14 @@ import type {
 import {
   AUTOPOST_PENDING_KEY,
   autopostTickBucket,
+  companyKey,
   dailyPostsBucket,
   dayReadsKey,
   digestBucket,
   hourSlotBucket,
   postedBucket
 } from './autopostKeys';
-import { buildDigest, buildLaunchPostText, getAutopostStep, isPostable } from './autopostText';
+import { buildDigest, buildLaunchReplyText, getAutopostStep, isPostable } from './autopostText';
 import type { AutopostTickDependencies } from './autopostTick.types';
 import { discoverLaunches } from './discoverLaunches';
 
@@ -26,8 +27,8 @@ const DAY_MILLISECONDS = 24 * 60 * 60 * 1000;
 /**
  * One run of autopost, from the bot's minute cron: from the discover hour, the day's search
  * picks launches and starts their reads; from the post hour, finished reads with buyers get a
- * standalone post, one per hour at most; the digest goes out once a day when it is on. One tick per
- * minute at most, so two overlapping cron calls never post twice.
+ * reply under their launch, one per hour at most; the digest goes out once a day when it is on.
+ * One tick per minute at most, so two overlapping cron calls never post twice.
  */
 export async function runAutopostTick(
   dependencies: AutopostTickDependencies
@@ -39,7 +40,7 @@ export async function runAutopostTick(
     isDryRun,
     discovery: null,
     discoveryFailure: null,
-    posted: 0,
+    replied: 0,
     dropped: 0,
     isDigestPosted: false,
     wouldPost: []
@@ -49,34 +50,31 @@ export async function runAutopostTick(
     report.discovery = discovery;
     report.discoveryFailure = failure;
   }
-  await postReadyLaunches(dependencies, report);
+  await replyToReadyLaunches(dependencies, report);
   await postDigest(dependencies, report);
   return { outcome: 'ticked', ...report };
 }
 
 /**
- * Posts one finished read on our own timeline, as a standalone post linking its answer page. X
- * refuses a quote or a reply to a post that does not mention the bot, so it is neither. The
- * hour's slot and the day's cap are claimed first, then the post's own marker, so a retry or an overlapping tick never posts a
- * launch twice and never posts twice in one hour.
+ * Replies under a launch with its finished read and the link to its answer page. The hour's
+ * slot and the day's cap are claimed first, then the launch's own marker, so a retry or an
+ * overlapping tick never replies to a launch twice and never replies twice in one hour.
  */
-async function postLaunch(
+async function replyToLaunch(
   dependencies: AutopostTickDependencies,
   entry: AutopostPending,
   text: string,
   report: AutopostTickCounts
-): Promise<AutopostPostResult> {
+): Promise<AutopostReplyResult> {
   const { client, store, limits, isDryRun, now } = dependencies;
   const isoNow = new Date(now).toISOString();
   if (isDryRun === true) {
     if ((await store.claim(postedBucket('dry', entry.postID), 1)) === true) {
       report.wouldPost.push(text);
-      console.info(`Autopost dry run would post ${entry.postID}: ${text}`);
+      console.info(`Autopost dry run would reply to ${entry.postID}: ${text}`);
     }
     return 'dropped';
   }
-  // The digest marks the launches it lists, so a launch is never both listed and posted alone.
-  if ((await store.count(postedBucket('live', entry.postID))) >= 1) return 'dropped';
   if ((await store.count(hourSlotBucket(isoNow.slice(0, 13)))) >= 1) return 'kept';
   if ((await store.claim(hourSlotBucket(isoNow.slice(0, 13)), 1)) === false) return 'kept';
   if ((await store.claim(dailyPostsBucket(isoNow.slice(0, 10)), limits.dailyPosts)) === false) {
@@ -84,20 +82,20 @@ async function postLaunch(
   }
   if ((await store.claim(postedBucket('live', entry.postID), 1)) === false) return 'dropped';
   try {
-    await client.post({ text });
-    console.info(`Autopost posted ${entry.postID}: ${text}`);
-    return 'posted';
+    await client.reply({ postID: entry.postID, text });
+    console.info(`Autopost replied to ${entry.postID}: ${text}`);
+    return 'replied';
   } catch (error) {
-    console.error(`Autopost could not post ${entry.postID}: ${normalizeError(error)}`);
+    console.error(`Autopost could not reply to ${entry.postID}: ${normalizeError(error)}`);
     return 'dropped';
   }
 }
 
 /**
  * Moves every picked launch along: polling its read (which also moves the public line), then,
- * from the post hour, posting at most one finished read per tick under the day's cap.
+ * from the post hour, replying to at most one launch per tick under the day's cap.
  */
-async function postReadyLaunches(
+async function replyToReadyLaunches(
   dependencies: AutopostTickDependencies,
   report: AutopostTickCounts
 ): Promise<void> {
@@ -111,12 +109,12 @@ async function postReadyLaunches(
   const kept: AutopostPending[] = [];
   for (const entry of pending) {
     const result = await getResult(entry.postID);
-    const postsToday = postsBefore + report.posted;
+    const postsToday = postsBefore + report.replied;
     const buildText = (summary: PostSummary) =>
-      buildLaunchPostText(summary, getAnswerURL(entry.postID), day, postsToday);
+      buildLaunchReplyText(summary, getAnswerURL(entry.postID), day, postsToday);
     const step = getAutopostStep(entry, result, buildText, now);
-    const canPost = isPostTime === true && report.posted === 0 && postsToday < limits.dailyPosts;
-    if (step.outcome === 'wait' || (step.outcome === 'post' && canPost === false)) {
+    const canPost = isPostTime === true && report.replied === 0 && postsToday < limits.dailyPosts;
+    if (step.outcome === 'wait' || (step.outcome === 'reply' && canPost === false)) {
       kept.push(entry);
       continue;
     }
@@ -124,18 +122,19 @@ async function postReadyLaunches(
       report.dropped += 1;
       continue;
     }
-    const outcome = await postLaunch(dependencies, entry, step.text, report);
+    const outcome = await replyToLaunch(dependencies, entry, step.text, report);
     if (outcome === 'kept') kept.push(entry);
     if (outcome === 'dropped') report.dropped += 1;
-    if (outcome === 'posted') report.posted += 1;
+    if (outcome === 'replied') report.replied += 1;
   }
   if (isDryRun === false) await store.write(AUTOPOST_PENDING_KEY, kept);
 }
 
 /**
- * The optional digest of yesterday's biggest reads with buyers, once per UTC day from its hour.
- * Unlike the launch posts it tags the author of each launch it lists. It leaves out launches
- * already posted, and marks the ones it lists so they are never posted alone after.
+ * The optional digest of yesterday's biggest reads with buyers, once per UTC day from its hour,
+ * on our own timeline. Unlike the replies it tags someone: the company of each launch it lists,
+ * or its author when the launch check found no company. A launch already replied to may be
+ * listed too: the reply sits under the launch, the digest on our timeline.
  */
 async function postDigest(
   dependencies: AutopostTickDependencies,
@@ -157,16 +156,23 @@ async function postDigest(
   }
   const reads: AutopostDigestRead[] = [];
   for (const postID of postIDs) {
-    if ((await store.count(postedBucket('live', postID))) >= 1) continue;
     const result = await getResult(postID);
     if (result.outcome === 'done') {
-      reads.push({ postID, summary: result.summary, answerURL: getAnswerURL(postID) });
+      const companyHandle = zodStoredCompanyHandle.parse(
+        await store.get<unknown>(companyKey(postID))
+      );
+      reads.push({
+        postID,
+        summary: result.summary,
+        answerURL: getAnswerURL(postID),
+        companyHandle
+      });
     }
   }
   const digest = buildDigest(reads, day);
   if (digest === null) {
     console.info(
-      `Autopost skipped the ${day} digest: none of the ${postIDs.length} launches read on ${yesterday} was big enough, not posted yet, and fit in one post (${reads.length} finished and not posted)`
+      `Autopost skipped the ${day} digest: none of the ${postIDs.length} launches read on ${yesterday} was big enough and fit in one post (${reads.length} finished)`
     );
     return;
   }
@@ -176,7 +182,6 @@ async function postDigest(
     console.info(`Autopost dry run would post the digest: ${text}`);
     return;
   }
-  for (const postID of digest.postIDs) await store.claim(postedBucket('live', postID), 1);
   try {
     await client.post({ text });
     report.isDigestPosted = true;

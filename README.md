@@ -55,12 +55,12 @@ Results are kept in the token's workspace, in Cargo meta, locally as in producti
 | `CARGO_API_URL`, `CARGO_AUTH_ISSUER` | Cargo's API and OAuth server. | `https://api.getcargo.io` |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Google Analytics 4 measurement ID (`G-…`). Unset, no analytics load. Set, the funnel sends `post_submitted`, `post_refused`, `answer_viewed`, `unlock_clicked` and `share_clicked` (`src/lib/analytics.ts`). | unset |
 | `GOOGLE_SITE_VERIFICATION` | Google Search Console's HTML tag token for this deployment's address (the `content` value only), to verify the site. Unset, no tag. | unset |
-| `LURKA_AUTOPOST_ENABLED` | Autopost: reads a few recent launches a day and posts the ones with buyers, with a link to each answer, from the bot account. | `false` |
-| `LURKA_AUTOPOST_DRY_RUN` | Autopost logs what it would read and post, and spends nothing, unless this is `false`. | `true` |
+| `LURKA_AUTOPOST_ENABLED` | Autopost: reads a few recent launches a day and replies under the ones with buyers, with a link to each answer, from the bot account. | `false` |
+| `LURKA_AUTOPOST_DRY_RUN` | Autopost logs what it would read, reply and post, and spends nothing, unless this is `false`. | `true` |
 | `LURKA_AUTOPOST_DAILY_READS` | Launches autopost reads per UTC day, about 11 to 25 hosted credits each. Apart from the visitor cap. | 5 |
-| `LURKA_AUTOPOST_DAILY_POSTS` | Autopost launch posts per UTC day, one per hour at most. | 3 |
-| `LURKA_AUTOPOST_DISCOVER_HOUR`, `LURKA_AUTOPOST_POST_HOUR` | UTC hours from which autopost searches, then posts. | 14, 16 |
-| `LURKA_AUTOPOST_DIGEST`, `LURKA_AUTOPOST_DIGEST_HOUR` | `true` adds one daily post listing yesterday's reads with buyers, at that UTC hour. | `false`, 15 |
+| `LURKA_AUTOPOST_DAILY_POSTS` | Autopost replies under launches per UTC day, one per hour at most. | 3 |
+| `LURKA_AUTOPOST_DISCOVER_HOUR`, `LURKA_AUTOPOST_POST_HOUR` | UTC hours from which autopost searches, then replies. | 14, 16 |
+| `LURKA_AUTOPOST_DIGEST`, `LURKA_AUTOPOST_DIGEST_HOUR` | `true` adds one daily post listing yesterday's reads with buyers, tagging each launch's company, at that UTC hour. | `false`, 15 |
 | `LURKA_SEED_ENABLED` | Seed reads: once a day, reads the most engaged launch of each listed account so its answer page exists before anyone asks. Posts nothing on X. | `false` |
 | `LURKA_SEED_HANDLES` | The X handles seed reads work through, comma or whitespace separated. Set only in the environment. | |
 | `LURKA_SEED_DAILY_READS` | Seed reads started per UTC day, about 11 to 25 hosted credits each, plus one X timeline read and one small launch check per handle. They count against `PUBLIC_DAILY_READ_BUDGET`. | 20 |

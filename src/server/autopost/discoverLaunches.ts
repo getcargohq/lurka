@@ -6,11 +6,14 @@ import type {
   AutopostDiscovery,
   AutopostXClient,
   LaunchCandidate,
+  LaunchCheckResult,
+  LaunchConfirmation,
   LaunchSearchRequest,
   LaunchSearchResult
 } from '../../types';
 import {
   AUTOPOST_PENDING_KEY,
+  companyKey,
   dailyReadsBucket,
   dayReadsKey,
   discoveredBucket,
@@ -61,7 +64,7 @@ export async function discoverLaunches(
     },
     readsStarted: 0
   };
-  await startLaunchReads(dependencies, check.kept, discovery);
+  await startLaunchReads(dependencies, check.kept, check.confirmations, discovery);
   return { discovery, failure: null };
 }
 
@@ -93,12 +96,13 @@ async function searchLaunches(client: AutopostXClient, now: number): Promise<Lau
 }
 
 /**
- * Starts the reads of the best launches, under the day's read cap, and keeps them waiting for
- * their launch posts. A dry run only logs which it would read.
+ * Starts the reads of the best launches, under the day's read cap, keeps them waiting for their
+ * replies, and keeps each one's company for the digest. A dry run only logs which it would read.
  */
 async function startLaunchReads(
   dependencies: AutopostTickDependencies,
   ranked: LaunchCandidate[],
+  confirmations: LaunchConfirmation[],
   discovery: AutopostDiscovery
 ): Promise<void> {
   const { store, limits, isDryRun, startRead, now } = dependencies;
@@ -107,7 +111,10 @@ async function startLaunchReads(
   const pending = [...zodAutopostPending.parse(await store.get<unknown>(AUTOPOST_PENDING_KEY))];
   for (const candidate of ranked) {
     if (discovery.picked.length >= limits.dailyReads) break;
-    const line = `${candidate.postID} (score ${getLaunchScore(candidate)}): ${summarizePostText(candidate.text, 80)}`;
+    const confirmation = confirmations.find((entry) => entry.postID === candidate.postID);
+    const companyHandle = confirmation !== undefined ? confirmation.companyHandle : null;
+    const company = companyHandle !== null ? `@${companyHandle}` : 'no company';
+    const line = `${candidate.postID} (score ${getLaunchScore(candidate)}, ${company}): ${summarizePostText(candidate.text, 80)}`;
     if (isDryRun === true) {
       discovery.picked.push(candidate.postID);
       console.info(`Autopost dry run would read ${line}`);
@@ -123,6 +130,7 @@ async function startLaunchReads(
     discovery.picked.push(candidate.postID);
     discovery.readsStarted += 1;
     pending.push({ postID: candidate.postID, day, pickedAt: isoNow });
+    if (companyHandle !== null) await store.write(companyKey(candidate.postID), companyHandle);
     await store.prepend(dayReadsKey(day), candidate.postID, limits.dailyReads * 4);
     console.info(`Autopost started reading ${line}`);
   }
@@ -153,21 +161,21 @@ async function getUnseenLaunches(
 async function getConfirmedLaunches(
   dependencies: AutopostTickDependencies,
   candidates: LaunchCandidate[]
-): Promise<
-  { outcome: 'checked'; kept: LaunchCandidate[] } | { outcome: 'failed'; failure: string }
-> {
+): Promise<LaunchCheckResult> {
   const { checkLaunches } = dependencies;
-  if (candidates.length === 0) return { outcome: 'checked', kept: [] };
+  if (candidates.length === 0) return { outcome: 'checked', kept: [], confirmations: [] };
   try {
-    const launchIDs = await checkLaunches(candidates);
-    const kept = candidates.filter((candidate) => launchIDs.includes(candidate.postID));
+    const confirmations = await checkLaunches(candidates);
+    const kept = candidates.filter((candidate) =>
+      confirmations.some((confirmation) => confirmation.postID === candidate.postID)
+    );
     for (const candidate of candidates) {
       const verdict = kept.includes(candidate) === true ? 'kept' : 'dropped';
       console.info(
         `Autopost launch check ${verdict} ${candidate.postID}: ${summarizePostText(candidate.text, 60)}`
       );
     }
-    return { outcome: 'checked', kept };
+    return { outcome: 'checked', kept, confirmations };
   } catch (error) {
     return { outcome: 'failed', failure: normalizeError(error) };
   }

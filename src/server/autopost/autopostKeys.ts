@@ -11,5 +11,7 @@ export const dailyPostsBucket = (day: string) => `autopost:posts:${day}`;
 export const hourSlotBucket = (hour: string) => `autopost:slot:${hour}`;
 export const postedBucket = (mode: string, postID: string) => `autopost:posted:${mode}:${postID}`;
 export const digestBucket = (mode: string, day: string) => `autopost:digest:${mode}:${day}`;
+/** The company a launch was made for, as the launch check found it, for the digest's tag. */
+export const companyKey = (postID: string) => `autopost:company:${postID}`;
 /** The launches read on a UTC day, for the next day's digest. */
 export const dayReadsKey = (day: string) => `autopost:day:${day}`;

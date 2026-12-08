@@ -64,4 +64,19 @@ describe('the Cargo action runner', () => {
 
     expect(await outcome).toBe('x.getPostDetails gave no answer in 120 s.');
   });
+
+  it('never tries a hung write again, since the first try may have posted', async () => {
+    vi.useFakeTimers();
+    const { api, calls } = buildApi([never, async () => FINISHED]);
+    const answer = createCargoActionRunner(api).runConnectorOnce('x', 'createPost', {});
+    const outcome = answer.then(
+      () => 'answered',
+      (error: unknown) => (error instanceof Error ? error.message : String(error))
+    );
+
+    await vi.advanceTimersByTimeAsync(2 * ACTION_CONFIG.connectorTimeoutMilliseconds + 1);
+
+    expect(await outcome).toBe('x.createPost gave no answer in 120 s.');
+    expect(calls.count).toBe(1);
+  });
 });

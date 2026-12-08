@@ -23,6 +23,8 @@ export type LaunchCandidate = {
   cashtagCount: number;
   hashtagCount: number;
   mentionCount: number;
+  /** The handles the post @mentions, without the @, as X read them. */
+  mentionedHandles: string[];
   /** Null when X did not expand the author. */
   author: LaunchAuthor | null;
 };
@@ -40,15 +42,29 @@ export type LaunchSearchPage = {
   nextToken: string | null;
 };
 
-/** A standalone post on our own timeline: it never quotes or replies to anyone's post. */
+/** A post on our own timeline: the digest. */
 export type AutopostPostRequest = {
+  text: string;
+};
+
+/** A reply under a launch post, with that launch's read. */
+export type AutopostReplyRequest = {
+  postID: string;
   text: string;
 };
 
 /** The X calls autopost makes, behind a port so tests use a fake. */
 export type AutopostXClient = {
   searchRecent: (request: LaunchSearchRequest) => Promise<LaunchSearchPage>;
-  post: (request: AutopostPostRequest) => Promise<{ postID: string }>;
+  reply: (request: AutopostReplyRequest) => Promise<void>;
+  post: (request: AutopostPostRequest) => Promise<void>;
+};
+
+/** A post the launch check called a product launch, and the company it launches for. */
+export type LaunchConfirmation = {
+  postID: string;
+  /** The company's X handle without the @, as the model picked it; null when it named none. */
+  companyHandle: string | null;
 };
 
 export type LaunchSkip =
@@ -86,6 +102,7 @@ export type AutopostSettings =
       isDryRun: boolean;
       credentials: BotCredentials;
       account: BotAccount;
+      syncedAccountID: string;
       limits: AutopostLimits;
     };
 
@@ -109,10 +126,11 @@ export type AutopostTickCounts = {
   discovery: AutopostDiscovery | null;
   /** Why the day's search failed this hour, null when it did not run or worked. */
   discoveryFailure: string | null;
-  posted: number;
+  /** Replies sent under launches. */
+  replied: number;
   dropped: number;
   isDigestPosted: boolean;
-  /** What a dry run would have posted. */
+  /** What a dry run would have posted, replies and digest alike. */
   wouldPost: string[];
 };
 
@@ -122,13 +140,15 @@ export type AutopostTickReport = { outcome: 'busy' } | ({ outcome: 'ticked' } & 
 export type AutopostStep =
   | { outcome: 'wait' }
   | { outcome: 'drop' }
-  | { outcome: 'post'; text: string };
+  | { outcome: 'reply'; text: string };
 
 /** One of yesterday's finished reads, as the digest weighs it. */
 export type AutopostDigestRead = {
   postID: string;
   summary: PostSummary;
   answerURL: string;
+  /** The launching company's handle, when the launch check found one in the post. */
+  companyHandle: string | null;
 };
 
 /** The digest's text, and the launches it lists. */
@@ -137,8 +157,13 @@ export type AutopostDigest = {
   postIDs: string[];
 };
 
-/** What one launch post attempt did with its launch. */
-export type AutopostPostResult = 'posted' | 'kept' | 'dropped';
+/** What one reply attempt did with its launch. */
+export type AutopostReplyResult = 'replied' | 'kept' | 'dropped';
+
+/** The launch check: the launches it kept, in ranked order, with their companies; or why it failed. */
+export type LaunchCheckResult =
+  | { outcome: 'checked'; kept: LaunchCandidate[]; confirmations: LaunchConfirmation[] }
+  | { outcome: 'failed'; failure: string };
 
 /** The day's search: the launches found, or why X refused. */
 export type LaunchSearchResult =

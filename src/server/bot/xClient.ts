@@ -1,15 +1,17 @@
 import 'server-only';
 import { BOT_CONFIG } from '../../lib/lurkaConfig';
 import { zodXMentions } from '../../lib/validators';
-import type { BotCredentials, BotMention, BotXClient, MentionsPage } from '../../types';
+import type { BotCredentials, BotMention, BotXClient, MentionsPage, XWriter } from '../../types';
 import { createXApi } from '../x/xApi';
 
 /**
- * The reply bot on X: the bot account's mentions timeline, and replies posted as the account.
+ * The reply bot on X: the bot account's mentions timeline from X's API, and replies posted as
+ * the account through `writer`.
  */
 export function createXBotClient(
   userID: string,
   credentials: BotCredentials,
+  writer: XWriter,
   send: typeof fetch = fetch
 ): BotXClient {
   const api = createXApi(credentials, send);
@@ -26,8 +28,7 @@ export function createXBotClient(
       const json = await api.get(`/users/${encodeURIComponent(userID)}/mentions`, parameters);
       return parseMentionsPage(json);
     },
-    postReply: (request) =>
-      api.post({ text: request.text, reply: { in_reply_to_tweet_id: request.inReplyToID } })
+    postReply: (request) => writer.reply({ postID: request.inReplyToID, text: request.text })
   };
 }
 

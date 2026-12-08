@@ -67,26 +67,36 @@ export function createCargoActionRunner(api: Api): ActionRunner {
     return result.runContext;
   };
 
+  const runConnector = async (
+    integrationSlug: string,
+    actionSlug: string,
+    data: Record<string, unknown>,
+    retries: number
+  ): Promise<unknown> => {
+    const connectorUuid = await findConnectorUuid(integrationSlug);
+    if (
+      connectorUuid === undefined &&
+      INTEGRATIONS_NEEDING_CONNECTOR.includes(integrationSlug) === true
+    ) {
+      throw new Error(MISSING_X_CONNECTOR_MESSAGE);
+    }
+    const runContext = await execute(
+      connectorUuid !== undefined
+        ? { kind: 'connector', integrationSlug, connectorUuid, actionSlug }
+        : { kind: 'connector', integrationSlug, actionSlug },
+      data,
+      `${integrationSlug}.${actionSlug}`,
+      ACTION_CONFIG.connectorTimeoutMilliseconds,
+      retries
+    );
+    return runContext.action;
+  };
+
   return {
-    runConnector: async (integrationSlug, actionSlug, data) => {
-      const connectorUuid = await findConnectorUuid(integrationSlug);
-      if (
-        connectorUuid === undefined &&
-        INTEGRATIONS_NEEDING_CONNECTOR.includes(integrationSlug) === true
-      ) {
-        throw new Error(MISSING_X_CONNECTOR_MESSAGE);
-      }
-      const runContext = await execute(
-        connectorUuid !== undefined
-          ? { kind: 'connector', integrationSlug, connectorUuid, actionSlug }
-          : { kind: 'connector', integrationSlug, actionSlug },
-        data,
-        `${integrationSlug}.${actionSlug}`,
-        ACTION_CONFIG.connectorTimeoutMilliseconds,
-        ACTION_CONFIG.connectorRetries
-      );
-      return runContext.action;
-    },
+    runConnector: (integrationSlug, actionSlug, data) =>
+      runConnector(integrationSlug, actionSlug, data, ACTION_CONFIG.connectorRetries),
+    runConnectorOnce: (integrationSlug, actionSlug, data) =>
+      runConnector(integrationSlug, actionSlug, data, 0),
     runTool: (templateSlug, data) =>
       execute(
         { kind: 'tool', templateSlug },

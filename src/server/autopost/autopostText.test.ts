@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { buildPostSummary } from '../../lib/testFixtures';
+import type { AutopostDigestRead } from '../../types';
 import {
   buildDigest,
-  buildLaunchPostText,
+  buildLaunchReplyText,
   checkFitsPost,
   getAutopostStep,
   isPostable
@@ -13,15 +14,17 @@ const DAY = '2026-11-28';
 const PENDING = { postID: '2000', day: DAY, pickedAt: '2026-11-28T14:00:00.000Z' };
 const NOW = Date.parse('2026-11-28T16:00:00.000Z');
 
-describe('the launch post', () => {
-  it('says it is a launch on X, the counts and the answer link, and tags nobody', () => {
+describe('the reply under a launch', () => {
+  it('speaks of this launch, gives the counts and the answer link, and tags nobody', () => {
     const summary = buildPostSummary(37, 1240);
-    const texts = [0, 1, 2, 3].map((index) => buildLaunchPostText(summary, ANSWER_URL, DAY, index));
+    const texts = [0, 1, 2, 3].map((index) =>
+      buildLaunchReplyText(summary, ANSWER_URL, DAY, index)
+    );
 
     for (const text of texts) {
       expect(text).toContain('1,240');
       expect(text).toContain('37');
-      expect(text.toLowerCase()).toContain('a launch on x');
+      expect(text.toLowerCase()).toContain('this launch');
       expect(text.endsWith(ANSWER_URL)).toBe(true);
       expect(text).not.toContain('@');
       expect(text).not.toContain('acme');
@@ -32,34 +35,34 @@ describe('the launch post', () => {
 
   it('never says the same thing twice in a row, and starts somewhere new each day', () => {
     const summary = buildPostSummary(37, 1240);
-    const today = [0, 1, 2].map((index) => buildLaunchPostText(summary, ANSWER_URL, DAY, index));
+    const today = [0, 1, 2].map((index) => buildLaunchReplyText(summary, ANSWER_URL, DAY, index));
 
     expect(new Set(today).size).toBe(3);
-    expect(buildLaunchPostText(summary, ANSWER_URL, '2026-11-29', 0)).toBe(today[1]);
+    expect(buildLaunchReplyText(summary, ANSWER_URL, '2026-11-29', 0)).toBe(today[1]);
   });
 
   it('speaks of one buyer in the singular', () => {
     const texts = [0, 1, 2, 3].map((index) =>
-      buildLaunchPostText(buildPostSummary(1, 80), ANSWER_URL, DAY, index)
+      buildLaunchReplyText(buildPostSummary(1, 80), ANSWER_URL, DAY, index)
     );
 
     expect(texts.join(' ')).not.toContain('1 of them look like');
   });
 
-  it('refuses a post that tags someone or runs past 280 characters', () => {
+  it('refuses a reply that tags someone or runs past 280 characters', () => {
     expect(isPostable('Look at @acme')).toBe(false);
     expect(isPostable('x'.repeat(281))).toBe(false);
   });
 });
 
 describe('what a picked launch does on a tick', () => {
-  const text = () => 'post text';
+  const text = () => 'reply text';
 
-  it('posts a finished read with buyers', () => {
+  it('replies with a finished read with buyers', () => {
     const result = { outcome: 'done' as const, summary: buildPostSummary(12, 300) };
     expect(getAutopostStep(PENDING, result, text, NOW)).toEqual({
-      outcome: 'post',
-      text: 'post text'
+      outcome: 'reply',
+      text: 'reply text'
     });
   });
 
@@ -77,8 +80,8 @@ describe('what a picked launch does on a tick', () => {
 
     expect(getAutopostStep(PENDING, small, text, NOW)).toEqual({ outcome: 'drop' });
     expect(getAutopostStep(PENDING, enough, text, NOW)).toEqual({
-      outcome: 'post',
-      text: 'post text'
+      outcome: 'reply',
+      text: 'reply text'
     });
   });
 
@@ -93,19 +96,25 @@ describe('what a picked launch does on a tick', () => {
 });
 
 describe('the digest', () => {
-  function buildRead(postID: string, couldBuy: number, engaged: number, handle = 'acme') {
+  function buildRead(
+    postID: string,
+    couldBuy: number,
+    engaged: number,
+    handle = 'acme',
+    companyHandle: string | null = null
+  ): AutopostDigestRead {
     const summary = buildPostSummary(couldBuy, engaged);
     summary.post.authorHandle = handle;
-    return { postID, summary, answerURL: `https://lurka.example/p/${postID}` };
+    return { postID, summary, answerURL: `https://lurka.example/p/${postID}`, companyHandle };
   }
 
-  function getDigest(reads: ReturnType<typeof buildRead>[]) {
+  function getDigest(reads: AutopostDigestRead[]) {
     const digest = buildDigest(reads, DAY);
     if (digest === null) throw new Error('Expected a digest.');
     return digest;
   }
 
-  it('lists yesterday’s big reads with buyers, most first, three at most, tagging each author', () => {
+  it('lists yesterday’s big reads with buyers, most first, three at most, tagging each author when no company is known', () => {
     const reads = [
       buildRead('1', 5, 100, 'one'),
       buildRead('2', 0, 900, 'two'),
@@ -123,6 +132,19 @@ describe('the digest', () => {
     ]);
     expect(digest.postIDs).toEqual(['3', '4', '1']);
     expect(checkFitsPost(digest.text)).toBe(true);
+  });
+
+  it('tags the launching company in place of the author when the launch check found one', () => {
+    const digest = getDigest([
+      buildRead('1', 12, 400, 'founder', 'acmehq'),
+      buildRead('2', 5, 150, 'maker')
+    ]);
+
+    expect(digest.text.split('\n').slice(2)).toEqual([
+      '@acmehq: 12 of 400 could buy: https://lurka.example/p/1',
+      '@maker: 5 of 150 could buy: https://lurka.example/p/2'
+    ]);
+    expect(digest.text).not.toContain('@founder');
   });
 
   it('leaves out reads with fewer than 50 people who engaged, and handles X would not allow', () => {

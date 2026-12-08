@@ -240,13 +240,13 @@ export const AUTOPOST_CONFIG = {
    * from the visitor cap; the reads still join the public line and its daily budget.
    */
   dailyReads: 5,
-  /** Launch posts per UTC day, unless LURKA_AUTOPOST_DAILY_POSTS says. */
+  /** Replies under launches per UTC day, unless LURKA_AUTOPOST_DAILY_POSTS says. */
   dailyPosts: 3,
-  /** A read is posted about only when at least this many people engaged. */
+  /** A launch is replied to only when at least this many people engaged with it. */
   minPostEngaged: 20,
   /** The UTC hour from which the day's search runs, unless LURKA_AUTOPOST_DISCOVER_HOUR says. */
   discoverHourUTC: 14,
-  /** The UTC hour from which the day's launch posts go out, unless LURKA_AUTOPOST_POST_HOUR says. */
+  /** The UTC hour from which the day's replies go out, unless LURKA_AUTOPOST_POST_HOUR says. */
   postHourUTC: 16,
   /** The UTC hour of the optional digest, unless LURKA_AUTOPOST_DIGEST_HOUR says. */
   digestHourUTC: 15,

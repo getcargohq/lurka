@@ -11,6 +11,15 @@ export type ActionRunner = {
     actionSlug: string,
     data: Record<string, unknown>
   ) => Promise<unknown>;
+  /**
+   * A connector action that writes, such as a post: never tried again when it hangs, since the
+   * first try may still have gone through.
+   */
+  runConnectorOnce: (
+    integrationSlug: string,
+    actionSlug: string,
+    data: Record<string, unknown>
+  ) => Promise<unknown>;
   /** A Cargo preset tool by template slug, such as `email_waterfall`. */
   runTool: (templateSlug: string, data: Record<string, unknown>) => Promise<unknown>;
   /** Credits the runs so far used, as Cargo reported them. */

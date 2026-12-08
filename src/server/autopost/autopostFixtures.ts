@@ -25,6 +25,7 @@ export function buildLaunch(overrides: Partial<LaunchCandidate> = {}): LaunchCan
     cashtagCount: 0,
     hashtagCount: 1,
     mentionCount: 0,
+    mentionedHandles: [],
     author: {
       userID: '70',
       handle: 'acme',

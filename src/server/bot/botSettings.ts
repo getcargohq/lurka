@@ -17,6 +17,7 @@ export function getBotSettings(
     outcome: 'on',
     credentials: xAccount.credentials,
     account: xAccount.account,
+    syncedAccountID: xAccount.syncedAccountID,
     limits: {
       dailyReplies: getCount(environment, 'LURKA_BOT_DAILY_REPLIES', BOT_CONFIG.dailyReplies),
       authorDailyReplies: getCount(

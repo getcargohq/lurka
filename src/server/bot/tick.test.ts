@@ -47,7 +47,6 @@ function createFakeX(mentions: BotMention[]) {
     },
     postReply: async (request) => {
       posted.push(request);
-      return { postID: `reply-${request.inReplyToID}` };
     }
   };
   return { client, posted, requests };

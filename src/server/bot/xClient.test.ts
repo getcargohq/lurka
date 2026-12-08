@@ -1,5 +1,20 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { XReplyRequest, XWriter } from '../../types';
 import { createXBotClient } from './xClient';
+
+/** The writer the replies go through, recording each one. */
+function createFakeWriter() {
+  const replies: XReplyRequest[] = [];
+  const writer: XWriter = {
+    post: async () => {
+      throw new Error('The reply bot never posts on its timeline.');
+    },
+    reply: async (request) => {
+      replies.push(request);
+    }
+  };
+  return { writer, replies };
+}
 
 const CREDENTIALS = {
   consumerKey: 'consumer-key',
@@ -49,7 +64,7 @@ const MENTIONS_BODY = {
 describe('the bot’s X client', () => {
   it('reads mentions since the last one, signed, into the fields the rules need', async () => {
     const send = vi.fn(async () => new Response(JSON.stringify(MENTIONS_BODY), { status: 200 }));
-    const client = createXBotClient('900', CREDENTIALS, send);
+    const client = createXBotClient('900', CREDENTIALS, createFakeWriter().writer, send);
 
     const page = await client.getMentions({ sinceID: '4000', paginationToken: null });
 
@@ -75,27 +90,20 @@ describe('the bot’s X client', () => {
     });
   });
 
-  it('posts a reply in the mention’s thread', async () => {
-    const send = vi.fn(
-      async () =>
-        new Response(JSON.stringify({ data: { id: '7000', text: 'ok' } }), { status: 201 })
-    );
-    const client = createXBotClient('900', CREDENTIALS, send);
+  it('replies to the mention through the writer, never through X’s API', async () => {
+    const send = vi.fn(async () => new Response('{}', { status: 500 }));
+    const { writer, replies } = createFakeWriter();
+    const client = createXBotClient('900', CREDENTIALS, writer, send);
 
-    const posted = await client.postReply({ text: '41 of 2,300 could buy.', inReplyToID: '5001' });
+    await client.postReply({ text: '41 of 2,300 could buy.', inReplyToID: '5001' });
 
-    const [url, init] = send.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe('https://api.x.com/2/tweets');
-    expect(JSON.parse(String(init.body))).toEqual({
-      text: '41 of 2,300 could buy.',
-      reply: { in_reply_to_tweet_id: '5001' }
-    });
-    expect(posted).toEqual({ postID: '7000' });
+    expect(replies).toEqual([{ postID: '5001', text: '41 of 2,300 could buy.' }]);
+    expect(send).not.toHaveBeenCalled();
   });
 
   it('throws with X’s answer when a call fails', async () => {
     const send = vi.fn(async () => new Response('{"title":"Too Many Requests"}', { status: 429 }));
-    const client = createXBotClient('900', CREDENTIALS, send);
+    const client = createXBotClient('900', CREDENTIALS, createFakeWriter().writer, send);
 
     await expect(client.getMentions({ sinceID: null, paginationToken: null })).rejects.toThrow(
       'X answered HTTP 429'

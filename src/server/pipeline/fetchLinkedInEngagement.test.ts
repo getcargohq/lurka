@@ -125,6 +125,7 @@ function buildDependencies(answers: Record<string, unknown>, calls: string[] = [
       if (answer instanceof Error) throw answer;
       return answer;
     },
+    runConnectorOnce: async () => ({}),
     runTool: async () => ({}),
     getCreditsUsed: () => 0
   };

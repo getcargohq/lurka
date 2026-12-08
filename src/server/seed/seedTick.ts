@@ -150,8 +150,10 @@ async function checkCandidates(
 ): Promise<SeedCheckResult> {
   const { checkLaunches } = dependencies;
   try {
-    const launchIDs = await checkLaunches(candidates);
-    const launch = candidates.find((candidate) => launchIDs.includes(candidate.postID));
+    const confirmations = await checkLaunches(candidates);
+    const launch = candidates.find((candidate) =>
+      confirmations.some((confirmation) => confirmation.postID === candidate.postID)
+    );
     return { outcome: 'checked', launch: launch !== undefined ? launch : null };
   } catch (error) {
     return { outcome: 'failed', failure: normalizeError(error) };
