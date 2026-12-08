@@ -19,7 +19,6 @@ export function getAutopostSettings(
     isDryRun: getSetting(environment, 'LURKA_AUTOPOST_DRY_RUN') !== 'false',
     credentials: xAccount.credentials,
     account: xAccount.account,
-    syncedAccountID: xAccount.syncedAccountID,
     limits: {
       dailyReads: getCount(environment, 'LURKA_AUTOPOST_DAILY_READS', AUTOPOST_CONFIG.dailyReads),
       dailyPosts: getCount(environment, 'LURKA_AUTOPOST_DAILY_POSTS', AUTOPOST_CONFIG.dailyPosts),

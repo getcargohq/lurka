@@ -11,6 +11,7 @@ function buildDependencies(failure: unknown): PipelineDependencies {
       throw failure;
     },
     runConnectorOnce: async () => ({}),
+    runAutocomplete: async () => [],
     runTool: async () => ({}),
     getCreditsUsed: () => 0
   };

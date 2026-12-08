@@ -42,7 +42,7 @@ X's automation rules still apply to the account, whatever posts for it: unsolici
 | `LURKA_AUTOPOST_DIGEST` | `true` adds the daily digest. | off |
 | `LURKA_AUTOPOST_DIGEST_HOUR` | UTC hour of the digest. | 15 |
 
-It also needs `CRON_SECRET`, `CARGO_API_TOKEN` and every `X_BOT_` variable from [reply-bot.md](reply-bot.md), `X_BOT_SYNCED_ACCOUNT_ID` included. The X API plan must allow recent search. The other thresholds live in `AUTOPOST_CONFIG` (`src/lib/lurkaConfig.ts`).
+It also needs `CRON_SECRET`, `CARGO_API_TOKEN`, every `X_BOT_` variable from [reply-bot.md](reply-bot.md), and the bot account's session synced to the hosted workspace, which it finds by `X_BOT_HANDLE`. The X API plan must allow recent search. The other thresholds live in `AUTOPOST_CONFIG` (`src/lib/lurkaConfig.ts`).
 
 ## Keys
 

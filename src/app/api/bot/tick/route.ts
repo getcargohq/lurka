@@ -64,7 +64,7 @@ async function tickReplyBot(): Promise<{ body: unknown; isFailed: boolean }> {
       client: createXBotClient(
         settings.account.userID,
         settings.credentials,
-        buildHostedXWriter(settings.syncedAccountID)
+        buildHostedXWriter(settings.account.handle)
       ),
       store: getResultStore(),
       account: settings.account,
@@ -97,7 +97,7 @@ async function tickAutopost(): Promise<{ body: unknown; isFailed: boolean }> {
     const report = await runAutopostTick({
       client: createAutopostXClient(
         settings.credentials,
-        buildHostedXWriter(settings.syncedAccountID)
+        buildHostedXWriter(settings.account.handle)
       ),
       store: getResultStore(),
       account: settings.account,

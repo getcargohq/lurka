@@ -58,6 +58,12 @@ export type XWriter = {
   reply: (request: XReplyRequest) => Promise<void>;
 };
 
+/** One choice a Cargo connector autocomplete lists, such as a synced X account. */
+export type AutocompleteOption = {
+  value: string;
+  label: string;
+};
+
 export type XReplyRequest = {
   postID: string;
   text: string;
@@ -76,17 +82,9 @@ export type XApi = {
   get: (path: string, parameters: Record<string, string>) => Promise<unknown>;
 };
 
-/**
- * The bot account from the environment: its X API credentials for reads, and the id Cargo's X
- * integration knows its synced session by, for posts. Or the names still missing.
- */
+/** The bot account and its credentials from the environment, or the names still missing. */
 export type XAccountResult =
-  | {
-      outcome: 'found';
-      credentials: BotCredentials;
-      account: BotAccount;
-      syncedAccountID: string;
-    }
+  | { outcome: 'found'; credentials: BotCredentials; account: BotAccount }
   | { outcome: 'missing'; names: string[] };
 
 /** What OAuth 1.0a signs: the method, the URL with its query, and any form-encoded body. */
@@ -111,13 +109,7 @@ export type BotAccount = {
 export type BotSettings =
   | { outcome: 'off' }
   | { outcome: 'missing'; names: string[] }
-  | {
-      outcome: 'on';
-      credentials: BotCredentials;
-      account: BotAccount;
-      syncedAccountID: string;
-      limits: BotLimits;
-    };
+  | { outcome: 'on'; credentials: BotCredentials; account: BotAccount; limits: BotLimits };
 
 /** A mention accepted and waiting for its read to finish. */
 export type PendingReply = {

@@ -126,6 +126,7 @@ function buildDependencies(answers: Record<string, unknown>, calls: string[] = [
       return answer;
     },
     runConnectorOnce: async () => ({}),
+    runAutocomplete: async () => [],
     runTool: async () => ({}),
     getCreditsUsed: () => 0
   };

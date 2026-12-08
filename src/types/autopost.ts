@@ -92,7 +92,6 @@ export type AutopostSettings =
       isDryRun: boolean;
       credentials: BotCredentials;
       account: BotAccount;
-      syncedAccountID: string;
       limits: AutopostLimits;
     };
 

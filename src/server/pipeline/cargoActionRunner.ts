@@ -97,6 +97,20 @@ export function createCargoActionRunner(api: Api): ActionRunner {
       runConnector(integrationSlug, actionSlug, data, ACTION_CONFIG.connectorRetries),
     runConnectorOnce: (integrationSlug, actionSlug, data) =>
       runConnector(integrationSlug, actionSlug, data, 0),
+    runAutocomplete: async (integrationSlug, slug) => {
+      const connectorUuid = await findConnectorUuid(integrationSlug);
+      if (connectorUuid === undefined) {
+        throw new Error(
+          `This workspace has no ${integrationSlug} connector to look ${slug} up in.`
+        );
+      }
+      const answer = await api.connection.connector.autocomplete({
+        connectorUuid,
+        slug,
+        params: {}
+      });
+      return answer.results;
+    },
     runTool: (templateSlug, data) =>
       execute(
         { kind: 'tool', templateSlug },

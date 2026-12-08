@@ -7,8 +7,7 @@ const CREDENTIALS = {
   X_BOT_ACCESS_TOKEN: 'token',
   X_BOT_ACCESS_SECRET: 'access',
   X_BOT_USER_ID: '900',
-  X_BOT_HANDLE: '@lurka',
-  X_BOT_SYNCED_ACCOUNT_ID: 'account-1'
+  X_BOT_HANDLE: '@lurka'
 };
 
 describe('autopost settings', () => {
@@ -27,8 +26,7 @@ describe('autopost settings', () => {
         'X_BOT_CONSUMER_SECRET',
         'X_BOT_ACCESS_TOKEN',
         'X_BOT_ACCESS_SECRET',
-        'X_BOT_USER_ID',
-        'X_BOT_SYNCED_ACCOUNT_ID'
+        'X_BOT_USER_ID'
       ]
     });
   });
@@ -38,7 +36,6 @@ describe('autopost settings', () => {
       outcome: 'on',
       isDryRun: true,
       account: { userID: '900', handle: 'lurka' },
-      syncedAccountID: 'account-1',
       limits: {
         dailyReads: 5,
         dailyPosts: 3,
