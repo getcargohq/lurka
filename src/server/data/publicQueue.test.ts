@@ -19,6 +19,8 @@ vi.mock('next/server', () => ({
 vi.mock('next/headers', () => ({
   headers: async () => new Headers({ 'x-forwarded-for': REQUEST.address })
 }));
+// Outside Next there is no data cache: the overview reads the store on every call.
+vi.mock('next/cache', () => ({ unstable_cache: (read: () => Promise<unknown>) => read }));
 
 // Posts with no fixture fail half a second into their read, which is enough to finish one.
 const POSTS = ['9000000000001', '9000000000002', '9000000000003', '9000000000004'] as const;
@@ -207,7 +209,7 @@ describe('the public read queue', () => {
     expect((await startPublicRead(POSTS[1])).outcome).toBe('refused');
 
     expect((await getPublicResult(postID)).outcome).toBe('running');
-    const during = await getPublicOverview(Date.now());
+    const during = await getPublicOverview();
     const shown = [during.featured, ...during.others].map((summary) =>
       summary !== null ? summary.post.postID : ''
     );

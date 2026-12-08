@@ -11,7 +11,7 @@ export default async function HomeRoute() {
   const now = Date.now();
   const [account, overview] = await Promise.all([
     getFrameAccount('/app/posts'),
-    getPublicOverview(now).catch((error: unknown) => {
+    getPublicOverview().catch((error: unknown) => {
       if (error instanceof ResultStoreError) return getPublicOverviewFallback(now);
       throw error;
     })

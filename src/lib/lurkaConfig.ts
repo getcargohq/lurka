@@ -177,6 +177,13 @@ export const PUBLIC_CONFIG = {
    * same request. Later, the next status poll does it, so a chain never outlasts the request.
    */
   chainWithinMilliseconds: 2 * 60 * 1000,
+  /**
+   * How often a public result page that is still reading, or waiting in line, asks for news. Every
+   * refresh reads the hosted workspace's meta about ten times, and those reads share one Cargo API
+   * limit of 1,000 a minute: at 1.5 s, a handful of open tabs would reach it.
+   */
+  readingRefreshMilliseconds: 3000,
+  queuedRefreshMilliseconds: 5000,
   /** New posts one visitor can start per UTC day, unless PUBLIC_VISITOR_DAILY_CAP says. */
   visitorDailyCap: 5,
   /** Buyer paraphrases a public answer shows, never with a name. */
@@ -194,6 +201,11 @@ export const PUBLIC_CONFIG = {
    * week's leaderboard come from it.
    */
   indexCap: 400,
+  /**
+   * How long the landing and the leaderboard show the same answers before reading the index again.
+   * A new answer reaches them within this.
+   */
+  overviewCacheSeconds: 60,
   /** Recent answers the landing reads: the featured one, and the newest for the line under the board. */
   recentCount: 7,
   /** Rows the leaderboard shows. */

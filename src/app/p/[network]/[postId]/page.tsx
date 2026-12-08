@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { PUBLIC_CONFIG } from '@/lib/lurkaConfig';
 import { parseResultParams } from '@/lib/postURL';
 import { buildResultMetadata } from '@/lib/resultMetadata';
 import { buildAppPostPath, buildResultPath, chooseSignInPath } from '@/lib/routes';
@@ -85,7 +86,7 @@ export default async function ResultRoute({ params }: ResultRouteProps) {
   if (result.outcome === 'queued') {
     return (
       <PublicFrame account={account} footer="checkAgain">
-        <AutoRefresh everyMilliseconds={1500} />
+        <AutoRefresh everyMilliseconds={PUBLIC_CONFIG.queuedRefreshMilliseconds} />
         <QueuedState
           postID={postId}
           place={result.place}
@@ -98,7 +99,7 @@ export default async function ResultRoute({ params }: ResultRouteProps) {
   return (
     <PublicFrame account={account} footer="checkAgain">
       {result.outcome === 'notRead' ? <StartRead postID={postId} /> : null}
-      <AutoRefresh everyMilliseconds={1500} />
+      <AutoRefresh everyMilliseconds={PUBLIC_CONFIG.readingRefreshMilliseconds} />
       <ReadingView
         postID={postId}
         post={result.outcome === 'running' ? result.post : null}
