@@ -1,20 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { XReplyRequest, XWriter } from '../../types';
+import { createFakeWriter } from '../x/xFixtures';
 import { createXBotClient } from './xClient';
-
-/** The writer the replies go through, recording each one. */
-function createFakeWriter() {
-  const replies: XReplyRequest[] = [];
-  const writer: XWriter = {
-    post: async () => {
-      throw new Error('The reply bot never posts on its timeline.');
-    },
-    reply: async (request) => {
-      replies.push(request);
-    }
-  };
-  return { writer, replies };
-}
 
 const CREDENTIALS = {
   consumerKey: 'consumer-key',
@@ -92,12 +78,13 @@ describe('the bot’s X client', () => {
 
   it('replies to the mention through the writer, never through X’s API', async () => {
     const send = vi.fn(async () => new Response('{}', { status: 500 }));
-    const { writer, replies } = createFakeWriter();
+    const { writer, posts, replies } = createFakeWriter();
     const client = createXBotClient('900', CREDENTIALS, writer, send);
 
-    await client.postReply({ text: '41 of 2,300 could buy.', inReplyToID: '5001' });
+    await client.reply({ postID: '5001', text: '41 of 2,300 could buy.' });
 
     expect(replies).toEqual([{ postID: '5001', text: '41 of 2,300 could buy.' }]);
+    expect(posts).toEqual([]);
     expect(send).not.toHaveBeenCalled();
   });
 

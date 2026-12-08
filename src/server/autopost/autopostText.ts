@@ -1,7 +1,6 @@
 import { formatCount, pluralize } from '../../lib/format';
 import { AUTOPOST_CONFIG } from '../../lib/lurkaConfig';
 import type {
-  AutopostDigest,
   AutopostDigestRead,
   AutopostPending,
   AutopostStep,
@@ -71,7 +70,7 @@ export function buildLaunchReplyText(
  * Lines drop from the bottom until the post fits. A digest of one launch takes a header that
  * speaks of one, so it never reads as a broken list.
  */
-export function buildDigest(reads: AutopostDigestRead[], day: string): AutopostDigest | null {
+export function buildDigest(reads: AutopostDigestRead[], day: string): string | null {
   const listed = reads
     .filter((read) => checkIsWorthDigest(read.summary))
     .filter((read) => HANDLE_PATTERN.test(getDigestHandle(read)) === true)
@@ -85,9 +84,7 @@ export function buildDigest(reads: AutopostDigestRead[], day: string): AutopostD
         `@${getDigestHandle(read)}: ${formatCount(read.summary.breakdown.couldBuy)} of ${formatCount(read.summary.counts.engaged)} could buy: ${read.answerURL}`
     );
     const text = `${header}\n\n${lines.join('\n')}`;
-    if (checkFitsPost(text) === true) {
-      return { text, postIDs: listed.map((read) => read.postID) };
-    }
+    if (checkFitsPost(text) === true) return text;
     listed.pop();
   }
   return null;

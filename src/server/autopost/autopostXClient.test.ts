@@ -1,21 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { XReplyRequest, XWriter } from '../../types';
+import { createFakeWriter } from '../x/xFixtures';
 import { createAutopostXClient } from './autopostXClient';
-
-/** The writer replies and posts go through, recording each one. */
-function createFakeWriter() {
-  const posts: string[] = [];
-  const replies: XReplyRequest[] = [];
-  const writer: XWriter = {
-    post: async (text) => {
-      posts.push(text);
-    },
-    reply: async (request) => {
-      replies.push(request);
-    }
-  };
-  return { writer, posts, replies };
-}
 
 const CREDENTIALS = {
   consumerKey: 'consumer-key',
@@ -109,7 +94,7 @@ describe('autopost’s X client', () => {
     const client = createAutopostXClient(CREDENTIALS, writer, send);
 
     await client.reply({ postID: '2000', text: '37 could buy.' });
-    await client.post({ text: 'Digest' });
+    await client.post('Digest');
 
     expect(replies).toEqual([{ postID: '2000', text: '37 could buy.' }]);
     expect(posts).toEqual(['Digest']);

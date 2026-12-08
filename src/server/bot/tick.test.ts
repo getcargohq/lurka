@@ -7,6 +7,7 @@ import { buildPostSummary, getAt } from '../../lib/testFixtures';
 import type { BotMention, BotXClient, StoredPublicRun } from '../../types';
 import { createFileResultStore } from '../store/fileResultStore';
 import type { ResultStore } from '../store/resultStore.types';
+import { createFakeWriter } from '../x/xFixtures';
 import { BOT_ACCOUNT, BOT_LIMITS, BOT_NOW, buildMention } from './botFixtures';
 import { PENDING_KEY, runBotTick, SINCE_ID_KEY } from './tick';
 
@@ -31,7 +32,7 @@ async function createStore(): Promise<ResultStore> {
 
 /** X as the bot sees it: a mentions timeline served newest first, and the replies posted. */
 function createFakeX(mentions: BotMention[]) {
-  const posted: { text: string; inReplyToID: string }[] = [];
+  const { writer, replies } = createFakeWriter();
   const requests: { sinceID: string | null }[] = [];
   const client: BotXClient = {
     getMentions: async (request) => {
@@ -45,11 +46,9 @@ function createFakeX(mentions: BotMention[]) {
         nextToken: null
       };
     },
-    postReply: async (request) => {
-      posted.push(request);
-    }
+    reply: writer.reply
   };
-  return { client, posted, requests };
+  return { client, posted: replies, requests };
 }
 
 /** The public read as the store holds it: started by the bot, finished by the test. */
@@ -124,7 +123,7 @@ describe('a tick of the reply bot', () => {
     expect(fakeX.posted).toEqual([
       {
         text: '41 of 2,300 people who engaged could buy. See the breakdown: https://lurka.example/p/1000',
-        inReplyToID: '5001'
+        postID: '5001'
       }
     ]);
     expect(fakeX.requests[1]).toEqual({ sinceID: '5001' });
@@ -170,7 +169,7 @@ describe('a tick of the reply bot', () => {
     const report = await runBotTick(buildDependencies(store, fakeX.client, reads, BOT_NOW));
 
     expect(report).toMatchObject({ accepted: 1, skipped: { postRecentlyAnswered: 1 } });
-    expect(fakeX.posted.map((reply) => reply.inReplyToID)).toEqual(['5001']);
+    expect(fakeX.posted.map((reply) => reply.postID)).toEqual(['5001']);
   });
 
   it('answers one author three times a day at most', async () => {

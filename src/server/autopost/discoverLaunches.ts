@@ -5,9 +5,9 @@ import { zodAutopostPending } from '../../lib/validators';
 import type {
   AutopostDiscovery,
   AutopostXClient,
+  ConfirmedLaunch,
   LaunchCandidate,
   LaunchCheckResult,
-  LaunchConfirmation,
   LaunchSearchRequest,
   LaunchSearchResult
 } from '../../types';
@@ -64,7 +64,7 @@ export async function discoverLaunches(
     },
     readsStarted: 0
   };
-  await startLaunchReads(dependencies, check.kept, check.confirmations, discovery);
+  await startLaunchReads(dependencies, check.kept, discovery);
   return { discovery, failure: null };
 }
 
@@ -101,18 +101,15 @@ async function searchLaunches(client: AutopostXClient, now: number): Promise<Lau
  */
 async function startLaunchReads(
   dependencies: AutopostTickDependencies,
-  ranked: LaunchCandidate[],
-  confirmations: LaunchConfirmation[],
+  launches: ConfirmedLaunch[],
   discovery: AutopostDiscovery
 ): Promise<void> {
   const { store, limits, isDryRun, startRead, now } = dependencies;
   const isoNow = new Date(now).toISOString();
   const day = isoNow.slice(0, 10);
   const pending = [...zodAutopostPending.parse(await store.get<unknown>(AUTOPOST_PENDING_KEY))];
-  for (const candidate of ranked) {
+  for (const { candidate, companyHandle } of launches) {
     if (discovery.picked.length >= limits.dailyReads) break;
-    const confirmation = confirmations.find((entry) => entry.postID === candidate.postID);
-    const companyHandle = confirmation !== undefined ? confirmation.companyHandle : null;
     const company = companyHandle !== null ? `@${companyHandle}` : 'no company';
     const line = `${candidate.postID} (score ${getLaunchScore(candidate)}, ${company}): ${summarizePostText(candidate.text, 80)}`;
     if (isDryRun === true) {
@@ -163,19 +160,20 @@ async function getConfirmedLaunches(
   candidates: LaunchCandidate[]
 ): Promise<LaunchCheckResult> {
   const { checkLaunches } = dependencies;
-  if (candidates.length === 0) return { outcome: 'checked', kept: [], confirmations: [] };
+  if (candidates.length === 0) return { outcome: 'checked', kept: [] };
   try {
     const confirmations = await checkLaunches(candidates);
-    const kept = candidates.filter((candidate) =>
-      confirmations.some((confirmation) => confirmation.postID === candidate.postID)
-    );
+    const kept: ConfirmedLaunch[] = [];
     for (const candidate of candidates) {
-      const verdict = kept.includes(candidate) === true ? 'kept' : 'dropped';
+      const confirmation = confirmations.find((entry) => entry.postID === candidate.postID);
+      if (confirmation !== undefined) {
+        kept.push({ candidate, companyHandle: confirmation.companyHandle });
+      }
       console.info(
-        `Autopost launch check ${verdict} ${candidate.postID}: ${summarizePostText(candidate.text, 60)}`
+        `Autopost launch check ${confirmation !== undefined ? 'kept' : 'dropped'} ${candidate.postID}: ${summarizePostText(candidate.text, 60)}`
       );
     }
-    return { outcome: 'checked', kept, confirmations };
+    return { outcome: 'checked', kept };
   } catch (error) {
     return { outcome: 'failed', failure: normalizeError(error) };
   }

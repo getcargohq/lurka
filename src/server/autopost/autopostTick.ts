@@ -102,19 +102,20 @@ async function replyToReadyLaunches(
   const { store, limits, isDryRun, getResult, getAnswerURL, now } = dependencies;
   const isoNow = new Date(now).toISOString();
   const day = isoNow.slice(0, 10);
-  const isPostTime = new Date(now).getUTCHours() >= limits.postHourUTC;
+  const isReplyTime = new Date(now).getUTCHours() >= limits.postHourUTC;
   const pending = zodAutopostPending.parse(await store.get<unknown>(AUTOPOST_PENDING_KEY));
   if (pending.length === 0) return;
-  const postsBefore = await store.count(dailyPostsBucket(day));
+  const repliesBefore = await store.count(dailyPostsBucket(day));
   const kept: AutopostPending[] = [];
   for (const entry of pending) {
     const result = await getResult(entry.postID);
-    const postsToday = postsBefore + report.replied;
+    const repliesToday = repliesBefore + report.replied;
     const buildText = (summary: PostSummary) =>
-      buildLaunchReplyText(summary, getAnswerURL(entry.postID), day, postsToday);
+      buildLaunchReplyText(summary, getAnswerURL(entry.postID), day, repliesToday);
     const step = getAutopostStep(entry, result, buildText, now);
-    const canPost = isPostTime === true && report.replied === 0 && postsToday < limits.dailyPosts;
-    if (step.outcome === 'wait' || (step.outcome === 'reply' && canPost === false)) {
+    const canReply =
+      isReplyTime === true && report.replied === 0 && repliesToday < limits.dailyPosts;
+    if (step.outcome === 'wait' || (step.outcome === 'reply' && canReply === false)) {
       kept.push(entry);
       continue;
     }
@@ -176,16 +177,15 @@ async function postDigest(
     );
     return;
   }
-  const { text } = digest;
   if (isDryRun === true) {
-    report.wouldPost.push(text);
-    console.info(`Autopost dry run would post the digest: ${text}`);
+    report.wouldPost.push(digest);
+    console.info(`Autopost dry run would post the digest: ${digest}`);
     return;
   }
   try {
-    await client.post({ text });
+    await client.post(digest);
     report.isDigestPosted = true;
-    console.info(`Autopost posted the ${day} digest: ${text}`);
+    console.info(`Autopost posted the ${day} digest: ${digest}`);
   } catch (error) {
     console.error(`Autopost could not post the digest: ${normalizeError(error)}`);
   }

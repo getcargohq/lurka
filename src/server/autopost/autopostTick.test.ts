@@ -5,8 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildPostSummary, getAt } from '../../lib/testFixtures';
 import type {
   AutopostLimits,
-  AutopostPostRequest,
-  AutopostReplyRequest,
   AutopostXClient,
   LaunchCandidate,
   LaunchConfirmation,
@@ -14,6 +12,7 @@ import type {
 } from '../../types';
 import { createFileResultStore } from '../store/fileResultStore';
 import type { ResultStore } from '../store/resultStore.types';
+import { createFakeWriter } from '../x/xFixtures';
 import { AUTOPOST_LIMITS, AUTOPOST_NOW, buildLaunch } from './autopostFixtures';
 import { AUTOPOST_PENDING_KEY, companyKey, dayReadsKey, postReadBucket } from './autopostKeys';
 import { runAutopostTick } from './autopostTick';
@@ -50,23 +49,17 @@ async function createStore(): Promise<ResultStore> {
  * launches and the posts made on the bot's timeline.
  */
 function createFakeX(candidates: LaunchCandidate[], failure: string | null = null) {
-  const posted: AutopostPostRequest[] = [];
-  const replied: AutopostReplyRequest[] = [];
+  const { writer, posts, replies } = createFakeWriter();
   const searches: string[] = [];
   const client: AutopostXClient = {
+    ...writer,
     searchRecent: async (request) => {
       searches.push(request.query);
       if (failure !== null) throw new Error(failure);
       return { candidates, nextToken: null };
-    },
-    reply: async (request) => {
-      replied.push(request);
-    },
-    post: async (request) => {
-      posted.push(request);
     }
   };
-  return { client, posted, replied, searches };
+  return { client, posted: posts, replied: replies, searches };
 }
 
 /** The launch check's answer for these posts: each a launch, with no company found. */
@@ -453,7 +446,7 @@ describe('the autopost digest', () => {
     await runAutopostTick(buildDependencies(store, fakeX, reads, morning + MINUTE, { limits }));
 
     expect(fakeX.posted).toHaveLength(1);
-    expect(getAt(fakeX.posted, 0).text.split('\n').slice(2)).toEqual([
+    expect(getAt(fakeX.posted, 0).split('\n').slice(2)).toEqual([
       '@acme: 12 of 400 could buy: https://lurka.example/p/3000',
       '@acme: 5 of 150 could buy: https://lurka.example/p/3002'
     ]);
@@ -474,7 +467,7 @@ describe('the autopost digest', () => {
 
     await runAutopostTick(buildDependencies(store, fakeX, reads, morning, { limits }));
 
-    expect(getAt(fakeX.posted, 0).text.split('\n').slice(2)).toEqual([
+    expect(getAt(fakeX.posted, 0).split('\n').slice(2)).toEqual([
       '@acmehq: 12 of 400 could buy: https://lurka.example/p/3000'
     ]);
   });
@@ -504,8 +497,8 @@ describe('the autopost digest', () => {
 
     expect(fakeX.replied.map((reply) => reply.postID)).toEqual(['3000', '3001']);
     expect(fakeX.posted).toHaveLength(1);
-    expect(getAt(fakeX.posted, 0).text).toContain('/p/3000');
-    expect(getAt(fakeX.posted, 0).text).toContain('/p/3001');
+    expect(getAt(fakeX.posted, 0)).toContain('/p/3000');
+    expect(getAt(fakeX.posted, 0)).toContain('/p/3001');
   });
 
   it('posts a digest of one launch with 50 or more people engaged, worded for one', async () => {
@@ -522,7 +515,7 @@ describe('the autopost digest', () => {
     await runAutopostTick(buildDependencies(store, fakeX, reads, morning, { limits }));
 
     expect(fakeX.posted).toHaveLength(1);
-    const lines = getAt(fakeX.posted, 0).text.split('\n');
+    const lines = getAt(fakeX.posted, 0).split('\n');
     expect(lines.slice(2)).toEqual(['@acme: 6 of 50 could buy: https://lurka.example/p/3000']);
     expect(lines[0]).not.toContain('launches');
   });

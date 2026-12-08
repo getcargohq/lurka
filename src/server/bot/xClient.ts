@@ -28,7 +28,7 @@ export function createXBotClient(
       const json = await api.get(`/users/${encodeURIComponent(userID)}/mentions`, parameters);
       return parseMentionsPage(json);
     },
-    postReply: (request) => writer.reply({ postID: request.inReplyToID, text: request.text })
+    reply: writer.reply
   };
 }
 

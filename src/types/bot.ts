@@ -43,15 +43,10 @@ export type MentionsRequest = {
   paginationToken: string | null;
 };
 
-export type ReplyRequest = {
-  text: string;
-  inReplyToID: string;
-};
-
 /** The X calls the reply bot makes, behind a port so tests use a fake. */
 export type BotXClient = {
   getMentions: (request: MentionsRequest) => Promise<MentionsPage>;
-  postReply: (request: ReplyRequest) => Promise<void>;
+  reply: XWriter['reply'];
 };
 
 /**

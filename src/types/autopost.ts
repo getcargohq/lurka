@@ -1,5 +1,5 @@
 import type { PostSummary } from './analysis';
-import type { BotAccount, BotCredentials } from './bot';
+import type { BotAccount, BotCredentials, XWriter } from './bot';
 
 /** The author of a launch post, as X's recent search expands it. */
 export type LaunchAuthor = {
@@ -42,22 +42,12 @@ export type LaunchSearchPage = {
   nextToken: string | null;
 };
 
-/** A post on our own timeline: the digest. */
-export type AutopostPostRequest = {
-  text: string;
-};
-
-/** A reply under a launch post, with that launch's read. */
-export type AutopostReplyRequest = {
-  postID: string;
-  text: string;
-};
-
-/** The X calls autopost makes, behind a port so tests use a fake. */
-export type AutopostXClient = {
+/**
+ * The X calls autopost makes, behind a port so tests use a fake: the day's search, replies
+ * under launches and the digest on our own timeline.
+ */
+export type AutopostXClient = XWriter & {
   searchRecent: (request: LaunchSearchRequest) => Promise<LaunchSearchPage>;
-  reply: (request: AutopostReplyRequest) => Promise<void>;
-  post: (request: AutopostPostRequest) => Promise<void>;
 };
 
 /** A post the launch check called a product launch, and the company it launches for. */
@@ -151,18 +141,18 @@ export type AutopostDigestRead = {
   companyHandle: string | null;
 };
 
-/** The digest's text, and the launches it lists. */
-export type AutopostDigest = {
-  text: string;
-  postIDs: string[];
-};
-
 /** What one reply attempt did with its launch. */
 export type AutopostReplyResult = 'replied' | 'kept' | 'dropped';
 
-/** The launch check: the launches it kept, in ranked order, with their companies; or why it failed. */
+/** A launch the check kept, with the company it launches for. */
+export type ConfirmedLaunch = {
+  candidate: LaunchCandidate;
+  companyHandle: string | null;
+};
+
+/** The launch check: the launches it kept, in ranked order; or why it failed. */
 export type LaunchCheckResult =
-  | { outcome: 'checked'; kept: LaunchCandidate[]; confirmations: LaunchConfirmation[] }
+  | { outcome: 'checked'; kept: ConfirmedLaunch[] }
   | { outcome: 'failed'; failure: string };
 
 /** The day's search: the launches found, or why X refused. */

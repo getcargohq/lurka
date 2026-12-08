@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPostSummary } from '../../lib/testFixtures';
+import { buildPostSummary, getAt } from '../../lib/testFixtures';
 import type { AutopostDigestRead } from '../../types';
 import {
   buildDigest,
@@ -108,10 +108,18 @@ describe('the digest', () => {
     return { postID, summary, answerURL: `https://lurka.example/p/${postID}`, companyHandle };
   }
 
-  function getDigest(reads: AutopostDigestRead[]) {
+  function getDigest(reads: AutopostDigestRead[]): string {
     const digest = buildDigest(reads, DAY);
     if (digest === null) throw new Error('Expected a digest.');
     return digest;
+  }
+
+  /** The answer pages a digest links, in its order. */
+  function getListedPostIDs(digest: string): string[] {
+    return digest
+      .split('\n')
+      .slice(2)
+      .map((line) => getAt(line.split('/p/'), 1));
   }
 
   it('lists yesterday’s big reads with buyers, most first, three at most, tagging each author when no company is known', () => {
@@ -125,13 +133,12 @@ describe('the digest', () => {
 
     const digest = getDigest(reads);
 
-    expect(digest.text.split('\n').slice(2)).toEqual([
+    expect(digest.split('\n').slice(2)).toEqual([
       '@three: 40 of 2,000 could buy: https://lurka.example/p/3',
       '@four: 9 of 300 could buy: https://lurka.example/p/4',
       '@one: 5 of 100 could buy: https://lurka.example/p/1'
     ]);
-    expect(digest.postIDs).toEqual(['3', '4', '1']);
-    expect(checkFitsPost(digest.text)).toBe(true);
+    expect(checkFitsPost(digest)).toBe(true);
   });
 
   it('tags the launching company in place of the author when the launch check found one', () => {
@@ -140,11 +147,11 @@ describe('the digest', () => {
       buildRead('2', 5, 150, 'maker')
     ]);
 
-    expect(digest.text.split('\n').slice(2)).toEqual([
+    expect(digest.split('\n').slice(2)).toEqual([
       '@acmehq: 12 of 400 could buy: https://lurka.example/p/1',
       '@maker: 5 of 150 could buy: https://lurka.example/p/2'
     ]);
-    expect(digest.text).not.toContain('@founder');
+    expect(digest).not.toContain('@founder');
   });
 
   it('leaves out reads with fewer than 50 people who engaged, and handles X would not allow', () => {
@@ -155,17 +162,16 @@ describe('the digest', () => {
       buildRead('9', 3, 200)
     ]);
 
-    expect(digest.postIDs).toEqual(['8', '9']);
+    expect(getListedPostIDs(digest)).toEqual(['8', '9']);
   });
 
   it('lists a single read under a header that speaks of one launch', () => {
     const digest = getDigest([buildRead('1', 6, 340), buildRead('2', 0, 900)]);
-    const [header, blank, ...lines] = digest.text.split('\n');
+    const [header, blank, ...lines] = digest.split('\n');
 
     expect(lines).toEqual(['@acme: 6 of 340 could buy: https://lurka.example/p/1']);
     expect(blank).toBe('');
     expect(header).not.toContain('launches');
-    expect(digest.postIDs).toEqual(['1']);
   });
 
   it('is skipped when no read is worth listing', () => {
@@ -178,8 +184,8 @@ describe('the digest', () => {
     const reads = [30, 20, 10].map((couldBuy) => buildRead(`${long}${couldBuy}`, couldBuy, 500));
 
     const digest = getDigest(reads);
-    expect(digest.postIDs).toEqual([`${long}30`, `${long}20`]);
-    expect(checkFitsPost(digest.text)).toBe(true);
+    expect(getListedPostIDs(digest)).toEqual([`${long}30`, `${long}20`]);
+    expect(checkFitsPost(digest)).toBe(true);
 
     const longer = '1'.repeat(250);
     expect(

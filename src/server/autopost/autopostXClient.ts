@@ -21,6 +21,8 @@ export function createAutopostXClient(
 ): AutopostXClient {
   const api = createXApi(credentials, send);
   return {
+    post: writer.post,
+    reply: writer.reply,
     searchRecent: async (request) => {
       const parameters: Record<string, string> = {
         query: request.query,
@@ -34,9 +36,7 @@ export function createAutopostXClient(
       };
       if (request.nextToken !== null) parameters.next_token = request.nextToken;
       return parseLaunchSearchPage(await api.get('/tweets/search/recent', parameters));
-    },
-    reply: (request) => writer.reply({ postID: request.postID, text: request.text }),
-    post: (request) => writer.post(request.text)
+    }
   };
 }
 
