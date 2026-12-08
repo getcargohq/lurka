@@ -197,6 +197,37 @@ describe('autopost discovery', () => {
     expect(reads.started).toEqual(['3000', '3001', '3002']);
   });
 
+  it('searches again the next hour when no launch passes, four times a day at most', async () => {
+    const store = await createStore();
+    const fakeX = createFakeX(buildLaunches(3));
+    const reads = createReads();
+    const options = { checkLaunches: async (): Promise<LaunchConfirmation[]> => [] };
+
+    for (const offset of [0, MINUTE, HOUR, 2 * HOUR, 3 * HOUR, 4 * HOUR, 5 * HOUR]) {
+      await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW + offset, options));
+    }
+
+    expect(fakeX.searches).toHaveLength(4);
+    expect(reads.started).toEqual([]);
+    expect(getLoggedLines()).toContainEqual(
+      expect.stringContaining('Autopost found no launch to read on try 1 of 4 today')
+    );
+  });
+
+  it('stops searching for the day once a try starts a read', async () => {
+    const store = await createStore();
+    const fakeX = createFakeX(buildLaunches(2));
+    const reads = createReads();
+    const none = { checkLaunches: async (): Promise<LaunchConfirmation[]> => [] };
+
+    await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW, none));
+    await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW + HOUR));
+    await runAutopostTick(buildDependencies(store, fakeX, reads, AUTOPOST_NOW + 2 * HOUR));
+
+    expect(fakeX.searches).toHaveLength(2);
+    expect(reads.started).toEqual(['3000', '3001']);
+  });
+
   it('does not search before the discover hour', async () => {
     const store = await createStore();
     const fakeX = createFakeX(buildLaunches(2));

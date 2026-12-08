@@ -267,6 +267,11 @@ export const AUTOPOST_CONFIG = {
     'proud to launch',
     'shipping today'
   ],
+  /**
+   * Searches a UTC day may run, an hour apart, until one finds a launch to read: a day whose
+   * search finds none, or that X refuses, tries again the next hour, never past this.
+   */
+  discoverTriesPerDay: 4,
   /** The best ranked launches a model checks each day, in one call, before any is read. */
   launchCheckSize: 20,
   /** Results per search page (X allows 10 to 100), and pages per day at most. */

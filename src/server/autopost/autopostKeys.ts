@@ -5,6 +5,8 @@ export const autopostTickBucket = (minute: string) => `autopost:tick:${minute}`;
 export const discoveredBucket = (mode: string, day: string) => `autopost:discovered:${mode}:${day}`;
 export const discoverTryBucket = (mode: string, hour: string) =>
   `autopost:discover-try:${mode}:${hour}`;
+export const discoverDayTriesBucket = (mode: string, day: string) =>
+  `autopost:discover-tries:${mode}:${day}`;
 export const dailyReadsBucket = (day: string) => `autopost:reads:${day}`;
 export const postReadBucket = (postID: string) => `autopost:read:${postID}`;
 export const dailyPostsBucket = (day: string) => `autopost:posts:${day}`;
