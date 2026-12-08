@@ -97,6 +97,9 @@ export function parsePeopleView(value: string): PeopleView {
 export const LURKA_REPO_URL = 'https://github.com/getcargohq/lurka';
 export const LURKA_REPO_API_URL = 'https://api.github.com/repos/getcargohq/lurka';
 
+/** Lurka's launch page on Product Hunt. */
+export const PRODUCT_HUNT_URL = 'https://www.producthunt.com/posts/lurka';
+
 /** Cargo's own site, where "Powered by Cargo" and the footer point. */
 export const CARGO_SITE_URL = 'https://getcargo.ai';
 

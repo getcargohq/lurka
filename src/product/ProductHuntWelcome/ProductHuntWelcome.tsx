@@ -3,23 +3,23 @@
 import { cn } from '@cargo-ai/ui/lib/utils';
 import { useEffect, useState } from 'react';
 import { checkIsFromProductHunt } from '@/lib/arrival';
+import { PRODUCT_HUNT_URL } from '@/lib/routes';
 
 type ProductHuntWelcomeProps = {
   className?: string;
 };
 
 /**
- * One line above the home page's paste box for visitors from Product Hunt. Read after the page
- * loads, so the home page stays the same cached page for everyone.
+ * One line above the home page's paste box. Everyone sees the launch; visitors from Product Hunt
+ * get a welcome instead, read after the page loads so the home page stays one cached page.
  */
 export const ProductHuntWelcome = ({ className }: ProductHuntWelcomeProps) => {
-  const [isVisible, setIsVisible] = useState(false);
+  const [isFromProductHunt, setIsFromProductHunt] = useState(false);
 
   useEffect(() => {
-    setIsVisible(checkIsFromProductHunt(window.location.search, document.referrer));
+    setIsFromProductHunt(checkIsFromProductHunt(window.location.search, document.referrer));
   }, []);
 
-  if (isVisible === false) return null;
   return (
     <p
       className={cn(
@@ -27,7 +27,21 @@ export const ProductHuntWelcome = ({ className }: ProductHuntWelcomeProps) => {
         className
       )}
     >
-      Welcome, Product Hunt. Paste any post to try it, no sign-up.
+      {isFromProductHunt === true ? (
+        'Welcome, Product Hunt. Paste any post to try it, no sign-up.'
+      ) : (
+        <>
+          Lurka is live on Product Hunt today.{' '}
+          <a
+            href={PRODUCT_HUNT_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
+          >
+            See the launch
+          </a>
+        </>
+      )}
     </p>
   );
 };
