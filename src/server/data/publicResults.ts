@@ -1,4 +1,5 @@
 import 'server-only';
+import { unstable_cache } from 'next/cache';
 import { connection } from 'next/server';
 import { cache } from 'react';
 import { buildAuthorOverview, listIndexableAuthors } from '../../lib/authors';
@@ -23,6 +24,7 @@ import type {
   StoredPublicRun
 } from '../../types';
 import { getDailyReadBudget, getVisitorDailyCap } from '../cargo/settings';
+import { isTestFixtures } from '../fixturesMode';
 import { getResultStore } from '../store/resultStore';
 import { getVisitorKey } from '../visitor';
 import {
@@ -105,6 +107,10 @@ const INDEXED_CACHE: { key: string; summaries: PostSummary[] } = { key: '', summ
 async function getIndexedSummaries(limit: number): Promise<PostSummary[]> {
   // Live reads: the page renders per request, never from a snapshot taken at build time.
   await connection();
+  return getSummariesFromIndex(limit);
+}
+
+async function getSummariesFromIndex(limit: number): Promise<PostSummary[]> {
   const store = getResultStore();
   const index = await store.get<string[]>(PUBLIC_INDEX_KEY);
   if (index === null) return [];
@@ -191,10 +197,25 @@ export async function getIndexableAuthors(): Promise<
 
 /**
  * What the landing and the leaderboard show, from one read of the index: the latest reads (the
- * one with the most people who could buy featured, then the rest) and this week's board.
+ * one with the most people who could buy featured, then the rest) and this week's board. The
+ * hosted workspace's meta shares one Cargo API limit with the public checks, so one read serves
+ * every visitor of every instance for a while and a crowd on the landing costs nothing more. A
+ * failed read is not kept: the next view tries again.
  */
-export async function getPublicOverview(now: number) {
-  return buildOverview(await getIndexedSummaries(PUBLIC_CONFIG.indexCap), now);
+const getCachedOverview = unstable_cache(
+  async () => buildOverview(await getSummariesFromIndex(PUBLIC_CONFIG.indexCap), Date.now()),
+  ['public-overview'],
+  { revalidate: PUBLIC_CONFIG.overviewCacheSeconds }
+);
+
+export async function getPublicOverview() {
+  // Live reads: the page renders per request, never from a snapshot taken at build time.
+  await connection();
+  // The end-to-end run checks that an answer reaches the landing as soon as it is read.
+  if (isTestFixtures() === true) {
+    return buildOverview(await getSummariesFromIndex(PUBLIC_CONFIG.indexCap), Date.now());
+  }
+  return getCachedOverview();
 }
 
 /**

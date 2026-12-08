@@ -19,7 +19,7 @@ export default async function LeaderboardRoute() {
   const now = Date.now();
   const [account, overview] = await Promise.all([
     getFrameAccount(LEADERBOARD_PATH),
-    getPublicOverview(now)
+    getPublicOverview()
   ]);
   const reads =
     overview.featured !== null ? [overview.featured, ...overview.others] : overview.others;
