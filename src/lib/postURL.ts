@@ -26,6 +26,16 @@ const LINKEDIN_PATTERN =
 const LINKEDIN_URN_PATTERN = /^urn:li:activity:(\d{15,25})$/i;
 
 /**
+ * LinkedIn's links that name a post by its content id rather than its activity id: the shared
+ * `posts/<slug>-ugcPost-<id>-<code>` address "Copy link to post" often gives, its `share`
+ * twin, and the feed addresses with those URNs. The two ids differ, so these need a lookup.
+ */
+const LINKEDIN_SHARE_PATTERN =
+  /^https?:\/\/(?:[a-z]{2,3}\.)?(?:www\.)?linkedin\.com\/(?:feed\/update\/urn(?::|%3A)li(?::|%3A)(ugcPost|share)(?::|%3A)(\d{15,25})|posts\/[^?#]*?(ugcPost|share)-(\d{15,25}))(?:[-/?#].*)?$/i;
+
+const LINKEDIN_SHARE_URN_PATTERN = /^urn:li:(ugcPost|share):(\d{15,25})$/i;
+
+/**
  * The post id in what someone pasted: an X or Twitter post link or bare id, a LinkedIn post
  * link or activity URN (as `li-<id>`), or an id Lurka already made. Null for anything else,
  * so nothing that is not a post reaches Cargo.
@@ -48,6 +58,27 @@ export function parsePostID(input: string): string | null {
   if (linkedIn === null) return null;
   const activityID = linkedIn[1] !== undefined ? linkedIn[1] : linkedIn[2];
   return activityID !== undefined ? toLinkedInKey(activityID) : null;
+}
+
+/**
+ * The feed address of a LinkedIn post pasted by its content id (`ugcPost` or `share`), for
+ * `enrichPost` to name its activity id. Null for anything else, a post id included.
+ */
+export function parseLinkedInShareLink(input: string): string | null {
+  const trimmed = input.trim();
+  const withScheme = /^https?:\/\//i.test(trimmed) === true ? trimmed : `https://${trimmed}`;
+  const match = trimmed.match(LINKEDIN_SHARE_URN_PATTERN);
+  const parts = match !== null ? [match[1], match[2]] : getShareLinkParts(withScheme);
+  const [kind, id] = parts;
+  if (kind === undefined || id === undefined) return null;
+  const urnKind = kind.toLowerCase() === 'share' ? 'share' : 'ugcPost';
+  return `https://www.linkedin.com/feed/update/urn:li:${urnKind}:${id}/`;
+}
+
+function getShareLinkParts(url: string): (string | undefined)[] {
+  const match = url.match(LINKEDIN_SHARE_PATTERN);
+  if (match === null) return [];
+  return match[1] !== undefined ? [match[1], match[2]] : [match[3], match[4]];
 }
 
 /** The post on its own network. */

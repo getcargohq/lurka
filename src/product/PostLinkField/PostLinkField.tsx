@@ -6,7 +6,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from '@cargo-ai/ui/primi
 import { Spinner } from '@cargo-ai/ui/primitives/spinner';
 import type { RefObject } from 'react';
 import { getPlatform } from '@/lib/platform';
-import { parsePostID } from '@/lib/postURL';
+import { parseLinkedInShareLink, parsePostID } from '@/lib/postURL';
 import { NetworkLogo } from '@/product/Brand';
 
 const SIZES = {
@@ -49,6 +49,9 @@ const FieldLogos = ({ value }: { value: string }) => {
   const postID = parsePostID(value);
   if (postID !== null) {
     return <NetworkLogo platform={getPlatform(postID)} className="size-4 text-foreground" />;
+  }
+  if (parseLinkedInShareLink(value) !== null) {
+    return <NetworkLogo platform="linkedin" className="size-4 text-foreground" />;
   }
   return (
     <>
