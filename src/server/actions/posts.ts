@@ -1,10 +1,11 @@
 'use server';
 
-import { parsePostID } from '../../lib/postURL';
+import { parseLinkedInShareLink, parsePostID } from '../../lib/postURL';
 import { APP_POSTS_PATH, buildAppPostPath, buildResultPath } from '../../lib/routes';
 import { zodPostURLInput, zodSellsToInput } from '../../lib/validators';
 import type { ServerActionResult } from '../../types';
 import { getFixtureAnalysis } from '../data/fixtures';
+import { resolvePublicLinkedInLink, resolveWorkspaceLinkedInLink } from '../data/linkedInLinks';
 import { refreshPublicRead, startPublicRead } from '../data/publicResults';
 import { deleteWorkspacePost, getPostBusyMessage, startWorkspaceRead } from '../data/workspaceData';
 import { isTestFixtures } from '../fixturesMode';
@@ -15,13 +16,16 @@ import { parseActionInput } from './parseActionInput';
 const NOT_A_POST_MESSAGE =
   'That is not a link to a post on X or LinkedIn. Paste one like x.com/name/status/123 or linkedin.com/feed/update/urn:li:activity:123.';
 
+const LINKEDIN_NOT_FOUND_MESSAGE =
+  'LinkedIn did not return that post. Deleted posts and posts shared with connections only cannot be read.';
+
 const FIXTURE_BOARD_MESSAGE = 'Test fixtures have seven posts and read no other.';
 
 /** Starts the public read of a post and answers the page that shows it. */
 export async function checkPost(input: unknown): Promise<ServerActionResult<string>> {
-  const postID = getPostID(input);
-  if (postID.isOk === false) return postID;
   try {
+    const postID = await getPastedPostID(input, resolvePublicLinkedInLink);
+    if (postID.isOk === false) return postID;
     const started = await startPublicRead(postID.data);
     if (started.outcome === 'refused') return { isOk: false, message: started.message };
     await recordLoopEvent('checked');
@@ -50,12 +54,12 @@ export async function refreshPublicPost(input: unknown): Promise<ServerActionRes
 
 /** Checks a post in the signed-in user's own workspace and answers its page in the app. */
 export async function checkPostInWorkspace(input: unknown): Promise<ServerActionResult<string>> {
-  const postID = getPostID(input);
-  if (postID.isOk === false) return postID;
-  if (isTestFixtures() === true && getFixtureAnalysis(postID.data) === undefined) {
-    return { isOk: false, message: FIXTURE_BOARD_MESSAGE };
-  }
   try {
+    const postID = await getPastedPostID(input, resolveWorkspaceLinkedInLink);
+    if (postID.isOk === false) return postID;
+    if (isTestFixtures() === true && getFixtureAnalysis(postID.data) === undefined) {
+      return { isOk: false, message: FIXTURE_BOARD_MESSAGE };
+    }
     await startWorkspaceRead(postID.data, null);
     return { isOk: true, data: buildAppPostPath(postID.data) };
   } catch (error) {
@@ -120,4 +124,23 @@ function getPostID(input: unknown): ServerActionResult<string> {
   const postID = parsePostID(parsed.input);
   if (postID === null) return { isOk: false, message: NOT_A_POST_MESSAGE };
   return { isOk: true, data: postID };
+}
+
+/**
+ * The post id in a pasted link. A LinkedIn link that names the post by its content id is looked
+ * up first, since every read names a LinkedIn post by its activity id.
+ */
+async function getPastedPostID(
+  input: unknown,
+  resolveLinkedInLink: (shareURL: string) => Promise<string | null>
+): Promise<ServerActionResult<string>> {
+  const parsed = parseActionInput(zodPostURLInput, input);
+  if (parsed.outcome === 'notParsed') return parsed.failure;
+  const postID = parsePostID(parsed.input);
+  if (postID !== null) return { isOk: true, data: postID };
+  const shareURL = parseLinkedInShareLink(parsed.input);
+  if (shareURL === null) return { isOk: false, message: NOT_A_POST_MESSAGE };
+  const resolved = await resolveLinkedInLink(shareURL);
+  if (resolved === null) return { isOk: false, message: LINKEDIN_NOT_FOUND_MESSAGE };
+  return { isOk: true, data: resolved };
 }

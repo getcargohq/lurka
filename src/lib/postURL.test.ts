@@ -4,6 +4,7 @@ import {
   getResultID,
   getResultNetwork,
   parseAuthorParams,
+  parseLinkedInShareLink,
   parsePostID,
   parseResultParams
 } from './postURL';
@@ -56,6 +57,37 @@ describe('reading a LinkedIn post', () => {
       )
     ).toBeNull();
     expect(parsePostID('li-abc')).toBeNull();
+  });
+
+  it('turns a link by content id into the feed address enrichPost reads, never a post id', () => {
+    const UGC = 'https://www.linkedin.com/feed/update/urn:li:ugcPost:7531920733443100001/';
+    const shared =
+      'https://www.linkedin.com/posts/jane-example_launch-day-ugcPost-7531920733443100001-hZfU/?utm_source=share';
+    expect(parsePostID(shared)).toBeNull();
+    expect(parseLinkedInShareLink(shared)).toBe(UGC);
+    expect(
+      parseLinkedInShareLink('linkedin.com/feed/update/urn%3Ali%3AugcPost%3A7531920733443100001')
+    ).toBe(UGC);
+    expect(parseLinkedInShareLink('urn:li:ugcPost:7531920733443100001')).toBe(UGC);
+    expect(
+      parseLinkedInShareLink(
+        'https://fr.linkedin.com/posts/jane-example_launch-share-7531920733443100001-AbCd'
+      )
+    ).toBe('https://www.linkedin.com/feed/update/urn:li:share:7531920733443100001/');
+  });
+
+  it('leaves activity links, other links and lookalike hosts to parsePostID', () => {
+    expect(
+      parseLinkedInShareLink(
+        'https://www.linkedin.com/feed/update/urn:li:activity:7531920733443121152/'
+      )
+    ).toBeNull();
+    expect(parseLinkedInShareLink('https://www.linkedin.com/in/jane-example')).toBeNull();
+    expect(
+      parseLinkedInShareLink(
+        'https://linkedin.com.evil.example/feed/update/urn:li:ugcPost:7531920733443100001'
+      )
+    ).toBeNull();
   });
 
   it('builds the post link, the result address and reads it back', () => {
