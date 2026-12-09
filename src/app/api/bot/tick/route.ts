@@ -13,7 +13,7 @@ import {
   pollPublicResult,
   startPublicRead
 } from '@/server/data/publicResults';
-import { getShareURL } from '@/server/publicLinks';
+import { getBotShareURL } from '@/server/publicLinks';
 import { getSeedSettings } from '@/server/seed/seedSettings';
 import { runSeedTick } from '@/server/seed/seedTick';
 import { getUserPostsWithCargo } from '@/server/seed/seedTimeline';
@@ -72,7 +72,7 @@ async function tickReplyBot(): Promise<{ body: unknown; isFailed: boolean }> {
       startRead: (postID) => startPublicRead(postID, 'bot'),
       // Polling moves the line: a read the bot queued starts without anyone on its page.
       getResult: pollPublicResult,
-      getAnswerURL: getShareURL,
+      getAnswerURL: getBotShareURL,
       now: Date.now()
     });
     return { body: report, isFailed: false };
@@ -106,7 +106,7 @@ async function tickAutopost(): Promise<{ body: unknown; isFailed: boolean }> {
       checkLaunches: checkLaunchesWithCargo,
       startRead: (postID) => startPublicRead(postID, 'bot'),
       getResult: pollPublicResult,
-      getAnswerURL: getShareURL,
+      getAnswerURL: getBotShareURL,
       now: Date.now()
     });
     return { body: report, isFailed: false };
