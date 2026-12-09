@@ -4,7 +4,6 @@ import { PAGE_COLUMN } from '@/lib/styles';
 import { SortedByJev } from '@/product/Brand';
 import { PasteBox } from '@/product/PasteBox';
 import { PixelSky } from '@/product/PixelSky';
-import { ProductHuntWelcome } from '@/product/ProductHuntWelcome';
 import type { Leaderboard, PostSummary } from '@/types';
 import { AgentSection } from './AgentSection';
 import { ExplainerMachine } from './ExplainerMachine';
@@ -31,7 +30,6 @@ export const Landing = ({ featured, others, board, now }: LandingProps) => {
   return (
     <>
       <section className={`${PAGE_COLUMN} flex flex-col items-center pt-8 text-center md:pt-12`}>
-        <ProductHuntWelcome className="mb-6" />
         <h1 className="max-w-3xl text-5xl leading-none font-semibold tracking-tighter text-balance md:text-7xl">
           Find buyers engaged with your posts
         </h1>
